@@ -27,6 +27,30 @@
         };
     };
 
+    // 2026-11 redesign: the drawer's own stroke icons (24px grid, 1.8 stroke, rounded). The phone tab bar keeps
+    // $sidebarIcon (layouts/mobile-navigation.blade.php), so only the drawer changes.
+    $drawerIcon = function (string $key) use ($sidebarIcon): string {
+        $paths = match ($key) {
+            'dashboard' => '<path d="M3 21V10l9-6 9 6v11"/><path d="M7 21v-7h10v7M7 10h.01M17 10h.01"/>',
+            'heatmap' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
+            'advisories' => '<path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+            'yield-chart' => '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
+            'rice-production' => '<path d="M12 22V12M12 15C7 15 4 12 4 7c5 0 8 3 8 8ZM12 12c0-5 3-8 8-8 0 5-3 8-8 8Z"/>',
+            'reports', 'climate-records' => '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+            'seedling' => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 6 18 2 18 2c1 6.3-1.7 11.2-7 12"/><path d="M2 21c0-3 1.85-5.36 5.08-6.94C9.47 12.9 12.5 12 16 12"/>',
+            'weather' => '<path d="M17.5 19H9a7 7 0 1 1 6.7-9A5 5 0 1 1 17.5 19Z"/>',
+            'farmer-profiles', 'user-management' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+            'messages' => '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/><path d="M8 9h8M8 13h5"/>',
+            'notifications' => '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M10 19h4"/>',
+            'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+            default => null,
+        };
+
+        return $paths === null
+            ? $sidebarIcon($key)
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'.$paths.'</svg>';
+    };
+
     // Second element: every route that keeps the item highlighted. A page that has no menu item of its own (it is
     // opened from a button on another page) is listed under the item it is opened from, so one item is always
     // highlighted and people can see where they are.
@@ -151,7 +175,7 @@
     ], fn ($section) => ! empty($section[1])));
 
     // Flat sections (a small label over its links); the open page, or any page under it, is marked active.
-    $renderSidebarNav = function (string $idPrefix) use ($sidebarSections, $sidebarIcon): string {
+    $renderSidebarNav = function (string $idPrefix) use ($sidebarSections, $drawerIcon): string {
         $html = '';
 
         foreach ($sidebarSections as $index => [$sectionLabel, $links]) {
@@ -164,7 +188,7 @@
                 $active = request()->routeIs(...$patterns) ? 'active' : '';
                 $href = $anchor ? route($route).'#'.$anchor : route($route);
                 $html .= '<a class="sidebar-link '.$active.'" href="'.e($href).'"'.($active ? ' aria-current="page"' : '').'>';
-                $html .= '<span class="sidebar-icon" aria-hidden="true">'.$sidebarIcon($iconKey).'</span>';
+                $html .= '<span class="sidebar-icon" aria-hidden="true">'.$drawerIcon($iconKey).'</span>';
                 $html .= '<span class="sidebar-label">'.e($label).'</span>';
                 if (! empty($badge)) {
                     $html .= '<span class="sidebar-badge">'.(int) $badge.'</span>';
@@ -198,7 +222,7 @@
          the top bar); the light/dark switch is in the top bar now, and the credit line stays. --}}
     <div class="ic-sb-foot">
         @if ($isFarmer)
-            @include('layouts.partials.logout-form', ['variant' => 'sidebar', 'label' => __('farmer.nav.logout', [], $farmerLocale)])
+            @include('layouts.partials.logout-form', ['variant' => 'sidebar', 'drawer' => true, 'label' => __('farmer.nav.logout', [], $farmerLocale)])
         @endif
         <div class="sidebar-foot">&copy; 2026 iClimate Research Group<br>BatStateU ARASOF-Nasugbu</div>
     </div>
