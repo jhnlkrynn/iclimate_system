@@ -342,6 +342,7 @@ html body[data-ui="rd"] .rd-updated {
     font-weight: 600;
     white-space: nowrap;
 }
+@media (max-width: 640px) { html body[data-ui="rd"] .rd-updated { align-self: flex-start; max-width: 100%; white-space: normal; } }
 html body[data-ui="rd"] .rd-live-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #5c8a61; box-shadow: 0 0 0 4px #e4eee2; }
 
 /* Hero panel: deep green, split (main left, metrics right), faint rings, "What to do" strip. */
@@ -1141,4 +1142,209 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is(.fh-kpi, [
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-label { padding-right: 44px; margin-bottom: 8px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-label > svg,
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-label > .mtd-svg { width: 22px; height: 22px; right: 12px; top: 12px; }
+}
+
+/* ================================================================== HEAT MAP (P2): everything around the Leaflet map */
+html body[data-ui="rd"] .hmx {
+    --rd-hm-stage: 560px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 16px;
+    align-items: start;
+    height: auto !important;
+    min-height: 0 !important;
+}
+html body[data-ui="rd"] .hmx > .rd-hm-title,
+html body[data-ui="rd"] .hmx > .hmx-mine-wrap { grid-column: 1 / -1; grid-row: auto; margin: 0; }
+html body[data-ui="rd"] .hmx > .rd-hm-title { margin-bottom: 8px; }
+html body[data-ui="rd"] .hmx > .hmx-map,
+html body[data-ui="rd"] .hmx.is-farmer > .hmx-map { grid-column: 1; grid-row: auto; }
+html body[data-ui="rd"] .hmx > .hmx-panel,
+html body[data-ui="rd"] .hmx.is-farmer > .hmx-panel { grid-column: 2; grid-row: auto; }
+html body[data-ui="rd"] .hmx .rd-updated .ic-updated { color: var(--rd-muted); font-size: 13px; }
+
+/* Hero. */
+html body[data-ui="rd"] .hmx .hmx-mine.rd-hm-hero {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rd-radius-hero);
+    background: var(--rd-deep) !important;
+    color: #fff;
+}
+html body[data-ui="rd"] .hmx .hmx-mine.rd-hm-hero[hidden] { display: none; }
+html body[data-ui="rd"] .hmx .rd-hm-hero:not(:has(.rd-hero-side)) { grid-template-columns: 1fr; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-text { min-width: 0; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-label { margin: 0; color: #c9dbc8 !important; }
+html body[data-ui="rd"] .hmx .rd-hm-hero h2 { margin: 5px 0 0; color: #fff !important; font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-meaning { margin: 6px 0 0; color: #d7e3d6 !important; font-size: 15px; line-height: 1.5; }
+html body[data-ui="rd"] .hmx .rd-hm-ring {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 108px;
+    height: 108px;
+    padding: 0 4px;
+    border: 7px solid #83a985;
+    border-left-color: #d6e6d4;
+    border-radius: 50%;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: normal !important;
+    hyphens: none;
+}
+html body[data-ui="rd"] .hmx .rd-hm-ring.is-moderate { border-color: #e7c66f; border-left-color: #f4e6bd; }
+html body[data-ui="rd"] .hmx .rd-hm-ring:is(.is-high, .is-severe) { border-color: #ef9b79; border-left-color: #f6d3c4; }
+html body[data-ui="rd"] .hmx .rd-hm-ring.is-nodata { border-color: rgb(255 255 255 / 35%); }
+html body[data-ui="rd"] .hmx .rd-hm-hero .rd-hero-side { grid-auto-flow: row; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-factor { display: flex; flex-direction: column; justify-content: center; gap: 6px; margin: 0; padding: 22px 24px; color: #fff; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-factor .rd-hero-value { font-size: 15px; font-weight: 600; line-height: 1.45; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-action { margin: 0; color: #dce9db !important; }
+html body[data-ui="rd"] .hmx .rd-hm-hero .hmx-mine-action strong { color: #fff; }
+
+/* Map card: toolbar, stage, legend strip. */
+html body[data-ui="rd"] .hmx .hmx-map.rd-hm-map,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-map.rd-hm-map {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden;
+    border: 1px solid var(--rd-line);
+    border-radius: var(--rd-radius-card);
+    background: #fff;
+    box-shadow: var(--rd-shadow-card);
+}
+html body[data-ui="rd"] .hmx .rd-hm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    min-height: 76px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #e2e7df;
+}
+html body[data-ui="rd"] .hmx .rd-hm-toolbar-title { margin: 2px 0 0; color: var(--rd-ink); font-size: 16px !important; font-weight: 700; line-height: 1.3; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-toggle,
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer { position: static; inset: auto; box-shadow: none; max-width: none; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-toggle { padding: 3px; border: 1px solid #d9e0d6; border-radius: 10px; background: var(--rd-track); }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-toggle-btn { min-height: 40px; padding: 6px 14px; border-radius: 8px; font-size: 14px !important; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer, html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer * { font-size: 14px !important; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-toggle-btn.is-active { background: #fff !important; border-color: transparent !important; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); color: #334939 !important; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer { padding: 0; border: 0; background: transparent; color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer select { min-height: 44px; border: 1px solid #d3dbd1; border-radius: 8px; background: #fafbf9; color: var(--rd-ink); font-size: 14px; font-weight: 600; }
+html body[data-ui="rd"] .hmx .rd-hm-stage { position: relative; height: var(--rd-hm-stage); background: #edf2ec; }
+html body[data-ui="rd"] .hmx .rd-hm-map .hmx-legend {
+    position: static;
+    inset: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    min-height: 48px;
+    max-width: none;
+    margin: 0;
+    padding: 12px 18px;
+    border: 0;
+    border-top: 1px solid #e2e7df;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+    color: var(--rd-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+html body[data-ui="rd"] .hmx .rd-hm-map .hmx-legend[hidden] { display: none; }
+html body[data-ui="rd"] .hmx .rd-hm-map .hmx-legend-title { color: #425047; font-size: 13px !important; font-weight: 700; }
+html body[data-ui="rd"] .hmx .rd-hm-map .hmx-legend-item { gap: 6px; font-size: 13px !important; }
+html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html body[data-ui="rd"] .hmx .hmx-dot { width: 10px; height: 10px; }
+
+/* Barangay panel. */
+html body[data-ui="rd"] .hmx .hmx-panel,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--rd-hm-stage) + 126px);
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--rd-line);
+    border-radius: var(--rd-radius-card);
+    background: #fff;
+    box-shadow: var(--rd-shadow-card);
+    color: var(--rd-ink);
+}
+html body[data-ui="rd"] .hmx .hmx-view:not([hidden]) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+html body[data-ui="rd"] .hmx [data-heat-map-detail-container]:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 19px; }
+html body[data-ui="rd"] .hmx .rd-hm-panel-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 19px 0; }
+html body[data-ui="rd"] .hmx .hmx-view > .hmx-title,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-view > .hmx-title { margin: 4px 0 12px; padding: 0 19px; color: var(--rd-ink); font-size: 17px !important; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+html body[data-ui="rd"] .hmx .hmx-row::after { content: ''; flex: none; width: 7px; height: 7px; margin-left: 2px; border-top: 1.8px solid #8a948c; border-right: 1.8px solid #8a948c; transform: rotate(45deg); }
+html body[data-ui="rd"] .hmx .rd-hm-areas { flex: none; padding: 5px 8px; border-radius: 6px; background: #f0f3ee; color: var(--rd-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+html body[data-ui="rd"] .hmx .hmx-summary,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-summary { margin: 0; padding: 0 19px 12px; }
+html body[data-ui="rd"] .hmx .hmx-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html body[data-ui="rd"] .hmx .hmx-counts li { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #e2e7df; border-radius: 8px; color: var(--rd-ink); font-size: 14px; font-weight: 700; }
+html body[data-ui="rd"] .hmx .hmx-summary :is(.fh-prediction-note, .forecast-prediction-note, p) { font-size: 13px; color: var(--rd-muted); }
+html body[data-ui="rd"] .hmx .hmx-own { margin-top: 12px; border: 1px solid #cad9c8; border-radius: 10px; background: #f3f6f1; box-shadow: inset 3px 0 #5b7c61; }
+html body[data-ui="rd"] .hmx .hmx-hint { margin-top: 10px; }
+html body[data-ui="rd"] .hmx .hmx-sub,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-sub { margin: 14px 0 0; color: var(--rd-muted); font-size: 12px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+html body[data-ui="rd"] .hmx .hmx-list,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-list { flex: 1 1 auto; min-height: 140px; margin: 0; padding: 0; overflow-y: auto; border-top: 1px solid #e5e9e3; list-style: none; scrollbar-width: thin; scrollbar-color: #c8d3c5 transparent; }
+html body[data-ui="rd"] .hmx .hmx-row,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 17px;
+    border: 0;
+    border-bottom: 1px solid #edf0eb;
+    border-radius: 0;
+    background: #fff;
+    color: #3f4a42;
+    text-align: left;
+}
+html body[data-ui="rd"] .hmx .hmx-row:hover { background: #f3f6f1; }
+html body[data-ui="rd"] .hmx .hmx-row-name,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-row-name { flex: 1 1 auto; font-size: 14px; font-weight: 700; }
+html body[data-ui="rd"] .hmx .hmx-row-level,
+html body[data-ui="rd"] .hmx.is-farmer .hmx-row-level { color: var(--rd-muted); font-size: 13px; font-weight: 500; }
+html body[data-ui="rd"] .hmx .hmx-view > .ic-updated,
+html body[data-ui="rd"] .hmx .hmx-source { margin: 0; padding: 10px 16px 0; color: var(--rd-muted); font-size: 12px; }
+html body[data-ui="rd"] .hmx .hmx-view > :last-child { padding-bottom: 14px; }
+html body[data-ui="rd"] .hmx .hmx-view > .ic-updated { border-top: 1px solid #e5e9e3; }
+
+@media (max-width: 1023px) {
+    html body[data-ui="rd"] .hmx { --rd-hm-stage: 480px; grid-template-columns: minmax(0, 1fr); }
+    html body[data-ui="rd"] .hmx > .hmx-map,
+    html body[data-ui="rd"] .hmx > .hmx-panel,
+    html body[data-ui="rd"] .hmx.is-farmer > :is(.hmx-map, .hmx-panel) { grid-column: 1; }
+    html body[data-ui="rd"] .hmx .hmx-panel,
+    html body[data-ui="rd"] .hmx.is-farmer .hmx-panel { max-height: 600px; }
+    html body[data-ui="rd"] .hmx .rd-hm-stage { min-height: 340px; }
+}
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .hmx .rd-hm-hero .rd-hero-main { flex-direction: row; }
+    html body[data-ui="rd"] .hmx { --rd-hm-stage: 420px; }
+    html body[data-ui="rd"] .hmx .rd-hm-ring { width: 100px; height: 100px; border-width: 6px; }
+    html body[data-ui="rd"] .hmx .rd-hm-hero h2 { font-size: 18px; }
+    html body[data-ui="rd"] .hmx .rd-hm-toolbar { padding: 14px; }
+    html body[data-ui="rd"] .hmx .rd-hm-toolbar-controls { width: 100%; }
+    html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-toggle { flex: 1 1 auto; }
+    html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-toggle-btn { flex: 1 1 0; }
+    html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer { flex: 1 1 100%; }
+    html body[data-ui="rd"] .hmx .rd-hm-toolbar .hmx-layer select { flex: 1 1 auto; }
 }

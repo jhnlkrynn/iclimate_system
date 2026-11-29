@@ -17,4 +17,11 @@ return [
         'rain' => 'Rain',
         'wind' => 'Wind',
     ],
+    'heat_map' => [
+        'eyebrow' => 'Weather risk',
+        'subtitle' => 'See how rain, heat and wind may affect crops across Lian.',
+        'overview' => 'Municipality overview',
+        'areas' => ':count areas',
+        'what_to_do' => 'What to do now',
+    ],
 ];

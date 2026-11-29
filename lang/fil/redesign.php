@@ -16,4 +16,11 @@ return [
         'rain' => 'Ulan',
         'wind' => 'Hangin',
     ],
+    'heat_map' => [
+        'eyebrow' => 'Panganib sa panahon',
+        'subtitle' => 'Tingnan kung paano maaaring maapektuhan ng ulan, init at hangin ang mga pananim sa Lian.',
+        'overview' => 'Buod ng bayan',
+        'areas' => ':count lugar',
+        'what_to_do' => 'Gawin ngayon',
+    ],
 ];

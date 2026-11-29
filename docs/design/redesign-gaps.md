@@ -33,6 +33,16 @@ Status key: **Open** = waiting for your decision. **Kept** = deliberately left a
 | D10 | Hero always present | On a warning day the hero shows only the figure and the plan button; today's advice is in the red weather alert pop-up, as before (`WeatherAlertModalTest`) | Keeps the alert behaviour unchanged | none | Kept |
 | D11 | Topbar "My farm" switcher and the footer line | Unchanged top bar (keep-unchanged rule); no footer added | Top bar is out of scope | none | Kept |
 
+## P2: Heat Map (the Leaflet map itself unchanged)
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| H1 | Hero metrics: Expected rain 49 mm · Peak wind 18 km/h · High temp 32°C | The hero's right side shows the barangay's "Main weather factor" sentence (it already contains the rain in mm when rain is the factor) | The page has no separate rain / wind / temperature numbers per barangay | Add them to the heat-map ranges payload | Open |
+| H2 | "Selected barangay" floating card on the map | A tap opens the barangay's details in the side panel, as before | That would change heat-map.js behaviour | Your decision | Kept |
+| H3 | Title block and green hero for staff (MAO) too | Staff keep the map-first page with the hidden title | `HeatMapPageTest` pins "nothing visible above the map" for staff (an earlier accepted layout) | Decide in P3 | Open |
+| H4 | Panel 330px wide; ring 58px | Panel 360px, ring 108px | Filipino barangay labels and "Katamtamang Panganib" at 12px or more | none | Kept |
+| H5 | Panel header inside the summary (title + "19 areas") | Eyebrow and "19 areas" chip in a fixed header above the summary | heat-map.js redraws the summary HTML from the map data; that JS was not changed | none | Kept |
+
 ## Found along the way (already like this before the redesign, not changed)
 
 - MAO "Farmers & Approvals" drawer item never shows its pending-count badge: `layouts/sidebar.blade.php` reads
