@@ -78,6 +78,39 @@ html body[data-ui="rd"] :is(.page-shell, #mobileSidebar, .modal, .ic-drawer, .ic
 html body[data-ui="rd"] .page-shell { -webkit-font-smoothing: antialiased; }
 /* The body font is not changed, so the top bar keeps exactly the fonts it had. */
 
+/* Design type scale inside the page content (P-A: farmer pages; MAO follow in P-B). accessibility.css raises the whole
+   app to a 20px body and 19px controls; the design sets 13-15px. Inside the redesigned content the scale follows the
+   design within the accessibility floor: body text 15px, labels and helper text 13-14px, small labels 12px. Controls
+   are 15px on desktop and 16px on phones (below 16px iOS zooms the page when a field is focused). The top bar, the
+   phone tab bar and the drawer sit outside .page-shell and keep their sizes. */
+html body[data-ui="rd"][data-user-role="farmer"] .page-shell {
+    --ic-a11y-body: 15px;
+    --ic-a11y-helper: 13px;
+    --ic-a11y-label: 14px;
+    --ic-a11y-control: 15px;
+    --ic-a11y-table: 14px;
+    --ic-a11y-badge: 12px;
+    --ic-a11y-line: 1.55;
+    --ic-readable-body: 15px;
+    --ic-readable-small: 13px;
+    --ic-readable-label: 14px;
+    --iclimate-readable-body: 15px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 15px;
+    --text-md: 16px;
+    --text-lg: 18px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --text-3xl: 30px;
+    --text-4xl: 36px;
+    font-size: 15px;
+    line-height: 1.55;
+}
+@media (max-width: 640px) {
+    html body[data-ui="rd"][data-user-role="farmer"] .page-shell { --ic-a11y-control: 16px; }
+}
+
 /* ================================================================== FOCUS + MOTION */
 html body[data-ui="rd"] :is(.page-shell, #mobileSidebar) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 3px solid var(--rd-focus) !important;
@@ -1098,6 +1131,39 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .fh-card { padd
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-kicker { color: var(--rd-ink) !important; font-size: 15px !important; letter-spacing: -.01em; text-transform: none; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-muted { color: var(--rd-muted); font-size: 13px; }
 
+/* Second design version: chart cards with a 14px title + 13px note, a small outlined "Learn more" on the right, solid
+   rounded rain bars (likely / possible / unlikely shades) and the empty-harvest visual with its button. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .fh-card { position: relative; gap: 4px; padding: 24px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-kicker { margin: 0; font-size: 14px !important; font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-muted { margin: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .ic-info-btn { min-height: 32px; padding: 5px 10px; border: 1px solid var(--rd-line); border-radius: 7px; background: #fff; color: #4f5b53; font-size: 12px; font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .ic-info-btn:hover { border-color: #9eae9b; background: #f7f9f6; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-chart-box { margin-top: 18px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pills { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: 200px; margin: 26px 0 0; padding: 0 4px; border-bottom: 1px solid var(--rd-line); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%; min-width: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-value { color: var(--rd-ink); font-size: 12px; font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-track { display: flex; align-items: flex-end; width: 100%; max-width: 34px; height: 100%; max-height: 132px; overflow: visible; border: 0; border-radius: 0; background: none !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-fill { width: 100%; border-radius: 6px 6px 0 0; background: #789471; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill.is-high .fh-pill-fill { background: #416047; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill.is-low .fh-pill-fill { background: #add9c3; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-label { padding-bottom: 8px; color: var(--rd-muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill.is-today .fh-pill-label { color: var(--rd-ink); font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; color: var(--rd-muted); font-size: 12px !important; line-height: 1.5 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #789471; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-legend i.is-high { background: #416047; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pill-legend i.is-low { background: #add9c3; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-harvest-empty { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; padding: 28px 8px 8px; text-align: center; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-empty-chart { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 64px; padding: 0 4px; border-bottom: 1px solid var(--rd-line); color: var(--rd-tile-ink); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-empty-chart span { width: 18px; border: 1px dashed #b9c9b6; border-bottom: 0; border-radius: 4px 4px 0 0; background: #f1f6ef; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-empty-chart svg { position: absolute; top: -18px; right: -14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-harvest-empty .rd-harvest-empty-title { margin: 20px 0 0; color: var(--rd-ink); font-size: 14px; font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-harvest-empty .fh-chart-none { max-width: 320px; margin: 4px 0 0; color: var(--rd-muted); font-size: 13px; line-height: 1.5; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-harvest-empty .rd-btn-secondary { margin-top: 16px; }
+
+/* Weather outlook day cards: day + date on the left. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week .fh-day-when { display: flex; flex-direction: column; gap: 1px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week .fh-advice .fh-kicker { color: var(--rd-muted); font-size: 12px !important; }
+
 /* Local support + survey. */
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact {
     margin-top: 8px;
@@ -1108,10 +1174,17 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact {
     background: #fff !important;
     box-shadow: var(--rd-shadow-card);
 }
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-title { margin: 6px 0 0; color: var(--rd-ink); font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-note { margin-top: 4px; color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-title { margin: 6px 0 0; color: var(--rd-ink); font-size: 22px !important; font-weight: 600; line-height: 1.25 !important; letter-spacing: -.03em; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-note { margin-top: 4px; color: var(--rd-muted); font-size: 13px !important; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 16px 0; }
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list li { padding: 14px 16px; border: 1px solid var(--rd-line); border-radius: 10px; font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list { padding: 0; list-style: none; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 14px 16px; border: 1px solid var(--rd-line); border-radius: 10px; font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-avatar { grid-row: span 3; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--rd-tile-bg); color: var(--rd-tile-ink); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list li:nth-child(2n) .mao-contact-avatar { background: #e6f0f4; color: #2f6a80; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-role { color: var(--rd-muted); font-size: 12px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list strong { color: var(--rd-ink); font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-phone { color: var(--rd-moss); font-size: 13px; font-weight: 600; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-btn { display: inline-flex; align-items: center; gap: 8px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-survey { padding: 24px 28px; }
 
 @media (max-width: 1023px) {
@@ -1466,67 +1539,70 @@ html body[data-ui="rd"] .fad.adv .rd-foot-updated { color: var(--rd-muted); font
 html body[data-ui="rd"] .fad.adv .adv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 html body[data-ui="rd"] .fad.adv .rd-details-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 8px 14px; border: 1px solid #cfd8cc !important; border-radius: 9px !important; background: #f8faf7 !important; color: #243328 !important; font-weight: 700; }
 
-/* Announcements: grouped Upcoming / Past, two-column grid. */
-html body[data-ui="rd"] .fad.adv .fad-announcements { margin-top: 18px; padding: 0; border: 0; background: transparent; box-shadow: none; }
-html body[data-ui="rd"] .fad.adv .fad-announcements .fad-list-head.rd-ann-head { border: 0 !important; padding: 0 !important; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
-html body[data-ui="rd"] .fad.adv .rd-ann-head-main { display: flex; align-items: center; gap: 14px; }
-html body[data-ui="rd"] .fad.adv .rd-mao-seal { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #d5dfd2; border-radius: 11px; background: #eaf2e8; color: #4c6d51; }
-html body[data-ui="rd"] .fad.adv .rd-ann-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-html body[data-ui="rd"] .fad.adv .fad-announcements h2 { margin: 2px 0 0; color: var(--rd-ink); font-size: 22px !important; font-weight: 700; letter-spacing: -.03em; font-family: var(--rd-font) !important; }
-html body[data-ui="rd"] .fad.adv .rd-ann-count { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: #eef3ec; color: #445948; font-size: 12px; font-weight: 700; }
+/* Announcements (second design version): eyebrow + title left, intro right; one joined two-column grid of cards.
+   Card: icon tile + category + date, title, text, then a footer line with the office, the posting date and Read more. */
+html body[data-ui="rd"] .fad.adv .fad-announcements { margin-top: 22px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html body[data-ui="rd"] .fad.adv .fad-announcements .fad-list-head.rd-ann-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; margin-bottom: 18px; padding: 0 !important; border: 0 !important; }
+html body[data-ui="rd"] .fad.adv .fad-announcements h2 { margin: 4px 0 0; color: var(--rd-ink); font-size: 22px !important; font-weight: 600; letter-spacing: -.03em; font-family: var(--rd-font) !important; }
 html body[data-ui="rd"] .fad.adv .fad-announcements .fad-list-head .fad-support { margin: 0; color: var(--rd-muted); font-size: 13px; }
-html body[data-ui="rd"] .fad.adv .rd-ann-group { margin-top: 14px; }
-html body[data-ui="rd"] .fad.adv .rd-ann-group-label { margin: 0 0 10px; color: var(--rd-muted); font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
-html body[data-ui="rd"] .fad.adv .rd-adv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--rd-line);
+    border-radius: 2px;
+    background: #fff;
+}
 html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card {
-    position: relative;
-    isolation: isolate;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-height: 140px;
+    gap: 10px;
+    min-height: 162px;
     margin: 0;
-    overflow: hidden;
-    padding: 18px 20px;
-    border: 1px solid var(--rd-line) !important;
-    border-radius: 12px !important;
-    background: #fff !important;
+    padding: 20px 22px 16px;
+    border: 0 !important;
+    border-right: 1px solid var(--rd-line) !important;
+    border-bottom: 1px solid var(--rd-line) !important;
+    border-radius: 0 !important;
+    background: #fbfcfa !important;
     box-shadow: none !important;
-    transition: transform .18s ease, box-shadow .18s ease;
 }
-@media (hover: hover) {
-    html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(26 42 30 / 8%) !important; }
-}
-html body[data-ui="rd"] .fad.adv .rd-ann-corner { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: #eaf2e8; color: #4c6d51; }
-html body[data-ui="rd"] .fad.adv .rd-ann-corner.is-sky { background: #e6f2f6; color: #39748d; }
-html body[data-ui="rd"] .fad.adv .rd-ann-corner.is-red { background: #fdecea; color: #b23b2a; }
-html body[data-ui="rd"] .fad.adv .rd-ann-row { display: flex; align-items: flex-start; gap: 14px; }
-html body[data-ui="rd"] .fad.adv .rd-ann-date-tile { flex: none; width: 54px; padding: 8px 4px; border: 1px solid #dce4da; border-radius: 10px; background: #f6f9f5; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-html body[data-ui="rd"] .fad.adv .rd-ann-day { font-size: 20px; font-weight: 700; line-height: 1.05; color: var(--rd-ink); }
-html body[data-ui="rd"] .fad.adv .rd-ann-mon { margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #4c6d51; }
-html body[data-ui="rd"] .fad.adv .rd-ann-date-tile.is-past :is(.rd-ann-day, .rd-ann-mon) { color: #6a756d; }
-html body[data-ui="rd"] .fad.adv .rd-ann-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-html body[data-ui="rd"] .fad.adv .rd-ann-badges { display: flex; flex-wrap: wrap; gap: 6px; padding-right: 46px; }
-html body[data-ui="rd"] .fad.adv .rd-ann-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
-html body[data-ui="rd"] .fad.adv .rd-ann-badge.is-new { background: #eaf2e8; color: #2f5b37; }
-html body[data-ui="rd"] .fad.adv .rd-ann-badge.is-today { background: #fff3da; color: #9b6e20; }
-html body[data-ui="rd"] .fad.adv .rd-ann-badge.is-upcoming { background: #e6f2f6; color: #39748d; }
-html body[data-ui="rd"] .fad.adv .rd-ann-badge.is-past { background: #eff2ee; color: #5f6b62; }
-html body[data-ui="rd"] .fad.adv .fad-announcement .rd-ann-title { margin: 0; padding-right: 46px; color: var(--rd-ink); font-size: 18px !important; font-weight: 700; line-height: 1.35; }
-html body[data-ui="rd"] .fad.adv .fad-announcement .rd-ann-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; order: 0; margin: 0; padding-right: 0; color: var(--rd-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card:nth-child(2n) { border-right: 0 !important; }
+html body[data-ui="rd"] .fad.adv .rd-ann-grid > .rd-ann-card:nth-last-child(-n + 2):nth-child(2n + 1),
+html body[data-ui="rd"] .fad.adv .rd-ann-grid > .rd-ann-card:last-child { border-bottom: 0 !important; }
+html body[data-ui="rd"] .fad.adv .rd-ann-top { display: flex; align-items: center; gap: 10px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid #dfe7dc; border-radius: 7px; background: #f1f5ef; color: #4c6d51; }
+html body[data-ui="rd"] .fad.adv .rd-ann-icon.is-sky { border-color: #d6e5ec; background: #eef5f8; color: #2f6a80; }
+html body[data-ui="rd"] .fad.adv .rd-ann-icon.is-red { border-color: #f0d5cc; background: #fcf0ec; color: #a8452c; }
+html body[data-ui="rd"] .fad.adv .rd-ann-category { color: #4c6d51; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+html body[data-ui="rd"] .fad.adv .rd-ann-card.is-sky .rd-ann-category { color: #2f6a80; }
+html body[data-ui="rd"] .fad.adv .rd-ann-card.is-red .rd-ann-category { color: #a8452c; }
+html body[data-ui="rd"] .fad.adv .rd-ann-date { margin-left: auto; color: var(--rd-muted); font-size: 12px; white-space: nowrap; }
+html body[data-ui="rd"] .fad.adv .fad-announcement .rd-ann-title { margin: 6px 0 0; padding: 0; color: var(--rd-ink); font-size: 17px !important; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; }
 html body[data-ui="rd"] .fad.adv .fad-announcement .rd-ann-body { margin: 0; color: #4f5a52; font-size: 14px; line-height: 1.55; }
 html body[data-ui="rd"] .fad.adv .fad-announcement .rd-ann-body.is-clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-html body[data-ui="rd"] .fad.adv .rd-ann-more-btn { align-self: flex-start; min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: #3a5d42; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rd-line-soft); }
+html body[data-ui="rd"] .fad.adv .fad-announcement .rd-ann-meta { margin: 0; padding: 0; color: var(--rd-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html body[data-ui="rd"] .fad.adv .rd-ann-more-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0 -12px auto; padding: 4px 0; border: 0; background: transparent; color: #3a5d42; font-size: 13px; font-weight: 700; cursor: pointer; }
+html body[data-ui="rd"] .fad.adv .rd-ann-card.is-sky .rd-ann-more-btn { color: #2f6a80; }
+html body[data-ui="rd"] .fad.adv .rd-ann-card.is-red .rd-ann-more-btn { color: #a8452c; }
+html body[data-ui="rd"] .fad.adv .rd-ann-more-btn[aria-expanded="true"] svg { transform: rotate(-90deg); }
+html body[data-ui="rd"] .fad.adv .rd-ann-more-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 html body[data-ui="rd"] .fad.adv .rd-file-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 1px solid #dce4da; border-radius: 8px; background: #f8faf6; color: #2f4b34; font-size: 13px; font-weight: 600; text-decoration: none; }
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .fad.adv .rd-ann-grid { grid-template-columns: 1fr; }
+    html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card { padding: 16px; border-right: 0 !important; border-bottom: 1px solid var(--rd-line) !important; }
+    html body[data-ui="rd"] .fad.adv .rd-ann-grid > .rd-ann-card:nth-last-child(-n + 2):nth-child(2n + 1) { border-bottom: 1px solid var(--rd-line) !important; }
+    html body[data-ui="rd"] .fad.adv .rd-ann-grid > .rd-ann-card:last-child { border-bottom: 0 !important; }
+}
 
 /* Empty state. */
 html body[data-ui="rd"] .fad.adv .rd-adv-empty { min-height: 260px; }
 
 @media (prefers-reduced-motion: reduce) {
-    html body[data-ui="rd"] .fad.adv .adv-item,
-    html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card { transition: none; transform: none; }
-    html body[data-ui="rd"] .fad.adv .adv-item:hover,
-    html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card:hover { transform: none; }
+    html body[data-ui="rd"] .fad.adv .adv-item { transition: none; transform: none; }
+    html body[data-ui="rd"] .fad.adv .adv-item:hover { transform: none; }
 }
 @media (max-width: 1023px) {
     html body[data-ui="rd"] .fad.adv .rd-adv-hero { grid-template-columns: 1fr; }
@@ -1541,8 +1617,6 @@ html body[data-ui="rd"] .fad.adv .rd-adv-empty { min-height: 260px; }
     html body[data-ui="rd"] .fad.adv .adv-item { grid-template-columns: 1fr; }
     html body[data-ui="rd"] .fad.adv .adv-item > .rd-adv-accent { grid-row: 1; flex-direction: row; justify-content: flex-start; padding: 10px 16px; }
     html body[data-ui="rd"] .fad.adv .adv-item > .rd-adv-body { grid-column: 1; grid-row: 2; padding: 16px; }
-    html body[data-ui="rd"] .fad.adv .rd-adv-grid { grid-template-columns: 1fr; }
-    html body[data-ui="rd"] .fad.adv .fad-announcement.rd-ann-card { padding: 16px; }
 }
 
 /* ================================================================== YIELD PREDICTION (P2) */
@@ -1709,6 +1783,53 @@ html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .ffm-card-action
 html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current :focus-visible { outline-color: #fff !important; }
 html body[data-ui="rd"] .fmf[data-my-farm] .ffm-empty { padding: 30px; border: 1px dashed #cbd6c8; border-radius: 14px; background: rgb(255 255 255 / 50%); text-align: center; }
 
+/* Second design version: farm cards two across, icon tile + tags on top, eyebrow, 26px name, place with an icon,
+   a facts row (size / type / association), the pending review note, and the actions under a thin line. */
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-panel-head h2#ffmListTitle { font-size: 22px !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; margin-top: 18px; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-my-farms] > .fad-m-small { margin-top: -6px; font-size: 13px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card { gap: 0; min-height: 0; padding: 18px; border-radius: 14px !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current { box-shadow: var(--rd-shadow-hero) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--rd-tile-bg); color: var(--rd-tile-ink); }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .rd-ffm-icon { border: 1px solid rgb(255 255 255 / 14%); background: rgb(255 255 255 / 10%); color: #e4ece3; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-top .ffm-badges { justify-content: flex-end; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-pending .fad-badge.is-watch { border: 0; background: var(--rd-pending-bg) !important; color: var(--rd-pending-ink) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-eyebrow { margin: 0; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .rd-ffm-eyebrow { color: #c9dbc8; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card > h3 { margin: 6px 0 0; color: inherit; font-size: 26px !important; font-weight: 600; line-height: 1.15; letter-spacing: -.04em; font-family: var(--rd-font) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card .ffm-card-place { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card .ffm-card-place svg { flex: none; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-facts { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0 0; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-facts > div { min-width: 0; max-width: 100%; margin: 0; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-facts dt { color: var(--rd-muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-facts dd { margin: 4px 0 0; color: var(--rd-ink); font-size: 14px; font-weight: 700; line-height: 1.4; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-facts dd small { display: block; color: var(--rd-muted); font-size: 12px; font-weight: 500; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-facts .ffm-card-size { margin: 0; font-size: inherit; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .rd-ffm-facts dt { color: #c9dbc8; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .rd-ffm-facts dd { color: #fff; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .rd-ffm-facts dd small { color: #cfdfce !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-review { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #faf6ea; color: var(--rd-pending-ink); }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-review svg { flex: none; margin-top: 2px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-review p { display: flex; flex-direction: column; margin: 0; font-size: 13px; line-height: 1.4; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-review strong { color: var(--rd-pending-ink); }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-ffm-review span { color: #6f5a2a; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card .ffm-card-actions { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rd-line-soft); }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card > :is(.rd-ffm-facts, .rd-ffm-review):nth-last-child(2) { margin-bottom: 18px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .ffm-card-actions { border-top-color: rgb(255 255 255 / 12%); }
+
+/* Association question and Archived farms side by side (each only when it applies). */
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-mf-lower { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: stretch; gap: 16px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-mf-lower:empty { display: none; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-mf-lower > .frec-panel { margin: 0 !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-association-prompt] { border: 1px solid var(--rd-line) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-association-prompt] .fh-assoc-title { font-size: 20px !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-association-prompt] .fh-assoc-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-association-prompt] .fh-assoc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-archived-farms] .ffm-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-archived-farms] .ffm-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 12px 14px; }
+html body[data-ui="rd"] .fmf[data-my-farm] [data-archived-farms] .ffm-card-actions { margin: 0 0 0 auto; padding: 0; border: 0; }
+
 /* Facts, association radio cards. */
 html body[data-ui="rd"] .fmf[data-my-farm] .fmf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
 html body[data-ui="rd"] .fmf[data-my-farm] .fmf-facts > div { padding: 12px 14px; border: 1px solid #e3e8e1; border-radius: 10px; background: #fafbf9; }
@@ -1813,10 +1934,33 @@ html body[data-ui="rd"] .rd-ex-empty p { margin: 0; color: var(--rd-muted); font
     html body[data-ui="rd"] .rd-ex-bar-value { grid-column: 2; }
 }
 
+/* Second design version: corner icons on the figure cards, icons in the Rainfed / Irrigated toggle, month bars with
+   the month name and its count on the right, and the varieties link. */
+html body[data-ui="rd"] .rd-ex-filters .ic-seg-btn { gap: 7px; }
+html body[data-ui="rd"] .rd-ex-metric-icon { position: absolute; top: 16px; right: 18px; color: #5f7c64; }
+html body[data-ui="rd"] .rd-ex-metric > .rd-eyebrow { padding-right: 52px; }
+html body[data-ui="rd"] .rd-ex-bars { gap: 14px; margin-top: 18px; }
+html body[data-ui="rd"] .rd-ex-bars li { grid-template-columns: minmax(0, 1fr) minmax(96px, auto); gap: 16px; }
+html body[data-ui="rd"] .rd-ex-bars .rd-ex-bar { order: 0; height: 8px; border-radius: 2px; }
+html body[data-ui="rd"] .rd-ex-bars .rd-ex-bar span { border-radius: 2px; background: #6e8c72; }
+html body[data-ui="rd"] .rd-ex-bars .rd-ex-bar-text { display: flex; flex-direction: column; }
+html body[data-ui="rd"] .rd-ex-bars .rd-ex-bar-label { color: var(--rd-ink); font-size: 14px; font-weight: 700; }
+html body[data-ui="rd"] .rd-ex-bars .rd-ex-bar-value { font-size: 12px; }
+html body[data-ui="rd"] .rd-ex-empty .rd-ex-empty-title { color: var(--rd-ink); font-size: 14px; font-weight: 700; }
+html body[data-ui="rd"] .rd-ex-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--rd-moss); font-size: 13px; font-weight: 700; text-decoration: none; }
+html body[data-ui="rd"] .rd-ex-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* ================================================================== RICE VARIETIES (P2) */
 html body[data-ui="rd"] .rv-page[data-rv-page] { display: flex; flex-direction: column; gap: 16px; max-width: none; margin: 0; padding: 0 0 64px; background: transparent !important; color: var(--rd-ink); }
 html body[data-ui="rd"] .rv-page .rd-rv-title { margin-bottom: 8px; }
 html body[data-ui="rd"] .rv-page .rd-rv-source .rv-source-line { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 9px 12px; border: 1px solid var(--rd-line); border-radius: 8px; background: #fff; color: var(--rd-muted); font-size: 13px; }
+/* Second design version: the source as a chip with a document icon, a bold "Official source" line and the source under it. */
+html body[data-ui="rd"] .rv-page .rd-rv-source { display: inline-flex; align-items: center; gap: 10px; max-width: 360px; padding: 9px 14px; border: 1px solid var(--rd-line); border-radius: 8px; background: #fff; color: var(--rd-muted); }
+html body[data-ui="rd"] .rv-page .rd-rv-source > svg { flex: none; color: #5f7c64; }
+html body[data-ui="rd"] .rv-page .rd-rv-source strong { display: block; color: var(--rd-ink); font-size: 13px; font-weight: 700; }
+html body[data-ui="rd"] .rv-page .rd-rv-source .rv-source-line { display: block; padding: 0; border: 0; background: transparent; font-size: 12px; line-height: 1.4; }
+html body[data-ui="rd"] .rv-page .rv-prompt .rd-eyebrow { margin-bottom: 6px; color: #cadbc9 !important; }
+html body[data-ui="rd"] .rv-page .rv-card-name small { display: block; margin-top: 1px; color: #4f5b53; font-size: 12px; font-weight: 700; }
 html body[data-ui="rd"] .rv-page .rd-title h1 { font-family: var(--rd-font) !important; }
 
 /* "Which rice did you plant?" and "My planted variety": the deep green hero. */
@@ -2427,3 +2571,17 @@ html body[data-ui="rd"] .rd-ex-empty-btn {
     text-decoration: none;
 }
 html body[data-ui="rd"] .rd-ex-empty-btn.is-primary { background: #fff; border-color: #fff; color: #263b2b !important; }
+
+/* P-A (second design version): Rice Varieties toolbar at the design's control size (15px; 16px on phones, see the
+   type scale at the top), with the variety count as a small muted line. */
+html body[data-ui="rd"][data-user-role="farmer"] .rv-page .rv-toolbar :is(.rv-input, .rv-filters-btn) { min-height: 44px; font-size: var(--ic-a11y-control) !important; }
+html body[data-ui="rd"][data-user-role="farmer"] .rv-page .rv-count { color: var(--rd-muted); font-size: 13px !important; }
+/* Phones: the seven rain bars keep 44px per day (labels like "Ngayon" stay readable at 12px) and scroll sideways. */
+@media (max-width: 480px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] { overflow: hidden; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pills { min-width: 360px; gap: 8px; overflow: visible; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pills-scroll { overflow-x: auto; }
+}
+/* Heat Map panel rows (P-A): the level sits on the same line as the barangay name, as in the design; 13px muted. */
+html body[data-ui="rd"][data-user-role="farmer"] .hmx .hmx-row { align-items: center !important; }
+html body[data-ui="rd"][data-user-role="farmer"] .hmx .hmx-row-level { align-self: center; margin: 0 !important; color: var(--rd-muted); font-size: 13px !important; line-height: 1.3 !important; }

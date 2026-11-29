@@ -15,7 +15,10 @@
                 <h1>{{ __('rice_varieties.title') }}</h1>
                 <p class="rd-title-sub">{{ __('rice_varieties.intro') }}</p>
             </div>
-            <div class="rd-rv-source">@include('rice-varieties._source')</div>
+            <div class="rd-rv-source">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                <span><strong>{{ __('redesign.varieties.official_source') }}</strong>@include('rice-varieties._source')</span>
+            </div>
         </header>
         @if (auth()->user()->isMao())
             <a class="rv-btn is-primary mb-3" href="{{ route('rice-varieties.index', ['manage' => 1]) }}">{{ app()->getLocale() === 'fil' ? 'Pamahalaan ang mga binhi' : 'Manage varieties' }}</a>
@@ -78,6 +81,7 @@
                 <section class="rv-prompt" aria-labelledby="rvPromptTitle" data-rv-prompt>
                     <svg class="rv-prompt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11m0 0c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6Zm0 0c0-3-2-5.5-5.5-5.5C6.5 9 9 11 12 11Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <div>
+                        <p class="rd-eyebrow">{{ __('redesign.varieties.plan_eyebrow') }}</p>
                         <h2 id="rvPromptTitle">{{ __('rice_varieties.prompt.title') }}</h2>
                         <p>{{ __('rice_varieties.prompt.text') }}</p>
                     </div>
@@ -103,7 +107,8 @@
                             <button type="button" class="rv-card" data-rv-open="{{ $variety->id }}" data-rv-name="{{ $variety->variety_name }}" aria-label="{{ __('rice_varieties.catalog.open', ['name' => $variety->displayName()]) }}">
                                 <span class="rv-card-top">
                                     <span class="rd-rv-leaf" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 6 18 2 18 2c1 6.3-1.7 11.2-7 12"/><path d="M2 21c0-3 1.85-5.36 5.08-6.94C9.47 12.9 12.5 12 16 12"/></svg></span>
-                                    <span class="rv-card-name">{{ $variety->variety_name }}</span>
+                                    @php $rvNameParts = preg_match('/^(.+?)\s*(\([^()]+\))$/u', (string) $variety->variety_name, $rvM) ? [$rvM[1], $rvM[2]] : [$variety->variety_name, null]; @endphp
+                                    <span class="rv-card-name">{{ $rvNameParts[0] }}@if ($rvNameParts[1]) <small>{{ $rvNameParts[1] }}</small>@endif</span>
                                     @if ($variety->typeKey())<span class="rv-type-pill is-{{ $variety->typeKey() }}">{{ __('rice_varieties.types.'.$variety->variety_type) }}</span>@endif
                                 </span>
                                 <span class="rv-card-meta"><span class="rv-mono">{{ $variety->nsic_reg_no ?: '—' }}</span>@if ($variety->year_approved)<span>· {{ $variety->year_approved }}</span>@endif</span>

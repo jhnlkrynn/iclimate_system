@@ -8,7 +8,7 @@
     $status = $old('association_status');
 @endphp
 <section class="frec-panel fmf-no-print fh-assoc" aria-labelledby="fhAssocTitle" data-association-prompt="{{ $farm->id }}">
-    <div class="frec-panel-head"><h2 id="fhAssocTitle" class="fh-assoc-title">{{ __('farms.association.prompt.title', ['name' => $farm->farm_name]) }}</h2></div>
+    <div class="frec-panel-head"><div>@if (request()->routeIs('farmer.my-farm'))<p class="rd-eyebrow">{{ __('redesign.my_farm.details_eyebrow') }}</p>@endif<h2 id="fhAssocTitle" class="fh-assoc-title">{{ __('farms.association.prompt.title', ['name' => $farm->farm_name]) }}</h2></div></div>
     <p class="fad-m-small mb-0">{{ __('farms.association.prompt.intro', ['barangay' => $farm->barangay ? \App\Services\Risk\HeatMapPanel::displayName($farm->barangay) : __('farms.no_barangay')]) }}</p>
 
     @if ($errors->any() && (int) old('farm_id') === (int) $farm->id)

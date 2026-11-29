@@ -33,6 +33,8 @@ return [
         'plan_to_plant' => 'Plan to plant around :date.',
         'no_planting_window' => 'Add a planting date to see your next window',
         'add_planting' => 'Add planting',
+        'harvest_empty_title' => 'Your first season will set the baseline',
+        'record_harvest' => 'Record a harvest',
     ],
     'heat_map' => [
         'eyebrow' => 'Weather risk',
@@ -79,6 +81,14 @@ return [
         'records' => 'Records',
         'fields_eyebrow' => 'Your fields',
         'details_eyebrow' => 'Farm details',
+        'archive_eyebrow' => 'Archive',
+        'farm_approved' => 'Approved farm',
+        'farm_pending' => 'Submitted farm',
+        'farm_rejected' => 'Farm not approved',
+        'farm_size' => 'Farm size',
+        'association' => 'Association',
+        'review_title' => 'Review in progress',
+        'review_note' => 'The MAO team will confirm your details.',
     ],
     'explore' => [
         'privacy_title' => 'Aggregated data',
@@ -95,9 +105,12 @@ return [
         'show_all_years' => 'Show all years',
         'actual_harvest_label' => 'Actual harvest (t/ha)',
         'harvest_records_none' => 'Harvest records: none yet',
+        'learn_varieties' => 'Learn about rice varieties',
     ],
     'varieties' => [
         'eyebrow' => 'NSIC registered catalog',
         'browse' => 'Browse varieties',
+        'official_source' => 'Official source',
+        'plan_eyebrow' => 'Your planting plan',
     ],
 ];

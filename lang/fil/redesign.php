@@ -32,6 +32,8 @@ return [
         'plan_to_plant' => 'Magplanong magtanim bandang :date.',
         'no_planting_window' => 'Magdagdag ng petsa ng pagtatanim para makita ang susunod na panahon',
         'add_planting' => 'Magdagdag ng tanim',
+        'harvest_empty_title' => 'Ang unang ani mo ang magiging batayan',
+        'record_harvest' => 'Itala ang ani',
     ],
     'heat_map' => [
         'eyebrow' => 'Panganib sa panahon',
@@ -78,6 +80,14 @@ return [
         'records' => 'Mga tala',
         'fields_eyebrow' => 'Ang iyong mga bukid',
         'details_eyebrow' => 'Detalye ng bukid',
+        'archive_eyebrow' => 'Archive',
+        'farm_approved' => 'Aprubadong bukid',
+        'farm_pending' => 'Isinumiteng bukid',
+        'farm_rejected' => 'Hindi naaprubahang bukid',
+        'farm_size' => 'Laki ng bukid',
+        'association' => 'Samahan',
+        'review_title' => 'Sinusuri pa',
+        'review_note' => 'Kukumpirmahin ng MAO ang iyong detalye.',
     ],
     'explore' => [
         'privacy_title' => 'Pinagsamang datos',
@@ -94,9 +104,12 @@ return [
         'show_all_years' => 'Ipakita lahat ng taon',
         'actual_harvest_label' => 'Aktuwal na ani (t/ha)',
         'harvest_records_none' => 'Mga tala ng ani: wala pa',
+        'learn_varieties' => 'Alamin ang mga uri ng palay',
     ],
     'varieties' => [
         'eyebrow' => 'Katalogo ng NSIC',
         'browse' => 'Tingnan ang mga binhi',
+        'official_source' => 'Opisyal na pinagmulan',
+        'plan_eyebrow' => 'Iyong plano sa pagtatanim',
     ],
 ];

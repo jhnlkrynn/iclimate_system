@@ -9,6 +9,9 @@
     $mcPeople = $mcContacts['people'];
     $mcHead = $mcContacts['head'];
     $mcFil = ($locale ?? app()->getLocale()) === 'fil';
+    // 2026-11 redesign: two initials for the round badge beside each name (decorative; the name is read out).
+    $mcInitials = fn (?string $name): string => collect(preg_split('/\s+/', trim(preg_replace('/^(Engr|Dr|Mr|Mrs|Ms|Sir|Ma\'am)\.?\s+/i', '', (string) $name))))
+        ->filter(fn ($part) => preg_match('/^\p{L}/u', $part))->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 @endphp
 @if ($mcBarangay && ($mcPeople !== [] || $mcHead))
     <section class="mao-contact" aria-labelledby="maoContactTitle" data-farmer-mao-contact>
@@ -18,6 +21,7 @@
         <ul class="mao-contact-list">
             @foreach ($mcPeople as $person)
                 <li>
+                    <span class="mao-contact-avatar" aria-hidden="true">{{ $mcInitials($person['name']) }}</span>
                     <span class="mao-contact-role">{{ $mcFil ? 'Ang inyong' : 'Your' }} {{ $person['position'] }}:</span>
                     <strong>{{ $person['name'] }}</strong>
                     @if ($person['contact'])<a class="mao-contact-phone" href="tel:{{ preg_replace('/[^0-9+]/', '', $person['contact']) }}">{{ $person['contact'] }}</a>@endif
@@ -25,6 +29,7 @@
             @endforeach
             @if ($mcHead)
                 <li>
+                    <span class="mao-contact-avatar" aria-hidden="true">{{ $mcInitials($mcHead['name']) }}</span>
                     <span class="mao-contact-role">{{ $mcHead['position'] }}:</span>
                     <strong>{{ $mcHead['name'] }}</strong>
                 </li>

@@ -44,15 +44,17 @@
     <section class="fh-card" aria-labelledby="fhRainWeekTitle" data-fh-analytic="rain-week">
         <h2 id="fhRainWeekTitle" class="fh-kicker">{{ __('farmer.kpis.rain_week.title') }}</h2>
         <p class="fh-muted">{{ __('farmer.kpis.rain_week.sub') }}</p>
-        <ol class="fh-pills" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
-            @foreach ($rainWeek as $day)
-                <li @class(['fh-pill', 'is-low' => $day['chance'] < 30, 'is-high' => $day['chance'] >= 70, 'is-today' => $day['today']])>
-                    <span class="fh-pill-value">{{ $day['chance'] }}%</span>
-                    <span class="fh-pill-track"><span class="fh-pill-fill" style="height: {{ max(8, $day['chance']) }}%"></span></span>
-                    <span class="fh-pill-label">{{ $day['label'] }}</span>
-                </li>
-            @endforeach
-        </ol>
+        <div class="fh-pills-scroll" tabindex="0" role="group" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
+            <ol class="fh-pills" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
+                @foreach ($rainWeek as $day)
+                    <li @class(['fh-pill', 'is-low' => $day['chance'] < 30, 'is-high' => $day['chance'] >= 70, 'is-today' => $day['today']])>
+                        <span class="fh-pill-value">{{ $day['chance'] }}%</span>
+                        <span class="fh-pill-track"><span class="fh-pill-fill" style="height: {{ max(8, $day['chance']) }}%"></span></span>
+                        <span class="fh-pill-label">{{ $day['label'] }}</span>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
         <p class="fh-pill-legend"><span><i class="is-high"></i>{{ __('farmer.kpis.rain_week.high') }}</span><span><i class="is-mid"></i>{{ __('farmer.kpis.rain_week.mid') }}</span><span><i class="is-low"></i>{{ __('farmer.kpis.rain_week.low') }}</span></p>
     </section>
     @endif
@@ -65,7 +67,13 @@
             </div>
             <script type="application/json" data-fh-chart-data="harvest">@json($harvestData)</script>
         @else
-            <p class="fh-words fh-chart-none" data-fh-chart-none>{{ __('farmer.charts.harvest_none') }}</p>
+            {{-- 2026-11 redesign: the empty chart visual, the line and a way to record a harvest (My Farm, Records). --}}
+            <div class="rd-harvest-empty">
+                <span class="rd-empty-chart" aria-hidden="true"><span style="height: 30%"></span><span style="height: 58%"></span><span style="height: 42%"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 6 18 2 18 2c1 6.3-1.7 11.2-7 12"/><path d="M2 21c0-3 1.85-5.36 5.08-6.94C9.47 12.9 12.5 12 16 12"/></svg></span>
+                <p class="rd-harvest-empty-title">{{ __('redesign.dashboard.harvest_empty_title') }}</p>
+                <p class="fh-words fh-chart-none" data-fh-chart-none>{{ __('farmer.charts.harvest_none') }}</p>
+                <a class="rd-btn-secondary" href="{{ route('farmer.my-farm') }}#harvests">{{ __('redesign.dashboard.record_harvest') }}</a>
+            </div>
         @endif
     </section>
 

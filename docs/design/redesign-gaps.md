@@ -119,3 +119,70 @@ model result; on the real app the hero shows the stored estimate.
   kpis, harvest, week. Reason: the page now follows the design's order, and the HTML order is kept equal to what is on
   screen so keyboard and screen-reader order match (a CSS-only reorder would have left the old test passing but made
   focus jump around). What the test checks otherwise (all seven slots, typhoon hidden, section titles) is unchanged.
+
+## Second design version (2026-11-29): P-A farmer screens
+
+The owner's new export (`Dashboard Redesign.zip`, 2026-11-29 20:09) supersedes the first design. P-A ports the farmer
+screens to it. Rows above that are still true stay as they are; this section lists what changed and what is new.
+
+### Changes made (UI only)
+
+- **Type scale (all farmer pages).** `accessibility.css` sets a 20px body and 19px controls for the whole app; the
+  design uses 13-15px. Inside the page content of farmer pages (`.page-shell`, `body[data-ui="rd"][data-user-role="farmer"]`)
+  the size variables now follow the design within the accessibility floor: body 15px, labels/helper 13-14px, small labels
+  12px, controls 15px (16px on phones so iOS does not zoom a focused field). The top bar, phone tab bar and drawer are
+  outside `.page-shell` and keep their sizes. MAO pages get the same scale in P-B.
+- **Chart labels** (`resources/js/farmer-home-charts.js`): Chart.js font 18px → 13px (visual setting only).
+- **Dashboard:** the "Weather outlook · Plan your week around the rain" card is back (7 day cards, latest planting
+  advice in the design's "field-work window" row, See all). It had been removed from the dashboard on 2026-11-29
+  morning (fcccc559); the new design has it, so it returns. The same days stay in the Rainy days pop-up. Rain-this-week
+  bars are solid rounded bars (likely / possible / unlikely shades) and scroll sideways on phones instead of shrinking
+  labels; "My harvest per season" with no records shows the empty-chart visual and a "Record a harvest" button (My Farm,
+  Records); MAO personnel show as cards with initials.
+- **Advisories:** announcements are one joined two-column grid like the design: icon + category (the post's own
+  category) + date, title, text, footer "Municipal Agriculture Office · Posted …" and Read more (long posts only). The
+  Upcoming / Past group headings, the date tiles, the New / Upcoming / Past badges and the count chip were removed (the
+  design has none). Upcoming posts are still listed before past ones; an event date shows as "Date: …" top right.
+- **My Farm:** farm cards follow the design (icon tile + tags, "Approved farm / Submitted farm / Farm not approved"
+  eyebrow, name, place, facts row Farm size / Farm type / Association, pending "Review in progress" note, actions under a
+  line). The association question and Archived farms sit side by side when both apply. The separate "Farm 1" details
+  panel under the cards is shown only when the farms feature is off (its facts are now on the current farm's card).
+- **Explore farm results:** Rainfed / Irrigated toggle (Rainfed first, with icons), corner icons on the figure cards,
+  month bars with the month and count on the right, "Learn about rice varieties" link under the empty varieties card.
+- **Rice Varieties:** source chip with "Official source", "Your planting plan" eyebrow on the prompt, variety line in
+  brackets on its own line under the name, toolbar controls at the design size.
+- **Heat Map:** panel row level on the same line as the name (the map and heat-map.js unchanged).
+- New EN/FIL words in `lang/{en,fil}/redesign.php` only.
+
+### Gaps (design shows something we do not have)
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| PA1 | Day cards with the high temperature (29°…32°) and "92% rain" | Day, date, icon, condition, rain in words | Same as D4: no per-day temperature / rain % in `week()` | Add them to `week()` | Open |
+| PA2 | "Best field-work window: Sunday morning" + "See detailed forecast" | Latest planting advice + "See all" (to Advisories) | Same as D6 | A field-work-window rule | Open |
+| PA3 | "Yesterday's forecast · Was the cloudy forecast right?" card always on the page | Shown only when `WeatherFeedbackService` has a pending prompt (unchanged) | Behaviour | none | Kept |
+| PA4 | Yield comparison card (expected vs usual bars) in Season insights | Shown only when the page has two or more figures (`compare`), unchanged | Data | none | Kept |
+| PA5 | Footer line "iClimate · Municipal Agriculture Office of Lian · Forecast data updated 8:32 AM" | Not added | The "updated" time per page would be new data on the footer | Your decision | Open |
+| PA6 | Advisories "Updated Nov 25 · 11:10 PM" chip and the All / Weather / Planting / Announcements pills with counts | The type pills only when there is more than one type; no page-level updated chip | Same as A1; the page has no single "updated" time | Your decision | Open |
+| PA7 | Explore "Low data confidence" bar and the Data quality card | Unchanged (E1) | No confidence measure | A confidence measure | Open |
+| PA8 | Explore month bars with a number tile on the left | No tile (the design's tile shows the month number, which adds nothing) | none | none | Kept |
+| PA9 | Varieties hero "Good to know" panel, All / Hybrid / Inbred toggle, "526 NSIC varieties" chip | Unchanged (V1-V3) | Same as before | Same as before | Open |
+| PA10 | Yield "Your predictions" as a list of rows with an outlook pill | The existing table (same facts) | Restyling the table into rows is possible; left as a table for this phase | Your decision | Open |
+| PA11 | My Farm farm card "View schedule" and the "2 of 4 complete" bar | Not shown (M1, M2) | Same as before | Same as before | Open |
+
+### Flagged, not changed (outside UI-only scope)
+
+- **Heat Map:** on the screenshot server the farmer hero said "Humayingan — Low Risk" while the map tinted Humayingan
+  moderate. The two come from different services; check on real data.
+- **Dashboard hero:** "Your next planting window begins in N days … Plan to plant around <date>" is built from the
+  crop tile (days to the next planting, or to harvest) plus a fixed sentence about rain (2026-11-29 morning commits). If
+  the tile is "days to harvest", the label and date read as a planting date. Please confirm the wording.
+
+### Tests
+
+No test was changed in P-A. Full PHPUnit before P-A (HEAD d812502b): 35 failed, 7 skipped, 1795 passed; the failures
+were already there (FarmerHomeTest, FarmerHomeKpisTest, FarmerYieldEstimateTest, advisory source tests, …). After P-A:
+34 failed, 5 skipped, 1798 passed: the same failures minus one chatbot test that passed this run; none new.
+Playwright after P-A: 182 passed, 18 skipped, 6 failed. The same 6 fail on HEAD d812502b, unrelated to P-A:
+`live-clock.spec.mjs` (both roles, both sizes) stops on `ReferenceError: width is not defined` in the spec itself, and
+`farmer-kpi-modal.spec.mjs` clicks the first `[data-panel]` card, which is the crop tile the Planting outlook hero hides.

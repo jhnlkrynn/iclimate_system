@@ -23,10 +23,15 @@
 
         <section class="rd-card rd-ex-filters" aria-label="{{ __('farmer.explore_results.filters_aria', [], $locale) }}">
             <div class="ic-seg rd-seg" role="group" aria-label="{{ __('farmer.explore_results.farm_type_aria', [], $locale) }}">
-                @foreach (['Irrigated', 'Rainfed'] as $typeOption)
+                @foreach (['Rainfed', 'Irrigated'] as $typeOption)
                     <a href="{{ route('farmer.explore-results.index', array_filter(['farm_type' => $typeOption, 'barangay' => $result['barangay'], 'season' => $result['season'], 'year' => $result['year'], 'variety_id' => $result['variety_id']])) }}"
                         @class(['ic-seg-btn', 'is-active' => $result['farm_type'] === $typeOption])
                         @if ($result['farm_type'] === $typeOption) aria-current="page" @endif>
+                        @if ($typeOption === 'Rainfed')
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13a4 4 0 1 0-1-7.87A6 6 0 1 0 6 13"/><path d="m8 17-1 2M12 17l-1 2M16 17l-1 2"/></svg>
+                        @else
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11"/><path d="M7 21v-7h10v7"/></svg>
+                        @endif
                         {{ $typeOption }}
                     </a>
                 @endforeach
@@ -125,16 +130,19 @@
 
             <div class="rd-ex-metrics">
                 <div class="rd-ex-metric">
+                    <span class="rd-ex-metric-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l9-6 9 6v11"/><path d="M7 21v-7h10v7"/></svg></span>
                     <p class="rd-eyebrow">{{ __('farmer.explore_results.farms', [], $locale) }}</p>
                     <p class="rd-ex-metric-value">{{ number_format($result['farm_count']) }}</p>
                     <p class="rd-ex-metric-note">{{ $E('farms_note') }}</p>
                 </div>
                 <div class="rd-ex-metric">
+                    <span class="rd-ex-metric-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg></span>
                     <p class="rd-eyebrow">{{ __('farmer.explore_results.total_area', [], $locale) }}</p>
                     <p class="rd-ex-metric-value">{{ $result['total_area'] !== null ? number_format((float) $result['total_area'], 2).' ha' : '—' }}</p>
                     <p class="rd-ex-metric-note">{{ $E('area_note') }}</p>
                 </div>
                 <div class="rd-ex-metric" data-explore-actual-card>
+                    <span class="rd-ex-metric-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
                     @if ($result['has_harvests'])
                         <p class="rd-eyebrow">{{ $E('actual_harvest_label') }}</p>
                         <p class="rd-ex-metric-value">{{ number_format((float) $result['avg_yield'], 2) }} <small>t/ha</small></p>
@@ -172,9 +180,8 @@
                         <ul class="rd-ex-bars">
                             @foreach ($result['common_months'] as $m)
                                 <li>
-                                    <span class="rd-ex-bar-label">{{ $m['month'] }}</span>
                                     <span class="rd-ex-bar" aria-hidden="true"><span style="width: {{ round($m['farms'] / $maxFarms * 100) }}%"></span></span>
-                                    <span class="rd-ex-bar-value">{{ $m['farms'] }} {{ $farmWord($m['farms']) }}</span>
+                                    <span class="rd-ex-bar-text"><span class="rd-ex-bar-label">{{ $m['month'] }}</span><span class="rd-ex-bar-value">{{ $m['farms'] }} {{ $farmWord($m['farms']) }}</span></span>
                                 </li>
                             @endforeach
                         </ul>
@@ -187,6 +194,7 @@
                         <div class="rd-ex-empty">
                             <span class="rd-icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M12 15C7 15 4 12 4 7c5 0 8 3 8 8ZM12 12c0-5 3-8 8-8 0 5-3 8-8 8Z"/></svg></span>
                             <p>{{ __('farmer.explore_results.no_varieties', [], $locale) }}</p>
+                            <a class="rd-ex-link" href="{{ route('rice-varieties.index') }}">{{ $E('learn_varieties') }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
                         </div>
                     @else
                         <ul class="rd-ex-list">
