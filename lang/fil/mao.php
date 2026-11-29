@@ -91,6 +91,7 @@ return [
         ],
         'actions' => [
             'title' => 'Kailangan ng Aksyon',
+            'eyebrow' => 'Mga gawain',   // 2026-11 Figma redesign
             'none' => 'Walang naghihintay sa ngayon.',
             'review' => 'Suriin',
             'open' => 'Buksan',
@@ -98,9 +99,17 @@ return [
             'advisories' => 'Mga advisory na aaprubahan',
             'field-reports' => 'Mga ulat sa bukid na hindi pa nalulutas',
             'check-ins' => 'Mga check-in na "Kailangan ng Tulong"',
+            // 2026-11 Figma redesign
+            'sub' => [
+                'farmer-approvals' => 'Mga bagong account ng magsasaka na naghihintay ng pagsusuri',
+                'advisories' => 'Mga draft na naghihintay ng pagsusuri',
+                'field-reports' => 'Mga ulat mula sa bukid na hindi pa nalulutas',
+                'check-ins' => 'Mga magsasakang humingi ng tulong sa bagyo',
+            ],
         ],
         'map' => [
             'title' => 'Heat Map',
+            'eyebrow' => 'Ngayong linggo',   // 2026-11 Figma redesign
             'sub' => 'Panganib sa bukid ngayong linggo, bawat barangay.',
             'open' => 'Buksan ang Heat Map →',
             'open_label' => 'Buksan ang Heat Map',
@@ -217,6 +226,7 @@ return [
             'summary_low' => 'Pinakamababa',
             'summary_change' => 'Pagbabago',
             'municipal' => 'Datos ng buong bayan (Lian)',
+            'note' => 'Mga nakaraang tala para sa buong Lian',   // 2026-11 Figma redesign
         ],
         'scope' => [
             'filtered' => 'Ipinapakita ang mga barangay mo: :barangays',

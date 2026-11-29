@@ -93,6 +93,7 @@ return [
         ],
         'actions' => [
             'title' => 'Needs Action',
+            'eyebrow' => 'Work queue',   // 2026-11 Figma redesign: small label above the panel title
             'none' => 'Nothing is waiting right now.',
             'review' => 'Review',
             'open' => 'Open',
@@ -100,9 +101,17 @@ return [
             'advisories' => 'Advisories to approve',
             'field-reports' => 'Unresolved field reports',
             'check-ins' => '"Needs Help" check-ins',
+            // 2026-11 Figma redesign: one grey line under each row saying what it is (true at any count).
+            'sub' => [
+                'farmer-approvals' => 'New farmer accounts waiting for staff review',
+                'advisories' => 'Drafts waiting for staff review',
+                'field-reports' => 'Reports from the field not yet resolved',
+                'check-ins' => 'Farmers who asked for help during a typhoon',
+            ],
         ],
         'map' => [
             'title' => 'Heat Map',
+            'eyebrow' => 'Weekly outlook',   // 2026-11 Figma redesign
             'sub' => 'Farm risk this week, by barangay.',
             'open' => 'Open Heat Map →',
             'open_label' => 'Open the Heat Map',
@@ -219,6 +228,7 @@ return [
             'summary_low' => 'Lowest',
             'summary_change' => 'Change',
             'municipal' => 'Municipal data (all of Lian)',
+            'note' => 'Historical records shown for all of Lian',   // 2026-11 Figma redesign
         ],
         'scope' => [
             'filtered' => 'Showing your barangays: :barangays',

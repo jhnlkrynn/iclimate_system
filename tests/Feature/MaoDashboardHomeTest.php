@@ -276,7 +276,10 @@ class MaoDashboardHomeTest extends TestCase
         ];
         foreach ($expected as $key => [$count, $label, $href]) {
             $this->assertSame(1, preg_match('#<li class="mhd-action[^"]*"\s+data-mao-action="'.$key.'">(.*?)</li>#s', $html, $m), $key);
-            $this->assertSame($count.' '.$label, trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) preg_replace('#<a .*?</a>#s', '', $m[1]))))), $key);
+            // 2026-11 Figma redesign: each row also has one grey line saying what it is (checked separately).
+            $this->assertStringContainsString('<small class="mhd-action-sub">'.e(__('mao.dashboard.actions.sub.'.$key)).'</small>', $m[1], $key);
+            $row = (string) preg_replace(['#<a .*?</a>#s', '#<small class="mhd-action-sub">.*?</small>#s'], '', $m[1]);
+            $this->assertSame($count.' '.$label, trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($row)))), $key);
             $this->assertStringContainsString('href="'.e($href).'"', $m[1], $key);
         }
         $this->assertStringContainsString('<span class="mtd-count">3</span>', $html);

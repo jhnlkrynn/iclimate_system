@@ -222,14 +222,20 @@
             @if ($actions !== [])
             <section class="mtd-card mhd-actions" aria-labelledby="mhdActionsTitle" data-mao-actions>
                 <div class="mtd-card-head">
-                    <h2 id="mhdActionsTitle">{{ $t('actions.title') }}</h2>
+                    <div>
+                        <p class="mtd-eyebrow">{{ $t('actions.eyebrow') }}</p>
+                        <h2 id="mhdActionsTitle">{{ $t('actions.title') }}</h2>
+                    </div>
                     @if ($waiting > 0)<span class="mtd-count">{{ $waiting }}</span>@endif
                 </div>
                 <ul class="mhd-action-list">
                     @foreach ($actions as $action)
                         <li @class(['mhd-action', 'is-waiting' => (int) $action['count'] > 0]) data-mao-action="{{ $action['key'] }}">
                             <strong class="mhd-action-count">{{ $action['count'] === null ? '—' : number_format($action['count']) }}</strong>
-                            <span class="mhd-action-label">{{ $t('actions.'.$action['key']) }}</span>
+                            <span class="mhd-action-text">
+                                <span class="mhd-action-label">{{ $t('actions.'.$action['key']) }}</span>
+                                <small class="mhd-action-sub">{{ $t('actions.sub.'.$action['key']) }}</small>
+                            </span>
                             <a class="mtd-btn @if ((int) $action['count'] === 0) is-ghost @endif" href="{{ $action['href'] }}">{{ $t('actions.'.strtolower($action['action'])) }}</a>
                         </li>
                     @endforeach
@@ -245,6 +251,7 @@
             <section class="mtd-card mhd-map" aria-labelledby="mhdMapTitle">
                 <div class="mtd-card-head">
                     <div>
+                        <p class="mtd-eyebrow">{{ $t('map.eyebrow') }}</p>
                         <h2 id="mhdMapTitle">{{ $t('map.title') }}</h2>
                         <p class="mtd-sub">{{ $t('map.sub') }}</p>
                     </div>
@@ -292,6 +299,7 @@
                     </select>
                 </label>
                 <noscript><button type="submit" class="mtd-btn">{{ $t('filter.apply') }}</button></noscript>
+                <p class="chart-filter-note">{{ $t('filter.note') }}</p>
             </div>
             <p class="chart-filter-error" role="alert" data-filter-error @if (empty($chartFilter['error'])) hidden @endif>{{ $chartFilter['error'] ?? '' }}</p>
         </form>
@@ -603,9 +611,79 @@
             // Clean, readable labels sized so x-axis categories and y-axis ticks never crowd or disappear.
             const FONT = { size: 13 };
             const T = JSON.parse(document.getElementById('mhdChartText')?.textContent || '{}');
-            const axis = (text, extra = {}) => ({ title: { display: true, text, font: { size: 13, weight: '600' } }, ticks: { font: FONT, maxTicksLimit: 5, ...(extra.ticks || {}) }, grid: { color: '#eef2ef' }, ...extra });
             const read = (id, attr = 'chart') => { const el = document.getElementById(id); return el ? [el, JSON.parse(el.dataset[attr] || '{}')] : [null, {}]; };
             const base = (legend) => ({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: legend, position: 'bottom', labels: { font: FONT, usePointStyle: true } } } });
+
+            // 2026-11 Figma "Dashboard Redesign" chart look (display only; data and calculations are unchanged):
+            // plain columns without axes or grid lines, a light baseline, small labels, values printed on the bars.
+            // Text colours meet 4.5:1 (#6f7971 is the approved darker value of Figma's #7d867f).
+            const FIG = { tick: '#6f7971', value: '#59665d', label: '#667169', baseline: '#dfe5dc', track: '#edf0eb',
+                yield: '#6f8d6b', rain: '#6d9ec0', wet: '#6092b6', dry: '#76906e', hbar: '#789373', actual: '#9bad96', expected: '#2e6e9d', expectedText: '#55705a' };
+            const FIG_FONT = { family: 'Manrope, sans-serif', size: 12 };
+            const columns = (y = {}, x = {}) => ({
+                x: { grid: { display: false }, border: { color: FIG.baseline }, ticks: { font: FIG_FONT, color: FIG.tick, maxRotation: 0, autoSkip: false, ...(x.ticks || {}) } },
+                y: { display: false, beginAtZero: true, grace: '14%', ...y },
+            });
+            const bars = (y = {}) => ({   // horizontal bars: names on the left, no value axis
+                x: { display: false, beginAtZero: true, ...y },
+                y: { grid: { display: false }, border: { display: false }, ticks: { font: FIG_FONT, color: FIG.label, autoSkip: false } },
+            });
+            // Values written above each column (or after each horizontal bar).
+            const valueLabels = { id: 'mtdValueLabels', afterDatasetsDraw(chart, _args, o) {
+                if (!o || typeof o.format !== 'function') return;
+                const meta = chart.getDatasetMeta(o.dataset || 0);
+                if (meta.hidden) return;
+                const data = chart.data.datasets[o.dataset || 0].data;
+                const { ctx, chartArea } = chart;
+                ctx.save();
+                ctx.font = `${o.weight || 600} 12px Manrope, sans-serif`;
+                ctx.fillStyle = o.color || FIG.value;
+                meta.data.forEach((el, i) => {
+                    if (data[i] == null) return;
+                    const text = o.format(data[i], i, chart);
+                    if (text == null || text === '') return;
+                    if (chart.options.indexAxis === 'y') { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, chartArea.right + 10, el.y); }
+                    else {
+                        const mark = o.above != null ? chart.getDatasetMeta(o.above).data[i] : null;   // keep clear of a marker
+                        const top = Math.min(el.y, el.base, mark && !mark.skip ? mark.y - 6 : Infinity);
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, el.x, top - 5);
+                    }
+                });
+                ctx.restore();
+            } };
+            // The light full-width track behind each horizontal bar.
+            const barTrack = { id: 'mtdBarTrack', beforeDatasetsDraw(chart, _args, o) {
+                if (!o || !o.color) return;
+                const { ctx, chartArea: a } = chart;
+                ctx.save();
+                ctx.fillStyle = o.color;
+                chart.getDatasetMeta(0).data.forEach((el) => {
+                    const h = el.height || 9;
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(a.left, el.y - h / 2, a.right - a.left, h, 2); else ctx.rect(a.left, el.y - h / 2, a.right - a.left, h);
+                    ctx.fill();
+                });
+                ctx.restore();
+            } };
+            // Expected value: a short line across each column under its diamond.
+            const expectedMarker = { id: 'mtdExpectedMarker', beforeDatasetDraw(chart, args, o) {
+                if (!o || !o.color || args.index !== (o.dataset ?? 1)) return;
+                const points = chart.getDatasetMeta(args.index);
+                if (points.hidden) return;
+                const columnsMeta = chart.getDatasetMeta(0).data;
+                const { ctx } = chart;
+                ctx.save();
+                ctx.strokeStyle = o.color;
+                ctx.lineWidth = 2;
+                points.data.forEach((p, i) => {
+                    if (p.skip) return;
+                    const half = ((columnsMeta[i]?.width) || 30) / 2 + 6;
+                    ctx.beginPath(); ctx.moveTo(p.x - half, p.y); ctx.lineTo(p.x + half, p.y); ctx.stroke();
+                });
+                ctx.restore();
+            } };
+            // Horizontal bar charts get a row height instead of one fixed box height.
+            const fitRows = (el, count) => { if (el?.parentElement) el.parentElement.style.height = `${Math.max(1, count) * 30 + 6}px`; };
 
             const start = async () => {
                 if (!window.__icVisualsDone) {
@@ -648,9 +726,10 @@
                 const ys = yieldEl ? JSON.parse(yieldEl.dataset.series || '{}') : {};
                 const yieldChart = yieldEl ? new window.Chart(yieldEl, {
                     type: 'bar',
-                    data: { labels: [], datasets: [{ label: T.yield.dataset, data: [], backgroundColor: '{{ config('palette.sage.500') }}', borderRadius: 6, borderSkipped: false, maxBarThickness: 46 }] },
-                    options: { ...base(false), scales: { y: axis(T.yield.axis, { beginAtZero: true }), x: { grid: { display: false }, ticks: { font: FONT } } },
-                        plugins: { legend: { display: false }, tooltip: { callbacks: {
+                    data: { labels: [], datasets: [{ label: T.yield.dataset, data: [], backgroundColor: FIG.yield, borderRadius: { topLeft: 5, topRight: 5 }, borderSkipped: 'bottom', maxBarThickness: 36, barPercentage: .7, categoryPercentage: 1 }] },
+                    plugins: [valueLabels],
+                    options: { ...base(false), scales: columns(),
+                        plugins: { legend: { display: false }, mtdValueLabels: { format: (v) => Number(v).toFixed(2) }, tooltip: { callbacks: {
                             title: (items) => T.yield.year + ' ' + items[0]?.label,
                             label: (c) => T.yield.value + ': ' + (c.parsed.y != null ? c.parsed.y.toFixed(2) : 'n/a') + ' t/ha',
                             afterLabel: (c) => T.yield.records + ': ' + (yieldChart.$months?.[c.dataIndex] || 0) + ' ' + T.yield.months,
@@ -661,16 +740,15 @@
                 const impactChart = impactEl ? new window.Chart(impactEl, {
                     type: 'bar',
                     data: { labels: [], datasets: [
-                        { label: T.impact.yieldSeries, data: [], backgroundColor: [], borderRadius: 6, borderSkipped: false, maxBarThickness: 36 },
+                        // Colour per bar from its season (a colour list filled in later drew every bar black).
+                        { label: T.impact.yieldSeries, data: [], backgroundColor: (ctx) => (ctx.chart.$periods?.[ctx.dataIndex]?.season === 'Wet' ? FIG.wet : FIG.dry),
+                            borderRadius: { topLeft: 5, topRight: 5 }, borderSkipped: 'bottom', maxBarThickness: 36, barPercentage: .7, categoryPercentage: 1 },
                     ] },
-                    options: { ...base(true), interaction: { mode: 'index', intersect: false },
-                        scales: {
-                            y: axis(T.yield.axis, { beginAtZero: true, suggestedMax: 6 }),
-                            x: { grid: { display: false }, ticks: { font: { size: 12 }, maxRotation: 35, minRotation: 0, autoSkip: false } },
-                        },
+                    options: { ...base(false), interaction: { mode: 'index', intersect: false },
+                        scales: columns({ suggestedMax: 5 }, { ticks: { maxRotation: 35 } }),
                         plugins: {
                             legend: {
-                                display: true,
+                                display: false,   // the subtitle says which colour is which season
                                 position: 'top',
                                 labels: {
                                     font: FONT,
@@ -699,12 +777,16 @@
                 const accChart = accEl ? new window.Chart(accEl, {
                     type: 'bar',
                     data: { labels: [], datasets: [
-                        { type: 'bar', label: T.accuracy.actual, data: [], backgroundColor: 'rgba({{ config('palette.rgb.500') }}, .75)', borderRadius: 4, maxBarThickness: 32, order: 2 },
-                        { type: 'line', label: T.accuracy.predicted, data: [], borderColor: '#0038A8', backgroundColor: '#0038A8', borderWidth: 3, borderDash: [6, 4], pointRadius: 5, pointStyle: 'rectRot', order: 1 },
+                        { type: 'bar', label: T.accuracy.actual, data: [], backgroundColor: FIG.actual, borderRadius: { topLeft: 5, topRight: 5 }, borderSkipped: 'bottom', maxBarThickness: 42, barPercentage: .7, categoryPercentage: 1, order: 2 },
+                        { type: 'line', label: T.accuracy.predicted, data: [], showLine: false, borderColor: FIG.expected, backgroundColor: FIG.expected, pointRadius: 5, pointHoverRadius: 6, pointStyle: 'rectRot', order: 1 },
                     ] },
-                    options: { ...base(true), interaction: { mode: 'index', intersect: false },
-                        scales: { y: axis(T.yield.axis, { beginAtZero: false }), x: { grid: { display: false }, ticks: { font: FONT, maxRotation: 0, autoSkip: true } } },
-                        plugins: { legend: { display: true, position: 'bottom', labels: { font: FONT, usePointStyle: true } }, tooltip: { callbacks: {
+                    plugins: [valueLabels, expectedMarker],
+                    options: { ...base(false), interaction: { mode: 'index', intersect: false },
+                        scales: columns({ suggestedMax: 4.5 }, { ticks: { autoSkip: true } }),
+                        plugins: { legend: { display: false }, mtdExpectedMarker: { color: FIG.expected, dataset: 1 },
+                            // Figma prints the expected value above each column; the table below lists both values.
+                            mtdValueLabels: { dataset: 0, above: 1, color: FIG.expectedText, weight: 700, format: (_v, i, chart) => { const e = chart.data.datasets[1].data[i]; return e == null ? '' : Number(e).toFixed(2); } },
+                            tooltip: { callbacks: {
                             label: (c) => `${c.dataset.label}: ${c.parsed.y.toFixed(2)} t/ha`,
                             afterBody: (items) => {
                                 const row = accChart.$rows?.[items[0]?.dataIndex];
@@ -753,8 +835,7 @@
                         const periods = (ry.periods || []).filter((p) => inRange(p.year) && (s.season === 'all' || p.season === s.season));
                         impactChart.$periods = periods;
                         impactChart.data.labels = periods.map((p) => `${p.season || ''} '${String(p.year).slice(-2)}`.trim());
-                        impactChart.data.datasets[0].data = periods.map((p) => p.yield);
-                        impactChart.data.datasets[0].backgroundColor = periods.map((p) => p.season === 'Wet' ? 'rgba(31, 111, 178, .75)' : 'rgba({{ config('palette.rgb.500') }}, .82)');
+                        impactChart.data.datasets[0].data = periods.map((p) => p.yield);   // colours follow $periods (see the dataset)
                         impactChart.update();
                         const reading = document.querySelector('[data-mao-impact-reading]');
                         const wetAvg = avg(periods.filter((p) => p.season === 'Wet').map((p) => p.yield));
@@ -841,14 +922,11 @@
                     data: {
                         labels: (c.labels || []).map((l) => String(l).split(' ')[0]),
                         datasets: [
-                            { label: T.climate.rain, data: c.rainfall || [], backgroundColor: 'rgba(31, 111, 178, .65)', borderColor: '#1f6fb2', borderWidth: 1, borderRadius: 5, maxBarThickness: 28 },
+                            { label: T.climate.rain, data: c.rainfall || [], backgroundColor: FIG.rain, borderRadius: { topLeft: 5, topRight: 5 }, borderSkipped: 'bottom', minBarLength: 2, maxBarThickness: 28, barPercentage: .7, categoryPercentage: 1 },
                         ],
                     },
                     options: { ...base(false), interaction: { mode: 'index', intersect: false },
-                        scales: {
-                            y: axis(T.climate.rain, { beginAtZero: true }),
-                            x: { grid: { display: false }, ticks: { font: { size: 12 }, maxRotation: 0, autoSkip: false } },
-                        },
+                        scales: columns(),
                         plugins: {
                             legend: { display: false },
                             tooltip: { callbacks: {
@@ -868,20 +946,26 @@
                 // (Weather Impact is drawn above with the Year range / Season filter: panel revision 3.2.)
 
                 const [plantedEl, p] = read('maoPlantedChart');
+                fitRows(plantedEl, (p.labels || []).length);
                 if (plantedEl) new window.Chart(plantedEl, {
                     type: 'bar',
-                    data: { labels: p.labels || [], datasets: [{ label: T.planted.dataset, data: p.values || [], backgroundColor: '{{ config('palette.sage.500') }}', borderRadius: 999, borderSkipped: false, maxBarThickness: 30 }] },
-                    options: { ...base(false), indexAxis: 'y', scales: { x: axis(T.planted.axis, { beginAtZero: true }), y: { grid: { display: false }, ticks: { font: FONT } } },
-                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + T.planted.tip } } } },
+                    data: { labels: p.labels || [], datasets: [{ label: T.planted.dataset, data: p.values || [], backgroundColor: FIG.hbar, borderRadius: 2, borderSkipped: false, minBarLength: 3, maxBarThickness: 9 }] },
+                    plugins: [barTrack, valueLabels],
+                    options: { ...base(false), indexAxis: 'y', layout: { padding: { right: 64 } }, scales: bars(),
+                        plugins: { legend: { display: false }, mtdBarTrack: { color: FIG.track }, mtdValueLabels: { color: FIG.label, weight: 600, format: (v) => `${v} ha` },
+                            tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + T.planted.tip } } } },
                 });
 
                 // MAO Dashboard – Naicel (2026-10-08): registered farmers per barangay (whole numbers only).
                 const [farmersEl, f] = read('maoFarmersChart');
+                fitRows(farmersEl, (f.labels || []).length);
                 if (farmersEl) new window.Chart(farmersEl, {
                     type: 'bar',
-                    data: { labels: f.labels || [], datasets: [{ label: T.farmers.dataset, data: f.values || [], backgroundColor: '{{ config('palette.sage.500') }}', borderRadius: 999, borderSkipped: false, maxBarThickness: 22 }] },
-                    options: { ...base(false), indexAxis: 'y', scales: { x: axis(T.farmers.axis, { beginAtZero: true, ticks: { font: FONT, precision: 0 } }), y: { grid: { display: false }, ticks: { font: FONT, autoSkip: false } } },
-                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + (b.parsed.x === 1 ? T.farmers.one : T.farmers.many) } } } },
+                    data: { labels: f.labels || [], datasets: [{ label: T.farmers.dataset, data: f.values || [], backgroundColor: FIG.hbar, borderRadius: 2, borderSkipped: false, minBarLength: 3, maxBarThickness: 9 }] },
+                    plugins: [barTrack, valueLabels],
+                    options: { ...base(false), indexAxis: 'y', layout: { padding: { right: 48 } }, scales: bars({ ticks: { precision: 0 } }),
+                        plugins: { legend: { display: false }, mtdBarTrack: { color: FIG.track }, mtdValueLabels: { color: FIG.label, weight: 600, format: (v) => String(v) },
+                            tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + (b.parsed.x === 1 ? T.farmers.one : T.farmers.many) } } } },
                 });
             };
             document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
