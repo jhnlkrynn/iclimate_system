@@ -83,6 +83,10 @@ return [
         'crop_eyebrow' => 'Detalye ng pananim',
         'season_eyebrow' => 'Mga nakaraang panahon',
         'estimate_label' => 'Tantiyang ani',
+        'show_last_season' => 'Ipakita ang nakaraang panahon',
+        'show_all_years' => 'Ipakita lahat ng taon',
+        'actual_harvest_label' => 'Aktuwal na ani (t/ha)',
+        'harvest_records_none' => 'Mga tala ng ani: wala pa',
     ],
     'varieties' => [
         'eyebrow' => 'Katalogo ng NSIC',

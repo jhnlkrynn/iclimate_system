@@ -55,7 +55,7 @@
                     <select id="expYear" name="year" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_years', [], $locale) }}</option>
                         @foreach ($options['years'] as $y)
-                            <option value="{{ $y }}" @selected((int) $result['year'] === (int) $y)>{{ $y }}</option>
+                            <option value="{{ $y }}" @selected((int) $result['year'] === (int) $y)>{{ $result['season'] === 'Dry' ? $y.'–'.($y + 1) : $y }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -68,16 +68,27 @@
                         @endforeach
                     </select>
                 </div>
-                <a class="rd-btn-text rd-ex-reset" href="{{ route('farmer.explore-results.index', ['farm_type' => $result['farm_type']]) }}">{{ $E('reset') }}</a>
+                <a class="rd-btn-text rd-ex-reset" href="{{ route('farmer.explore-results.index', ['reset' => 1]) }}">{{ $E('reset') }}</a>
             </form>
         </section>
 
-        @php $est = $result['estimate'] ?? ['state' => 'none']; @endphp
+        @php
+            $est = $result['estimate'] ?? ['state' => 'none'];
+            $baseYear = $result['year'] ?? ($currentYear ?? (int) date('Y'));
+            $lastSeasonName = $result['season'] === 'Dry' ? 'Wet' : 'Dry';
+            $lastSeasonYear = $result['season'] === 'Dry' ? $baseYear : $baseYear - 1;
+        @endphp
         @if (! $result['sufficient'])
             <section class="rd-hero rd-ex-hero is-empty" data-explore-empty>
                 <div class="rd-hero-main">
                     <span class="rd-ex-hero-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
-                    <p class="rd-ex-hero-text">{{ $result['insight'] }}</p>
+                    <div>
+                        <p class="rd-ex-hero-text">{{ $result['insight'] }}</p>
+                        <div class="rd-ex-empty-actions">
+                            <a class="rd-ex-empty-btn is-primary" href="{{ route('farmer.explore-results.index', array_filter(['farm_type' => $result['farm_type'], 'barangay' => $result['barangay'], 'season' => $lastSeasonName, 'year' => $lastSeasonYear, 'variety_id' => $result['variety_id']], fn ($v) => $v !== null)) }}" data-explore-last-season>{{ $E('show_last_season') }}</a>
+                            <a class="rd-ex-empty-btn" href="{{ route('farmer.explore-results.index', array_merge(['farm_type' => $result['farm_type'], 'season' => '', 'year' => ''], array_filter(['barangay' => $result['barangay'], 'variety_id' => $result['variety_id']], fn ($v) => $v !== null))) }}" data-explore-all-years>{{ $E('show_all_years') }}</a>
+                        </div>
+                    </div>
                 </div>
             </section>
         @else
@@ -92,6 +103,14 @@
                         @elseif (($est['state'] ?? 'none') === 'ok')
                             <p class="rd-ex-hero-label">{{ $E('estimate_label') }}</p>
                             <p class="rd-ex-big"><strong>{{ number_format((float) $est['t_ha'], 2) }}</strong><span>t/ha</span></p>
+                            @if ($est['total_tons'] !== null)
+                                <p class="rd-ex-based">{{ number_format((float) $est['total_tons'], 2) }} t {{ __('farmer.explore_results.total_unit', [], $locale) }} · {{ $est['disclaimer'] }}</p>
+                            @else
+                                <p class="rd-ex-based">{{ $est['disclaimer'] }}</p>
+                            @endif
+                        @elseif (! empty($est['none_note']))
+                            <p class="rd-ex-hero-label">{{ $E('estimate_label') }}</p>
+                            <p class="rd-ex-based">{{ $est['none_note'] }}</p>
                         @endif
                     </div>
                 </div>
@@ -115,19 +134,13 @@
                     <p class="rd-ex-metric-value">{{ $result['total_area'] !== null ? number_format((float) $result['total_area'], 2).' ha' : '—' }}</p>
                     <p class="rd-ex-metric-note">{{ $E('area_note') }}</p>
                 </div>
-                @if ($result['has_harvests'])
-                    <div class="rd-ex-metric">
-                        <p class="rd-eyebrow">{{ __('farmer.explore_results.actual_avg', [], $locale) }}</p>
+                <div class="rd-ex-metric" data-explore-actual-card>
+                    @if ($result['has_harvests'])
+                        <p class="rd-eyebrow">{{ $E('actual_harvest_label') }}</p>
                         <p class="rd-ex-metric-value">{{ number_format((float) $result['avg_yield'], 2) }} <small>t/ha</small></p>
                         <p class="rd-ex-metric-note">{{ number_format((float) $result['min_yield'], 2) }}–{{ number_format((float) $result['max_yield'], 2) }} t/ha</p>
-                    </div>
-                @endif
-                <div class="rd-ex-metric" data-explore-estimate>
-                    <p class="rd-eyebrow">{{ __('farmer.explore_results.estimated_yield', [], $locale) }}</p>
-                    @if (($est['state'] ?? 'none') === 'ok')
-                        <p class="rd-ex-metric-value">{{ number_format((float) $est['t_ha'], 2) }} <small>t/ha</small></p>
-                        @if ($est['total_tons'] !== null)
-                            <p class="rd-ex-metric-note fw-semibold">{{ number_format((float) $est['total_tons'], 2) }} t {{ __('farmer.explore_results.total_unit', [], $locale) }}</p>
+                        @if (($est['state'] ?? 'none') === 'ok')
+                            <p class="rd-ex-metric-note">{{ __('farmer.explore_results.estimated_yield', [], $locale) }}: {{ number_format((float) $est['t_ha'], 2) }} t/ha</p>
                         @endif
                         @if ($result['diff_t_ha'] !== null)
                             @php
@@ -138,12 +151,12 @@
                                 {{ __('farmer.explore_results.actual_vs_est', [], $locale) }} {{ $sign }}{{ number_format((float) $result['diff_t_ha'], 2) }} t/ha @if ($result['diff_pct'] !== null)({{ $pctSign }}{{ $result['diff_pct'] }}%)@endif
                             </p>
                         @endif
-                        <p class="rd-ex-metric-note">{{ $est['disclaimer'] }}</p>
-                        @if (! empty($est['updated_at']))
+                    @else
+                        <p class="rd-eyebrow">{{ $E('actual_harvest_label') }}</p>
+                        <p class="rd-ex-metric-note fw-semibold">{{ $E('harvest_records_none') }}</p>
+                        @if (($est['state'] ?? 'none') === 'ok' && ! empty($est['updated_at']))
                             <p class="rd-ex-metric-note"><x-updated-at :at="$est['updated_at']" :label="__('farmer.explore_results.updated', [], $locale)" /></p>
                         @endif
-                    @else
-                        <p class="rd-ex-metric-note">{{ $est['none_note'] }}</p>
                     @endif
                 </div>
             </div>

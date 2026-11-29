@@ -86,7 +86,7 @@ class FarmResultsExplorationService
             $bySeason = $this->seasonBreakdown($harvestRows);
             $topVarieties = $this->varietyBreakdown($harvestRows, withYield: true);
             $commonMonths = $this->plantingMonthBreakdown($harvestRows, $locale);
-            $insight = $this->buildInsight($farmType, $barangay, $season, $avgYield, $bySeason, $fil);
+            $insight = $this->buildInsight($farmType, $barangay, $season, $year, $avgYield, $bySeason, $fil);
         } else {
             $avgYield = null;
             $minYield = null;
@@ -94,7 +94,7 @@ class FarmResultsExplorationService
             $bySeason = [];
             $topVarieties = $this->varietyBreakdown($activeRows, withYield: false);
             $commonMonths = $this->plantingMonthBreakdown($activeRows, $locale);
-            $insight = $this->buildNoHarvestInsight($farmType, $barangay, $season, $farmCount, $estimate, $fil);
+            $insight = $this->buildNoHarvestInsight($farmType, $barangay, $season, $year, $farmCount, $estimate, $fil);
         }
 
         $diffTHa = ($hasHarvests && $avgYield !== null && $estimate['t_ha'] !== null)
@@ -138,15 +138,18 @@ class FarmResultsExplorationService
             ? RiceVariety::query()->orderBy('variety_name')->get(['id', 'nsic_reg_no', 'variety_name'])
             : collect();
 
+        $currentYear = (int) RiceSeason::window(CarbonImmutable::now(BusinessClock::timezone()))['start']->year;
         $years = SchemaCache::hasTable('farmer_planting_schedules')
             ? $this->baseScheduleQuery(onlyHarvested: false)
                 ->get(['harvested_on', 'planting_date'])
+                ->toBase()
                 ->map(fn ($r) => ($r->harvested_on ?? $r->planting_date)?->year)
                 ->filter()
+                ->push($currentYear)
                 ->unique()
                 ->sortDesc()
                 ->values()
-            : collect();
+            : collect([$currentYear]);
 
         return [
             'barangays' => LianBarangays::all(),
@@ -270,7 +273,17 @@ class FarmResultsExplorationService
                     ->orWhereHas('farm', fn (Builder $fq) => $fq->where('barangay', $barangay)));
             })
             ->when($season !== null, fn (Builder $q) => $q->where('farmer_planting_schedules.season', $season))
-            ->when($year !== null, fn (Builder $q) => $q->whereYear(\Illuminate\Support\Facades\DB::raw('COALESCE(harvested_on, planting_date)'), $year))
+            ->when($year !== null, function (Builder $q) use ($season, $year): void {
+                if ($season === RiceSeason::DRY) {
+                    $q->whereBetween(\Illuminate\Support\Facades\DB::raw('COALESCE(harvested_on, planting_date)'), [
+                        sprintf('%04d-11-01', $year),
+                        sprintf('%04d-04-30', $year + 1),
+                    ]);
+
+                    return;
+                }
+                $q->whereYear(\Illuminate\Support\Facades\DB::raw('COALESCE(harvested_on, planting_date)'), $year);
+            })
             ->when($varietyId !== null, fn (Builder $q) => $q->where('farmer_planting_schedules.rice_variety_id', $varietyId))
             ->with([
                 'riceVariety:id,nsic_reg_no,variety_name',
@@ -436,13 +449,11 @@ class FarmResultsExplorationService
         return $farmCount === 1 ? 'Based on 1 farm' : "Based on {$farmCount} farms";
     }
 
-    private function buildInsight(string $farmType, ?string $barangay, ?string $season, float $avgYield, array $bySeason, bool $fil): string
+    private function buildInsight(string $farmType, ?string $barangay, ?string $season, ?int $year, float $avgYield, array $bySeason, bool $fil): string
     {
         $place = $barangay ?: ($fil ? 'buong Lian' : 'all of Lian');
         $lastSeason = $bySeason !== [] ? end($bySeason) : null;
-        $seasonPhrase = $season
-            ? ($fil ? "noong {$season} season" : "in the {$season} season")
-            : ($lastSeason ? ($fil ? "noong huling {$lastSeason['label']}" : "in {$lastSeason['label']}") : '');
+        $seasonPhrase = $this->seasonPhrase($season, $year, $lastSeason, $fil);
         $displayAvg = $lastSeason && ! $season ? $lastSeason['avg'] : $avgYield;
 
         if ($fil) {
@@ -455,20 +466,31 @@ class FarmResultsExplorationService
     /**
      * @param  array<string, mixed>  $estimate
      */
-    private function buildNoHarvestInsight(string $farmType, ?string $barangay, ?string $season, int $farmCount, array $estimate, bool $fil): string
+    private function buildNoHarvestInsight(string $farmType, ?string $barangay, ?string $season, ?int $year, int $farmCount, array $estimate, bool $fil): string
     {
         $place = $barangay ?: ($fil ? 'buong Lian' : 'all of Lian');
-        $currentSeason = strtolower($season ?? RiceSeason::forMonth((int) CarbonImmutable::now(BusinessClock::timezone())->month));
+        $window = RiceSeason::window(CarbonImmutable::now(BusinessClock::timezone()));
+        $activeSeason = $season ?? $window['season'];
+        $activeYear = $year ?? ($season === null ? (int) $window['start']->year : null);
+        $seasonLabelEn = strtolower($activeSeason);
+        $seasonLabelFil = $seasonLabelEn === 'wet' ? 'tag-ulan' : 'tag-araw';
+        $period = $activeYear !== null
+            ? ($activeSeason === RiceSeason::DRY ? $activeYear.'–'.($activeYear + 1) : (string) $activeYear)
+            : null;
+        $isCurrent = $activeSeason === $window['season'] && ($activeYear === null || $activeYear === (int) $window['start']->year);
+        $periodSuffix = $period ? " ({$period})" : '';
 
         if (($estimate['state'] ?? 'none') === 'ok' && $estimate['t_ha'] !== null) {
             $tHa = $estimate['t_ha'];
             if ($fil) {
-                $seasonLabel = $currentSeason === 'wet' ? 'tag-ulan' : 'tag-araw';
+                $prefix = $isCurrent ? 'ngayong' : 'noong';
 
-                return "Ang mga bukid na {$farmType} sa {$place} ay tinatantiyang aani ng {$tHa} t/ha ngayong {$seasonLabel} (wala pang naitalang ani).";
+                return "Ang mga bukid na {$farmType} sa {$place} ay tinatantiyang aani ng {$tHa} t/ha {$prefix} {$seasonLabelFil}{$periodSuffix} (wala pang naitalang ani).";
             }
 
-            return "{$farmType} farms in {$place} are estimated at {$tHa} t/ha this {$currentSeason} season (no harvest recorded yet).";
+            $prefix = $isCurrent ? 'this' : 'in the';
+
+            return "{$farmType} farms in {$place} are estimated at {$tHa} t/ha {$prefix} {$seasonLabelEn} season{$periodSuffix} (no harvest recorded yet).";
         }
 
         if ($fil) {
@@ -476,6 +498,34 @@ class FarmResultsExplorationService
         }
 
         return "{$farmCount} approved {$farmType} ".($farmCount === 1 ? 'farm' : 'farms')." in {$place} — no harvest recorded yet for this season.";
+    }
+
+    /**
+     * @param  ?array{label: string, season: string, year: int, avg: float, farms: int}  $lastSeason
+     */
+    private function seasonPhrase(?string $season, ?int $year, ?array $lastSeason, bool $fil): string
+    {
+        if (! $season) {
+            return $lastSeason ? ($fil ? "noong huling {$lastSeason['label']}" : "in {$lastSeason['label']}") : '';
+        }
+
+        $window = RiceSeason::window(CarbonImmutable::now(BusinessClock::timezone()));
+        $isCurrent = $season === $window['season'] && ($year === null || $year === (int) $window['start']->year);
+        $effectiveYear = $year ?? ($isCurrent ? (int) $window['start']->year : null);
+        $period = $effectiveYear !== null
+            ? ($season === RiceSeason::DRY ? $effectiveYear.'–'.($effectiveYear + 1) : (string) $effectiveYear)
+            : null;
+        $periodSuffix = $period ? " ({$period})" : '';
+
+        if ($fil) {
+            $filSeason = strtolower($season) === 'wet' ? 'tag-ulan' : 'tag-araw';
+
+            return ($isCurrent ? "ngayong {$filSeason}" : "noong {$season} season").$periodSuffix;
+        }
+
+        $lower = strtolower($season);
+
+        return ($isCurrent ? "this {$lower} season" : "in the {$season} season").$periodSuffix;
     }
 
     /**

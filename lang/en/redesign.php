@@ -84,6 +84,10 @@ return [
         'crop_eyebrow' => 'Crop details',
         'season_eyebrow' => 'Past seasons',
         'estimate_label' => 'Estimated yield',
+        'show_last_season' => 'Show last season',
+        'show_all_years' => 'Show all years',
+        'actual_harvest_label' => 'Actual harvest (t/ha)',
+        'harvest_records_none' => 'Harvest records: none yet',
     ],
     'varieties' => [
         'eyebrow' => 'NSIC registered catalog',

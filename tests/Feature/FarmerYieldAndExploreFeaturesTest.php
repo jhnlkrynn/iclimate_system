@@ -601,10 +601,83 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
             'barangay' => 'Balibago',
         ]));
         $sideBySide->assertOk();
-        $sideBySide->assertSee('Actual average');
+        $sideBySide->assertSee('Actual harvest (t/ha)');
         $sideBySide->assertSee('5.00');
         $sideBySide->assertSee('Estimated yield');
         $sideBySide->assertSee('4.80');
         $sideBySide->assertSee('+0.20 t/ha');
+    }
+
+    public function test_explore_results_defaults_to_current_season_and_year_remembers_session_resets_and_shows_empty_buttons(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-11-29 10:00:00', 'Asia/Manila'));
+
+        $viewer = $this->farmer('Humayingan');
+        $this->approvedFarm($viewer, ['farm_type' => 'Irrigated']);
+
+        // First load (no query string): defaults to Dry 2026 (2026–2027) and shows empty-season quick buttons when no data.
+        $first = $this->actingAs($viewer)->get(route('farmer.explore-results.index'));
+        $first->assertOk();
+        $first->assertSee('<option value="Dry" selected>', false);
+        $first->assertSee('<option value="2026" selected>2026–2027</option>', false);
+        $first->assertSee('Show last season');
+        $first->assertSee('Show all years');
+
+        // Seed a Dry 2026–2027 harvest so summary line says "this dry season (2026–2027)" and card says "Actual harvest (t/ha)".
+        $owner = $this->farmer('Humayingan', 'dryowner');
+        $farm = $this->approvedFarm($owner, ['farm_type' => 'Irrigated']);
+        $variety = RiceVariety::create([
+            'import_key' => 'nsic_dry_test',
+            'nsic_reg_no' => 'NSIC 2016 Rc 480',
+            'variety_name' => 'GSR 8',
+            'yield_tpr_ws' => 5200,
+            'maturity_typical' => 115,
+            'source' => RiceVariety::SOURCE_IMPORT,
+        ]);
+        FarmerPlantingSchedule::create([
+            'user_id' => $owner->id,
+            'farm_id' => $farm->id,
+            'rice_variety_id' => $variety->id,
+            'season' => 'Dry',
+            'farm_type' => 'Irrigated',
+            'planting_date' => '2026-11-15',
+            'harvested_on' => '2027-02-20',
+            'actual_yield' => 4.75,
+        ]);
+
+        $withData = $this->actingAs($viewer)->get(route('farmer.explore-results.index'));
+        $withData->assertOk();
+        $withData->assertSee('this dry season (2026–2027)');
+        $withData->assertSee('Actual harvest (t/ha)');
+
+        // Selecting Wet persists in session when revisiting without query string.
+        $this->actingAs($viewer)->get(route('farmer.explore-results.index', [
+            'farm_type' => 'Irrigated',
+            'barangay' => 'Humayingan',
+            'season' => 'Wet',
+            'year' => '2026',
+        ]))->assertOk();
+
+        $remembered = $this->actingAs($viewer)->get(route('farmer.explore-results.index'));
+        $remembered->assertOk();
+        $remembered->assertSee('<option value="Wet" selected>', false);
+
+        // Reset returns to current Dry 2026 (2026–2027) defaults.
+        $reset = $this->actingAs($viewer)->get(route('farmer.explore-results.index', ['reset' => 1]));
+        $reset->assertOk();
+        $reset->assertSee('<option value="Dry" selected>', false);
+        $reset->assertSee('<option value="2026" selected>2026–2027</option>', false);
+
+        // Filipino localization for summary line and empty buttons.
+        $viewer->forceFill(['preferred_language' => 'fil'])->save();
+        $filEmpty = $this->actingAs($viewer->fresh())->get(route('farmer.explore-results.index', [
+            'farm_type' => 'Rainfed',
+            'barangay' => 'Humayingan',
+            'season' => 'Dry',
+            'year' => '2026',
+        ]));
+        $filEmpty->assertOk();
+        $filEmpty->assertSee('Ipakita ang nakaraang panahon');
+        $filEmpty->assertSee('Ipakita lahat ng taon');
     }
 }
