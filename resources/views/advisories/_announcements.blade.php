@@ -5,9 +5,14 @@
 @if ($announcements->isNotEmpty())
 <section class="fad-list fad-announcements" id="announcements" aria-labelledby="fadAnnouncementsTitle">
     <div class="fad-list-head">
-        <h2 id="fadAnnouncementsTitle">{{ __('farmer.announcements.title', [], $lang) }}</h2>
+        <div>
+            <p class="rd-eyebrow">{{ __('redesign.advisories.office_eyebrow', [], $lang) }}</p>
+            <h2 id="fadAnnouncementsTitle">{{ __('farmer.announcements.title', [], $lang) }}</h2>
+        </div>
         <p class="fad-support">{{ __('farmer.announcements.intro', [], $lang) }}</p>
     </div>
+    {{-- 2026-11 redesign: the announcements as a two-column grid of cards. --}}
+    <div class="rd-adv-grid">
     @foreach ($announcements as $post)
         <article class="fad-card fad-announcement">
             <h3 class="fad-lead">{{ $post->title }}</h3>
@@ -35,5 +40,6 @@
             @endif
         </article>
     @endforeach
+    </div>
 </section>
 @endif

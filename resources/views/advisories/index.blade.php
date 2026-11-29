@@ -19,22 +19,63 @@
          dashboard.changed on user.{id} / dashboard.{role}; a slow poll when the live connection is off). --}}
     <div class="fad adv" lang="{{ $locale }}" data-adv-live data-dashboard-user-id="{{ auth()->id() }}"
          data-dashboard-role="{{ ['farmer' => 'farmer', 'mao' => 'mao'][auth()->user()->role] ?? '' }}">
-        <header class="fad-hero">
-            <div class="fad-hero-text">
-                <span class="fad-kicker">{{ $t('kicker') }}</span>
-                <h1>{{ $t('title') }}</h1>
-                <p>{{ $isFarmer ? $t('intro') : 'Advice published to farmers, by barangay. Review the system\'s recommendation, then approve and publish.' }}</p>
-            </div>
-            @if ($canManage)
-                <div class="fad-hero-actions">
-                    <a class="fad-btn is-light" href="{{ route('planting-advisories.create', array_filter(['barangay' => $barangay])) }}">@include('dashboards.mao.icon', ['name' => 'plus'])<span>New Advisory</span></a>
-                    {{-- Manuscript – Naicel (2026-10-08): typhoon / flood / drought / heat alerts, now or scheduled, with read counts. --}}
-                    @if (\Illuminate\Support\Facades\Route::has('mao.alerts.index'))
-                        <a class="fad-btn is-light" href="{{ route('mao.alerts.index') }}" data-send-alert>@include('dashboards.mao.icon', ['name' => 'plus'])<span>Send Alert</span></a>
-                    @endif
+        @if ($isFarmer)
+            {{-- 2026-11 redesign (farmers): title block, then the deep green hero about the first (most important)
+                 advisory: its level, its advice and, on the right, what to do today. --}}
+            @php
+                $rdA = fn (string $key) => trans('redesign.advisories.'.$key, [], $locale);
+                $lead = $items->first();
+            @endphp
+            <header class="rd-title rd-adv-title">
+                <div>
+                    <p class="rd-eyebrow">{{ $t('kicker') }}</p>
+                    <h1>{{ $t('title') }}</h1>
+                    <p class="rd-title-sub">{{ $t('intro') }}</p>
                 </div>
-            @endif
-        </header>
+                @if ($check['checked_at'])
+                    <span class="rd-updated"><span class="rd-live-dot" aria-hidden="true"></span><x-updated-at :at="$check['checked_at']" :label="trans('farmer.home.updated', [], $locale)" /></span>
+                @endif
+            </header>
+            <section class="rd-hero rd-adv-hero" aria-label="{{ $t('title') }}">
+                <div class="rd-hero-main">
+                    <span class="rd-adv-shield" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13a4 4 0 1 0-1-7.87A6 6 0 1 0 6 13"/><path d="m8 17-1 2M12 17l-1 2M16 17l-1 2"/></svg></span>
+                    <div>
+                        @if ($lead)
+                            <p class="rd-adv-badge is-{{ $lead['level'] }}"><span></span>{{ $lead['level_label'] }} · {{ $rdA('active') }}</p>
+                            <h2>{{ $lead['recommendation'] }}</h2>
+                            <p class="rd-adv-hero-sub">{{ $lead['area'] }}@if ($lead['valid']) · {{ $t('valid') }}: {{ $lead['valid'] }}@endif</p>
+                        @else
+                            <h2>{{ $rdA('none_title') }}</h2>
+                            <p class="rd-adv-hero-sub">{{ $rdA('none_text') }}</p>
+                        @endif
+                    </div>
+                </div>
+                @if ($lead)
+                    <div class="rd-adv-hero-action">
+                        <p class="rd-eyebrow">{{ $rdA('recommended') }}</p>
+                        <strong>{{ $lead['action'] }}</strong>
+                        <span>{{ $lead['official'] ? $t('official') : $lead['source'] }}</span>
+                    </div>
+                @endif
+            </section>
+        @else
+            <header class="fad-hero">
+                <div class="fad-hero-text">
+                    <span class="fad-kicker">{{ $t('kicker') }}</span>
+                    <h1>{{ $t('title') }}</h1>
+                    <p>{{ $isFarmer ? $t('intro') : 'Advice published to farmers, by barangay. Review the system\'s recommendation, then approve and publish.' }}</p>
+                </div>
+                @if ($canManage)
+                    <div class="fad-hero-actions">
+                        <a class="fad-btn is-light" href="{{ route('planting-advisories.create', array_filter(['barangay' => $barangay])) }}">@include('dashboards.mao.icon', ['name' => 'plus'])<span>New Advisory</span></a>
+                        {{-- Manuscript – Naicel (2026-10-08): typhoon / flood / drought / heat alerts, now or scheduled, with read counts. --}}
+                        @if (\Illuminate\Support\Facades\Route::has('mao.alerts.index'))
+                            <a class="fad-btn is-light" href="{{ route('mao.alerts.index') }}" data-send-alert>@include('dashboards.mao.icon', ['name' => 'plus'])<span>Send Alert</span></a>
+                        @endif
+                    </div>
+                @endif
+            </header>
+        @endif
 
         @include('partials.manuscript-tabs', ['group' => 'advisories-and-planner', 'label' => 'Advisories and planner'])
 
@@ -96,6 +137,7 @@
                     @foreach ($items as $item)
                         @php $a = $item['advisory']; @endphp
                         <li class="adv-item is-{{ $item['level'] }}" data-adv-item="{{ $a->id }}">
+                            <div class="rd-adv-body">
                             <div class="adv-top">
                                 <span class="adv-sev is-{{ $item['level'] }}">{{ $item['level_label'] }}</span>
                                 <span class="adv-area">{{ $item['area'] }}</span>
@@ -123,9 +165,27 @@
                                     @endif
                                 </span>
                             </div>
+                            </div>
+                            {{-- 2026-11 redesign: the accent column (type icon + name). Decorative; placed on the left by CSS, last in the
+                                 HTML so each item still reads severity, barangay, dates first. --}}
+                            <div class="rd-adv-accent" aria-hidden="true">
+                                @if ($type === 'planting')
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M12 15C7 15 4 12 4 7c5 0 8 3 8 8ZM12 12c0-5 3-8 8-8 0 5-3 8-8 8Z"/></svg>
+                                @else
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.7-9A5 5 0 1 1 17.5 19Z"/></svg>
+                                @endif
+                                <span>{{ $typeLabel($type) }}</span>
+                            </div>
                         </li>
                     @endforeach
                 </ul>
+            @elseif ($isFarmer && ! in_array($check['state'], ['unchecked', 'unavailable'], true))
+                {{-- 2026-11 redesign: the farmer's empty state (only after a finished check, like the staff one). --}}
+                <div class="rd-empty rd-adv-empty">
+                    <span class="rd-icon-tile" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M10 19h4"/></svg></span>
+                    <h3>{{ $t($type === 'planting' ? 'empty.planting' : 'empty.other') }}</h3>
+                    <p>{{ $t('empty_note') }}</p>
+                </div>
             @elseif (! $isFarmer && ($show !== 'active' || ! in_array($check['state'], ['unchecked', 'unavailable'], true)))
                 {{-- Only a finished check may say "none right now". --}}
                 <div class="fad-empty" data-adv-empty>

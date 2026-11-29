@@ -23,4 +23,11 @@ return [
         'areas' => ':count lugar',
         'what_to_do' => 'Gawin ngayon',
     ],
+    'advisories' => [
+        'recommended' => 'Payo ngayong araw',
+        'active' => 'Aktibo',
+        'office_eyebrow' => 'Mula sa inyong MAO',
+        'none_title' => 'Walang payo para sa inyong lugar ngayon',
+        'none_text' => 'Ituloy ang karaniwang gawain sa bukid. Lalabas dito ang bagong payo ng MAO.',
+    ],
 ];

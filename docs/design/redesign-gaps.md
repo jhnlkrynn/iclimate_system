@@ -43,6 +43,16 @@ Status key: **Open** = waiting for your decision. **Kept** = deliberately left a
 | H4 | Panel 330px wide; ring 58px | Panel 360px, ring 108px | Filipino barangay labels and "Katamtamang Panganib" at 12px or more | none | Kept |
 | H5 | Panel header inside the summary (title + "19 areas") | Eyebrow and "19 areas" chip in a fixed header above the summary | heat-map.js redraws the summary HTML from the map data; that JS was not changed | none | Kept |
 
+## P2: Advisories
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| A1 | Filter pills "All · Weather · Planting · Announcements" | The existing type pills (one per advisory type that has advisories); announcements are their own section below | An "All" view and an announcements filter would change the controller's type filter | Your decision | Open |
+| A2 | Advisory data boxes: rainfall 0-25 mm, humidity 60-98%, coverage Region 4A | Not shown | The advisory record has no rainfall / humidity / coverage fields | Fields on the advisory | Open |
+| A3 | Announcement category ("General", "Weather", "Safety") and a ">" open button | The author line and posting date; no per-post page for farmers | Feed posts have no category; farmers have no post page | Categories on feed posts; a read-only post page | Open |
+| A4 | "Showing guidance for Farm 1 · Humayingan" | Not shown | Advisories are by barangay, not by farm | none | Kept |
+| A5 | Title block and hero for MAO / IT on this page | Staff keep the existing header with New Advisory / Send Alert | MAO pages are P3 | P3 | Open |
+
 ## Found along the way (already like this before the redesign, not changed)
 
 - MAO "Farmers & Approvals" drawer item never shows its pending-count badge: `layouts/sidebar.blade.php` reads

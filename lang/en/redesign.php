@@ -24,4 +24,11 @@ return [
         'areas' => ':count areas',
         'what_to_do' => 'What to do now',
     ],
+    'advisories' => [
+        'recommended' => 'Recommended today',
+        'active' => 'Active',
+        'office_eyebrow' => 'From your local office',
+        'none_title' => 'No advisory for your area right now',
+        'none_text' => 'Keep normal farm work. New advice from the MAO will show here.',
+    ],
 ];
