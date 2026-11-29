@@ -45,11 +45,11 @@
                 'value' => $num($mao['area']['hectares'], 1), 'unit' => 'ha',
                 'note' => trans_choice('mao.dashboard.tiles.area.note', (int) $mao['area']['plans'], ['count' => $mao['area']['plans'], 'season' => $season]),
                 'short' => trans_choice('mao.dashboard.tiles.area.short', (int) $mao['area']['plans'], ['count' => $mao['area']['plans']])],
-            ['key' => 'yield', 'label' => $t('tiles.yield.label'), 'icon' => 'yield', 'href' => route('weather-predictions.index'),
+            ['key' => 'yield', 'label' => $t('tiles.yield.label'), 'icon' => 'chart', 'href' => route('weather-predictions.index'),
                 'value' => $num($y['expected'], 2), 'unit' => 't/ha',
-                'note' => $y['last'] !== null
+                'note' => $y['expected'] === null ? $t('tiles.yield.none') : ($y['last'] !== null
                     ? $t('tiles.yield.last', ['season' => $seasonText($y['last_parts'] ?? null, (string) $y['last_label']), 'value' => $num($y['last'], 2)])
-                    : $t('tiles.yield.no_last')],
+                    : $t('tiles.yield.no_last'))],
             ['key' => 'risk', 'label' => $t('tiles.risk.label'), 'icon' => 'alert', 'href' => route('heat-map.index'),
                 'value' => $num($risk['high']), 'unit' => $t('tiles.risk.of', ['total' => $scopedBarangays]),
                 'note' => $risk['names'] ? implode(', ', array_slice($risk['names'], 0, 3)).(count($risk['names']) > 3 ? ' '.$t('more', ['count' => count($risk['names']) - 3]) : '') : $t('tiles.risk.none')],
@@ -77,7 +77,8 @@
                 'note' => $inEffect === null ? null : ($inEffect > 0 ? $t('tiles.advisories.note') : $t('tiles.advisories.none'))],
         ];
         // Only figures that exist are shown; a tile or an action whose number cannot be worked out is left out.
-        $tiles = array_values(array_filter($tiles, fn (array $tile): bool => $tile['value'] !== null));
+        // 2026-11 Figma redesign (owner decision): Expected yield always keeps its place and says when there is no estimate yet.
+        $tiles = array_values(array_filter($tiles, fn (array $tile): bool => $tile['value'] !== null || $tile['key'] === 'yield'));
         $actions = array_values(array_filter($mao['actions'], fn (array $action): bool => $action['count'] !== null));
         $waiting = collect($actions)->sum(fn ($a) => (int) $a['count']);
         $showMap = $risk['state'] === 'ok';
@@ -187,8 +188,8 @@
             @foreach ($tiles as $tile)
                 <a class="mhd-tile" href="{{ $tile['href'] }}" data-kpi="{{ $tile['key'] }}">
                     <span class="mhd-tile-label">@include('dashboards.mao.icon', ['name' => $tile['icon']]){{ $tile['label'] }}<span class="rd-mhd-go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></span>
-                    <span class="mhd-tile-value"><span data-kpi-value>{{ $tile['value'] }}</span>@if ($tile['unit'])<small>{{ $tile['unit'] }}</small>@endif</span>
-                    @if ($tile['key'] === 'yield')
+                    <span class="mhd-tile-value"><span data-kpi-value>{{ $tile['value'] ?? '—' }}</span>@if ($tile['unit'] && $tile['value'] !== null)<small>{{ $tile['unit'] }}</small>@endif</span>
+                    @if ($tile['key'] === 'yield' && $tile['value'] !== null)
                         @include('components.unvalidated-estimate', ['compact' => true])
                     @endif
                     @if ($tile['key'] === 'yield' && $y['change_percent'] !== null)

@@ -70,6 +70,7 @@ return [
                 'vs' => 'vs last season',
                 'last' => ':season: :value t/ha',
                 'no_last' => 'No earlier season on record',
+                'none' => 'No estimate yet for this season',   // 2026-11 Figma redesign: the tile stays, empty
             ],
             'risk' => ['label' => 'High-risk barangays', 'of' => 'of :total', 'none' => 'None this week'],
             'plans' => ['label' => 'With planting plan', 'short' => ':percent% of registered farmers', 'of' => 'of :total', 'note' => ':percent% of registered farmers · :season'],

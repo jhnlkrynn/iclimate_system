@@ -30,6 +30,7 @@
         'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
         'sparkle' => '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>',
+        'chart' => '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',   // 2026-11 Figma redesign: Expected yield tile
         'wind' => '<path class="ic-w-wind ic-w-wind-1" d="M3 9h11a3 3 0 1 0-3-3"/><path class="ic-w-wind ic-w-wind-2" d="M3 15h15a3 3 0 1 1-3 3"/><path class="ic-w-wind ic-w-wind-3" d="M3 12h8"/>',
     ];
 @endphp

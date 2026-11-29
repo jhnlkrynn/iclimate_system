@@ -68,6 +68,7 @@ return [
                 'vs' => 'kumpara sa nakaraang season',
                 'last' => ':season: :value t/ha',
                 'no_last' => 'Walang naunang season na nakatala',
+                'none' => 'Wala pang tantya para sa season na ito',   // 2026-11 Figma redesign
             ],
             'risk' => ['label' => 'Mga barangay na mataas ang panganib', 'of' => 'sa :total', 'none' => 'Wala ngayong linggo'],
             'plans' => ['label' => 'May plano ng pagtatanim', 'short' => ':percent% ng mga rehistradong magsasaka', 'of' => 'sa :total', 'note' => ':percent% ng mga rehistradong magsasaka · :season'],
