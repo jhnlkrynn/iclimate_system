@@ -89,7 +89,7 @@ class AdvisoryActionRulesTest extends TestCase
         $low = implode(' ', $this->rules->forAttributes('General municipal notice', 'low', 'en'));
 
         $this->assertStringContainsString('Pause spraying', $high);
-        $this->assertStringContainsString('Walk your field', $low);
+        $this->assertStringContainsString('Check your field and water level.', $low);
         $this->assertStringNotContainsStringIgnoringCase('Check field moisture', $high.' '.$low);
     }
 

@@ -41,8 +41,8 @@ class FarmerAdvisoryViewTest extends TestCase
         $this->assertEmpty(preg_grep('/heavy|flood|adverse|below-normal/i', $effects), 'never stronger than the advisory, no raw page text');
 
         $actions = $view->actions();
-        $this->assertSame('Walk your field and check water depth.', $actions[0]);
-        $this->assertContains('Keep canals and dikes clear.', $actions);
+        $this->assertSame('Check your field and water level.', $actions[0]);
+        $this->assertContains('Keep canals clear of weeds.', $actions);
 
         $this->assertSame('PAGASA', $view->sourceName());
         $this->assertSame('All barangays in Lian', $view->area());

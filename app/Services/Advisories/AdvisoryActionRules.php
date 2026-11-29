@@ -114,12 +114,12 @@ class AdvisoryActionRules
         ],
         'low' => [
             'en' => [
-                'Walk your field and check water depth.',
-                'Keep canals and dikes clear.',
+                'Check your field and water level.',
+                'Keep canals clear of weeds.',
             ],
             'fil' => [
-                'Tingnan ang palayan at sukat ng patubig.',
-                'Panatilihing malinis ang mga kanal at pilapil.',
+                'Tingnan ang bukid at ang tubig sa pilapil.',
+                'Linisin ang damo sa mga kanal.',
             ],
         ],
     ];
