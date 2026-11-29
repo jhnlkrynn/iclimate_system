@@ -95,7 +95,7 @@ class FarmerNaicelFeaturesTest extends TestCase
         $farmer = $this->farmer();
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('#<p class="ic-topbar-greeting">Good morning, Naicel!</p>#', $html);   // in the top bar now
+        $this->assertMatchesRegularExpression('#<h1 data-fh-greeting>Good morning, Naicel!</h1>#', $html);
 
         $farmer->forceFill(['preferred_language' => 'fil'])->save();
         Carbon::setTestNow(Carbon::parse('2026-10-07 07:00:00', 'UTC'));       // 3:00 PM in Lian

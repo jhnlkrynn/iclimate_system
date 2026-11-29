@@ -6,12 +6,6 @@
     $navLangRoute = $isFarmerNav ? 'farmer.dashboard.language' : ($user->role === \App\Models\User::ROLE_MAO ? 'mao.dashboard.language' : null);
     $navLocale = $isFarmerNav ? \App\Support\FarmerLanguage::resolve(request()) : ($navLangRoute ? \App\Support\MaoLanguage::of($user) : null);
     $navBarangay = $isFarmerNav ? $user->registeredBarangay() : null;
-    // "Good afternoon, Naicel!" by Manila time, in the account's language (the farmer.greeting lines).
-    $navNow = now('Asia/Manila');
-    $navHour = $navNow->hour;
-    $navPeriod = $navHour >= 5 && $navHour < 12 ? 'morning' : ($navHour >= 12 && $navHour < 18 ? 'afternoon' : 'evening');
-    $navGreeting = __('farmer.greeting.'.$navPeriod, ['name' => $user->greetingName()], $navLocale ?? 'en');
-    $navDate = $navNow->copy()->locale($navLocale ?? 'en')->translatedFormat('l, M j');
     // Every role gets the same bell: it opens their own notifications in the shared pop-up (resources/js/notifications-popup.js).
     $showNavBell = true;
     // The My Farm selector: the farmer's farms (read once per request) and the one their pages show.
@@ -44,11 +38,6 @@
                 <span class="gov-brand-place">Lian, Batangas</span>
             </span>
         </a>
-    </div>
-
-    <div class="ic-topbar-middle">
-        <p class="ic-topbar-greeting">{{ $navGreeting }}</p>
-        <p class="ic-topbar-date">{{ $navDate }}</p>
     </div>
 
     <div class="ic-topbar-right">

@@ -34,12 +34,7 @@ for (const [role, dashboard] of accounts) {
         const box = await topbar.boundingBox();
         expect(Math.round(box.height)).toBe(72);
 
-        const width = page.viewportSize().width;
-        if (width >= 1024) {
-            await expect(topbar.locator('.ic-topbar-greeting')).toBeVisible();
-        } else {
-            await expect(topbar.locator('.ic-topbar-greeting')).toBeHidden();
-        }
+        await expect(topbar.locator('.ic-topbar-greeting')).toHaveCount(0);
 
         await expect(topbar.locator('.ic-lang')).toBeVisible();
         await expect(topbar.locator('.ic-lang button[title="Filipino"][aria-label="Filipino"]')).toBeVisible();
