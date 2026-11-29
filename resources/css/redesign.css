@@ -2078,3 +2078,195 @@ html body[data-ui="rd"] .topbar.ic-topbar :is(.ic-topbar-menu-btn, .ic-topbar-br
     }
     html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-lang .ic-flag { width: 20px; height: 14px; }
 }
+
+/* ================================================================== FARMER DASHBOARD POLISH (2026-11) */
+html body[data-ui="rd"] .topbar.ic-topbar :is(.ic-topbar-middle, .ic-topbar-greeting, .ic-topbar-date) {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+html body[data-ui="rd"].is-farmer-dashboard .topbar.ic-topbar .ic-topbar-middle { display: none !important; }
+
+/* Consistent 24px gaps + title/season chip baseline alignment. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-title { align-items: baseline !important; margin-bottom: 24px !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid { gap: 24px !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] :is(.rd-dash-week, .rd-dash-feedback, .rd-dash-insights) { margin-top: 24px !important; }
+
+/* Hero: two columns + 7-day mini strip + footer. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-hero { height: 100%; justify-content: space-between; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 20px;
+    width: 100%;
+    align-items: stretch;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-left { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-hero-eyebrow { margin-bottom: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-hero-number span { font-size: clamp(54px, 6vw, 72px); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-cond-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 5px 12px;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 14%);
+    color: #edf4e8;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-cond-pill h2.fh-message-head { margin: 0; font-size: 13.5px !important; font-weight: 700; color: #fff !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-right { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px 10px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 8%);
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 2px; text-align: center; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-name { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #dbe9d0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-ico svg { width: 20px; height: 20px; color: #fff; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-rain { font-size: 11px; color: #cfe0cc; line-height: 1.2; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-footer {
+    width: 100%;
+    margin: 16px 0 0 !important;
+    padding-top: 12px;
+    border-top: 1px solid rgb(255 255 255 / 14%);
+    color: rgb(255 255 255 / 60%) !important;
+    font-size: 12px !important;
+}
+
+/* Weather today card: temp+condition left, icon right; 3-col stat row; updated chip (amber if >6h). */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-updated-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border: 1px solid #d7e2dc;
+    border-radius: 999px;
+    background: #fff;
+    color: #4f5b53;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-updated-chip.is-amber {
+    border-color: #f0dfb4;
+    background: #fff3da;
+    color: #8c6014;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-updated-chip.is-amber :is(.ic-updated, time, span) { color: #8c6014 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-weather-now { justify-content: space-between; width: 100%; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-weather-main { min-width: 0; text-align: left; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-weather-stats {
+    display: flex;
+    flex-wrap: nowrap !important;
+    gap: 0;
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid #dce8e9;
+    list-style: none;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-weather-stats li {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 10px;
+    border-right: 1px solid #dce8e9;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-weather-stats li:first-child { padding-left: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-weather-stats li:last-child { border-right: 0; padding-right: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wstat-label { font-size: 11px; font-weight: 600; color: #55686c; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wstat-val { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #244550; }
+
+/* Barangay risk card: 10px ring, 16px/700 label, 18px headline, layer chips, View Heat Map button. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .fh-risk-badge {
+    width: 104px;
+    height: 104px;
+    border-width: 10px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-info { min-width: 0; flex: 1; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-headline { margin: 0; font-size: 18px !important; font-weight: 700 !important; line-height: 1.3; color: var(--rd-ink); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border: 1px solid #dce4da;
+    border-radius: 999px;
+    background: #fff;
+    color: #3f5a43;
+    font-size: 12px;
+    font-weight: 700;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-chip.is-watch { background: #fff3da; border-color: #f0dfb4; color: #8c6014; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-chip.is-danger { background: #fdecea; border-color: #f3cbc5; color: #b23b2a; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-map-btn {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: 1px solid #cfd8cc;
+    border-radius: 8px;
+    background: #fff;
+    color: #2f4b34 !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-risk-map-btn:hover { background: #eef3ec; }
+
+/* KPI row: equal-height, top-right icon tile, 14px label, 32px/700 value, toggle row, hover lift. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpi {
+    height: 100%;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+@media (hover: hover) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpi:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgb(26 42 30 / 8%) !important;
+        border-color: #b9c8b6;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpi { transition: none; transform: none; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpi:hover { transform: none; }
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-kpi-icon-tile {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #eef2eb;
+    color: #4c6d51;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-kpi-icon-tile svg { width: 19px; height: 19px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-label { padding-right: 48px; margin-bottom: 12px; font-size: 14px !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-value { font-size: 32px !important; font-weight: 700 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-kpi-toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi .fh-rain-range.is-card { margin: 0; }
+
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-cols { grid-template-columns: 1fr; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-strip { display: flex; overflow-x: auto; gap: 8px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day { flex: 0 0 68px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid > .mfd-slot > *,
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis > * { grid-column: 1 / -1 !important; }
+}

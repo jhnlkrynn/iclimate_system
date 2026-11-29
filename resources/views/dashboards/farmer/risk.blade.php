@@ -7,16 +7,23 @@
 <section @class(['fh-card', 'fh-card-opens' => $r['state'] === 'ok', 'rd-dash-risk']) aria-labelledby="fhRiskTitle" data-fh-risk>
     <div class="rd-dash-card-head">
         <h2 id="fhRiskTitle" class="fh-kicker">{{ __('farmer.home.risk.title') }}</h2>
-        @if ($r['state'] === 'ok')
-            <a class="fh-link" href="{{ route('heat-map.index') }}">{{ __('farmer.home.risk.view') }}</a>
+        @if ($r['state'] === 'ok' && ! empty($r['updated_at']))
+            <span class="rd-updated-chip">
+                <x-updated-at :at="$r['updated_at']" :label="__('farmer.home.updated')" data-weather-fetched="barangays" />
+            </span>
         @endif
     </div>
     @if ($r['state'] === 'ok')
         <div class="rd-dash-risk-body">
             <p class="fh-risk-badge is-{{ $r['tone'] }}">{{ $r['label'] }}</p>
-            <div>
-                <p class="fh-words">{{ $r['meaning'] }}</p>
-                <x-updated-at :at="$r['updated_at']" :label="__('farmer.home.updated')" data-weather-fetched="barangays" />
+            <div class="rd-risk-info">
+                <p class="fh-words rd-risk-headline">{{ $r['meaning'] }}</p>
+                <div class="rd-risk-chips">
+                    @if (! empty($r['flood']))<span class="rd-risk-chip">Flood: {{ $r['flood'] }}</span>@endif
+                    @if (! empty($r['drought']))<span class="rd-risk-chip">Drought: {{ $r['drought'] }}</span>@endif
+                    <span class="rd-risk-chip is-{{ $r['tone'] }}">{{ __('redesign.dashboard.overall') }}: {{ $r['label'] }}</span>
+                </div>
+                <a class="fh-link rd-risk-map-btn" href="{{ route('heat-map.index') }}">{{ __('farmer.home.risk.view') }} →</a>
             </div>
         </div>
         <button type="button" class="fh-card-open" data-panel="risk" aria-haspopup="dialog" aria-controls="fhDrawer"><span class="mfd-sr-only">{{ __('farmer.kpis.detail.open', ['card' => __('farmer.home.risk.title')]) }}</span></button>

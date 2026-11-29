@@ -127,6 +127,21 @@
                 if (! empty($tile['detail'])) {
                     $detail = $tile['detail'];
                     $detail['icon'] = $detail['icon'] ?? ($tile['icon'] ?? null);
+                    if (in_array($tile['key'], ['crop', 'season'], true)
+                        && ($f['message']['tone'] ?? null) === 'good'
+                        && ($f['weather']['state'] ?? null) === 'ok'
+                        && ($f['risk']['state'] ?? null) === 'ok'
+                        && ! in_array($f['risk']['key'] ?? null, ['high', 'severe'], true)) {
+                        $gw = $f['weather'];
+                        $gr = $f['risk'];
+                        $gc = trim((string) ($gw['rain'] ?? '')) ?: trim((string) ($gw['condition'] ?? ''));
+                        $goodReason = __('farmer.home.message.good_reason', [
+                            'condition' => $gc ?: __('farmer.weather.unknown'),
+                            'temperature' => number_format((float) ($gw['temperature'] ?? 0), 1),
+                            'risk' => $gr['label'],
+                        ]);
+                        $detail['text'] = trim(($detail['text'] ?? '').' '.$goodReason);
+                    }
                     $panels[$panelFor[$tile['key']] ?? $tile['key']] = $detail;
                 }
             }

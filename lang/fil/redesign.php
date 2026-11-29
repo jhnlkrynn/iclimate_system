@@ -15,6 +15,11 @@ return [
         'feedback_eyebrow' => 'Hula kahapon',
         'rain' => 'Ulan',
         'wind' => 'Hangin',
+        'good_weather' => 'Magandang panahon',
+        'rain_today' => 'Ulan ngayon',
+        'rain_chance' => 'Tsansa ng ulan',
+        'overall' => 'Pangkalahatan',
+        'source' => 'Pinagmulan',
     ],
     'heat_map' => [
         'eyebrow' => 'Panganib sa panahon',

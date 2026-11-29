@@ -16,6 +16,11 @@ return [
         'feedback_eyebrow' => 'Yesterday’s forecast',
         'rain' => 'Rain',
         'wind' => 'Wind',
+        'good_weather' => 'Good weather',
+        'rain_today' => 'Rain today',
+        'rain_chance' => 'Rain chance',
+        'overall' => 'Overall',
+        'source' => 'Source',
     ],
     'heat_map' => [
         'eyebrow' => 'Weather risk',
