@@ -48,5 +48,35 @@
             @if (! empty($tile['note']))<span class="fh-kpi-note" @if ($rainRanges) data-rain-card-note @endif>{{ $tile['note'] }}</span>@endif
         </button>
     @endforeach
+    @php
+        $hOut = $f['harvest'] ?? ['state' => 'nodata'];
+        $hasYieldPct = ($hOut['state'] ?? null) === 'ok'
+            && is_numeric($hOut['yield'] ?? null)
+            && is_numeric($hOut['usual'] ?? null)
+            && (float) $hOut['usual'] > 0;
+        $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
+    @endphp
+    @if ($hasYieldPct)
+        @php
+            $yoPct = (int) round(((float) $hOut['yield'] / (float) $hOut['usual']) * 100);
+            $yoDiff = (float) $hOut['yield'] - (float) $hOut['usual'];
+            $yoNote = abs($yoDiff) < 0.05
+                ? __('redesign.dashboard.same_as_average')
+                : ($yoDiff > 0
+                    ? __('redesign.dashboard.above_average', ['diff' => rtrim(rtrim(number_format($yoDiff, 2), '0'), '.')])
+                    : __('redesign.dashboard.below_average', ['diff' => rtrim(rtrim(number_format(abs($yoDiff), 2), '0'), '.')]));
+        @endphp
+        <button type="button" class="fh-kpi" data-fh-kpi="yield-outlook" data-panel="expected-harvest" aria-haspopup="dialog" aria-controls="fhDrawer">
+            <span class="fh-kpi-label"><span class="rd-kpi-icon-tile" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'yield'])</span><span>{{ __('redesign.dashboard.yield_outlook') }}</span><i class="ic-go" aria-hidden="true"></i></span>
+            <span class="fh-kpi-value"><span>{{ $yoPct }}%</span> <small>{{ __('redesign.dashboard.of_usual') }}</small></span>
+            <span class="fh-kpi-note">{{ $yoNote }}</span>
+        </button>
+    @elseif ($hasUsualOnly)
+        <button type="button" class="fh-kpi" data-fh-kpi="yield-outlook" data-panel="expected-harvest" aria-haspopup="dialog" aria-controls="fhDrawer">
+            <span class="fh-kpi-label"><span class="rd-kpi-icon-tile" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'yield'])</span><span>{{ __('redesign.dashboard.yield_outlook') }}</span><i class="ic-go" aria-hidden="true"></i></span>
+            <span class="fh-kpi-value"><span>{{ number_format((float) $hOut['usual'], 2) }}</span> <small>t/ha</small></span>
+            <span class="fh-kpi-note">{{ __('farmer.home.harvest.usual_title') }}</span>
+        </button>
+    @endif
 </section>
 @endif

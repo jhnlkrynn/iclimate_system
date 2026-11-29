@@ -21,6 +21,11 @@ return [
         'rain_chance' => 'Rain chance',
         'overall' => 'Overall',
         'source' => 'Source',
+        'yield_outlook' => 'Yield outlook',
+        'of_usual' => 'of usual',
+        'above_average' => ':diff t/ha above average',
+        'below_average' => ':diff t/ha below average',
+        'same_as_average' => 'Same as usual average',
     ],
     'heat_map' => [
         'eyebrow' => 'Weather risk',

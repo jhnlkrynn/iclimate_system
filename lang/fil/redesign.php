@@ -20,6 +20,11 @@ return [
         'rain_chance' => 'Tsansa ng ulan',
         'overall' => 'Pangkalahatan',
         'source' => 'Pinagmulan',
+        'yield_outlook' => 'Tanaw sa ani',
+        'of_usual' => 'ng karaniwan',
+        'above_average' => ':diff t/ha mas mataas sa karaniwan',
+        'below_average' => ':diff t/ha mas mababa sa karaniwan',
+        'same_as_average' => 'Kapareho ng karaniwang ani',
     ],
     'heat_map' => [
         'eyebrow' => 'Panganib sa panahon',
