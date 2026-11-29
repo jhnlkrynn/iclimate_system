@@ -12,6 +12,7 @@
 @endphp
 @if ($mcBarangay && ($mcPeople !== [] || $mcHead))
     <section class="mao-contact" aria-labelledby="maoContactTitle" data-farmer-mao-contact>
+        @if (! empty($eyebrow))<p class="rd-eyebrow">{{ $eyebrow }}</p>@endif
         <h2 id="maoContactTitle" class="mao-contact-title">{{ $mcFil ? 'Ang inyong MAO personnel' : 'Your MAO personnel' }}</h2>
         <p class="mao-contact-note">{{ $mcFil ? 'Para sa Barangay' : 'For Barangay' }} {{ $mcBarangay }}</p>
         <ul class="mao-contact-list">

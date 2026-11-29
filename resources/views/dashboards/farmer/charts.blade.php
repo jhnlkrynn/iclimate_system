@@ -39,6 +39,7 @@
     $cropTile = collect($f['kpis'] ?? [])->first(fn (array $tile): bool => $tile['key'] === 'crop' && ($tile['progress'] ?? null) !== null);
 @endphp
 <div class="fh-charts" data-fh-charts>
+    {{-- 2026-11 redesign order: rain this week, my harvest per season, next 14 days, yield comparison, then crop progress. --}}
     @if (count($rainWeek) >= 3)
     <section class="fh-card" aria-labelledby="fhRainWeekTitle" data-fh-analytic="rain-week">
         <h2 id="fhRainWeekTitle" class="fh-kicker">{{ __('farmer.kpis.rain_week.title') }}</h2>
@@ -53,17 +54,6 @@
             @endforeach
         </ol>
         <p class="fh-pill-legend"><span><i class="is-high"></i>{{ __('farmer.kpis.rain_week.high') }}</span><span><i class="is-mid"></i>{{ __('farmer.kpis.rain_week.mid') }}</span><span><i class="is-low"></i>{{ __('farmer.kpis.rain_week.low') }}</span></p>
-    </section>
-    @endif
-
-    @if ($cropTile)
-    <section class="fh-card" aria-labelledby="fhCropProgressTitle" data-fh-analytic="crop-progress">
-        <h2 id="fhCropProgressTitle" class="fh-kicker">{{ __('farmer.kpis.progress.title') }}</h2>
-        <p class="fh-muted">{{ $cropTile['note'] }}</p>
-        @include('partials.half-donut', ['segments' => [['value' => $cropTile['progress'], 'color' => 'var(--brand, var(--sage-700))', 'label' => __('farmer.kpis.progress.done')]], 'total' => 100,
-            'big' => $cropTile['progress'].'%', 'small' => __('farmer.kpis.progress.center'),
-            'label' => __('farmer.kpis.crop.progress', ['percent' => $cropTile['progress']])])
-        <p class="fh-words fh-gauge-note">{{ $cropTile['label'] }}: {{ $cropTile['value'] }} {{ $cropTile['unit'] }}</p>
     </section>
     @endif
 
@@ -108,6 +98,18 @@
                 </span>
             @endforeach
         </div>
+    </section>
+    @endif
+
+    {{-- 2026-11 redesign: the crop progress card follows the four cards of the design's "Season insights". --}}
+    @if ($cropTile)
+    <section class="fh-card" aria-labelledby="fhCropProgressTitle" data-fh-analytic="crop-progress">
+        <h2 id="fhCropProgressTitle" class="fh-kicker">{{ __('farmer.kpis.progress.title') }}</h2>
+        <p class="fh-muted">{{ $cropTile['note'] }}</p>
+        @include('partials.half-donut', ['segments' => [['value' => $cropTile['progress'], 'color' => 'var(--brand, var(--sage-700))', 'label' => __('farmer.kpis.progress.done')]], 'total' => 100,
+            'big' => $cropTile['progress'].'%', 'small' => __('farmer.kpis.progress.center'),
+            'label' => __('farmer.kpis.crop.progress', ['percent' => $cropTile['progress']])])
+        <p class="fh-words fh-gauge-note">{{ $cropTile['label'] }}: {{ $cropTile['value'] }} {{ $cropTile['unit'] }}</p>
     </section>
     @endif
 </div>

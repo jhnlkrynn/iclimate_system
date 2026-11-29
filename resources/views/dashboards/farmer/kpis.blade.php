@@ -7,9 +7,17 @@
     $tiles = $f['kpis'] ?? [];
     // The panel section each tile opens (dashboards/farmer.blade.php names the sections the same way).
     $panelFor = ['farm' => 'farm-size', 'crop' => 'days-to-harvest', 'expected' => 'expected-harvest'];
+    // 2026-11 redesign: the tile the "Planting outlook" hero shows as its big number (dashboards/farmer/message.blade.php,
+    // same choice) is left out of this row while the hero is on the page. It stays in the markup for the refresh.
+    $heroTileKey = collect($tiles)->first(fn (array $t): bool => in_array($t['key'], ['crop', 'season'], true))['key'] ?? null;
+    $heroWarningDay = in_array($f['message']['tone'] ?? null, ['watch', 'danger'], true);
 @endphp
+{{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero). --}}
+@if ($heroWarningDay && $heroTileKey)
+    @include('dashboards.farmer._hero', ['f' => $f, 'withMessage' => false])
+@endif
 @if ($tiles !== [])
-<section class="fh-kpis" aria-label="{{ __('farmer.kpis.title') }}" data-fh-kpis>
+<section class="fh-kpis" aria-label="{{ __('farmer.kpis.title') }}" @if ($heroTileKey) data-rd-hero-tile="{{ $heroTileKey }}" @endif data-fh-kpis>
     @foreach ($tiles as $tile)
         @php
             $rainRanges = $tile['key'] === 'rain' ? ($tile['ranges'] ?? null) : null;

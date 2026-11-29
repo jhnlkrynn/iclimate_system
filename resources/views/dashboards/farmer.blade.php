@@ -11,6 +11,33 @@
         <div class="mfd-sr-only" role="status" aria-live="polite" data-mfd-live></div>
         <div class="mfd-soft" role="alert" data-mfd-refresh-error hidden><span data-mfd-refresh-error-text>{{ __('farmer.state.refresh_failed') }}</span></div>
 
+        {{-- 2026-11 redesign: the page follows the design's order. Greeting, profile alert, the hero row (Planting
+             outlook | Weather now + Barangay risk), the figures row, the 7-day outlook, forecast feedback, season
+             insights, local support. Each live part is still one .mfd-slot[data-slot] (DashboardController::FARMER_SLOTS,
+             refreshed by resources/js/farmer-dashboard.js by name), only placed where the design puts it. --}}
+        @php
+            $dashLocale = $f['locale'] ?? app()->getLocale();
+            $dashSeason = $f['harvest']['season'] ?? null;
+            $slotHtml = function (string $name) use ($f): string {
+                $html = view('dashboards.farmer.'.$name, ['f' => $f])->render();
+
+                return '<div class="mfd-slot" data-slot="'.$name.'"'.(trim($html) === '' ? ' hidden' : '').'>'.$html.'</div>';
+            };
+        @endphp
+        <header class="rd-title rd-dash-title">
+            <div>
+                <p class="rd-eyebrow">{{ \Carbon\CarbonImmutable::now(\App\Services\Analytics\FarmerDashboardService::TIMEZONE)->locale($dashLocale)->translatedFormat('l, F j') }}</p>
+                <h1 data-fh-greeting>{{ $f['greeting'] }}</h1>
+                <p class="rd-title-sub">{{ __('redesign.dashboard.subtitle') }}</p>
+            </div>
+            @if (! empty($dashSeason))
+                <span class="rd-chip">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                    {{ $dashSeason }}
+                </span>
+            @endif
+        </header>
+
         @if (\App\Support\FarmerProfileCompletion::shouldShowBanner(auth()->user()))
             @include('partials.complete-profile-banner')
         @endif
@@ -46,19 +73,40 @@
             )['prompt'] ?? null) : null;
         @endphp
 
-        @foreach (\App\Http\Controllers\DashboardController::FARMER_SLOTS as $name)
-            @php $html = view('dashboards.farmer.'.$name, ['f' => $f])->render(); @endphp
-            <div class="mfd-slot" data-slot="{{ $name }}" @if (trim($html) === '') hidden @endif>{!! $html !!}</div>
-            @if ($name === 'week' && ! empty($farmerForecastSurvey))
-                @include('weather-predictions.partials.forecast-survey', ['survey' => $farmerForecastSurvey])
-            @endif
-        @endforeach
+        {{-- The Typhoon Safety Check-In (only while a typhoon advisory is in effect) comes first: it is urgent. --}}
+        {!! $slotHtml('typhoon') !!}
 
-        {{-- Farmer – Naicel: the two simple charts. Not part of the timed refresh (their numbers change with a save). --}}
-        @include('dashboards.farmer.charts')
+        {{-- One grid for the hero row and the figures row: the hero (from the message slot, or from the kpis slot on a
+             warning day) on the left, Weather now and Barangay risk on the right, then the figure cards four across.
+             The slot wrappers are display: contents, so each card is a grid cell (resources/css/redesign.css). --}}
+        <div class="rd-dash-grid">
+            {!! $slotHtml('message') !!}
+            {!! $slotHtml('weather') !!}
+            {!! $slotHtml('risk') !!}
+            {!! $slotHtml('kpis') !!}
+            {!! $slotHtml('harvest') !!}
+        </div>
+
+        {!! $slotHtml('week') !!}
+        @if (! empty($farmerForecastSurvey))
+            <div class="rd-dash-feedback">
+                <p class="rd-eyebrow">{{ __('redesign.dashboard.feedback_eyebrow') }}</p>
+                @include('weather-predictions.partials.forecast-survey', ['survey' => $farmerForecastSurvey])
+            </div>
+        @endif
+
+        {{-- Farmer – Naicel: the simple charts, under the design's "Season insights" heading. Not part of the timed
+             refresh (their numbers change with a save). --}}
+        <section class="rd-dash-insights" aria-labelledby="rdInsightsTitle">
+            <div class="rd-dash-section-head is-plain">
+                <p class="rd-eyebrow">{{ __('redesign.dashboard.insights_eyebrow') }}</p>
+                <h2 id="rdInsightsTitle" class="rd-dash-section-title">{{ __('redesign.dashboard.insights_title') }}</h2>
+            </div>
+            @include('dashboards.farmer.charts')
+        </section>
 
         {{-- Panel revision 4.4 C: the farmer's assigned MAO personnel. --}}
-        @include('partials.farmer-mao-contact', ['locale' => $f['locale'] ?? app()->getLocale()])
+        @include('partials.farmer-mao-contact', ['locale' => $dashLocale, 'eyebrow' => __('redesign.dashboard.support_eyebrow')])
 
         {{-- Farmer Survey – Naicel (2026-10-09): the way in to the short survey about the predictions and advice. --}}
         <section class="fh-card fh-survey" aria-labelledby="fhSurveyTitle" data-fh-survey>

@@ -175,7 +175,10 @@ class FarmerHomeTest extends TestCase
         $html = $this->home()->getContent();
 
         preg_match_all('/data-slot="([a-z]+)"/', $html, $m);
-        $this->assertSame(['message', 'typhoon', 'kpis', 'weather', 'risk', 'harvest', 'week'], $m[1]);   // + kpis (2026-10-08, FarmerHomeKpisTest)
+        // 2026-11 redesign: the design's order, the same on screen and for keyboard and screen readers: the typhoon
+        // check-in first (urgent), then the hero (message), Weather now, Barangay risk, the figures (kpis) and the yield
+        // card, then the 7-day outlook. (Before: message, typhoon, kpis, weather, risk, harvest, week.)
+        $this->assertSame(['typhoon', 'message', 'weather', 'risk', 'kpis', 'harvest', 'week'], $m[1]);   // + kpis (2026-10-08, FarmerHomeKpisTest)
         $this->assertMatchesRegularExpression('/data-slot="typhoon"\s+hidden/', $html, 'no typhoon: the check-in is hidden');
         foreach (['Today', 'Weather today', 'Barangay risk', 'Expected yield this season', 'Next 7 days', 'Latest planting advice'] as $title) {
             $this->assertStringContainsString($title, $this->text($html));

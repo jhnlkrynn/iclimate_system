@@ -12,10 +12,26 @@ Status key: **Open** = waiting for your decision. **Kept** = deliberately left a
 |---|--------|-----|---------------|-----------------|--------|
 | 1 | Menu drawer opens from a menu button at every size, phones included | On phones (<768px) the top bar hides its menu button; phones use the bottom tab bar and its "More" sheet. The drawer is restyled for 360/375px (full width minus 32px) but nothing opens it on a phone | Showing the button means changing the top bar, which must stay unchanged | Either (a) show the top bar's menu button on phones, or (b) keep the bottom tab bar and "More" sheet as the phone menu | Open |
 | 2 | Drawer footer has a red "Log out" for every user | Only farmers have Log out in the drawer. MAO log out from the account menu in the top bar | `tests/Feature/LogoutPlacementTest.php` asserts MAO and IT drawers have no Log out (a placement rule, not just markup) | Your decision; if yes, the test's rule changes too | Kept |
-| 3 | "Menu" heading over the items | The heading text is the existing section label, hard-coded English ("Menu") in both EN and FIL | There is no `lang/` key for it, and this pass adds no translations | A `farmer.nav.menu` key (EN "Menu", FIL e.g. "Menu"/"Talaan") | Open |
+| 3 | "Menu" heading over the items | The heading text is the existing section label, hard-coded English ("Menu") in both EN and FIL | There is no `lang/` key for it yet (new P2 words are in `lang/{en,fil}/redesign.php`; the drawer label was left for your decision) | A `farmer.nav.menu` key (EN "Menu", FIL e.g. "Menu"/"Talaan") | Open |
 | 4 | Brand row with a round leaf mark | The drawer shows the round leaf mark; the iClimate logo image is no longer in the drawer (it is still in the top bar) | none: markup only | Revert `layouts/partials/sidebar-brand.blade.php` if you prefer the logo image | Kept (design) |
 | 5 | Design greys and reds: muted `#68736b`, danger `#c95a3d`, pending `#9b6e20`, risk pill `#c95e40` | Darkened to `#626d65`, `#b5503a`, `#8a611a`, `#b5512f` | They were below 4.5:1 contrast on their backgrounds (accessibility wins over the design) | none | Kept |
 | 6 | Design text sizes of 7-11px (labels, legends, table heads) | Set to at least 12px (labels) and 14px (body) | Accessibility rule | none | Kept |
+
+## P2: Farmer Dashboard
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| D1 | Hero "Your next planting window begins in 40 days … plant around January 7" | Hero shows the farmer's real crop figure: days to harvest (or "Harvest date passed … days ago"), or days left in the season when there is no planting, plus today's advice | No "next planting window" date exists in the data | A planting-window date from the advisory or forecast service | Open |
+| D2 | Weather now: "Feels 32°", rain %, wind km/h, humidity % | Temperature, condition, all-day rain and wind in words | The dashboard payload has no feels-like, humidity, rain % or wind speed number (the service turns them into words) | Add those numbers to `FarmerDashboardService::weather()` | Open |
+| D3 | Barangay risk chips: Flood / Heat / Wind with their own levels | The one overall rating (ring) and its meaning | No per-hazard levels in the farmer payload (flood and drought layers exist on the Heat Map only) | Per-hazard levels in the farmer payload | Open |
+| D4 | Forecast day cards with the high temperature (29°…32°) and rain % | Day, date, icon, condition, rain in words | Daily temperature and rain % are not in `$f['week']` (they are in the 14-day chart data) | Add them to `week()` | Open |
+| D5 | 7 days / 14 days toggle on the forecast strip | 7 days only (the 14-day view stays in the "Next 14 days" chart and the Rainy days tile toggle) | The strip has no 14-day data | Same as D4 for 14 days | Open |
+| D6 | "Best field-work window: Sunday morning" | That strip shows the latest planting advice for the farmer's area (real) | No field-work-window calculation exists | A field-work-window rule | Open |
+| D7 | KPI "Yield outlook 95% of usual" | The yield card (estimate, or Lian's usual yield for the month) sits in that slot | No "% of usual" figure on the dashboard payload | `compare` data per farm in the tile list | Open |
+| D8 | Risk ring 58px | 96px ring | The Filipino labels ("Katamtamang Panganib") must fit at 12px or more | none | Kept |
+| D9 | Figure cards 2 across at 375px | 1 across below 400px | Filipino labels wrap into 4-5 lines at half width | none | Kept |
+| D10 | Hero always present | On a warning day the hero shows only the figure and the plan button; today's advice is in the red weather alert pop-up, as before (`WeatherAlertModalTest`) | Keeps the alert behaviour unchanged | none | Kept |
+| D11 | Topbar "My farm" switcher and the footer line | Unchanged top bar (keep-unchanged rule); no footer added | Top bar is out of scope | none | Kept |
 
 ## Found along the way (already like this before the redesign, not changed)
 
@@ -34,3 +50,11 @@ Status key: **Open** = waiting for your decision. **Kept** = deliberately left a
 - Manrope is loaded in the same Google Fonts `<link>` as Inter (a plain stylesheet link, CSP-safe, `display=swap`).
   The body font is still Inter, so the top bar's text does not change. Only the page content, the drawer and dialogs use Manrope.
 - The Heat Map map (`.leaflet-container` and everything in it) is excluded from the font and component rules.
+
+## Tests changed (P2)
+
+- `tests/Feature/FarmerHomeTest.php` `test_home_has_exactly_the_five_parts_in_reading_order`: the expected HTML order of
+  the live slots changed from message, typhoon, kpis, weather, risk, harvest, week to typhoon, message, weather, risk,
+  kpis, harvest, week. Reason: the page now follows the design's order, and the HTML order is kept equal to what is on
+  screen so keyboard and screen-reader order match (a CSS-only reorder would have left the old test passing but made
+  focus jump around). What the test checks otherwise (all seven slots, typhoon hidden, section titles) is unchanged.
