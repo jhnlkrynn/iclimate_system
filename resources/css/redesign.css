@@ -1736,3 +1736,71 @@ html body[data-ui="rd"] .rd-ex-empty p { margin: 0; color: var(--rd-muted); font
     html body[data-ui="rd"] .rd-ex-bars li { grid-template-columns: 90px minmax(0, 1fr); }
     html body[data-ui="rd"] .rd-ex-bar-value { grid-column: 2; }
 }
+
+/* ================================================================== RICE VARIETIES (P2) */
+html body[data-ui="rd"] .rv-page[data-rv-page] { display: flex; flex-direction: column; gap: 16px; max-width: none; margin: 0; padding: 0 0 64px; background: transparent !important; color: var(--rd-ink); }
+html body[data-ui="rd"] .rv-page .rd-rv-title { margin-bottom: 8px; }
+html body[data-ui="rd"] .rv-page .rd-rv-source .rv-source-line { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 9px 12px; border: 1px solid var(--rd-line); border-radius: 8px; background: #fff; color: var(--rd-muted); font-size: 13px; }
+html body[data-ui="rd"] .rv-page .rd-title h1 { font-family: var(--rd-font) !important; }
+
+/* "Which rice did you plant?" and "My planted variety": the deep green hero. */
+html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0;
+    padding: 26px 28px;
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: var(--rd-deep) !important;
+    box-shadow: var(--rd-shadow-hero) !important;
+    color: #fff !important;
+}
+html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine)::after { content: ''; position: absolute; top: -130px; right: -90px; z-index: -1; width: 340px; height: 340px; border: 45px solid rgb(255 255 255 / 3%); border-radius: 50%; box-shadow: 0 0 0 42px rgb(255 255 255 / 2%); }
+html body[data-ui="rd"] .rv-page .rv-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+html body[data-ui="rd"] .rv-page .rv-prompt > div { flex: 1 1 280px; }
+html body[data-ui="rd"] .rv-page .rv-prompt-icon { flex: none; width: 58px; height: 58px; padding: 14px; border: 1px solid rgb(255 255 255 / 15%); border-radius: 14px; background: rgb(255 255 255 / 8%); color: #d6e7d5; }
+html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) :is(h2, p, span, strong, small) { color: inherit; }
+html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) h2 { margin: 0; color: #fff !important; font-size: 22px !important; font-weight: 600; letter-spacing: -.03em; font-family: var(--rd-font) !important; }
+html body[data-ui="rd"] .rv-page .rv-prompt p { margin: 6px 0 0; color: #d7e3d6 !important; font-size: 15px; }
+html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) .rv-btn { min-height: 44px; border-color: #fff !important; background: #fff !important; color: #263b2b !important; font-weight: 700; }
+html body[data-ui="rd"] .rv-page .rv-mine :is(.rv-muted, .rv-kicker, .rv-mine-label, .rv-mine-window, .rv-basis) { color: #cfdfce !important; }
+html body[data-ui="rd"] .rv-page .rv-mine .rv-linkish { color: #fff !important; }
+html body[data-ui="rd"] .rv-page .rv-mine :focus-visible { outline-color: #fff !important; }
+
+/* Catalog. */
+html body[data-ui="rd"] .rv-page .rv-catalog { margin: 0; padding: 22px; border: 1px solid var(--rd-line) !important; border-radius: 14px !important; background: #fff !important; box-shadow: var(--rd-shadow-card) !important; }
+html body[data-ui="rd"] .rv-page .rv-section-head { display: block; margin-bottom: 14px; }
+html body[data-ui="rd"] .rv-page .rv-section-head h2 { margin: 3px 0 0; color: var(--rd-ink); font-size: 21px !important; font-weight: 700; letter-spacing: -.03em; font-family: var(--rd-font) !important; }
+html body[data-ui="rd"] .rv-page .rv-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html body[data-ui="rd"] .rv-page .rv-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-height: 190px;
+    padding: 16px;
+    border: 1px solid #e0e6de !important;
+    border-radius: 11px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    text-align: left;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+html body[data-ui="rd"] .rv-page .rv-card:hover { border-color: #a9b9a8 !important; box-shadow: 0 7px 20px rgb(39 62 44 / 7%) !important; transform: none; }
+html body[data-ui="rd"] .rv-page .rv-card-top { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "leaf pill" "name name"; align-items: center; gap: 12px 8px; }
+html body[data-ui="rd"] .rv-page .rd-rv-leaf { grid-area: leaf; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: #edf3ea; color: #5d7561; }
+html body[data-ui="rd"] .rv-page .rv-card-top .rv-type-pill { grid-area: pill; justify-self: end; border-radius: 5px; font-size: 12px; }
+html body[data-ui="rd"] .rv-page .rv-card-name { grid-area: name; color: var(--rd-ink); font-size: 16px; font-weight: 700; line-height: 1.25; }
+html body[data-ui="rd"] .rv-page .rv-card-meta { color: var(--rd-muted); font-size: 13px; }
+html body[data-ui="rd"] .rv-page .rv-card-figures { display: grid; grid-template-columns: 1fr 1fr; margin-top: auto; padding-top: 10px; border-top: 1px solid #e9ede7; }
+html body[data-ui="rd"] .rv-page .rv-card-figures > span { display: flex; flex-direction: column; gap: 2px; }
+html body[data-ui="rd"] .rv-page .rv-card-figures > span + span { padding-left: 11px; border-left: 1px solid #e9ede7; }
+html body[data-ui="rd"] .rv-page .rv-card-figures small { color: var(--rd-muted); font-size: 12px !important; }
+html body[data-ui="rd"] .rv-page .rv-card-figures strong { color: var(--rd-ink); font-size: 15px; }
+@media (max-width: 1023px) { html body[data-ui="rd"] .rv-page .rv-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .rv-page .rv-cards { grid-template-columns: 1fr; }
+    html body[data-ui="rd"] .rv-page .rv-catalog { padding: 16px; }
+    html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) { padding: 21px; }
+}

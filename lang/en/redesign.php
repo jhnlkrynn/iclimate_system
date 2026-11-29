@@ -62,4 +62,8 @@ return [
         'season_eyebrow' => 'Past seasons',
         'estimate_label' => 'Estimated yield',
     ],
+    'varieties' => [
+        'eyebrow' => 'NSIC registered catalog',
+        'browse' => 'Browse varieties',
+    ],
 ];

@@ -8,14 +8,15 @@
     @endphp
 
     <div class="fad rv-page" data-rv-page>
-        <header class="fad-hero">
-            <div class="fad-hero-text">
-                <span class="fad-kicker">{{ __('rice_varieties.title') }}</span>
+        {{-- 2026-11 redesign: title block with the official source on the right. --}}
+        <header class="rd-title rd-rv-title">
+            <div>
+                <p class="rd-eyebrow">{{ __('redesign.varieties.eyebrow') }}</p>
                 <h1>{{ __('rice_varieties.title') }}</h1>
-                <p>{{ __('rice_varieties.intro') }}</p>
+                <p class="rd-title-sub">{{ __('rice_varieties.intro') }}</p>
             </div>
+            <div class="rd-rv-source">@include('rice-varieties._source')</div>
         </header>
-        @include('rice-varieties._source')
         @if (auth()->user()->isMao())
             <a class="rv-btn is-primary mb-3" href="{{ route('rice-varieties.index', ['manage' => 1]) }}">{{ app()->getLocale() === 'fil' ? 'Pamahalaan ang mga binhi' : 'Manage varieties' }}</a>
         @endif
@@ -88,6 +89,7 @@
         {{-- B. Variety catalog --}}
         <section class="rv-catalog" aria-labelledby="rvCatalogTitle">
             <div class="rv-section-head">
+                <p class="rd-eyebrow">{{ __('redesign.varieties.browse') }}</p>
                 <h2 id="rvCatalogTitle">{{ __('rice_varieties.catalog.title') }}</h2>
             </div>
 
@@ -100,6 +102,7 @@
                         <li>
                             <button type="button" class="rv-card" data-rv-open="{{ $variety->id }}" data-rv-name="{{ $variety->variety_name }}" aria-label="{{ __('rice_varieties.catalog.open', ['name' => $variety->displayName()]) }}">
                                 <span class="rv-card-top">
+                                    <span class="rd-rv-leaf" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 6 18 2 18 2c1 6.3-1.7 11.2-7 12"/><path d="M2 21c0-3 1.85-5.36 5.08-6.94C9.47 12.9 12.5 12 16 12"/></svg></span>
                                     <span class="rv-card-name">{{ $variety->variety_name }}</span>
                                     @if ($variety->typeKey())<span class="rv-type-pill is-{{ $variety->typeKey() }}">{{ __('rice_varieties.types.'.$variety->variety_type) }}</span>@endif
                                 </span>

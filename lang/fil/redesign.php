@@ -61,4 +61,8 @@ return [
         'season_eyebrow' => 'Mga nakaraang panahon',
         'estimate_label' => 'Tantiyang ani',
     ],
+    'varieties' => [
+        'eyebrow' => 'Katalogo ng NSIC',
+        'browse' => 'Tingnan ang mga binhi',
+    ],
 ];

@@ -85,6 +85,15 @@ model result; on the real app the hero shows the stored estimate.
 | E2 | Planting-month bars with month numbers and a note | Bars drawn from the real month counts (widths only) | none | none | Kept |
 | E3 | Hero "About 96.17 tons across the approved area" | The page's real insight sentence | No separate area-total sentence | none | Kept |
 
+## P2: Rice Varieties
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| V1 | Hero right side "Good to know: shorter maturity can reduce exposure to late-season weather" | The hero is the existing "Which rice did you plant?" prompt (or My planted variety) | No such tip in the data or language files | A tip text you approve | Open |
+| V2 | All / Hybrid / Inbred toggle in the toolbar | The existing toolbar (search, sort, Filters with type inside) | Moving the type filter changes the toolbar's form | Your decision | Open |
+| V3 | Count chip "526 NSIC varieties" | The toolbar's own "N varieties" line | Same number, already shown | none | Kept |
+| V4 | Title block and green hero for MAO on this page | MAO see the same title block (shared page); the prompt hero is farmer-only | — | none | Kept |
+
 ## Found along the way (already like this before the redesign, not changed)
 
 - MAO "Farmers & Approvals" drawer item never shows its pending-count badge: `layouts/sidebar.blade.php` reads
