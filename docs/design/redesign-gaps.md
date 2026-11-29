@@ -186,3 +186,52 @@ were already there (FarmerHomeTest, FarmerHomeKpisTest, FarmerYieldEstimateTest,
 Playwright after P-A: 182 passed, 18 skipped, 6 failed. The same 6 fail on HEAD d812502b, unrelated to P-A:
 `live-clock.spec.mjs` (both roles, both sizes) stops on `ReferenceError: width is not defined` in the spec itself, and
 `farmer-kpi-modal.spec.mjs` clicks the first `[data-panel]` card, which is the crop tile the Planting outlook hero hides.
+
+## Second design version: P-B MAO screens (all MAO pages)
+
+### Changes made (UI only)
+
+- **Type scale** now also covers MAO page content (same values as farmers).
+- **One staff layer for every MAO page**, in or out of the prototype, through the shared markup the pages already use
+  (no per-page rewrite): the header bands (`.page-hero` in `crud/*` and forms, `<x-shared.page-header>` / `.mfd-header`
+  on 22 staff pages, the dashboard's `.mtd-header`, Model evaluation's `.me-hero`) become the prototype's deep-green
+  staff hero (eyebrow, white title, description, chips, light buttons; the main action white). `.ic-tabs` and
+  `.itp-subtabs` become underline tabs. Cards, section headings (20px), tables (flush, #f6f8f5 head, 14px rows), filter
+  panels, form fields (44px), pagination and empty states follow the tokens. Pages not in the prototype use the closest
+  pattern: lists and records → Records & Reports; approvals, verification, associations, alerts, Climora feedback,
+  personnel, activity log → Farmers & Approvals; planner, announcements, every create/edit form, profile → Advisories &
+  Planner; messages and notifications → the same cards and hero.
+- Staff pages use the full content width (the prototype has no narrower column).
+- **Model evaluation:** its section tabs moved under the page hero (markup order), as on the other staff pages.
+- **Rice Varieties (staff):** "Manage varieties" is a normal button, not a full-width bar.
+- **Wide record tables:** `ui-enhancements.js` first tightens a too-wide table (`.ic-table-compact`), then falls back
+  to the card list. The new cell padding had blocked the tightening (Rice Production fell back to cards at 1280);
+  compact mode now overrides it again.
+- **Fixed in passing (existing bug, CSS only):** on Farmer Profile create/edit, the organization tick list was squeezed
+  to 0px beside the floated `<legend>` and spilled out of the card; it now spans the card.
+
+### Gaps and decisions (MAO)
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| PB1 | Staff Heat Map with title block, green overview hero and the farmer-style layout | Map-first page with the screen-reader title only (styled with the tokens) | `HeatMapPageTest::test_the_map_opens_first_with_nothing_above_it…` pins "nothing visible above the map" for staff; that is a layout assertion, not a selector, so it was not changed (same as H3) | Your decision; if yes, that test's rule changes | Open |
+| PB2 | Dashboard: 8 KPI tiles (area planted, expected yield, rice production …) | The tiles the dashboard service returns (6 with the test data) | Data | none | Kept |
+| PB3 | Dashboard "Weather impact on yield": blue (wet) / green (dry) bars | Bars draw black: the colour array is empty when the chart's data is filled by another update path | Chart data logic (existing bug, also on HEAD) | Fix the update so colours are set with the data | Open |
+| PB4 | Forecast hero "Now in Lian 29°C · Feels like 32°" on the right, chips "All barangays / Updated …" | The page header (title, description) | The page has no current-reading block in the header | Your decision | Open |
+| PB5 | Forecast "Selected day" detail and "Field-work window: Wednesday morning · Prepare guidance" | Day cards only | No field-work-window rule (same as D6) | A rule | Open |
+| PB6 | Records summary tiles (Total records, Months covered, Date range, Primary source) and "Showing N sample rows" | Filters card + records card with "Showing x–y of z" | Counts per tab are not on the crud page | Counts in the crud controller | Open |
+| PB7 | Farmers & Approvals summary tiles ("Waiting / Approved this session / Rejected this session") | Waiting / Approved / Rejected sub-tabs with the waiting count | "This session" counts do not exist | none | Kept |
+| PB8 | Advisories & Planner: "18 advisories need approval" queue cards with Review | The existing To approve tab list | Same data, existing layout kept | none | Kept |
+| PB9 | Staff Rice Varieties "Catalog management" hero with metrics (526 / 214 / 312 / 8 locally recommended) and "Publish record" | Title block, Manage varieties, catalog | No "locally recommended" or publish state | Data + feature | Open |
+| PB10 | Model evaluation "Validation readiness 0 of 30" bar | The existing insufficient-data notice and counts | Same facts, no bar | Your decision | Open |
+| PB11 | Workspace chip "MAO Staff" in the top bar | Top bar unchanged | Keep-unchanged rule | none | Kept |
+
+### Tests (P-B)
+
+No test was changed in P-B.
+Full PHPUnit after P-B: 34 failed, 5 skipped, 1798 passed, all failures already on HEAD d812502b, none new.
+Playwright after P-B: 182 passed, 18 skipped, 6 failed (the same 6 as on HEAD, see P-A). During P-B one more spec
+failed (`critical-workflows.spec.mjs`, assign chairman): the larger cell padding made the association table use
+pinned action cells, and the next row's cell covered the open chairman list. Fixed in CSS (the cell with an open list
+is raised); the spec was not changed and passes again.
+- Found, not changed: the MAO dashboard "Weather impact" bars draw black (PB3).

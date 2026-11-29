@@ -13,7 +13,6 @@
 @endphp
 
 <x-app-layout>
-    @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
     @if (($analyticsRun ?? null) && in_array($analyticsRun->status, ['pending', 'processing'], true))
         <div class="alert alert-info border" data-analytics-run="{{ route('analytics-runs.show', $analyticsRun) }}" data-prediction-realtime data-prediction-labels='{"requested":"Dataset requested","processing":"Dataset processing","completed":"Dataset completed","failed":"Dataset failed"}'>
             <strong data-prediction-status-text>Python is processing the dataset and model metrics.</strong> <span data-prediction-status-detail>This page will update automatically.</span>
@@ -248,6 +247,8 @@
             <span class="badge text-bg-light border px-3 py-2">Selected: {{ $best }}</span>
         </div>
     </section>
+    {{-- 2026-11 redesign: the section tabs sit under the page hero, as on the other staff pages. --}}
+    @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
 
     @unless ($verified)
         <div class="alert alert-warning" role="status" data-insufficient-evidence>

@@ -78,12 +78,12 @@ html body[data-ui="rd"] :is(.page-shell, #mobileSidebar, .modal, .ic-drawer, .ic
 html body[data-ui="rd"] .page-shell { -webkit-font-smoothing: antialiased; }
 /* The body font is not changed, so the top bar keeps exactly the fonts it had. */
 
-/* Design type scale inside the page content (P-A: farmer pages; MAO follow in P-B). accessibility.css raises the whole
+/* Design type scale inside the page content (farmer pages in P-A, MAO pages in P-B). accessibility.css raises the whole
    app to a 20px body and 19px controls; the design sets 13-15px. Inside the redesigned content the scale follows the
    design within the accessibility floor: body text 15px, labels and helper text 13-14px, small labels 12px. Controls
    are 15px on desktop and 16px on phones (below 16px iOS zooms the page when a field is focused). The top bar, the
    phone tab bar and the drawer sit outside .page-shell and keep their sizes. */
-html body[data-ui="rd"][data-user-role="farmer"] .page-shell {
+html body[data-ui="rd"]:is([data-user-role="farmer"], [data-user-role="mao"]) .page-shell {
     --ic-a11y-body: 15px;
     --ic-a11y-helper: 13px;
     --ic-a11y-label: 14px;
@@ -108,7 +108,7 @@ html body[data-ui="rd"][data-user-role="farmer"] .page-shell {
     line-height: 1.55;
 }
 @media (max-width: 640px) {
-    html body[data-ui="rd"][data-user-role="farmer"] .page-shell { --ic-a11y-control: 16px; }
+    html body[data-ui="rd"]:is([data-user-role="farmer"], [data-user-role="mao"]) .page-shell { --ic-a11y-control: 16px; }
 }
 
 /* ================================================================== FOCUS + MOTION */
@@ -2574,8 +2574,8 @@ html body[data-ui="rd"] .rd-ex-empty-btn.is-primary { background: #fff; border-c
 
 /* P-A (second design version): Rice Varieties toolbar at the design's control size (15px; 16px on phones, see the
    type scale at the top), with the variety count as a small muted line. */
-html body[data-ui="rd"][data-user-role="farmer"] .rv-page .rv-toolbar :is(.rv-input, .rv-filters-btn) { min-height: 44px; font-size: var(--ic-a11y-control) !important; }
-html body[data-ui="rd"][data-user-role="farmer"] .rv-page .rv-count { color: var(--rd-muted); font-size: 13px !important; }
+html body[data-ui="rd"]:is([data-user-role="farmer"], [data-user-role="mao"]) .rv-page .rv-toolbar :is(.rv-input, .rv-filters-btn) { min-height: 44px; font-size: var(--ic-a11y-control) !important; }
+html body[data-ui="rd"]:is([data-user-role="farmer"], [data-user-role="mao"]) .rv-page .rv-count { color: var(--rd-muted); font-size: 13px !important; }
 /* Phones: the seven rain bars keep 44px per day (labels like "Ngayon" stay readable at 12px) and scroll sideways. */
 @media (max-width: 480px) {
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] { overflow: hidden; }
@@ -2583,5 +2583,251 @@ html body[data-ui="rd"][data-user-role="farmer"] .rv-page .rv-count { color: var
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] [data-fh-analytic="rain-week"] .fh-pills-scroll { overflow-x: auto; }
 }
 /* Heat Map panel rows (P-A): the level sits on the same line as the barangay name, as in the design; 13px muted. */
-html body[data-ui="rd"][data-user-role="farmer"] .hmx .hmx-row { align-items: center !important; }
-html body[data-ui="rd"][data-user-role="farmer"] .hmx .hmx-row-level { align-self: center; margin: 0 !important; color: var(--rd-muted); font-size: 13px !important; line-height: 1.3 !important; }
+html body[data-ui="rd"]:is([data-user-role="farmer"], [data-user-role="mao"]) .hmx .hmx-row { align-items: center !important; }
+html body[data-ui="rd"]:is([data-user-role="farmer"], [data-user-role="mao"]) .hmx .hmx-row-level { align-self: center; margin: 0 !important; color: var(--rd-muted); font-size: 13px !important; line-height: 1.3 !important; }
+
+/* ================================================================== MAO SHARED LAYER (P-B, second design version)
+   Every MAO page, in or out of the prototype, gets the prototype's staff patterns through the shared markup they
+   already use (no per-page Blade needed):
+   - header bands (.page-hero in crud/*, <x-shared.page-header> = .mfd-header, the dashboard's .mtd-header) → the
+     deep-green staff hero (Records & Reports / Farmers & Approvals): eyebrow, white title, description, chips, and
+     light buttons on the right;
+   - .ic-tabs / .itp-subtabs → underline tabs;
+   - cards, section heads, tables (flush, #f6f8f5 head), filter panels, forms, pagination, empty states → tokens. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: 22px !important;
+    padding: 32px 30px !important;
+    border: 0 !important;
+    border-radius: var(--rd-radius-hero) !important;
+    background: var(--rd-deep) !important;
+    box-shadow: var(--rd-shadow-hero) !important;
+    color: #fff !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero)::after {
+    content: '';
+    position: absolute;
+    top: -150px;
+    right: -100px;
+    z-index: -1;
+    width: 380px;
+    height: 380px;
+    border: 48px solid rgb(255 255 255 / 3%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 44px rgb(255 255 255 / 2%);
+    pointer-events: none;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.eyebrow, .mfd-kicker, .mtd-kicker, .me-eyebrow) {
+    display: block;
+    margin: 0 0 6px;
+    color: #c8d9c7 !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    line-height: 1.4 !important;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) h1 {
+    margin: 4px 0 0 !important;
+    color: #fff !important;
+    font-family: var(--rd-font) !important;
+    font-size: clamp(28px, 3vw, 36px) !important;
+    font-weight: 600 !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.045em;
+    white-space: normal;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(p, .itd-lede, .text-muted, .mtd-place, .mfd-place, .me-lede) {
+    max-width: 70ch;
+    margin-top: 8px;
+    color: #d7e3d6 !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.scope-pill, .mfd-pill, .badge, .ic-updated, .updated-at, time) {
+    border: 1px solid rgb(255 255 255 / 14%) !important;
+    background: rgb(255 255 255 / 8%) !important;
+    color: #e4ece3 !important;
+    font-size: 12px !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.scope-pill, .mfd-pill) { display: inline-flex; align-items: center; gap: 6px; width: auto; margin-top: 14px; padding: 6px 10px; border-radius: 6px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) svg { color: currentColor; }
+/* Hero buttons: secondary = light outline on green, primary (Create / New) = white. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.btn, .mfd-btn, a.mfd-btn, .rd-btn-secondary) {
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 1px solid rgb(255 255 255 / 30%) !important;
+    border-radius: 8px !important;
+    background: rgb(255 255 255 / 6%) !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 700;
+    box-shadow: none !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.btn, .mfd-btn):hover { background: rgb(255 255 255 / 14%) !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.btn-light, .btn-primary, .btn-success, .mfd-btn:not(.is-quiet, .is-ghost)) {
+    border-color: #fff !important;
+    background: #fff !important;
+    color: #263b2b !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :is(.btn-light, .btn-primary, .btn-success, .mfd-btn:not(.is-quiet, .is-ghost)):hover { background: #edf3eb !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) :focus-visible { outline-color: #fff !important; }
+@media (max-width: 640px) {
+    html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) { padding: 22px 20px !important; }
+}
+
+/* Underline tabs (Records & Reports, Farmers & Approvals, Forecast). */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.ic-tabs, .itp-subtabs) {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-bottom: 18px !important;
+    overflow-x: auto;
+    border-bottom: 1px solid #d9e1d7;
+    scrollbar-width: thin;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.ic-tabs, .itp-subtabs) > :is(a, button) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 10px 14px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--rd-muted) !important;
+    font-size: 14px !important;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: none !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.ic-tabs, .itp-subtabs) > :is(.is-active, [aria-current], [aria-selected="true"]) { color: #3e5d44 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.ic-tabs, .itp-subtabs) > :is(.is-active, [aria-current], [aria-selected="true"])::after {
+    content: '';
+    position: absolute;
+    right: 8px;
+    bottom: -1px;
+    left: 8px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: #526f58;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.ic-tab-count, .itp-subtab-count) { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--rd-pending-bg); color: var(--rd-pending-ink); font-size: 12px; }
+
+/* Cards and section heads. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.card, .mfd-card, .mtd-card, .itp-section > .mfd-card) {
+    border: 1px solid var(--rd-line) !important;
+    border-radius: var(--rd-radius-card) !important;
+    background: #fff !important;
+    box-shadow: var(--rd-shadow-card) !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.itp-section-head, .mtd-card-head, .card-header) h2,
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.itp-section, .mfd-card, .mtd-card, .card) > h2 {
+    margin: 2px 0 0;
+    color: var(--rd-ink) !important;
+    font-family: var(--rd-font) !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.03em;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.itp-section-head, .mtd-card-head) p { color: var(--rd-muted); font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .card-header { padding: 16px 18px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .card-header :is(h2, h3, .h5, .h6, strong) { color: var(--rd-ink) !important; font-size: 16px !important; font-weight: 700; }
+
+/* Tables: flush inside their card, #f6f8f5 head with 12px uppercase labels, 14px rows. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.table, .itd-table) { margin-bottom: 0; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.table, .itd-table) thead th {
+    padding: 12px 14px !important;
+    border-bottom: 1px solid var(--rd-line) !important;
+    background: var(--rd-table-head) !important;
+    color: var(--rd-muted) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.table, .itd-table) :is(tbody td, tbody th) {
+    padding: 13px 14px !important;
+    border-bottom: 1px solid var(--rd-line-soft) !important;
+    color: #3f4a42;
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+    vertical-align: middle;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.table, .itd-table) tbody tr:last-child :is(td, th) { border-bottom: 0 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.table, .itd-table) tbody tr:hover > * { background: #fafbf8; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .card > :is(.table-responsive, .itd-table-wrap) { margin: 0; }
+
+/* Filter panels and forms. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.itd-filters, details.ic-collapse, .filter-panel) {
+    border: 1px solid var(--rd-line) !important;
+    border-radius: var(--rd-radius-card) !important;
+    background: #fff !important;
+    box-shadow: var(--rd-shadow-card) !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.form-label, label:not(.form-check-label):not([class*="choice"]), .itd-filters label > span) { color: #4d584f; font-size: 13px !important; font-weight: 700; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.form-control, .form-select, input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="date"], select, textarea):not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+    border: 1px solid #d3dbd1 !important;
+    border-radius: 8px !important;
+    background-color: #fafbf9;
+    color: var(--rd-ink);
+    font-size: var(--ic-a11y-control) !important;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell textarea { min-height: 96px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.form-text, .invalid-feedback, .help-text) { font-size: 13px !important; }
+
+/* Pagination, badges, empty states. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .pagination .page-link { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-color: var(--rd-line) !important; color: #3c4b3f; font-size: 13px; font-weight: 700; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .pagination .page-item:first-child .page-link,
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .pagination .page-item:last-child .page-link { border-radius: 8px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.empty-state, .ic-no-data, .no-data, .itd-empty) {
+    border: 1px dashed #cbd6c8 !important;
+    border-radius: var(--rd-radius-card) !important;
+    background: rgb(255 255 255 / 55%) !important;
+    color: var(--rd-muted);
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .ic-tabs > .ic-tab.is-active,
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .ic-tabs > .ic-tab[aria-current="page"],
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .itp-subtabs > .is-active { border-color: transparent !important; background: transparent !important; color: #3e5d44 !important; }
+/* Staff pages use the full content width, like the prototype. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.mfd.itd, .mfd.itp, .mtd) { max-width: none !important; margin-inline: 0 !important; padding-inline: 0 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .itd-filters { padding: 16px 18px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .card > .card-body { padding: 22px 24px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .page-hero :is(h1, .h2)::after,
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .page-hero :is(h1, .h2)::before { content: none !important; display: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .page-hero h1 { padding-bottom: 0 !important; border: 0 !important; background-image: none !important; }
+/* Section headings inside staff content follow the design (20px h2, 16px h3); the hero keeps its own title. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell h2:not(.visually-hidden) {
+    color: var(--rd-ink);
+    font-family: var(--rd-font) !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.03em;
+}
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(h3, h4):not(.visually-hidden) { color: var(--rd-ink); font-family: var(--rd-font) !important; font-size: 16px !important; font-weight: 700 !important; line-height: 1.35 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.page-hero, .mfd-header, .mtd-header, .me-hero) h2 { color: #fff !important; }
+/* The staff page wrapper is a plain column on the canvas (no box behind the tabs). */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell :is(.mfd.itd, .mfd.itp, .itp-section) { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .mfd.itd { padding: 0 0 64px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .itp-section > .mfd-card,
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .mfd.itd > .mfd-card { padding: 22px 24px !important; }
+/* ui-enhancements.js tightens a too-wide record table (.ic-table-compact) before it falls back to the card list:
+   keep that working under the padding above. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .ic-table-compact :is(.table, .itd-table) :is(thead th, tbody td, tbody th) { padding: 9px 8px !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .ic-table-compact :is(.table, .itd-table) thead th { white-space: normal; letter-spacing: .03em; }
+html body[data-ui="rd"][data-user-role="mao"] .rv-page > .rv-btn.is-primary { display: inline-flex; align-self: flex-start; width: auto; min-height: 44px; margin-bottom: 18px !important; }
+/* Existing bug fixed in passing (CSS only): Bootstrap floats <legend> and clears only "legend + *", which in the
+   crud checkbox field is the hidden input, so the tick grid was squeezed to 0px beside the legend and spilled out of
+   the card (farmer profile create/edit, organizations). */
+html body[data-ui="rd"] .page-shell fieldset > .check-grid { clear: both; }
+/* Association reports: a table cell with an open chairman search list sits above the following rows (pinned action
+   cells each form their own stacking layer, so the next row's cell would otherwise cover the list). */
+html body[data-ui="rd"] .page-shell :is(td, th):has(.ar-farmer-menu:not([hidden])) { z-index: 1090 !important; }
+html body[data-ui="rd"] .page-shell :is(td, th):has(.ar-farmer-menu:not([hidden])):not([style*="sticky"]) { position: relative; }
