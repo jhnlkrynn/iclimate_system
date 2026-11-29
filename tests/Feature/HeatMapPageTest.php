@@ -92,7 +92,7 @@ class HeatMapPageTest extends TestCase
 
     // ------------------------------------------------------------ layout
 
-    public function test_the_map_opens_first_with_nothing_above_it_and_the_panel_beside_it(): void
+    public function test_staff_see_the_title_and_overview_then_the_map_with_the_panel_beside_it(): void
     {
         $this->storeForecasts();
         $html = $this->actingAs($this->staff())->get(route('heat-map.index'))->assertOk()->getContent();
@@ -101,11 +101,17 @@ class HeatMapPageTest extends TestCase
         $this->assertNotFalse($start);
         $map = strpos($html, 'id="heatMapCanvas"');
         $panel = strpos($html, 'data-heat-map-panel');
-        $this->assertTrue($start < $map && $map < $panel, 'map first, then the panel');
+        $this->assertTrue($start < $map && $map < $panel, 'map, then the panel');
 
-        // Nothing visible sits between the page's start and the map: only the screen-reader page title.
+        // 2026-11 Figma MAO redesign (owner request 2026-11-30): above the map only the title block (title "Heat Map"),
+        // the municipality overview banner per weekly range and the map card's toolbar.
         $before = substr($html, $start, $map - $start);
-        $this->assertSame('Heat Map', trim(strip_tags(substr($before, strpos($before, '>') + 1))));
+        $this->assertStringContainsString('<h1>Heat Map</h1>', $before);
+        $title = strpos($before, '<h1>Heat Map</h1>');
+        $overview = strpos($before, 'data-heat-map-mine-range="week"');
+        $toolbar = strpos($before, 'rd-hm-toolbar');
+        $this->assertTrue($title < $overview && $overview < $toolbar, 'title, overview, then the map toolbar');
+        $this->assertStringContainsString('data-hm-ov="head"', $before);
 
         // The old page's header, overview cards, forecast controls and AI Insight pop-up are gone from this page.
         foreach (['fad-hero', 'data-risk-overview', 'data-risk-forecast', 'data-insight-url', 'Refresh weather', 'ABOUT THIS FORECAST', 'id="barangayRiskMap"'] as $gone) {

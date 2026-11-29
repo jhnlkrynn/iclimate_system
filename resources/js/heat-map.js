@@ -148,6 +148,42 @@ export function initHeatMap() {
         }
         views = [...root.querySelectorAll('[data-heat-map-view]')];
     };
+    // 2026-11 Figma redesign, staff: the municipality overview banner above the map follows the same map data as the
+    // panel and the colours (/api/heat-map), so its numbers never disagree with them. Words come from the page
+    // (data.overview, English or Filipino); only the counts are filled in here.
+    const isStaff = !root.classList.contains('is-farmer');
+    const overviewLevels = {};
+    const forms = (pair, count) => (pair ? (Number(count) === 1 ? pair.one : pair.many) : '').replace(':count', String(count));
+    const overviewMetric = (icon, label, value) => `<p class="rd-hm-metric">${icon || ''}<span><span class="rd-hero-label">${escapeHtml(label)}</span><span class="rd-hero-value">${escapeHtml(value)}</span></span></p>`;
+    const updateOverview = (key, levels) => {
+        const o = data.overview;
+        const card = root.querySelector(`[data-heat-map-mine-range="${key}"]`);
+        if (!o || !card) return;
+        overviewLevels[key] = levels;
+        const c = { severe: Number(levels.severe) || 0, high: Number(levels.high) || 0, moderate: Number(levels.moderate) || 0, low: Number(levels.low) || 0,
+            nodata: (Number(levels.unavailable) || 0) + (Number(levels.nodata) || 0) };
+        const total = Object.values(c).reduce((sum, n) => sum + n, 0);
+        if (!total) return;
+        const worst = ['severe', 'high', 'moderate', 'low'].find((l) => c[l] > 0) || 'low';
+        const head = (c.severe ? forms(o.headSevere, c.severe) : c.high ? forms(o.headHigh, c.high) : o.headNone).replace(':when', o.when?.[key] || '');
+        const parts = ['severe', 'high', 'moderate', 'low', 'nodata'].filter((l) => c[l] > 0).map((l) => forms(o.part?.[l], c[l]));
+        let text = `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${o.and} ${parts[parts.length - 1]}` : parts.join('')}.`;
+        if (!c.severe) text += ` ${o.noSevere}`;
+        const set = (hook, value) => { const el = card.querySelector(`[data-hm-ov="${hook}"]`); if (el) el.textContent = value; };
+        set('total', String(total));
+        set('head', head);
+        set('text', text);
+        set('focus', o.focus?.[worst] || '');
+        const ring = card.querySelector('.rd-hm-ring');
+        if (ring) ring.className = `rd-hm-ring is-${worst}`;
+        const metrics = card.querySelector('[data-hm-ov="metrics"]');
+        if (metrics) {
+            const rated = total - c.nodata;
+            metrics.innerHTML = ['severe', 'high', 'moderate', 'low'].filter((l) => c[l] > 0).slice(0, 2)
+                .map((l) => overviewMetric(l === 'low' ? o.icons?.sprout : o.icons?.alert, o.labels?.[l] || l, forms(o.areas, c[l]))).join('')
+                + overviewMetric(o.icons?.map, o.coverage, rated === total ? o.coverageAll : o.coverageSome.replace(':count', String(rated)).replace(':total', String(total)));
+        }
+    };
     const renderApiPanel = (payload) => {
         const view = root.querySelector(`[data-heat-map-view="${range}:summary"]`);
         if (!view) return;
@@ -159,7 +195,14 @@ export function initHeatMap() {
         const counts = payload.summary?.levels || {};
         const total = rows.length;
         const available = rows.filter((row) => row.level !== 'unavailable').length;
-        const countLines = Object.entries(counts).filter(([, count]) => Number(count) > 0).map(([level, count]) => `<li class="is-${escapeHtml(level)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[level] || (level === 'flood_prone' ? '#EF6C00' : '#9CA3AF'))}"></span>${escapeHtml(String(count))}: ${escapeHtml(rows.find((row) => row.level === level)?.label || level.replace('_', ' '))}</li>`).join('');
+        const countLines = Object.entries(counts).filter(([, count]) => Number(count) > 0).map(([level, count]) => {
+            const dot = `<span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[level] || (level === 'flood_prone' ? '#EF6C00' : '#9CA3AF'))}"></span>`;
+            const label = rows.find((row) => row.level === level)?.label || level.replace('_', ' ');
+            // 2026-11 Figma redesign, staff weekly ranges: the number and the level; "N: level" is still read out.
+            return isStaff && (range === 'week' || range === '2weeks')
+                ? `<li class="is-${escapeHtml(level)} rd-hm-count">${dot}<strong aria-hidden="true">${escapeHtml(String(count))}</strong><small aria-hidden="true">${escapeHtml(label)}</small><span class="visually-hidden">${escapeHtml(String(count))}: ${escapeHtml(label)}</span></li>`
+                : `<li class="is-${escapeHtml(level)}">${dot}${escapeHtml(String(count))}: ${escapeHtml(label)}</li>`;
+        }).join('');
         const list = rows.map((row) => `<li><button type="button" class="hmx-row" data-heat-map-pick="${escapeHtml(row.name)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[row.level] || (row.level === 'flood_prone' ? '#EF6C00' : '#9CA3AF'))}"></span><span class="hmx-row-name">${escapeHtml(row.name)}</span><span class="hmx-row-level">${escapeHtml(row.label || row.level)}</span></button></li>`).join('');
         const formatManila = (raw) => {
             if (!raw) return '';
@@ -184,6 +227,7 @@ export function initHeatMap() {
         const noData = available === 0 ? `<p class="hmx-text">${escapeHtml(noDataText)}</p>` : '';
         view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2>${noData}<div class="hmx-summary"><ul class="hmx-counts">${countLines}</ul><p class="hmx-hint">${total} barangays</p></div><ul class="hmx-list">${list}</ul>${metaLine}`;
         views = [...root.querySelectorAll('[data-heat-map-view]')];
+        if (isStaff && (range === 'week' || range === '2weeks')) updateOverview(range, counts);
     };
     const fetchLayer = async (key, selectedPeriod = period) => {
         if (!canvas?.dataset.layerApiUrl) return;
@@ -331,6 +375,7 @@ export function initHeatMap() {
             if (target && source) target.innerHTML = source.innerHTML;
         });
         views = [...root.querySelectorAll('[data-heat-map-view]')];
+        Object.entries(overviewLevels).forEach(([key, levels]) => updateOverview(key, levels));   // keep the map data's counts
         if (selected && data.levels?.[range]?.[selected] === undefined) selected = null;
         show();
     };

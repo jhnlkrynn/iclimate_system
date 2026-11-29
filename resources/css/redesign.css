@@ -1418,6 +1418,86 @@ html body[data-ui="rd"] .hmx .hmx-view > .ic-updated { border-top: 1px solid #e5
     html body[data-ui="rd"] .hmx.is-farmer .hmx-panel { max-height: 600px; }
     html body[data-ui="rd"] .hmx .rd-hm-stage { min-height: 340px; }
 }
+
+/* ================================================================== HEAT MAP, staff (MAO/IT): Figma "Dashboard Redesign"
+   Title block, municipality overview banner, map toolbar and layer pill, number-and-level counts. The Leaflet map, its
+   layers and its legend are not styled here. Text under 12px in Figma is raised (12px labels, 13–14px body); greys under
+   4.5:1 use the approved darker values. */
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring {
+    flex-direction: column;
+    width: 78px;
+    height: 78px;
+    padding: 0;
+    border-width: 8px;
+    border-color: #83a985;
+    border-left-color: #d6e6d4;
+}
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring.is-moderate { border-color: #d3b865; border-left-color: #86aa87; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring:is(.is-high, .is-severe) { border-color: #ef9b79; border-left-color: #86aa87; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring > span { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring strong { color: #fff; font-size: 17px; font-weight: 700; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring small { color: #c9dbc8; font-size: 12px; font-weight: 500; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff h2 { max-width: 610px; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .hmx-mine-meaning { font-size: 14px; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metrics { align-self: stretch; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metric { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 14px 12px; color: #bcd0bd !important; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metric > .mtd-svg { flex: none; width: 18px; height: 18px; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metric > span { display: flex; flex-direction: column; min-width: 0; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metric .rd-hero-label { color: #bcd0bd; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metric .rd-hero-value { margin-top: 2px; color: #fff; font-size: 14px; font-weight: 700; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hero-guide strong { margin-right: 6px; }
+@media (max-width: 1023px) {
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metrics { min-height: 76px; }
+}
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-ring { width: 62px; height: 62px; border-width: 6px; }
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff h2 { font-size: 18px; }
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metrics { grid-auto-flow: row; }
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hm-metric { justify-content: flex-start; padding: 11px 21px; }
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hero-guide span { display: block; }
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-staff .rd-hero-guide strong { display: block; margin: 0 0 3px; }
+}
+
+/* Map layer pill over the map (top right), as in Figma; the week toggle is in the toolbar. */
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-stage > .hmx-layer {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    left: auto;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    max-width: calc(100% - 28px);
+    margin: 0;
+    padding: 7px 9px 7px 11px;
+    border: 1px solid #dbe2d9;
+    border-radius: 9px;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 5px 16px rgb(31 51 36 / 9%);
+}
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-stage > .hmx-layer > span { color: #6e7670; font-size: 12px !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-stage > .hmx-layer select {
+    min-height: 32px !important;
+    padding: 4px 24px 4px 10px !important;
+    border: 0 !important;
+    border-left: 1px solid #e2e7df !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    color: #49574d !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-stage > .hmx-layer { top: 10px; right: 10px; left: auto; max-width: calc(100% - 64px); }   /* clear of the zoom buttons */
+    html body[data-ui="rd"] .hmx:not(.is-farmer) .rd-hm-stage > .hmx-layer > span { display: none; }
+}
+
+/* Panel counts: the number and the level (Figma risk-counts). */
+html body[data-ui="rd"] .hmx:not(.is-farmer) .hmx-counts li.rd-hm-count { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 7px; padding: 8px 10px; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .hmx-counts li.rd-hm-count strong { color: var(--rd-ink); font-size: 15px; font-weight: 700; line-height: 1.2; }
+html body[data-ui="rd"] .hmx:not(.is-farmer) .hmx-counts li.rd-hm-count small { overflow: hidden; color: #6f7971; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) {
     html body[data-ui="rd"] .hmx .rd-hm-hero .rd-hero-main { flex-direction: row; }
     html body[data-ui="rd"] .hmx { --rd-hm-stage: 420px; }

@@ -41,23 +41,90 @@
         // 2026-11 redesign: the page's own words (lang/{en,fil}/redesign.php).
         $rd = fn (string $key, array $replace = []) => trans('redesign.heat_map.'.$key, $replace, $locale);
         $rdUpdated = $ranges[$range]['updated_at'] ?? ($ranges['week']['updated_at'] ?? null);
+        // 2026-11 Figma redesign, staff: the overview banner's words, so heat-map.js can rewrite it from the same map data
+        // the panel and the map use (/api/heat-map). ':count' / ':when' stay as placeholders.
+        if ($showNumbers) {
+            $forms = fn (string $key, array $keep = ['count' => ':count', 'when' => ':when']) => ['one' => trans_choice('redesign.heat_map.'.$key, 1, $keep, $locale), 'many' => trans_choice('redesign.heat_map.'.$key, 2, $keep, $locale)];
+            $mapData['overview'] = [
+                'when' => ['week' => $rd('when.week'), '2weeks' => $rd('when.2weeks')],
+                'headNone' => $rd('head_none', ['when' => ':when']),
+                'headHigh' => $forms('head_high'),
+                'headSevere' => $forms('head_severe'),
+                'part' => collect(['severe', 'high', 'moderate', 'low', 'nodata'])->mapWithKeys(fn (string $l) => [$l => $forms('part.'.$l)])->all(),
+                'and' => $rd('and'),
+                'noSevere' => $rd('no_severe'),
+                'areas' => $forms('metric_areas'),
+                'labels' => $labels,
+                'coverage' => $rd('coverage'),
+                'coverageAll' => $rd('coverage_all'),
+                'coverageSome' => $rd('coverage_some', ['count' => ':count', 'total' => ':total']),
+                'focus' => collect(['severe', 'high', 'moderate', 'low'])->mapWithKeys(fn (string $l) => [$l => $rd('focus_level.'.$l)])->all(),
+                'icons' => collect(['alert', 'sprout', 'map'])->mapWithKeys(fn (string $i) => [$i => trim(view('dashboards.mao.icon', ['name' => $i])->render())])->all(),
+            ];
+        }
     @endphp
     <div @class(['hmx', 'is-farmer' => ! $showNumbers]) data-heat-map data-range="{{ $range }}" lang="{{ $locale }}" @if ($updating ?? false) data-heat-map-updating @endif>
-        {{-- 2026-11 redesign: the page title block (eyebrow, title, one line, "Updated" chip) for farmers. Staff keep the
-             map-first page (HeatMapPageTest) until the MAO pages are redesigned (docs/design/redesign-gaps.md). --}}
-        @if ($showNumbers)
-        <h1 class="visually-hidden">{{ $t('title') }}</h1>
-        @else
+        {{-- 2026-11 redesign: the page title block (eyebrow, title, one line, "Updated" chip). Staff got it with the
+             Figma MAO redesign (2026-11-30, owner request), with their own eyebrow and line; the title stays "Heat Map". --}}
         <header class="rd-title rd-hm-title">
             <div>
-                <p class="rd-eyebrow">{{ $rd('eyebrow') }}</p>
+                <p class="rd-eyebrow">{{ $showNumbers ? $rd('staff_eyebrow') : $rd('eyebrow') }}</p>
                 <h1>{{ $t('title') }}</h1>
-                <p class="rd-title-sub">{{ $rd('subtitle') }}</p>
+                <p class="rd-title-sub">{{ $showNumbers ? $rd('staff_subtitle', ['count' => count(\App\Support\LianBarangays::all())]) : $rd('subtitle') }}</p>
             </div>
             @if ($rdUpdated)
                 <span class="rd-updated"><span class="rd-live-dot" aria-hidden="true"></span><x-updated-at :at="$rdUpdated" :label="trans('farmer.home.updated', [], $locale)" /></span>
             @endif
         </header>
+
+        {{-- 2026-11 Figma redesign, staff: the municipality overview banner, one per weekly range (heat-map.js shows the one
+             for [This Week] or [2 Weeks] and hides them for a map layer). Everything comes from the range's own counts. --}}
+        @if ($showNumbers)
+            <div class="hmx-mine-wrap" data-heat-map-mine>
+                @foreach (['week', '2weeks'] as $key)
+                    @php $sr = $ranges[$key] ?? null; @endphp
+                    @continue(! $sr || ($sr['state'] ?? 'nodata') === 'nodata')
+                    @php
+                        $c = $sr['counts'];
+                        $areaTotal = count($sr['barangays']);
+                        $worst = collect(['severe', 'high', 'moderate', 'low'])->first(fn (string $l): bool => ($c[$l] ?? 0) > 0) ?? 'low';
+                        $when = $rd('when.'.$key);
+                        $headline = ($c['severe'] ?? 0) > 0
+                            ? trans_choice('redesign.heat_map.head_severe', $c['severe'], ['count' => $c['severe'], 'when' => $when], $locale)
+                            : (($c['high'] ?? 0) > 0
+                                ? trans_choice('redesign.heat_map.head_high', $c['high'], ['count' => $c['high'], 'when' => $when], $locale)
+                                : $rd('head_none', ['when' => $when]));
+                        $parts = collect(['severe', 'high', 'moderate', 'low', 'nodata'])->filter(fn (string $l): bool => ($c[$l] ?? 0) > 0)
+                            ->map(fn (string $l): string => trans_choice('redesign.heat_map.part.'.$l, $c[$l], ['count' => $c[$l]], $locale))->values();
+                        $sentence = ($parts->count() > 1 ? $parts->slice(0, -1)->implode(', ').' '.$rd('and').' '.$parts->last() : $parts->implode('')).'.';
+                        if (($c['severe'] ?? 0) === 0) {
+                            $sentence .= ' '.$rd('no_severe');
+                        }
+                        $metricLevels = collect(['severe', 'high', 'moderate', 'low'])->filter(fn (string $l): bool => ($c[$l] ?? 0) > 0)->take(2);
+                        $rated = $areaTotal - ($c['nodata'] ?? 0);
+                    @endphp
+                    <section class="hmx-mine rd-hero rd-hm-hero rd-hm-staff" data-heat-map-mine-range="{{ $key }}" aria-labelledby="hmxOverview-{{ $key }}" @if ($key !== ($range === '2weeks' ? '2weeks' : 'week')) hidden @endif>
+                        <div class="rd-hero-main">
+                            <span class="rd-hm-ring is-{{ $worst }}" aria-hidden="true"><span><strong data-hm-ov="total">{{ $areaTotal }}</strong><small>{{ $rd('ring_areas') }}</small></span></span>
+                            <div class="hmx-mine-text">
+                                <p class="hmx-mine-label rd-eyebrow">{{ $rd('overview') }} · {{ $rd('period.'.$key) }}</p>
+                                <h2 id="hmxOverview-{{ $key }}" data-hm-ov="head">{{ $headline }}</h2>
+                                <p class="hmx-mine-meaning" data-hm-ov="text">{{ $sentence }}</p>
+                            </div>
+                        </div>
+                        <div class="rd-hero-side rd-hm-metrics" data-hm-ov="metrics">
+                            @foreach ($metricLevels as $level)
+                                <p class="rd-hm-metric">@include('dashboards.mao.icon', ['name' => $level === 'low' ? 'sprout' : 'alert'])<span><span class="rd-hero-label">{{ $labels[$level] }}</span><span class="rd-hero-value">{{ trans_choice('redesign.heat_map.metric_areas', $c[$level], ['count' => $c[$level]], $locale) }}</span></span></p>
+                            @endforeach
+                            <p class="rd-hm-metric">@include('dashboards.mao.icon', ['name' => 'map'])<span><span class="rd-hero-label">{{ $rd('coverage') }}</span><span class="rd-hero-value">{{ $rated === $areaTotal ? $rd('coverage_all') : $rd('coverage_some', ['count' => $rated, 'total' => $areaTotal]) }}</span></span></p>
+                        </div>
+                        <p class="hmx-mine-action rd-hero-guide">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>
+                            <span><strong>{{ $rd('focus') }}</strong> <span data-hm-ov="focus">{{ $rd('focus_level.'.$worst) }}</span></span>
+                        </p>
+                    </section>
+                @endforeach
+            </div>
         @endif
 
         {{-- Farmers (2026-10): their own barangay first, in colour and plain words with what to do; the map comes second.
@@ -100,17 +167,15 @@
         <div class="hmx-map rd-hm-map">
             {{-- 2026-11 redesign: toolbar (place, title, This week / 2 weeks, map layer) above the map, legend strip below.
                  The Leaflet map itself is unchanged; it fills the stage. --}}
-            @unless ($showNumbers)
             <div class="rd-hm-toolbar">
                 <div>
-                    <p class="rd-eyebrow">Lian, Batangas</p>
-                    <h2 class="rd-hm-toolbar-title">{{ $t('legend') }}</h2>
+                    <p class="rd-eyebrow">{{ $showNumbers ? $rd('staff_map_eyebrow') : 'Lian, Batangas' }}</p>
+                    <h2 class="rd-hm-toolbar-title">{{ $showNumbers ? $rd('map_title') : $t('legend') }}</h2>
                 </div>
                 <div class="rd-hm-toolbar-controls">
-                    @include('heat-map._controls')
+                    @include('heat-map._controls', $showNumbers ? ['part' => 'toggle'] : [])
                 </div>
             </div>
-            @endunless
             <div class="rd-hm-stage">
             <div id="heatMapCanvas" class="hmx-canvas" role="application" aria-label="{{ $t('map_label') }}"
                 data-boundary-url="{{ url('/api/boundaries/lian-barangays').'?v='.count(\App\Support\LianBarangays::all()) }}"
@@ -119,10 +184,10 @@
                 @if ($ownBarangay) data-own-barangay="{{ $ownBarangay }}" @endif></div>
             <script type="application/json" data-heat-map-levels>@json($mapData)</script>
             <p class="hmx-api-status" data-heat-map-api-status role="status" hidden></p>
-            </div>
             @if ($showNumbers)
-                @include('heat-map._controls')
+                @include('heat-map._controls', ['part' => 'layer'])   {{-- staff: the map layer choice sits over the map --}}
             @endif
+            </div>
 
             <div class="hmx-legend" role="group" aria-label="{{ $t('legend') }}" data-heat-map-legend="risk" @if (in_array($range, $layerKeys, true)) hidden @endif>
                 <span class="hmx-legend-title">{{ $t('legend') }}</span>

@@ -72,7 +72,7 @@ class HeatMapTerminologyTest extends TestCase
         $this->actingAs($this->user(User::ROLE_MAO))->get('/heat-map')
             ->assertOk()
             // Heat Map page (2026-10): the page title, and the legend's result label.
-            ->assertSee('<h1 class="visually-hidden">Heat Map</h1>', false)
+            ->assertSee('<h1>Heat Map</h1>', false)   // 2026-11 Figma MAO redesign: a visible title block
             ->assertSee('Weather risk to crops');
 
         // The MAO dashboard's preview card is named "Heat Map" too (the Operations page was removed, 2026-10). Since
