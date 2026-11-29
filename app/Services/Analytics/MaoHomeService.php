@@ -75,7 +75,11 @@ class MaoHomeService
      */
     private function scopedWeekRisk(): array
     {
-        $risk = rescue(fn (): array => $this->weekRisk->forRange('week'), ['state' => 'nodata', 'counts' => [], 'barangays' => [], 'updated_at' => null], false);
+        $risk = rescue(
+            fn (): array => app(\App\Services\Risk\HeatMapPanel::class)->ranges('en')['week'] ?? $this->weekRisk->forRange('week'),
+            ['state' => 'nodata', 'counts' => [], 'barangays' => [], 'updated_at' => null],
+            false
+        );
         if ($this->scope !== null && ($risk['state'] ?? null) === 'ok') {
             $risk['barangays'] = array_intersect_key($risk['barangays'], array_flip($this->scope));
             $risk['counts'] = array_merge(
