@@ -13,30 +13,54 @@
             <span>{{ __('farmer.my_farm_page.printed', ['date' => $printedAt->format('M j, Y g:i A')]) }}</span>
         </div>
 
-        <header class="fad-hero">
-            <div class="fad-hero-text">
-                <span class="fad-kicker">{{ __('farmer.nav.my_farm') }}</span>
+        {{-- 2026-11 redesign: title block with the Print / My Reports actions, then underline tabs. --}}
+        @php $M = fn (string $key) => __('redesign.my_farm.'.$key); @endphp
+        <header class="rd-title rd-mf-title">
+            <div>
+                <p class="rd-eyebrow">{{ $M('eyebrow') }}</p>
                 <h1>{{ __('farmer.my_farm_page.title') }}</h1>
-                <p>{{ __('farmer.my_farm_page.intro') }}</p>
+                <p class="rd-title-sub">{{ __('farmer.my_farm_page.intro') }}</p>
             </div>
-            <div class="fad-hero-actions fmf-no-print">
-                <button type="button" class="fad-btn is-light" data-print>{{ __('farmer.my_farm_page.print') }}</button>
+            <div class="rd-title-actions fmf-no-print">
                 {{-- Manuscript – Naicel (2026-10-08): My Reports (prediction and advisory summaries, PDF). --}}
                 @if (\Illuminate\Support\Facades\Route::has('farmer.reports.index'))
-                    <a class="fad-btn is-light" href="{{ route('farmer.reports.index') }}" data-my-reports-link>{{ __('my_reports.title') }}</a>
+                    <a class="rd-btn-secondary" href="{{ route('farmer.reports.index') }}" data-my-reports-link>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                        {{ __('my_reports.title') }}
+                    </a>
                 @endif
+                <button type="button" class="rd-btn-secondary" data-print>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                    {{ __('farmer.my_farm_page.print') }}
+                </button>
             </div>
         </header>
+        {{-- Tabs (visual only: show one group of sections at a time). Without scripts, and on paper, every section shows. --}}
+        <div class="rd-tabs fmf-no-print" role="tablist" aria-label="{{ $M('tabs_label') }}" data-rd-tabs hidden>
+            <button type="button" role="tab" id="rdMfTab-overview" aria-controls="rdMfPanel-overview" aria-selected="true" data-rd-tab="overview">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11"/><path d="M7 21v-7h10v7"/></svg>{{ $M('overview') }}
+            </button>
+            <button type="button" role="tab" id="rdMfTab-schedule" aria-controls="rdMfPanel-schedule" aria-selected="false" tabindex="-1" data-rd-tab="schedule">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>{{ $M('schedule') }}<span class="rd-tab-count">{{ count($schedules ?? []) }}</span>
+            </button>
+            <button type="button" role="tab" id="rdMfTab-records" aria-controls="rdMfPanel-records" aria-selected="false" tabindex="-1" data-rd-tab="records">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>{{ $M('records') }}<span class="rd-tab-count">{{ count($harvests ?? []) }}</span>
+            </button>
+        </div>
 
         @if (\App\Support\FarmerProfileCompletion::isIncomplete(auth()->user()))
             @include('partials.complete-profile-banner', ['dismissible' => false])
         @endif
 
+        <div class="rd-tab-panel" id="rdMfPanel-overview" role="tabpanel" aria-labelledby="rdMfTab-overview" data-rd-panel="overview">
         @if ($available)
             {{-- My Farms: every farm of this farmer, each with its own location and size. --}}
             <section class="frec-panel fmf-no-print" aria-labelledby="ffmListTitle" data-my-farms>
                 <div class="frec-panel-head is-row">
-                    <h2 id="ffmListTitle">{{ __('farms.title') }}</h2>
+                    <div>
+                        <p class="rd-eyebrow">{{ $M('fields_eyebrow') }}</p>
+                        <h2 id="ffmListTitle">{{ __('farms.title') }}</h2>
+                    </div>
                     <a class="fad-btn is-compact" href="{{ route('farmer.farms.create') }}">+ {{ $farms ? __('farms.add_another') : __('farms.add') }}</a>
                 </div>
                 @if ($farms)
@@ -144,6 +168,9 @@
             </section>
         @endif
 
+        </div>
+
+        <div class="rd-tab-panel" id="rdMfPanel-schedule" role="tabpanel" aria-labelledby="rdMfTab-schedule" data-rd-panel="schedule">
         {{-- Farmer – Naicel: the Activity Calendar and "Ano ang tunay mong ani?". --}}
         @include('farmer-records._activity')
 
@@ -177,7 +204,7 @@
                                         @endif
                                     </td>
                                     <td>{{ $row['season'] ?? '—' }}</td>
-                                    <td>{{ $row['status'] }}</td>
+                                    <td><span class="rd-pill">{{ $row['status'] }}</span></td>
                                     <td class="is-end fmf-no-print"><a class="fad-btn is-quiet is-compact" href="{{ route('farmer.planting-schedules.edit', $row['id']) }}">{{ __('farmer.my_farm_page.edit') }}</a></td>
                                 </tr>
                             @endforeach
@@ -189,6 +216,24 @@
             @endif
         </section>
 
+        <section class="frec-panel fmf-no-print" aria-labelledby="fmfEventsTitle">
+            <div class="frec-panel-head is-row">
+                <h2 id="fmfEventsTitle">{{ __('farmer.my_farm_page.events') }}</h2>
+                <a class="fad-btn is-quiet is-compact" href="{{ route('calendar.index') }}">{{ __('farmer.my_farm_page.open_calendar') }}</a>
+            </div>
+            @if ($events)
+                <ul class="fmf-events">
+                    @foreach ($events as $event)
+                        <li><strong>{{ $date($event['date']) }}</strong><span>{{ $event['label'] }}</span></li>
+                    @endforeach
+                </ul>
+            @else
+                <x-no-data :label="__('farmer.my_farm_page.no_events')" />
+            @endif
+        </section>
+        </div>
+
+        <div class="rd-tab-panel" id="rdMfPanel-records" role="tabpanel" aria-labelledby="rdMfTab-records" data-rd-panel="records">
         <section class="frec-panel fmf-harvests" id="harvests" aria-labelledby="fmfHarvestTitle">
             <div class="frec-panel-head is-row">
                 <h2 id="fmfHarvestTitle">{{ __('farmer.my_farm_page.harvests') }}</h2>
@@ -226,21 +271,49 @@
                 <x-no-data :label="__('farmer.my_farm_page.no_harvests')" />
             @endif
         </section>
+        </div>
 
-        <section class="frec-panel fmf-no-print" aria-labelledby="fmfEventsTitle">
-            <div class="frec-panel-head is-row">
-                <h2 id="fmfEventsTitle">{{ __('farmer.my_farm_page.events') }}</h2>
-                <a class="fad-btn is-quiet is-compact" href="{{ route('calendar.index') }}">{{ __('farmer.my_farm_page.open_calendar') }}</a>
-            </div>
-            @if ($events)
-                <ul class="fmf-events">
-                    @foreach ($events as $event)
-                        <li><strong>{{ $date($event['date']) }}</strong><span>{{ $event['label'] }}</span></li>
-                    @endforeach
-                </ul>
-            @else
-                <x-no-data :label="__('farmer.my_farm_page.no_events')" />
-            @endif
-        </section>
     </div>
+    <script @nonce>
+        // 2026-11 redesign: My Farm tabs (visual only). Shows one group of sections; a link to #harvests, #activity or
+        // #yield-survey opens the tab that holds it. Printing shows every section (resources/css/redesign.css).
+        (function () {
+            var root = document.querySelector('[data-my-farm]');
+            var bar = root && root.querySelector('[data-rd-tabs]');
+            if (!bar) return;
+            var tabs = Array.prototype.slice.call(bar.querySelectorAll('[data-rd-tab]'));
+            var panels = Array.prototype.slice.call(root.querySelectorAll('[data-rd-panel]'));
+            function show(name, focus) {
+                tabs.forEach(function (t) {
+                    var on = t.dataset.rdTab === name;
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                    t.tabIndex = on ? 0 : -1;
+                    if (on && focus) t.focus();
+                });
+                panels.forEach(function (p) { p.hidden = p.dataset.rdPanel !== name; });
+            }
+            bar.hidden = false;
+            root.classList.add('has-rd-tabs');
+            function openHash() {
+                var target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+                var panel = target && target.closest('[data-rd-panel]');
+                if (panel) { show(panel.dataset.rdPanel, false); target.scrollIntoView(); }
+                return !!panel;
+            }
+            if (!openHash()) show('overview', false);
+            window.addEventListener('hashchange', openHash);
+            bar.addEventListener('click', function (e) {
+                var t = e.target.closest('[data-rd-tab]');
+                if (t) show(t.dataset.rdTab, false);
+            });
+            bar.addEventListener('keydown', function (e) {
+                var i = tabs.indexOf(document.activeElement);
+                if (i < 0) return;
+                var next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+                if (next < 0) return;
+                e.preventDefault();
+                show(tabs[next].dataset.rdTab, true);
+            });
+        })();
+    </script>
 </x-app-layout>

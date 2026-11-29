@@ -67,6 +67,16 @@ Screenshot note: in the review images the result hero shows test-fixture values 
 throwaway screenshot database, because the yield model cannot build its inputs on that test server. They are not a
 model result; on the real app the hero shows the stored estimate.
 
+## P2: My Farm
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| M1 | Profile alert with a "2 of 4 complete" progress bar | The amber alert with what is missing | No completion count is exposed to the page | A completed/total count from `FarmerProfileCompletion` | Open |
+| M2 | Farm card facts row (farm size · farm type · association) and "View schedule" | Size, barangay and association lines; Edit / Remove; the Schedule tab holds the schedule | Farm type is not in the farm-card data; no per-farm schedule link | Farm type in the card data | Open |
+| M3 | Association question and Archived farms side by side | Stacked (each only appears when it applies) | Layout follows what is on the page | none | Kept |
+| M4 | Calendar cell 72px | 72-84px (the old calendar rule still sets the height in places) | Minor | none | Kept |
+| M5 | Tabs | Overview / Schedule / Records tabs added with a visual-only script; without scripts and on paper every section shows; a link to #activity, #harvests or #yield-survey opens its tab | none | none | Kept |
+
 ## Found along the way (already like this before the redesign, not changed)
 
 - MAO "Farmers & Approvals" drawer item never shows its pending-count badge: `layouts/sidebar.blade.php` reads

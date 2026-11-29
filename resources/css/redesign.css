@@ -1563,3 +1563,116 @@ html body[data-ui="rd"] [data-yield-prediction] .rd-yp-history .table-responsive
     html body[data-ui="rd"] [data-yield-prediction] .rd-yp-gap { border-right: 0; border-bottom: 1px solid rgb(255 255 255 / 10%); }
     html body[data-ui="rd"] [data-yield-prediction] .rd-yp-footer { justify-content: flex-start; padding: 11px 20px; }
 }
+
+/* ================================================================== MY FARM (P2) */
+html body[data-ui="rd"] .fmf[data-my-farm] { display: flex; flex-direction: column; gap: 16px; max-width: none; margin: 0; padding: 0 0 64px; background: transparent !important; color: var(--rd-ink); }
+html body[data-ui="rd"] .fmf[data-my-farm] > .rd-mf-title { margin-bottom: 0; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-title-actions :is(.rd-btn-secondary) { min-height: 44px; padding: 8px 12px; font-size: 13px !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-tab-panel { display: flex; flex-direction: column; gap: 16px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .rd-tab-panel[hidden] { display: none; }
+
+/* Underline tabs with counts. */
+html body[data-ui="rd"] .rd-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid #d9e1d7; }
+html body[data-ui="rd"] .rd-tabs[hidden] { display: none; }
+html body[data-ui="rd"] .rd-tabs [role="tab"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--rd-muted);
+    font-size: 14px !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+html body[data-ui="rd"] .rd-tabs [role="tab"][aria-selected="true"] { color: #3e5d44; }
+html body[data-ui="rd"] .rd-tabs [role="tab"][aria-selected="true"]::after { content: ''; position: absolute; right: 8px; bottom: -1px; left: 8px; height: 3px; border-radius: 3px 3px 0 0; background: #526f58; }
+html body[data-ui="rd"] .rd-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: #eef2eb; color: #4f5b53; font-size: 12px; }
+
+/* Panels (cards). */
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-panel { margin: 0; padding: 22px; border: 1px solid var(--rd-line) !important; border-radius: 14px !important; background: #fff !important; box-shadow: var(--rd-shadow-card) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; padding: 0; border: 0 !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-panel-head h2 { margin: 2px 0 0; color: var(--rd-ink); font-size: 20px !important; font-weight: 700; letter-spacing: -.03em; font-family: var(--rd-font) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fad-m-small { color: var(--rd-muted); font-size: 14px; }
+
+/* Farm cards: current farm = deep green with rings. */
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 180px;
+    overflow: hidden;
+    padding: 18px;
+    border: 1px solid #e0e6de !important;
+    border-left: 1px solid #e0e6de !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+}
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current { border-color: transparent !important; background: var(--rd-deep) !important; color: #fff; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current::after { content: ''; position: absolute; top: -120px; right: -90px; z-index: -1; width: 300px; height: 300px; border: 40px solid rgb(255 255 255 / 3%); border-radius: 50%; box-shadow: 0 0 0 38px rgb(255 255 255 / 2%); }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card-head { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card-head h3 { margin: 0; color: inherit; font-size: 22px; font-weight: 700; letter-spacing: -.03em; font-family: var(--rd-font) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-badges .fad-badge { border-radius: 5px; font-size: 12px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .fad-badge { border: 1px solid rgb(255 255 255 / 20%) !important; background: rgb(255 255 255 / 10%) !important; color: #e4ece3 !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card :is(.ffm-card-place, .ffm-card-assoc) { margin: 0; color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card-size { margin: 4px 0 0; color: var(--rd-ink); font-size: 15px; font-weight: 700; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current :is(.ffm-card-place, .ffm-card-assoc, small) { color: #cfdfce !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .ffm-card-size { color: #fff; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 0; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card-actions .fad-btn { min-height: 40px; font-size: 13px !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .ffm-card-actions .fad-btn { border-color: rgb(255 255 255 / 30%) !important; background: transparent !important; color: #fff !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current .ffm-card-actions .fad-btn:hover { background: rgb(255 255 255 / 10%) !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-card.is-current :focus-visible { outline-color: #fff !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ffm-empty { padding: 30px; border: 1px dashed #cbd6c8; border-radius: 14px; background: rgb(255 255 255 / 50%); text-align: center; }
+
+/* Facts, association radio cards. */
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-facts > div { padding: 12px 14px; border: 1px solid #e3e8e1; border-radius: 10px; background: #fafbf9; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-facts dt { color: var(--rd-muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-facts dd { margin: 4px 0 0; color: var(--rd-ink); font-size: 15px; font-weight: 700; }
+html body[data-ui="rd"] .fmf[data-my-farm] :is(.fap, [data-association-prompt]) label:has(input[type="radio"]) { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid #d9e1d7; border-radius: 10px; background: #fff; font-size: 15px; }
+html body[data-ui="rd"] .fmf[data-my-farm] :is(.fap, [data-association-prompt]) label:has(input:checked) { border-color: #5c825b; background: #f1f6ef; box-shadow: inset 0 0 0 1px #5c825b; }
+
+/* Calendar: 72px cells, today = inset moss ring, event chips. */
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-cal td { height: 72px; border-color: #e5eae3; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-cal td.is-today { box-shadow: inset 0 0 0 2px #5b7c61; background: #f4f8f2; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-cal th { color: var(--rd-muted); font-size: 12px !important; letter-spacing: .06em; text-transform: uppercase; }
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-panel-head .fad-btn { min-height: 44px; font-size: 14px !important; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-cal-num { font-size: 13px; font-weight: 700; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-cal-event { display: block; margin: 2px 4px; padding: 3px 6px; border-radius: 5px; background: var(--rd-success-bg); color: var(--rd-success-ink); font-size: 12px; font-weight: 700; }
+
+/* Tables (planting schedule, harvests). */
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-table-wrap { overflow-x: auto; border: 1px solid #e1e6df; border-radius: 10px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-table { width: 100%; border-collapse: collapse; }
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-table thead th { padding: 11px 12px; background: var(--rd-table-head) !important; color: var(--rd-muted) !important; font-size: 12px !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+html body[data-ui="rd"] .fmf[data-my-farm] .frec-table :is(tbody th, td) { padding: 12px; border-bottom: 1px solid var(--rd-line-soft); color: #3f4a42; font-size: 14px; }
+
+/* Upcoming dates as a timeline. */
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-events { position: relative; display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 0 22px; list-style: none; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-events::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: 2px; background: #e2e8df; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-events li { position: relative; display: flex; flex-direction: column; gap: 2px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-events li::before { content: ''; position: absolute; top: 5px; left: -21px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #5b7c61; box-shadow: 0 0 0 1px #5b7c61; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-events strong { font-size: 14px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .fmf-events span { color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .fmf[data-my-farm] .ic-no-data,
+html body[data-ui="rd"] .fmf[data-my-farm] .no-data { border: 1px dashed #cbd6c8; border-radius: 14px; background: rgb(255 255 255 / 50%); }
+
+@media print {
+    html body[data-ui="rd"] .fmf[data-my-farm] .rd-tab-panel[hidden] { display: flex !important; }
+    html body[data-ui="rd"] .rd-tabs { display: none !important; }
+}
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .fmf[data-my-farm] .rd-title-actions { width: 100%; }
+    html body[data-ui="rd"] .fmf[data-my-farm] .rd-title-actions > * { flex: 1 1 0; }
+    html body[data-ui="rd"] .fmf[data-my-farm] .ffm-cards { grid-template-columns: 1fr; }
+    html body[data-ui="rd"] .fmf[data-my-farm] .frec-panel { padding: 16px; }
+    html body[data-ui="rd"] .fmf[data-my-farm] .fmf-cal td { height: 52px; }
+}

@@ -41,4 +41,13 @@ return [
         'compare_eyebrow' => 'Season comparison',
         'history_eyebrow' => 'Saved estimates',
     ],
+    'my_farm' => [
+        'eyebrow' => 'Farm workspace',
+        'tabs_label' => 'My Farm sections',
+        'overview' => 'Overview',
+        'schedule' => 'Schedule',
+        'records' => 'Records',
+        'fields_eyebrow' => 'Your fields',
+        'details_eyebrow' => 'Farm details',
+    ],
 ];

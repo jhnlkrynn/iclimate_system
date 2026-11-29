@@ -40,4 +40,13 @@ return [
         'compare_eyebrow' => 'Paghahambing ng panahon',
         'history_eyebrow' => 'Mga naitabing tantiya',
     ],
+    'my_farm' => [
+        'eyebrow' => 'Lugar ng aking bukid',
+        'tabs_label' => 'Mga bahagi ng Aking Bukid',
+        'overview' => 'Buod',
+        'schedule' => 'Iskedyul',
+        'records' => 'Mga tala',
+        'fields_eyebrow' => 'Ang iyong mga bukid',
+        'details_eyebrow' => 'Detalye ng bukid',
+    ],
 ];
