@@ -245,7 +245,7 @@ class FarmerHomeTest extends TestCase
         $payload = $this->weatherPayload([4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], code: 65);  // "Heavy Rain" code, 4 mm in the day
         Http::fake(['api.open-meteo.com/*' => Http::response($payload, 200), '*' => Http::response([], 500)]);
 
-        $week = strip_tags($this->section($this->home()->getContent(), 'data-fh-week'));
+        $week = strip_tags($this->section($this->home()->getContent(), 'data-rd-hero-week'));
 
         $this->assertStringContainsString('Light rain', $week);
         $this->assertStringNotContainsString('Heavy Rain', $week);
@@ -289,7 +289,7 @@ class FarmerHomeTest extends TestCase
 
         $html = $this->home($this->farmer(), withWeather: false)->getContent();
 
-        foreach (['data-fh-weather', 'data-fh-week'] as $card) {
+        foreach (['data-fh-weather', 'data-rd-hero-week'] as $card) {
             $section = strtolower(strip_tags($this->section($html, $card)));
             $this->assertStringContainsString('no data yet', $section, $card);
             $this->assertStringNotContainsString('unavailable', $section, $card);
@@ -447,7 +447,7 @@ class FarmerHomeTest extends TestCase
         ]);
         $html = $this->home()->getContent();
 
-        $this->assertSame(7, substr_count($html, '<li class="fh-day'));
+        $this->assertSame(7, substr_count($html, 'class="rd-hero-day"'));
         $this->assertStringContainsString('Plant after the rain', $html);
         $this->assertStringContainsString('See all', $html);
         $this->assertStringContainsString(route('planting-advisories.index'), $html);
@@ -459,13 +459,13 @@ class FarmerHomeTest extends TestCase
         $tomorrow = $today->addDay();
 
         $htmlEn = $this->home($this->farmer(attributes: ['email' => 'dates-en@example.test', 'preferred_language' => 'en']))->getContent();
-        $weekEn = $this->section($htmlEn, 'data-fh-week');
+        $weekEn = $this->section($htmlEn, 'data-rd-hero-week');
         $this->assertSame(7, substr_count($weekEn, '<span class="fh-day-date">'));
         $this->assertStringContainsString('<span class="fh-day-date">'.$today->locale('en')->translatedFormat('M j').'</span>', $weekEn);
         $this->assertStringContainsString('<span class="fh-day-date">'.$tomorrow->locale('en')->translatedFormat('M j').'</span>', $weekEn);
 
         $htmlFil = $this->home($this->farmer(attributes: ['email' => 'dates-fil@example.test', 'preferred_language' => 'fil']))->getContent();
-        $weekFil = $this->section($htmlFil, 'data-fh-week');
+        $weekFil = $this->section($htmlFil, 'data-rd-hero-week');
         $this->assertStringContainsString('<span class="fh-day-date">'.$today->locale('fil')->translatedFormat('M j').'</span>', $weekFil);
         $this->assertStringContainsString('<span class="fh-day-date">'.$tomorrow->locale('fil')->translatedFormat('M j').'</span>', $weekFil);
     }

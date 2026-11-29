@@ -53,30 +53,103 @@
                 @endif
             </div>
         </div>
-        @if ($heroDays !== [])
-            <div class="rd-hero-right" aria-label="{{ __('farmer.home.week.title') }}">
+        <section class="rd-hero-right" aria-label="{{ __('farmer.home.week.title') }}" data-rd-hero-week>
+            @if (($f['week']['state'] ?? null) === 'ok' && $heroDays !== [])
+                <p class="rd-hero-strip-label">{{ __('farmer.home.week.title') }}</p>
                 <div class="rd-hero-strip">
-                    @foreach ($heroDays as $hDay)
+                    @foreach ($heroDays as $hIdx => $hDay)
                         @php
                             $hIcon = $hDay['icon'] ?? 'weather';
                             if ($hIcon === 'rain' && ($hDay['rain_key'] ?? null) === 'none') {
                                 $hIcon = 'sun';
                             }
-                            $hLabel = ! empty($hDay['date']) && $hDay['date'] instanceof \Carbon\CarbonInterface
-                                ? $hDay['date']->locale($f['locale'] ?? app()->getLocale())->translatedFormat('D')
-                                : ($hDay['label'] ?? '');
+                            $hLocale = $f['locale'] ?? app()->getLocale();
+                            $hDate = ! empty($hDay['date'])
+                                ? ($hDay['date'] instanceof \Carbon\CarbonInterface
+                                    ? $hDay['date']
+                                    : \Carbon\CarbonImmutable::parse($hDay['date'], \App\Services\Analytics\FarmerDashboardService::TIMEZONE))
+                                : null;
+                            $hLabel = $hDate ? $hDate->locale($hLocale)->translatedFormat('D') : ($hDay['label'] ?? '');
+                            $hDateLabel = $hDate ? $hDate->locale($hLocale)->translatedFormat('M j') : '';
+                            $hRain = $hDay['rain'] ?? ($hDay['rain_words'] ?? '');
+                            $hStripSub = $hRain !== '' ? $hRain : ($hDay['condition'] ?? '');
+                            $hWindNote = ! empty($hDay['strong_wind']) ? __('farmer.home.wind.strong') : '';
                         @endphp
-                        <div class="rd-hero-day">
+                        <button type="button" class="rd-hero-day" data-hero-day-btn
+                            data-day-title="{{ trim(($hDay['label'] ?? $hLabel).($hDateLabel ? ' · '.$hDateLabel : '')) }}"
+                            data-day-condition="{{ $hDay['condition'] ?? '' }}"
+                            data-day-rain="{{ $hRain }}"
+                            data-day-wind="{{ $hWindNote }}"
+                            aria-expanded="false">
                             <span class="rd-hero-day-name">{{ $hLabel }}</span>
+                            @if ($hDateLabel)<span class="fh-day-date">{{ $hDateLabel }}</span>@endif
                             <span class="rd-hero-day-ico" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $hIcon])</span>
-                            <span class="rd-hero-day-rain">{{ $hDay['rain_words'] ?? '' }}</span>
-                        </div>
+                            <span class="rd-hero-day-rain">{{ $hStripSub }}</span>
+                        </button>
                     @endforeach
                 </div>
-            </div>
-        @endif
+                <div class="rd-hero-day-popover" data-hero-day-popover hidden role="status">
+                    <div class="rd-hero-day-popover-head">
+                        <strong data-popover-title></strong>
+                        <button type="button" class="rd-hero-day-popover-close" data-hero-day-close aria-label="{{ __('farmer.kpis.detail.close') }}">×</button>
+                    </div>
+                    <p class="rd-hero-day-popover-body">
+                        <span data-popover-condition></span>
+                        <span data-popover-rain></span>
+                        <span data-popover-wind></span>
+                    </p>
+                </div>
+                <p class="rd-hero-forecast-note">
+                    <span>{{ __('farmer.predictions.prediction_note', [], $f['locale'] ?? app()->getLocale()) }}</span>
+                    @if (! empty($f['weather']['updated_at']))
+                        · <x-updated-at :at="$f['weather']['updated_at']" :label="__('farmer.home.updated')" />
+                    @endif
+                </p>
+            @else
+                <x-no-data :label="__('farmer.home.no_data')" :note="__('farmer.home.no_data_note')" />
+            @endif
+        </section>
     </div>
     @if ($heroProvider)
         <p class="fh-message-source rd-hero-footer">{{ __('redesign.dashboard.source') }}: {{ $heroProvider }}</p>
     @endif
 </section>
+<script @nonce>
+document.addEventListener('click', function (e) {
+    var closeBtn = e.target.closest('[data-hero-day-close]');
+    if (closeBtn) {
+        var pop = closeBtn.closest('[data-hero-day-popover]');
+        if (pop) pop.hidden = true;
+        var wrap = closeBtn.closest('[data-rd-hero-week]');
+        if (wrap) wrap.querySelectorAll('[data-hero-day-btn]').forEach(function (b) {
+            b.classList.remove('is-selected');
+            b.setAttribute('aria-expanded', 'false');
+        });
+        return;
+    }
+    var btn = e.target.closest('[data-hero-day-btn]');
+    if (!btn) return;
+    var wrap = btn.closest('[data-rd-hero-week]');
+    if (!wrap) return;
+    var pop = wrap.querySelector('[data-hero-day-popover]');
+    if (!pop) return;
+    var wasOpen = btn.classList.contains('is-selected') && !pop.hidden;
+    wrap.querySelectorAll('[data-hero-day-btn]').forEach(function (b) {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-expanded', 'false');
+    });
+    if (wasOpen) {
+        pop.hidden = true;
+        return;
+    }
+    btn.classList.add('is-selected');
+    btn.setAttribute('aria-expanded', 'true');
+    pop.querySelector('[data-popover-title]').textContent = btn.dataset.dayTitle || '';
+    pop.querySelector('[data-popover-condition]').textContent = btn.dataset.dayCondition || '';
+    var rainEl = pop.querySelector('[data-popover-rain]');
+    rainEl.textContent = btn.dataset.dayRain ? ' · ' + btn.dataset.dayRain : '';
+    var windEl = pop.querySelector('[data-popover-wind]');
+    windEl.textContent = btn.dataset.dayWind ? ' · ' + btn.dataset.dayWind : '';
+    pop.hidden = false;
+});
+</script>

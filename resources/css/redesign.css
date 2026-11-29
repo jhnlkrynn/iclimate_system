@@ -2285,3 +2285,121 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis > * {
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid > .mfd-slot > *,
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis > * { grid-column: 1 / -1 !important; }
 }
+
+/* Hero 7-day interactive strip, forecast note, popover, and compact Latest Planting Advice card. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-strip-label {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #dbe9d0 !important;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day:hover { background: rgb(255 255 255 / 12%); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day.is-selected {
+    background: rgb(255 255 255 / 18%);
+    border-color: rgb(255 255 255 / 40%);
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day .fh-day-date {
+    font-size: 10.5px;
+    color: #cfe0cc;
+    line-height: 1.1;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-popover {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 10px;
+    background: rgb(20 35 24 / 75%);
+    color: #fff;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-popover-close {
+    min-width: 28px;
+    min-height: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 12%);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day-popover-body {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: #e4efe0 !important;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-forecast-note {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 70%) !important;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-forecast-note :is(.ic-updated, time, span) {
+    color: rgb(255 255 255 / 78%) !important;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 18px 22px;
+    border: 1px solid var(--rd-line);
+    border-radius: 12px;
+    background: #fff;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card .rd-dash-advice-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #eaf2e8;
+    color: #4c6d51;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card .rd-dash-advice-text { flex: 1 1 auto; min-width: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card .fh-kicker { margin: 0 0 2px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card .fh-advice-title { margin: 0; color: var(--rd-ink); font-size: 15px; font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card .fh-words { margin: 2px 0 0; color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card .rd-advice-see-all {
+    flex: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid #cfd8cc;
+    border-radius: 8px;
+    background: #f8faf7;
+    color: #2f4b34 !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-advice-card { flex-wrap: wrap; padding: 16px; }
+}
