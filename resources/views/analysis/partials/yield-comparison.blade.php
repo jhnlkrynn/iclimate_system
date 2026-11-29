@@ -6,6 +6,7 @@
 @endphp
 <section class="fad-card mb-3 yc" aria-labelledby="ycTitle" data-yield-comparison
     @if ($C) data-farm-id="{{ $C['farm_id'] }}" data-season="{{ $C['season'] }}" @endif>
+    <p class="rd-eyebrow">{{ __('redesign.yield.compare_eyebrow') }}</p>
     <h2 class="h5 fw-bold mb-1" id="ycTitle">{{ $Y('cmp_title') }}</h2>
     @if (! $C)
         <p class="text-muted mb-0">{{ $Y('cmp_chip_no_usual') }}</p>

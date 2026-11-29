@@ -31,4 +31,14 @@ return [
         'none_title' => 'No advisory for your area right now',
         'none_text' => 'Keep normal farm work. New advice from the MAO will show here.',
     ],
+    'yield' => [
+        'request_sub' => 'Choose a farm and a growing season to get a new estimate.',
+        'per_ha_label' => 'Expected yield per hectare',
+        'whole_farm' => 'Whole farm',
+        'your_estimate' => 'Your estimate',
+        'usual' => 'Usual in Lian',
+        'early' => 'Early estimate',
+        'compare_eyebrow' => 'Season comparison',
+        'history_eyebrow' => 'Saved estimates',
+    ],
 ];

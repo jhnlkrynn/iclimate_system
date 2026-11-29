@@ -53,6 +53,20 @@ Status key: **Open** = waiting for your decision. **Kept** = deliberately left a
 | A4 | "Showing guidance for Farm 1 · Humayingan" | Not shown | Advisories are by barangay, not by farm | none | Kept |
 | A5 | Title block and hero for MAO / IT on this page | Staff keep the existing header with New Advisory / Send Alert | MAO pages are P3 | P3 | Open |
 
+## P2: Yield Prediction
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| Y1 | "22% below the usual yield" (a percentage) | The stored sentence "Below Lian's usual 4.10 t/ha" and the outlook badge | A new percentage is a calculation the page does not have | A stored "% vs usual" on the request | Open |
+| Y2 | "Protect your estimate: check field drainage…" action | The stored notes on what the estimate is based on | No per-estimate action text exists | Action text per outlook | Open |
+| Y3 | Season chip "-22% vs usual yield" on the comparison card | The comparison's own chip (estimate vs usual, or "no past records") | Same as Y1 | Same as Y1 | Open |
+| Y4 | "View all records" link on the history card | Not shown | There is no full-history page for farmers | A history page | Open |
+| Y5 | The benchmark bar | Drawn from the stored estimate and stored usual yield (widths only; no new figures) | none | none | Kept |
+
+Screenshot note: in the review images the result hero shows test-fixture values (3.8 t/ha, 9.5 t, usual 4.10) set in the
+throwaway screenshot database, because the yield model cannot build its inputs on that test server. They are not a
+model result; on the real app the hero shows the stored estimate.
+
 ## Found along the way (already like this before the redesign, not changed)
 
 - MAO "Farmers & Approvals" drawer item never shows its pending-count badge: `layouts/sidebar.blade.php` reads

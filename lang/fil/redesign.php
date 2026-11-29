@@ -30,4 +30,14 @@ return [
         'none_title' => 'Walang payo para sa inyong lugar ngayon',
         'none_text' => 'Ituloy ang karaniwang gawain sa bukid. Lalabas dito ang bagong payo ng MAO.',
     ],
+    'yield' => [
+        'request_sub' => 'Pumili ng bukid at panahon ng tanim para sa bagong tantiya.',
+        'per_ha_label' => 'Inaasahang ani bawat ektarya',
+        'whole_farm' => 'Buong bukid',
+        'your_estimate' => 'Iyong tantiya',
+        'usual' => 'Karaniwan sa Lian',
+        'early' => 'Maagang tantiya',
+        'compare_eyebrow' => 'Paghahambing ng panahon',
+        'history_eyebrow' => 'Mga naitabing tantiya',
+    ],
 ];

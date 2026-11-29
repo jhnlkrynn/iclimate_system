@@ -41,17 +41,28 @@
     @endphp
     <div class="fad wpx is-farmer" data-yield-prediction data-prediction-realtime data-prediction-labels='@json($predictionLabels)' @if ($pending) data-yield-pending @endif>
         @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
-        <header class="fad-hero">
-            <div class="fad-hero-text">
-                <span class="fad-kicker">{{ $Y('kicker') }}</span>
+        {{-- 2026-11 redesign: title block (eyebrow, title, one line, "Updated" chip from the latest estimate). --}}
+        @php $R = fn (string $key) => __('redesign.yield.'.$key); @endphp
+        <header class="rd-title rd-yp-title">
+            <div>
+                <p class="rd-eyebrow">{{ $Y('kicker') }}</p>
                 <h1>{{ $Y('title') }}</h1>
-                <p>{{ $Y('intro') }}</p>
+                <p class="rd-title-sub">{{ $Y('intro') }}</p>
             </div>
+            @if ($latest?->updated_at)
+                <span class="rd-updated"><span class="rd-live-dot" aria-hidden="true"></span><x-updated-at :at="$latest->updated_at" :label="__('farmer.home.updated')" /></span>
+            @endif
         </header>
 
-        <form class="fad-card mb-3" method="POST" action="{{ route('analysis.yield.store') }}" data-loading="true" data-yield-form data-farms='@json($farmData->keyBy("id"))'>
+        <form class="fad-card mb-3 rd-yp-request" method="POST" action="{{ route('analysis.yield.store') }}" data-loading="true" data-yield-form data-farms='@json($farmData->keyBy("id"))'>
             @csrf
-            <h2 class="h5 fw-bold mb-3">{{ $Y('form_title') }}</h2>
+            <div class="rd-yp-request-head">
+                <span class="rd-icon-tile is-sm" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M12 15C7 15 4 12 4 7c5 0 8 3 8 8ZM12 12c0-5 3-8 8-8 0 5-3 8-8 8Z"/></svg></span>
+                <div>
+                    <h2 class="h5 fw-bold mb-0">{{ $Y('form_title') }}</h2>
+                    <p class="rd-yp-request-sub">{{ $R('request_sub') }}</p>
+                </div>
+            </div>
 
             @if ($farms->isEmpty())
                 <p class="mb-2">{{ $Y('no_farm') }}</p>
@@ -98,13 +109,19 @@
                 </div>
 
                 @if ($errors->any())<div class="text-danger small mt-2">{{ $errors->first() }}</div>@endif
-                <button class="btn btn-primary mt-3" type="submit" data-loading-text="...">{{ $Y('submit') }}</button>
+                <button class="btn btn-primary mt-3 rd-yp-submit" type="submit" data-loading-text="...">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+                    {{ $Y('submit') }}
+                </button>
             @endif
         </form>
 
         @if ($latest)
-            <section class="fad-card mb-3 yp-result-card" aria-labelledby="ypLatest" data-yield-latest data-request-status="{{ $latest->status }}" data-prediction-reference="{{ $latest->id }}" data-prediction-status="{{ $latest->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $latest->id) }}">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            {{-- 2026-11 redesign: the latest estimate as the deep green result hero. Left: status, big t/ha, the plain
+                 sentence and a scale against Lian's usual yield. Right: the whole farm, how it compares, what it is
+                 based on. Footer: "Was this useful?". The scale's widths are only drawing (the numbers are the stored ones). --}}
+            <section @class(['fad-card mb-3 yp-result-card', 'rd-yp-result' => $latest->status === 'done' && $showsEstimate]) aria-labelledby="ypLatest" data-yield-latest data-request-status="{{ $latest->status }}" data-prediction-reference="{{ $latest->id }}" data-prediction-status="{{ $latest->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $latest->id) }}">
+                <div class="rd-yp-result-head">
                     <h2 class="h5 fw-bold mb-0" id="ypLatest">{{ $seasonHeading($latest) }}</h2>
                     <span class="badge text-bg-secondary" data-prediction-live-status>{{ $latest->status === 'done' ? 'Completed' : ($latest->status === 'failed' ? $Y('failed') : $Y('preparing')) }}</span>
                 </div>
@@ -123,48 +140,66 @@
                             'At Risk' => 'compare_below',
                             default => 'compare_close',
                         };
-                    @endphp
-                    <div class="yp-metrics">
-                        <div class="yp-metric">
-                            <p class="yp-metric-main">{{ $Y('about_per_ha', ['value' => $num($perHa)]) }}</p>
-                            <p class="yp-metric-sacks">{{ $Y('sacks_note', ['sacks' => $perHaSacks]) }}</p>
-                        </div>
-                        @if ($wholeTons !== null)
-                            <div class="yp-metric">
-                                <p class="yp-metric-main">{{ $Y('about_whole_farm', ['value' => number_format($wholeTons)]) }}</p>
-                                <p class="yp-metric-sacks">{{ $Y('sacks_note', ['sacks' => $wholeSacks]) }}</p>
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                        @if ($latest->historical_average !== null)
-                            <span class="fw-semibold">{{ $Y($compareKey, ['value' => number_format((float) $latest->historical_average, 2)]) }}</span>
-                        @endif
-                        @if ($latest->impact_level)
-                            <span @class(['badge', 'text-bg-success' => $latest->impact_level === 'Favorable', 'text-bg-secondary' => $latest->impact_level === 'Normal', 'text-bg-danger' => $latest->impact_level === 'At Risk'])>{{ $levels[$latest->impact_level] ?? $latest->impact_level }}</span>
-                        @endif
-                    </div>
-
-                    @php
+                        $usualHa = $latest->historical_average !== null ? (float) $latest->historical_average : null;
+                        $scaleMax = max($perHa, $usualHa ?? 0.0) ?: 1.0;
                         $isFallback = (bool) data_get($latest->details, 'fallback', false);
                         $factor = (float) data_get($latest->details, 'factor', 1.0);
                         $isAdjusted = abs($factor - 1.0) >= \App\Services\Prediction\YieldLocalAdjustment::MIN_EFFECT;
                         $modelValue = data_get($latest->details, 'model_value');
                     @endphp
-                    <p class="small text-muted mt-2 mb-1">{{ $Y('early_note') }}</p>
-                    <p class="small text-muted mb-1" data-yield-basis>{{ $Y($isFallback ? 'basis_fallback' : 'basis_forecast') }}</p>
-                    @if ($isAdjusted && $latest->barangay)
-                        <p class="small fw-semibold mb-1" data-yield-adjusted>{{ $Y('adjusted_for_farm', ['barangay' => $latest->barangay, 'farm_type' => strtolower($Y(strtolower($latest->farm_type))), 'value' => $num($perHa)]) }}</p>
-                        @if ($modelValue !== null)
-                            <p class="small text-muted mb-3" data-yield-model-value>{{ $Y('model_value_note', ['value' => $num($modelValue)]) }}</p>
+                    <div class="rd-yp-primary">
+                        <p class="rd-yp-chip is-{{ \Illuminate\Support\Str::slug((string) $latest->impact_level) }}"><span></span>{{ __('redesign.yield.early') }}@if ($latest->impact_level) · {{ $levels[$latest->impact_level] ?? $latest->impact_level }}@endif</p>
+                        <p class="rd-yp-label">{{ __('redesign.yield.per_ha_label') }}</p>
+                        <p class="rd-yp-big" aria-hidden="true"><strong>{{ $num($perHa) }}</strong><span>t/ha</span></p>
+                        <div class="yp-metrics">
+                            <div class="yp-metric">
+                                <p class="yp-metric-main">{{ $Y('about_per_ha', ['value' => $num($perHa)]) }}</p>
+                                <p class="yp-metric-sacks">{{ $Y('sacks_note', ['sacks' => $perHaSacks]) }}</p>
+                            </div>
+                        </div>
+                        @if ($usualHa)
+                            <div class="rd-yp-scale" aria-hidden="true">
+                                <div class="rd-yp-scale-row"><span>{{ __('redesign.yield.your_estimate') }}</span><strong>{{ $num($perHa) }}</strong></div>
+                                <div class="rd-yp-scale-bar"><span style="width: {{ round($perHa / $scaleMax * 100, 1) }}%"></span><i style="left: {{ round($usualHa / $scaleMax * 100, 1) }}%"></i></div>
+                                <div class="rd-yp-scale-row"><span>{{ __('redesign.yield.usual') }}</span><strong>{{ number_format($usualHa, 2) }}</strong></div>
+                            </div>
                         @endif
-                    @else
-                        <p class="small text-muted mb-3" data-yield-lian-wide>{{ $Y('lian_wide_note') }}</p>
-                    @endif
+                    </div>
+                    <div class="rd-yp-secondary">
+                        @if ($wholeTons !== null)
+                            <div class="rd-yp-whole">
+                                <p class="rd-eyebrow">{{ __('redesign.yield.whole_farm') }} · {{ $areaFmt($latest->area_hectares) }} ha</p>
+                                <p class="rd-yp-whole-big" aria-hidden="true">{{ number_format($wholeTons) }} <small>t</small></p>
+                                <div class="yp-metric">
+                                    <p class="yp-metric-main">{{ $Y('about_whole_farm', ['value' => number_format($wholeTons)]) }}</p>
+                                    <p class="yp-metric-sacks">{{ $Y('sacks_note', ['sacks' => $wholeSacks]) }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        <div class="rd-yp-gap">
+                            @if ($latest->historical_average !== null)
+                                <span class="fw-semibold">{{ $Y($compareKey, ['value' => number_format((float) $latest->historical_average, 2)]) }}</span>
+                            @endif
+                            @if ($latest->impact_level)
+                                <span @class(['badge', 'text-bg-success' => $latest->impact_level === 'Favorable', 'text-bg-secondary' => $latest->impact_level === 'Normal', 'text-bg-danger' => $latest->impact_level === 'At Risk'])>{{ $levels[$latest->impact_level] ?? $latest->impact_level }}</span>
+                            @endif
+                        </div>
+                        <div class="rd-yp-basis">
+                            <p class="small mb-1">{{ $Y('early_note') }}</p>
+                            <p class="small mb-1" data-yield-basis>{{ $Y($isFallback ? 'basis_fallback' : 'basis_forecast') }}</p>
+                            @if ($isAdjusted && $latest->barangay)
+                                <p class="small fw-semibold mb-1" data-yield-adjusted>{{ $Y('adjusted_for_farm', ['barangay' => $latest->barangay, 'farm_type' => strtolower($Y(strtolower($latest->farm_type))), 'value' => $num($perHa)]) }}</p>
+                                @if ($modelValue !== null)
+                                    <p class="small mb-0" data-yield-model-value>{{ $Y('model_value_note', ['value' => $num($modelValue)]) }}</p>
+                                @endif
+                            @else
+                                <p class="small mb-0" data-yield-lian-wide>{{ $Y('lian_wide_note') }}</p>
+                            @endif
+                        </div>
+                    </div>
 
-                    <div class="yp-useful pt-2 border-top d-flex flex-wrap align-items-center gap-2">
-                        <span class="small fw-semibold text-muted">{{ $Y('useful_question') }}</span>
+                    <div class="yp-useful rd-yp-footer">
+                        <span class="small fw-semibold">{{ $Y('useful_question') }}</span>
                         <form method="POST" action="{{ route('analysis.yield.useful', $latest->id) }}" class="d-inline">
                             @csrf
                             <input type="hidden" name="useful" value="1">
@@ -188,7 +223,8 @@
             @include('analysis.partials.yield-comparison', ['comparison' => $comparison ?? null])
         </div>
 
-        <section class="fad-card" aria-labelledby="ypHistory" data-yield-history>
+        <section class="fad-card rd-yp-history" aria-labelledby="ypHistory" data-yield-history>
+            <p class="rd-eyebrow">{{ __('redesign.yield.history_eyebrow') }}</p>
             <h2 class="h5 fw-bold mb-3" id="ypHistory">{{ $Y('history') }}</h2>
             @if ($requests->isEmpty())
                 <p class="mb-0">{{ $Y('none') }}</p>
