@@ -39,12 +39,6 @@
             <p class="rd-dash-hero-lead" @if ($withMessage) id="fhMessageTitle" @endif>{{ __('redesign.dashboard.window_begins', [], $heroLocale) }}</p>
             <p class="rd-dash-hero-number"><span>{{ $windowDays }}</span>@if (! empty($heroTile['unit'])) <small>{{ $heroTile['unit'] }}</small>@endif</p>
             <p class="rd-hero-sentence">{{ $condSentence }} {!! $planHtml !!}</p>
-            <div class="rd-dash-hero-actions">
-                <a class="rd-dash-hero-btn" href="{{ route('farmer.my-farm') }}">
-                    {{ __('redesign.dashboard.view_plan', [], $heroLocale) }}
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                </a>
-            </div>
         @else
             <p class="rd-hero-sentence" @if ($withMessage) id="fhMessageTitle" @endif>{{ __('redesign.dashboard.no_planting_window', [], $heroLocale) }}</p>
             <div class="rd-dash-hero-actions">
