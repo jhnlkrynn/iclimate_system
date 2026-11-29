@@ -115,8 +115,8 @@ class AuthenticatedSessionController extends Controller
         if ($user->role === \App\Models\User::ROLE_FARMER && \App\Support\FarmerLanguage::isSupported($user->preferred_language)) {
             $request->session()->put(\App\Support\FarmerLanguage::SESSION_KEY, $user->preferred_language);
             app()->setLocale($user->preferred_language);
-        } elseif ($user->isMao() && in_array($user->preferred_language, ['en', 'fil'], true)) {
-            $request->session()->put(\App\Support\MaoLanguage::SESSION_KEY, $user->preferred_language);
+        } elseif ($user->isMao()) {
+            app()->setLocale(\App\Support\MaoLanguage::of($user));
         }
 
         // Every sign-in lands on the role's own dashboard (User::dashboardRoute()). A page a guest was sent to login
