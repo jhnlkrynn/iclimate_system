@@ -2100,7 +2100,8 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-cols {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
     gap: 20px;
     width: 100%;
-    align-items: stretch;
+    margin: auto 0;
+    align-items: center;
 }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-left { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-hero-eyebrow { margin-bottom: 14px; }
@@ -2258,15 +2259,29 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-kpi-icon-tile {
 }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-kpi-icon-tile svg { width: 19px; height: 19px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-label { padding-right: 48px; margin-bottom: 12px; font-size: 14px !important; }
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-value { font-size: 32px !important; font-weight: 700 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-value { font-size: 32px !important; font-weight: 700 !important; white-space: nowrap; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-kpi-toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi .fh-rain-range.is-card { margin: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis {
+    display: grid !important;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis > * { grid-column: auto !important; }
+@media (max-width: 1279.98px) and (min-width: 640px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
 @media (max-width: 640px) {
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-cols { grid-template-columns: 1fr; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-strip { display: flex; overflow-x: auto; gap: 8px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-hero-day { flex: 0 0 68px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis { grid-template-columns: 1fr; gap: 16px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid > .mfd-slot > *,
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis > * { grid-column: 1 / -1 !important; }
 }

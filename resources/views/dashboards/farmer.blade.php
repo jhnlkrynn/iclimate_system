@@ -84,7 +84,6 @@
             {!! $slotHtml('weather') !!}
             {!! $slotHtml('risk') !!}
             {!! $slotHtml('kpis') !!}
-            {!! $slotHtml('harvest') !!}
         </div>
 
         {!! $slotHtml('week') !!}

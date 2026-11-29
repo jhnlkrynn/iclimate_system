@@ -19,12 +19,17 @@
 @if ($tiles !== [])
 <section class="fh-kpis" aria-label="{{ __('farmer.kpis.title') }}" @if ($heroTileKey) data-rd-hero-tile="{{ $heroTileKey }}" @endif data-fh-kpis>
     @foreach ($tiles as $tile)
+        @continue($tile['key'] === 'risk')
         @php
             $rainRanges = $tile['key'] === 'rain' ? ($tile['ranges'] ?? null) : null;
+            if ($rainRanges && isset($rainRanges['week'])) {
+                $rainRanges['week']['label'] = __('farmer.kpis.rain.label', ['days' => 7]);
+            }
+            $tileLabel = $tile['key'] === 'rain' ? __('farmer.kpis.rain.label', ['days' => 7]) : $tile['label'];
             $hasTwoWeeks = (bool) ($rainRanges['2weeks']['available'] ?? false);
         @endphp
         <button type="button" class="fh-kpi" data-fh-kpi="{{ $tile['key'] }}" data-panel="{{ $panelFor[$tile['key']] ?? $tile['key'] }}" aria-haspopup="dialog" aria-controls="fhDrawer"@if ($rainRanges) data-rain-ranges='@json($rainRanges)'@endif>
-            <span class="fh-kpi-label"><span class="rd-kpi-icon-tile" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $tile['icon']])</span><span data-rain-card-label>{{ $tile['label'] }}</span><i class="ic-go" aria-hidden="true"></i></span>
+            <span class="fh-kpi-label"><span class="rd-kpi-icon-tile" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $tile['icon']])</span><span data-rain-card-label>{{ $tileLabel }}</span><i class="ic-go" aria-hidden="true"></i></span>
             <span class="fh-kpi-value"><span data-fh-kpi-value @if ($rainRanges) data-rain-card-value @endif>{{ $tile['value'] }}</span>@if (! empty($tile['unit'])) <small @if ($rainRanges) data-rain-card-unit @endif>{{ $tile['unit'] }}</small>@endif</span>
             @if ($rainRanges)
                 <span class="rd-kpi-toggle-row">
