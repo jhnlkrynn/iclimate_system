@@ -11,7 +11,7 @@
     $navHour = $navNow->hour;
     $navPeriod = $navHour >= 5 && $navHour < 12 ? 'morning' : ($navHour >= 12 && $navHour < 18 ? 'afternoon' : 'evening');
     $navGreeting = __('farmer.greeting.'.$navPeriod, ['name' => $user->greetingName()], $navLocale ?? 'en');
-    $navDate = $navNow->format('D, M j');
+    $navDate = $navNow->copy()->locale($navLocale ?? 'en')->translatedFormat('l, M j');
     // Every role gets the same bell: it opens their own notifications in the shared pop-up (resources/js/notifications-popup.js).
     $showNavBell = true;
     // The My Farm selector: the farmer's farms (read once per request) and the one their pages show.
@@ -37,6 +37,7 @@
         </button>
         <a class="ic-topbar-brand gov-brand" href="{{ route($user->dashboardRoute()) }}" aria-label="{{ __('farmer.topbar.brand_aria', [], $navLocale ?? 'en') }}">
             <img class="gov-mao-logo" src="{{ asset('images/mao-lian-seal.png') }}" alt="{{ __('farmer.topbar.office_logo_alt', [], $navLocale ?? 'en') }}" width="46" height="46">
+            <span class="ic-brand-divider" aria-hidden="true"></span>
             <img class="gov-app-logo" src="{{ asset('images/iclimate-logo.png') }}" alt="iClimate" width="48" height="38">
             <span class="gov-brand-text">
                 <span class="gov-brand-office">Municipal Agriculture Office</span>
@@ -47,16 +48,32 @@
 
     <div class="ic-topbar-middle">
         <p class="ic-topbar-greeting">{{ $navGreeting }}</p>
+        <p class="ic-topbar-date">{{ $navDate }}</p>
     </div>
 
     <div class="ic-topbar-right">
         @if ($navFarmsOn)
             @if ($navFarms->isNotEmpty())
+                @php
+                    $navFarmStatus = $navFarm?->isPendingVerification() ? 'pending' : ($navFarm?->isRejected() ? 'rejected' : null);
+                    $navFarmStatusLabel = $navFarmStatus === 'pending'
+                        ? __('farmer.topbar.pending_mao_review', [], $navLocale ?? 'en')
+                        : ($navFarmStatus === 'rejected' ? __('farmer.topbar.rejected', [], $navLocale ?? 'en') : null);
+                @endphp
                 <div class="dropdown ic-topbar-farm-wrap" data-farm-select>
                     <button class="ic-farm-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="{{ $navFarmLabel }}" aria-label="{{ __('farms.select_label') }}: {{ $navFarmLabel }}">
+                        <span class="ic-farm-icon-tile" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+                        </span>
                         <span class="ic-farm-btn-text">
                             <span class="ic-farm-btn-label">{{ __('farms.select_label') }}</span>
                             <span class="ic-farm-btn-name">{{ $navFarmLabel }}</span>
+                            @if ($navFarmStatus)
+                                <span class="ic-farm-status is-{{ $navFarmStatus }}">
+                                    <span class="ic-farm-status-dot" aria-hidden="true"></span>
+                                    <span>{{ $navFarmStatusLabel }}</span>
+                                </span>
+                            @endif
                         </span>
                         <svg class="ic-farm-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </button>
@@ -84,6 +101,53 @@
             @else
                 <a class="ic-farm-add ic-topbar-farm-wrap" href="{{ route('farmer.farms.create') }}">+ {{ __('farms.add_first') }}</a>
             @endif
+        @elseif ($isMaoNav)
+            <div @class(['dropdown ic-topbar-farm-wrap', 'is-municipal' => $navMaoView === \App\Support\MaoScope::VIEW_MUNICIPAL && $navMaoCanSwitch]) data-mao-coverage>
+                @if ($navMaoCanSwitch)
+                    <button class="ic-farm-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="{{ $navMaoCoverage }}" aria-label="{{ __('farmer.topbar.coverage', [], $navLocale ?? 'en') }} {{ $navMaoCoverage }}">
+                        <span class="ic-farm-icon-tile" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </span>
+                        <span class="ic-farm-btn-text">
+                            <span class="ic-farm-btn-label">{{ rtrim(__('farmer.topbar.coverage', [], $navLocale ?? 'en'), ':') }}</span>
+                            <span class="ic-farm-btn-name">{{ $navMaoCoverage }}</span>
+                        </span>
+                        <svg class="ic-farm-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end ic-farm-menu">
+                        <form method="POST" action="{{ route('mao.view.switch') }}">
+                            @csrf
+                            <input type="hidden" name="view" value="{{ \App\Support\MaoScope::VIEW_ASSIGNED }}">
+                            <button type="submit" @class(['dropdown-item ic-farm-option', 'is-selected' => $navMaoView === \App\Support\MaoScope::VIEW_ASSIGNED])>
+                                <span class="ic-farm-option-label">{{ __('farmer.topbar.my_barangays', [], $navLocale ?? 'en') }}</span>
+                                @if ($navMaoView === \App\Support\MaoScope::VIEW_ASSIGNED)
+                                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                @endif
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('mao.view.switch') }}">
+                            @csrf
+                            <input type="hidden" name="view" value="{{ \App\Support\MaoScope::VIEW_MUNICIPAL }}">
+                            <button type="submit" @class(['dropdown-item ic-farm-option', 'is-selected' => $navMaoView === \App\Support\MaoScope::VIEW_MUNICIPAL])>
+                                <span class="ic-farm-option-label">{{ __('farmer.topbar.municipal_view', [], $navLocale ?? 'en') }}</span>
+                                @if ($navMaoView === \App\Support\MaoScope::VIEW_MUNICIPAL)
+                                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                @endif
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <div class="ic-farm-btn is-static" title="{{ $navMaoCoverage }}">
+                        <span class="ic-farm-icon-tile" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </span>
+                        <span class="ic-farm-btn-text">
+                            <span class="ic-farm-btn-label">{{ rtrim(__('farmer.topbar.coverage', [], $navLocale ?? 'en'), ':') }}</span>
+                            <span class="ic-farm-btn-name">{{ $navMaoCoverage }}</span>
+                        </span>
+                    </div>
+                @endif
+            </div>
         @endif
 
         @if ($navLangRoute)
@@ -112,7 +176,7 @@
                 data-notification-user-id="{{ $user->id }}"
                 data-fast-nav-bound="true" data-no-loader aria-label="{{ $navUnread > 0 ? __('farmer.topbar.notifications_unread', ['count' => $navUnread], $navLocale ?? 'en') : __('farmer.topbar.notifications', [], $navLocale ?? 'en') }}">
                 <svg width="24" height="24" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 7.2C5 4.6 6.8 3 9 3s4 1.6 4 4.2c0 3.6 1.3 4.6 1.3 4.6H3.7S5 10.8 5 7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.5 14.5a1.6 1.6 0 0 0 3 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-                <span class="sidebar-badge topbar-bell-badge" data-ic-notif-badge @if ($navUnread <= 0) hidden @endif>{{ $navUnread > 99 ? '99+' : $navUnread }}</span>
+                <span class="sidebar-badge topbar-bell-badge" data-ic-notif-badge @if ($navUnread <= 0) hidden @endif>{{ $navUnread > 9 ? '9+' : $navUnread }}</span>
             </a>
         @endif
 
@@ -149,18 +213,17 @@
         </div>
     </div>
 </nav>
-@if ($isMaoNav)
-    <div @class(['mao-coverage-bar', 'is-municipal' => $navMaoView === \App\Support\MaoScope::VIEW_MUNICIPAL && $navMaoCanSwitch]) data-mao-coverage>
-        <span class="mao-coverage-label">
-            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 16s5-4.6 5-8.6A5 5 0 0 0 4 7.4C4 11.4 9 16 9 16Z" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7.4" r="1.8" stroke="currentColor" stroke-width="1.5"/></svg>
-            <span><strong>{{ __('farmer.topbar.coverage', [], $navLocale ?? 'en') }}</strong> {{ $navMaoCoverage }}</span>
-        </span>
-        @if ($navMaoCanSwitch)
-            <form method="POST" action="{{ route('mao.view.switch') }}" class="mao-view-switch" role="group" aria-label="{{ __('farmer.topbar.data_shown', [], $navLocale ?? 'en') }}">
-                @csrf
-                <button type="submit" name="view" value="{{ \App\Support\MaoScope::VIEW_ASSIGNED }}" aria-pressed="{{ $navMaoView === \App\Support\MaoScope::VIEW_ASSIGNED ? 'true' : 'false' }}">{{ __('farmer.topbar.my_barangays', [], $navLocale ?? 'en') }}</button>
-                <button type="submit" name="view" value="{{ \App\Support\MaoScope::VIEW_MUNICIPAL }}" aria-pressed="{{ $navMaoView === \App\Support\MaoScope::VIEW_MUNICIPAL ? 'true' : 'false' }}">{{ __('farmer.topbar.municipal_view', [], $navLocale ?? 'en') }}</button>
-            </form>
-        @endif
-    </div>
-@endif
+<script @nonce>
+(function () {
+    var bar = document.querySelector('nav.ic-topbar');
+    if (!bar) return;
+    var main = document.querySelector('.app-main');
+    var sync = function () {
+        var y = Math.max(window.scrollY || 0, main ? main.scrollTop : 0);
+        bar.classList.toggle('is-scrolled', y > 4);
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    if (main) main.addEventListener('scroll', sync, { passive: true });
+    sync();
+})();
+</script>

@@ -20,7 +20,8 @@ const jsonHeaders = (extra = {}) => ({ Accept: 'application/json', 'X-CSRF-TOKEN
 
 function setBadges(count) {
     document.querySelectorAll('[data-ic-notif-badge]').forEach((badge) => {
-        badge.textContent = count > 99 ? '99+' : String(count);
+        const cap = badge.classList.contains('topbar-bell-badge') ? 9 : 99;
+        badge.textContent = count > cap ? `${cap}+` : String(count);
         badge.hidden = count <= 0;
     });
     document.querySelectorAll('[data-ic-notifications]').forEach((bell) => {

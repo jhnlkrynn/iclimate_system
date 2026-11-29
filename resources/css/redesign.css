@@ -1880,3 +1880,201 @@ html body[data-ui="rd"] .rv-page .rv-card-figures strong { color: var(--rd-ink);
     html body[data-ui="rd"] .rv-page .rv-catalog { padding: 16px; }
     html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) { padding: 21px; }
 }
+
+/* ================================================================== HEADER / TOPBAR (2026-11) */
+html[data-theme] body[data-ui="rd"] .topbar.ic-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    height: 72px !important;
+    min-height: 72px !important;
+    padding: 0 20px !important;
+    background: rgb(255 255 255 / 95%) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border-bottom: 1px solid #dfe5dc !important;
+    box-shadow: none !important;
+    transition: box-shadow .18s ease;
+}
+html[data-theme] body[data-ui="rd"] .topbar.ic-topbar.is-scrolled {
+    box-shadow: 0 4px 16px rgb(20 35 24 / 7%) !important;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-left { gap: 10px !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-menu-btn {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 9px !important;
+    color: #2f4334 !important;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-menu-btn:hover { background: #f0f3ed !important; color: #1d2b21 !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-brand.gov-brand { gap: 10px; padding: 4px 6px; border-radius: 10px; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-brand-divider { width: 1px; height: 28px; background: #dfe5dc; flex: none; }
+html body[data-ui="rd"] .topbar.ic-topbar .gov-brand-text { line-height: 1.2; }
+html body[data-ui="rd"] .topbar.ic-topbar .gov-brand-office { font-size: 16px !important; font-weight: 700 !important; color: #1d2b21 !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .gov-brand-place { font-size: 13px !important; font-weight: 500 !important; color: #5b675e !important; }
+
+/* Center greeting + date. */
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-middle { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-greeting { margin: 0; font-size: 15px !important; font-weight: 600 !important; color: #1d2b21 !important; line-height: 1.25; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-date { margin: 1px 0 0; font-size: 12px !important; font-weight: 500 !important; color: #5b675e !important; line-height: 1.2; }
+@media (max-width: 1023.98px) {
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-middle { display: none !important; }
+}
+
+/* Right group: gap 8px. */
+html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-right { display: flex; align-items: center; gap: 8px !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 5px 10px !important;
+    border: 1px solid #dfe5dc !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: #1d2b21 !important;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+html body[data-ui="rd"] .topbar.ic-topbar button.ic-farm-btn:hover { background: #f5f7f3 !important; border-color: #cfd8cc !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-icon-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: #eef2eb;
+    color: #4c6d51;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-btn-label {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #5b675e !important;
+    line-height: 1.15;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-btn-name {
+    max-width: 210px;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #1d2b21 !important;
+    line-height: 1.25;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 1px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-status-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-status.is-pending { color: #8c6014; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-status.is-pending .ic-farm-status-dot { background: #b47b16; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-status.is-rejected { color: #9e3022; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-status.is-rejected .ic-farm-status-dot { background: #b23b2a; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-farm-chevron { color: #5b675e; }
+
+/* Language segmented control. */
+html body[data-ui="rd"] .topbar.ic-topbar .ic-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px !important;
+    padding: 3px;
+    border: 1px solid #e2e7df;
+    border-radius: 9px;
+    background: #f5f7f3;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-lang button {
+    width: 34px !important;
+    height: 32px !important;
+    min-width: 34px !important;
+    min-height: 32px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    transition: background-color .15s ease, box-shadow .15s ease;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-lang button[aria-pressed="true"] {
+    background: #fff !important;
+    box-shadow: 0 0 0 1.5px #4c6d51, 0 1px 2px rgb(20 35 24 / 8%) !important;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-lang button[aria-pressed="false"] .ic-flag { opacity: .6; filter: grayscale(.25); }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-lang button:hover .ic-flag { opacity: 1; filter: none; }
+
+/* Messages & Notifications icon buttons + red pill badge with white 2px border. */
+html body[data-ui="rd"] .topbar.ic-topbar .ic-icon-btn {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 9px !important;
+    color: #3d5241 !important;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-icon-btn:hover { background: #f0f3ed !important; color: #1d2b21 !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-icon-btn .topbar-bell-badge {
+    top: 2px;
+    right: 2px;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 4px !important;
+    border: 2px solid #fff !important;
+    border-radius: 999px !important;
+    background: #c93b2b !important;
+    color: #fff !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+}
+
+/* Avatar: 40px circle with moss tint bg #eef2eb, moss text. */
+html body[data-ui="rd"] .topbar.ic-topbar .ic-avatar-btn {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border: 1px solid #d5dfd2 !important;
+    border-radius: 50% !important;
+    background: #eef2eb !important;
+    color: #3c5a41 !important;
+}
+html body[data-ui="rd"] .topbar.ic-topbar .ic-user-avatar { background: #eef2eb !important; color: #3c5a41 !important; border: 0 !important; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-user-avatar-initials { font-size: 14px; font-weight: 700; color: #3c5a41; letter-spacing: .02em; }
+html body[data-ui="rd"] .topbar.ic-topbar .ic-avatar-btn:hover { border-color: #4c6d51 !important; box-shadow: 0 0 0 2px rgb(76 109 81 / 20%) !important; }
+
+/* Visible 2px moss focus rings. */
+html body[data-ui="rd"] .topbar.ic-topbar :is(.ic-topbar-menu-btn, .ic-topbar-brand, .ic-farm-btn, .ic-lang button, .ic-icon-btn, .ic-avatar-btn):focus-visible {
+    outline: 2px solid #4c6d51 !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+@media (pointer: coarse), (max-width: 767.98px) {
+    html body[data-ui="rd"] .topbar.ic-topbar :is(.ic-icon-btn, .ic-avatar-btn) {
+        min-width: 44px !important;
+        min-height: 44px !important;
+    }
+}
+@media (max-width: 767.98px) {
+    html[data-theme] body[data-ui="rd"] .topbar.ic-topbar { padding: 0 10px !important; gap: 6px; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-left { gap: 6px !important; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-brand.gov-brand { gap: 6px; padding: 2px; }
+    html body[data-ui="rd"] .topbar.ic-topbar .gov-mao-logo { width: 32px !important; height: 32px !important; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-brand-divider { height: 22px; margin: 0; }
+    html body[data-ui="rd"] .topbar.ic-topbar .gov-app-logo { height: 32px !important; width: auto; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-right { gap: 4px !important; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-lang { display: inline-flex !important; padding: 2px; gap: 2px !important; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-lang button,
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-lang button[aria-pressed="true"] {
+        display: inline-flex !important;
+        width: 36px !important;
+        height: 44px !important;
+        min-width: 36px !important;
+        min-height: 44px !important;
+    }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-lang .ic-flag { width: 20px; height: 14px; }
+}
