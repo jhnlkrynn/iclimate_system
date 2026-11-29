@@ -955,7 +955,7 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .fh-words { co
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-risk .rd-dash-risk-body :is(.ic-updated-at, time, small) { display: block; margin-top: 4px; color: var(--rd-muted); font-size: 12px; }
 
 /* Figures row: the KPI tiles and the yield card in one 4-column grid, 146px cards with the corner motif. */
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpis[data-rd-hero-tile="crop"] .fh-kpi[data-fh-kpi="crop"],
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpis[data-rd-hero-tile="crop"] .fh-kpi[data-fh-kpi="crop"],
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpis[data-rd-hero-tile="season"] .fh-kpi[data-fh-kpi="season"] { display: none !important; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is(.fh-kpi, [data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) {
     position: relative;
@@ -1001,6 +1001,14 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi .fh-rain-range-btn.i
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is([data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) .fh-kicker { margin-bottom: 10px; padding-right: 64px; font-size: 13px !important; letter-spacing: 0; text-transform: none; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is([data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) .fh-big { font-size: 34px; font-weight: 500; letter-spacing: -.04em; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is([data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) :is(.fh-muted, .fh-words, .small) { color: var(--rd-muted); font-size: 13px !important; line-height: 1.45; }
+
+/* The yield card takes two figure columns: its notes are longer than a single figure. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid > .mfd-slot > :is([data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) { grid-column: span 4; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is([data-fh-harvest], [data-fh-usual-yield]) :is(.ic-no-data, .no-data, [class*="no-data"]) { font-size: 13px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is([data-fh-harvest], [data-fh-usual-yield]) :is(p, li, span) { font-size: 13px !important; line-height: 1.45; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is([data-fh-harvest], [data-fh-usual-yield]) .fh-big { font-size: 34px !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .fh-tags { flex-wrap: wrap !important; row-gap: 6px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .fh-tags li { flex: 1 1 auto; }
 
 /* Weather outlook: seven day cards. */
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week { margin-top: 16px; padding: 28px; gap: 18px; }
@@ -1120,6 +1128,7 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-survey { padding: 24px 2
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid > .mfd-slot > *,
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis > * { grid-column: span 1; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid > .mfd-slot > :is([data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) { grid-column: 1 / -1; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .rd-dash-hero,
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid [data-fh-weather],
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid [data-fh-risk],
