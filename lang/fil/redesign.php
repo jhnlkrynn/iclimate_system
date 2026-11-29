@@ -49,4 +49,16 @@ return [
         'fields_eyebrow' => 'Ang iyong mga bukid',
         'details_eyebrow' => 'Detalye ng bukid',
     ],
+    'explore' => [
+        'privacy_title' => 'Pinagsamang datos',
+        'privacy_note' => 'Walang isang bukid na ipinapakita',
+        'reset' => 'Ibalik',
+        'what_means' => 'Ano ang ibig sabihin',
+        'farms_note' => 'aprubadong bukid',
+        'area_note' => 'lawak ng aprubadong bukid',
+        'planting_eyebrow' => 'Pattern ng pagtatanim',
+        'crop_eyebrow' => 'Detalye ng pananim',
+        'season_eyebrow' => 'Mga nakaraang panahon',
+        'estimate_label' => 'Tantiyang ani',
+    ],
 ];

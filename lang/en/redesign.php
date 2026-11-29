@@ -50,4 +50,16 @@ return [
         'fields_eyebrow' => 'Your fields',
         'details_eyebrow' => 'Farm details',
     ],
+    'explore' => [
+        'privacy_title' => 'Aggregated data',
+        'privacy_note' => 'No single farm is shown',
+        'reset' => 'Reset',
+        'what_means' => 'What this means',
+        'farms_note' => 'approved farms',
+        'area_note' => 'approved farm area',
+        'planting_eyebrow' => 'Planting patterns',
+        'crop_eyebrow' => 'Crop details',
+        'season_eyebrow' => 'Past seasons',
+        'estimate_label' => 'Estimated yield',
+    ],
 ];

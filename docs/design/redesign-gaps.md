@@ -77,6 +77,14 @@ model result; on the real app the hero shows the stored estimate.
 | M4 | Calendar cell 72px | 72-84px (the old calendar rule still sets the height in places) | Minor | none | Kept |
 | M5 | Tabs | Overview / Schedule / Records tabs added with a visual-only script; without scripts and on paper every section shows; a link to #activity, #harvests or #yield-survey opens its tab | none | none | Kept |
 
+## P2: Explore farm results
+
+| # | Design | Now | Why not built | Needed to close | Status |
+|---|--------|-----|---------------|-----------------|--------|
+| E1 | "Low data confidence" bar and "Data quality" card (sample size, result type, last updated) | The page's own "Based on N farms · few farms" line and the estimate's updated time | No confidence score; the card would repeat the same facts | A confidence measure | Open |
+| E2 | Planting-month bars with month numbers and a note | Bars drawn from the real month counts (widths only) | none | none | Kept |
+| E3 | Hero "About 96.17 tons across the approved area" | The page's real insight sentence | No separate area-total sentence | none | Kept |
+
 ## Found along the way (already like this before the redesign, not changed)
 
 - MAO "Farmers & Approvals" drawer item never shows its pending-count badge: `layouts/sidebar.blade.php` reads

@@ -1,20 +1,28 @@
 <x-app-layout>
     @php
         $title = __('farmer.explore_results.title', [], $locale);
+        $E = fn (string $key) => __('redesign.explore.'.$key, [], $locale);
+        $farmWord = fn (int $n) => $n === 1 ? __('farmer.explore_results.farm_singular', [], $locale) : __('farmer.explore_results.farm_plural', [], $locale);
     @endphp
     <x-slot:title>{{ $title }}</x-slot:title>
 
-    <div class="fad frec" data-explore-results>
-        <header class="fad-hero">
-            <div class="fad-hero-text">
-                <span class="fad-kicker">{{ __('farmer.explore_results.kicker', [], $locale) }}</span>
+    {{-- 2026-11 redesign: title block with the privacy chip, filter card, deep green result hero, figure cards, then
+         planting months, varieties and past seasons. Same data and filters as before. --}}
+    <div class="fad frec rd-ex" data-explore-results>
+        <header class="rd-title rd-ex-title">
+            <div>
+                <p class="rd-eyebrow">{{ __('farmer.explore_results.kicker', [], $locale) }}</p>
                 <h1>{{ $title }}</h1>
-                <p>{{ __('farmer.explore_results.intro', [], $locale) }}</p>
+                <p class="rd-title-sub">{{ __('farmer.explore_results.intro', [], $locale) }}</p>
             </div>
+            <span class="rd-ex-privacy">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span><strong>{{ $E('privacy_title') }}</strong><small>{{ $E('privacy_note') }}</small></span>
+            </span>
         </header>
 
-        <section class="frec-panel mb-3" aria-label="{{ __('farmer.explore_results.filters_aria', [], $locale) }}">
-            <div class="ic-seg mb-3" role="group" aria-label="{{ __('farmer.explore_results.farm_type_aria', [], $locale) }}">
+        <section class="rd-card rd-ex-filters" aria-label="{{ __('farmer.explore_results.filters_aria', [], $locale) }}">
+            <div class="ic-seg rd-seg" role="group" aria-label="{{ __('farmer.explore_results.farm_type_aria', [], $locale) }}">
                 @foreach (['Irrigated', 'Rainfed'] as $typeOption)
                     <a href="{{ route('farmer.explore-results.index', array_filter(['farm_type' => $typeOption, 'barangay' => $result['barangay'], 'season' => $result['season'], 'year' => $result['year'], 'variety_id' => $result['variety_id']])) }}"
                         @class(['ic-seg-btn', 'is-active' => $result['farm_type'] === $typeOption])
@@ -23,10 +31,9 @@
                     </a>
                 @endforeach
             </div>
-
-            <form method="GET" action="{{ route('farmer.explore-results.index') }}" class="row g-2 align-items-end">
+            <form method="GET" action="{{ route('farmer.explore-results.index') }}" class="rd-ex-form">
                 <input type="hidden" name="farm_type" value="{{ $result['farm_type'] }}">
-                <div class="col-6 col-md-3">
+                <div>
                     <label class="fad-label" for="expBarangay">{{ __('farmer.explore_results.barangay', [], $locale) }}</label>
                     <select id="expBarangay" name="barangay" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_lian', [], $locale) }}</option>
@@ -35,7 +42,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-6 col-md-3">
+                <div>
                     <label class="fad-label" for="expSeason">{{ __('farmer.explore_results.season', [], $locale) }}</label>
                     <select id="expSeason" name="season" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_seasons', [], $locale) }}</option>
@@ -43,7 +50,7 @@
                         <option value="Dry" @selected($result['season'] === 'Dry')>Dry</option>
                     </select>
                 </div>
-                <div class="col-6 col-md-3">
+                <div>
                     <label class="fad-label" for="expYear">{{ __('farmer.explore_results.year', [], $locale) }}</label>
                     <select id="expYear" name="year" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_years', [], $locale) }}</option>
@@ -52,7 +59,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-6 col-md-3">
+                <div>
                     <label class="fad-label" for="expVariety">{{ __('farmer.explore_results.variety', [], $locale) }}</label>
                     <select id="expVariety" name="variety_id" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_varieties', [], $locale) }}</option>
@@ -61,122 +68,134 @@
                         @endforeach
                     </select>
                 </div>
+                <a class="rd-btn-text rd-ex-reset" href="{{ route('farmer.explore-results.index', ['farm_type' => $result['farm_type']]) }}">{{ $E('reset') }}</a>
             </form>
         </section>
 
+        @php $est = $result['estimate'] ?? ['state' => 'none']; @endphp
         @if (! $result['sufficient'])
-            <section class="frec-panel" data-explore-empty>
-                <p class="mb-0 fw-semibold" style="color: var(--sage-800, #1f3d28);">{{ $result['insight'] }}</p>
+            <section class="rd-hero rd-ex-hero is-empty" data-explore-empty>
+                <div class="rd-hero-main">
+                    <span class="rd-ex-hero-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+                    <p class="rd-ex-hero-text">{{ $result['insight'] }}</p>
+                </div>
             </section>
         @else
-            <section class="frec-panel mb-3" data-explore-insight>
-                <p class="mb-1 fw-semibold" style="color: var(--sage-800, #1f3d28);">{{ $result['insight'] }}</p>
-                <p class="mb-0 small text-muted" data-explore-based-on>
-                    {{ $result['based_on'] }}@if (! empty($result['few_farms_note'])) · {{ $result['few_farms_note'] }}@endif
-                </p>
-            </section>
-
-            @php $est = $result['estimate'] ?? ['state' => 'none']; @endphp
-
-            <div class="row g-3 mb-3">
-                <div class="col-6 col-md-{{ $result['has_harvests'] ? '3' : '4' }}">
-                    <div class="frec-panel h-100">
-                        <div class="small text-muted">{{ __('farmer.explore_results.farms', [], $locale) }}</div>
-                        <div class="fs-4 fw-bold">{{ number_format($result['farm_count']) }}</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-{{ $result['has_harvests'] ? '3' : '4' }}">
-                    <div class="frec-panel h-100">
-                        <div class="small text-muted">{{ __('farmer.explore_results.total_area', [], $locale) }}</div>
-                        <div class="fs-4 fw-bold">{{ $result['total_area'] !== null ? number_format((float) $result['total_area'], 2).' ha' : '—' }}</div>
-                    </div>
-                </div>
-                @if ($result['has_harvests'])
-                    <div class="col-6 col-md-3">
-                        <div class="frec-panel h-100">
-                            <div class="small text-muted">{{ __('farmer.explore_results.actual_avg', [], $locale) }}</div>
-                            <div class="fs-4 fw-bold">{{ number_format((float) $result['avg_yield'], 2) }} <small class="fs-6">t/ha</small></div>
-                            <div class="small text-muted">{{ number_format((float) $result['min_yield'], 2) }}–{{ number_format((float) $result['max_yield'], 2) }} t/ha</div>
-                        </div>
-                    </div>
-                @endif
-                <div class="col-6 col-md-{{ $result['has_harvests'] ? '3' : '4' }}" data-explore-estimate>
-                    <div class="frec-panel h-100">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-1">
-                            <span class="small text-muted">{{ __('farmer.explore_results.estimated_yield', [], $locale) }}</span>
-                            @if (! empty($est['badge']))
-                                <span class="badge rounded-pill text-bg-light border small">{{ $est['badge'] }}</span>
-                            @endif
-                        </div>
-                        @if (($est['state'] ?? 'none') === 'ok')
-                            <div class="fs-4 fw-bold">{{ number_format((float) $est['t_ha'], 2) }} <small class="fs-6">t/ha</small></div>
-                            @if ($est['total_tons'] !== null)
-                                <div class="small fw-semibold">{{ number_format((float) $est['total_tons'], 2) }} t {{ __('farmer.explore_results.total_unit', [], $locale) }}</div>
-                            @endif
-                            @if ($result['diff_t_ha'] !== null)
-                                @php
-                                    $sign = $result['diff_t_ha'] > 0 ? '+' : '';
-                                    $pctSign = ($result['diff_pct'] ?? 0) > 0 ? '+' : '';
-                                @endphp
-                                <div class="small text-muted" data-explore-diff>
-                                    {{ __('farmer.explore_results.actual_vs_est', [], $locale) }} {{ $sign }}{{ number_format((float) $result['diff_t_ha'], 2) }} t/ha @if ($result['diff_pct'] !== null)({{ $pctSign }}{{ $result['diff_pct'] }}%)@endif
-                                </div>
-                            @endif
-                            <div class="small text-muted mt-1">{{ $est['disclaimer'] }}</div>
-                            @if (! empty($est['updated_at']))
-                                <div class="small text-muted"><x-updated-at :at="$est['updated_at']" :label="__('farmer.explore_results.updated', [], $locale)" /></div>
-                            @endif
-                        @else
-                            <div class="small text-muted mt-1">{{ $est['none_note'] }}</div>
+            <section class="rd-hero rd-ex-hero">
+                <div class="rd-hero-main">
+                    <span class="rd-ex-hero-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+                    <div>
+                        @if (! empty($est['badge']))<p class="rd-ex-badge"><span></span>{{ $est['badge'] }}</p>@endif
+                        @if ($result['has_harvests'])
+                            <p class="rd-ex-hero-label">{{ __('farmer.explore_results.actual_avg', [], $locale) }}</p>
+                            <p class="rd-ex-big"><strong>{{ number_format((float) $result['avg_yield'], 2) }}</strong><span>t/ha</span></p>
+                        @elseif (($est['state'] ?? 'none') === 'ok')
+                            <p class="rd-ex-hero-label">{{ $E('estimate_label') }}</p>
+                            <p class="rd-ex-big"><strong>{{ number_format((float) $est['t_ha'], 2) }}</strong><span>t/ha</span></p>
                         @endif
                     </div>
                 </div>
+                <div class="rd-ex-hero-context" data-explore-insight>
+                    <p class="rd-eyebrow">{{ $E('what_means') }}</p>
+                    <p class="rd-ex-insight">{{ $result['insight'] }}</p>
+                    <p class="rd-ex-based" data-explore-based-on>
+                        {{ $result['based_on'] }}@if (! empty($result['few_farms_note'])) · {{ $result['few_farms_note'] }}@endif
+                    </p>
+                </div>
+            </section>
+
+            <div class="rd-ex-metrics">
+                <div class="rd-ex-metric">
+                    <p class="rd-eyebrow">{{ __('farmer.explore_results.farms', [], $locale) }}</p>
+                    <p class="rd-ex-metric-value">{{ number_format($result['farm_count']) }}</p>
+                    <p class="rd-ex-metric-note">{{ $E('farms_note') }}</p>
+                </div>
+                <div class="rd-ex-metric">
+                    <p class="rd-eyebrow">{{ __('farmer.explore_results.total_area', [], $locale) }}</p>
+                    <p class="rd-ex-metric-value">{{ $result['total_area'] !== null ? number_format((float) $result['total_area'], 2).' ha' : '—' }}</p>
+                    <p class="rd-ex-metric-note">{{ $E('area_note') }}</p>
+                </div>
+                @if ($result['has_harvests'])
+                    <div class="rd-ex-metric">
+                        <p class="rd-eyebrow">{{ __('farmer.explore_results.actual_avg', [], $locale) }}</p>
+                        <p class="rd-ex-metric-value">{{ number_format((float) $result['avg_yield'], 2) }} <small>t/ha</small></p>
+                        <p class="rd-ex-metric-note">{{ number_format((float) $result['min_yield'], 2) }}–{{ number_format((float) $result['max_yield'], 2) }} t/ha</p>
+                    </div>
+                @endif
+                <div class="rd-ex-metric" data-explore-estimate>
+                    <p class="rd-eyebrow">{{ __('farmer.explore_results.estimated_yield', [], $locale) }}</p>
+                    @if (($est['state'] ?? 'none') === 'ok')
+                        <p class="rd-ex-metric-value">{{ number_format((float) $est['t_ha'], 2) }} <small>t/ha</small></p>
+                        @if ($est['total_tons'] !== null)
+                            <p class="rd-ex-metric-note fw-semibold">{{ number_format((float) $est['total_tons'], 2) }} t {{ __('farmer.explore_results.total_unit', [], $locale) }}</p>
+                        @endif
+                        @if ($result['diff_t_ha'] !== null)
+                            @php
+                                $sign = $result['diff_t_ha'] > 0 ? '+' : '';
+                                $pctSign = ($result['diff_pct'] ?? 0) > 0 ? '+' : '';
+                            @endphp
+                            <p class="rd-ex-metric-note" data-explore-diff>
+                                {{ __('farmer.explore_results.actual_vs_est', [], $locale) }} {{ $sign }}{{ number_format((float) $result['diff_t_ha'], 2) }} t/ha @if ($result['diff_pct'] !== null)({{ $pctSign }}{{ $result['diff_pct'] }}%)@endif
+                            </p>
+                        @endif
+                        <p class="rd-ex-metric-note">{{ $est['disclaimer'] }}</p>
+                        @if (! empty($est['updated_at']))
+                            <p class="rd-ex-metric-note"><x-updated-at :at="$est['updated_at']" :label="__('farmer.explore_results.updated', [], $locale)" /></p>
+                        @endif
+                    @else
+                        <p class="rd-ex-metric-note">{{ $est['none_note'] }}</p>
+                    @endif
+                </div>
+            </div>
+
+            <div class="rd-ex-lower">
+                <section class="rd-card rd-card-pad" aria-labelledby="expMonthTitle">
+                    <p class="rd-eyebrow">{{ $E('planting_eyebrow') }}</p>
+                    <h2 id="expMonthTitle" class="rd-ex-h2">{{ __('farmer.explore_results.month_title', [], $locale) }}</h2>
+                    @if (empty($result['common_months']))
+                        <p class="rd-ex-none">{{ __('farmer.explore_results.no_planting_dates', [], $locale) }}</p>
+                    @else
+                        @php $maxFarms = max(1, collect($result['common_months'])->max('farms')); @endphp
+                        <ul class="rd-ex-bars">
+                            @foreach ($result['common_months'] as $m)
+                                <li>
+                                    <span class="rd-ex-bar-label">{{ $m['month'] }}</span>
+                                    <span class="rd-ex-bar" aria-hidden="true"><span style="width: {{ round($m['farms'] / $maxFarms * 100) }}%"></span></span>
+                                    <span class="rd-ex-bar-value">{{ $m['farms'] }} {{ $farmWord($m['farms']) }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+                <section class="rd-card rd-card-pad" aria-labelledby="expVarTitle">
+                    <p class="rd-eyebrow">{{ $E('crop_eyebrow') }}</p>
+                    <h2 id="expVarTitle" class="rd-ex-h2">{{ $result['has_harvests'] ? __('farmer.explore_results.top_varieties_title', [], $locale) : __('farmer.explore_results.planted_varieties_title', [], $locale) }}</h2>
+                    @if (empty($result['top_varieties']))
+                        <div class="rd-ex-empty">
+                            <span class="rd-icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M12 15C7 15 4 12 4 7c5 0 8 3 8 8ZM12 12c0-5 3-8 8-8 0 5-3 8-8 8Z"/></svg></span>
+                            <p>{{ __('farmer.explore_results.no_varieties', [], $locale) }}</p>
+                        </div>
+                    @else
+                        <ul class="rd-ex-list">
+                            @foreach ($result['top_varieties'] as $v)
+                                <li>
+                                    <span class="fw-semibold">{{ $v['name'] }}</span>
+                                    <span>@if ($v['avg'] !== null){{ number_format($v['avg'], 2) }} t/ha · @endif{{ $v['farms'] }} {{ $farmWord($v['farms']) }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
             </div>
 
             @if (! empty($result['by_season']))
-                <section class="frec-panel mb-3" aria-labelledby="expSeasonTitle">
-                    <h2 id="expSeasonTitle" class="h5 mb-3">{{ __('farmer.explore_results.season_title', [], $locale) }}</h2>
+                <section class="rd-card rd-card-pad" aria-labelledby="expSeasonTitle">
+                    <p class="rd-eyebrow">{{ $E('season_eyebrow') }}</p>
+                    <h2 id="expSeasonTitle" class="rd-ex-h2">{{ __('farmer.explore_results.season_title', [], $locale) }}</h2>
                     <div style="height: 220px;"><canvas id="exploreSeasonChart"></canvas></div>
                     <script type="application/json" id="exploreSeasonData">@json($result['by_season'])</script>
                 </section>
             @endif
-
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <section class="frec-panel h-100" aria-labelledby="expVarTitle">
-                        <h2 id="expVarTitle" class="h5 mb-2">{{ $result['has_harvests'] ? __('farmer.explore_results.top_varieties_title', [], $locale) : __('farmer.explore_results.planted_varieties_title', [], $locale) }}</h2>
-                        @if (empty($result['top_varieties']))
-                            <p class="text-muted small mb-0">{{ __('farmer.explore_results.no_varieties', [], $locale) }}</p>
-                        @else
-                            <ul class="list-unstyled mb-0 d-grid gap-2">
-                                @foreach ($result['top_varieties'] as $v)
-                                    <li class="d-flex justify-content-between align-items-center border-bottom pb-1">
-                                        <span class="fw-semibold">{{ $v['name'] }}</span>
-                                        <span class="small">@if ($v['avg'] !== null){{ number_format($v['avg'], 2) }} t/ha · @endif{{ $v['farms'] }} {{ $v['farms'] === 1 ? __('farmer.explore_results.farm_singular', [], $locale) : __('farmer.explore_results.farm_plural', [], $locale) }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </section>
-                </div>
-                <div class="col-md-6">
-                    <section class="frec-panel h-100" aria-labelledby="expMonthTitle">
-                        <h2 id="expMonthTitle" class="h5 mb-2">{{ __('farmer.explore_results.month_title', [], $locale) }}</h2>
-                        @if (empty($result['common_months']))
-                            <p class="text-muted small mb-0">{{ __('farmer.explore_results.no_planting_dates', [], $locale) }}</p>
-                        @else
-                            <ul class="list-unstyled mb-0 d-grid gap-2">
-                                @foreach ($result['common_months'] as $m)
-                                    <li class="d-flex justify-content-between align-items-center border-bottom pb-1">
-                                        <span class="fw-semibold">{{ $m['month'] }}</span>
-                                        <span class="small">{{ $m['farms'] }} {{ $m['farms'] === 1 ? __('farmer.explore_results.farm_singular', [], $locale) : __('farmer.explore_results.farm_plural', [], $locale) }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </section>
-                </div>
-            </div>
         @endif
     </div>
 
