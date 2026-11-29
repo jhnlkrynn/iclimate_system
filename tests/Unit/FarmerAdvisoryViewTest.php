@@ -85,4 +85,20 @@ class FarmerAdvisoryViewTest extends TestCase
         $this->assertSame('Short gusts may reach 12 km/h', $cards[3]['note']);
         $this->assertNull($cards[2]['note']);
     }
+
+    public function test_raw_pagasa_table_dump_becomes_a_single_simple_sentence(): void
+    {
+        $view = new FarmerAdvisoryView(new PlantingAdvisory([
+            'title' => 'CALABARZON Agricultural Weather Outlook',
+            'source' => 'PAGASA Online Advisory Page',
+            'severity' => 'low',
+            'summary' => 'Region 4A CALABARZON WEATHER CONDITIONS Forecast Rainfall (mm): Quezon: 10 – 150; Rest: 0 – 25 Relative Humidity (%): 60 – 98 No.',
+            'message' => 'Region 4A CALABARZON WEATHER CONDITIONS Forecast Rainfall (mm): Quezon: 10 – 150; Rest: 0 – 25 Relative Humidity (%): 60 – 98 No.',
+        ]));
+
+        $effect = $view->farmerEffect();
+        $this->assertStringNotContainsString('CALABARZON WEATHER CONDITIONS', $effect);
+        $this->assertStringNotContainsString('Forecast Rainfall', $effect);
+        $this->assertStringEndsWith('.', $effect);
+    }
 }

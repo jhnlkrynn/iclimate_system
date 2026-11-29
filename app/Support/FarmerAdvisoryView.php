@@ -141,7 +141,19 @@ class FarmerAdvisoryView
             }
         }
 
-        return $this->quickSummary()[0] ?? ($this->farmEffects()[0] ?? 'Weather conditions may affect rice fields.');
+        $summary = $this->quickSummary()[0] ?? '';
+        $isRawPagasaDump = $summary === ''
+            || (bool) preg_match('/\b(?:Region\s*(?:4A|IV-?A)|WEATHER\s+CONDITIONS|Forecast\s+Rainfall|Relative\s+Humidity)\b|:\s*\d+\s*[–-]\s*\d+|\bNo\.\s*$/i', $summary);
+
+        if (! $isRawPagasaDump) {
+            return $summary;
+        }
+
+        $clean = collect($this->farmEffects())->first(
+            fn (string $line): bool => ! preg_match('/\b(?:Region\s*(?:4A|IV-?A)|WEATHER\s+CONDITIONS|Forecast\s+Rainfall|Relative\s+Humidity)\b|:\s*\d+\s*[–-]\s*\d+|\bNo\.\s*$/i', $line)
+        );
+
+        return $clean ?: 'Weather conditions may affect rice fields today.';
     }
 
     /** "What to do": 1-3 simple, physical actions from AdvisoryActionRules (or explicit custom recommended_action). */
