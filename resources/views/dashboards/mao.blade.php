@@ -608,7 +608,23 @@
             const base = (legend) => ({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: legend, position: 'bottom', labels: { font: FONT, usePointStyle: true } } } });
 
             const start = async () => {
-                try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the headings and notes stay */ }
+                if (!window.__icVisualsDone) {
+                    if (window.iClimateVisualsReady) {
+                        try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the headings and notes stay */ }
+                    } else {
+                        await new Promise((resolve) => {
+                            const onReady = () => {
+                                window.removeEventListener('iclimate:visuals-ready', onReady);
+                                resolve();
+                            };
+                            window.addEventListener('iclimate:visuals-ready', onReady, { once: true });
+                            setTimeout(onReady, 5000);
+                        });
+                        if (window.iClimateVisualsReady) {
+                            try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the headings and notes stay */ }
+                        }
+                    }
+                }
                 if (!window.Chart) return;
 
                 // ---------------------------------------------------------------- panel revisions 3.1 / 3.2 / 4.2

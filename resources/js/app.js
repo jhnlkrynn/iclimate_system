@@ -165,6 +165,8 @@ window.iClimateVisualsReady = (async () => {
             module.initHeatMapPreview();
         }
     });
+    window.__icVisualsDone = true;
+    window.dispatchEvent(new CustomEvent('iclimate:visuals-ready'));
 })();
 
 if (!window.__icDataActions) {
