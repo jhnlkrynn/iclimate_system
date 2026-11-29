@@ -26,6 +26,13 @@ return [
         'above_average' => ':diff t/ha above average',
         'below_average' => ':diff t/ha below average',
         'same_as_average' => 'Same as usual average',
+        'window_begins' => 'Your next planting window begins in',
+        'cond_good' => 'Rain conditions look favorable for land preparation.',
+        'cond_caution' => 'Watch the rain this week before preparing your land.',
+        'cond_bad' => 'Weather is risky now. Wait for a safer window.',
+        'plan_to_plant' => 'Plan to plant around :date.',
+        'no_planting_window' => 'Add a planting date to see your next window',
+        'add_planting' => 'Add planting',
     ],
     'heat_map' => [
         'eyebrow' => 'Weather risk',

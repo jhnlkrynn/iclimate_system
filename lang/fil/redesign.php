@@ -25,6 +25,13 @@ return [
         'above_average' => ':diff t/ha mas mataas sa karaniwan',
         'below_average' => ':diff t/ha mas mababa sa karaniwan',
         'same_as_average' => 'Kapareho ng karaniwang ani',
+        'window_begins' => 'Magsisimula ang susunod na pagtatanim sa',
+        'cond_good' => 'Maganda ang lagay ng ulan para sa paghahanda ng lupa.',
+        'cond_caution' => 'Bantayan ang ulan ngayong linggo bago maghanda ng lupa.',
+        'cond_bad' => 'Mapanganib ang panahon ngayon. Maghintay ng mas ligtas na araw.',
+        'plan_to_plant' => 'Magplanong magtanim bandang :date.',
+        'no_planting_window' => 'Magdagdag ng petsa ng pagtatanim para makita ang susunod na panahon',
+        'add_planting' => 'Magdagdag ng tanim',
     ],
     'heat_map' => [
         'eyebrow' => 'Panganib sa panahon',
