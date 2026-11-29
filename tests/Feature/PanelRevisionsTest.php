@@ -243,7 +243,7 @@ class PanelRevisionsTest extends TestCase
 
         Cache::flush();
         $this->actingAs($this->jean())->get(route('mao.dashboard'))->assertOk()
-            ->assertSee('Total farmers (filtered)')->assertSee('All of Lian: 3');
+            ->assertSee('Registered farmers (filtered)')->assertSee('All of Lian: 3');
 
         // The municipal view shows the full total (read-only for the technologist).
         $this->actingAs($this->jean())->post(route('mao.view.switch'), ['view' => MaoScope::VIEW_MUNICIPAL])->assertRedirect();

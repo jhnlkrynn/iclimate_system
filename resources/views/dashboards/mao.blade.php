@@ -39,10 +39,12 @@
             : $t('tiles.farmers.note');
         $tiles = [
             ['key' => 'farmers', 'label' => $farmersFiltered ? $t('tiles.farmers.label_filtered') : $t('tiles.farmers.label'), 'icon' => 'farmers', 'href' => route('farmer-profiles.index'),
-                'value' => $num($fk['total'] ?? $mao['farmers']), 'unit' => null, 'note' => $farmersNote],
+                'value' => $num($fk['total'] ?? $mao['farmers']), 'unit' => null, 'note' => $farmersNote,
+                'short' => $fk ? $t('tiles.farmers.breakdown', ['active' => $num($fk['active']), 'pending' => $num($fk['pending'])]) : null],
             ['key' => 'area', 'label' => $t('tiles.area.label'), 'icon' => 'sprout', 'href' => route('mao.planner.index'),
                 'value' => $num($mao['area']['hectares'], 1), 'unit' => 'ha',
-                'note' => trans_choice('mao.dashboard.tiles.area.note', (int) $mao['area']['plans'], ['count' => $mao['area']['plans'], 'season' => $season])],
+                'note' => trans_choice('mao.dashboard.tiles.area.note', (int) $mao['area']['plans'], ['count' => $mao['area']['plans'], 'season' => $season]),
+                'short' => trans_choice('mao.dashboard.tiles.area.short', (int) $mao['area']['plans'], ['count' => $mao['area']['plans']])],
             ['key' => 'yield', 'label' => $t('tiles.yield.label'), 'icon' => 'yield', 'href' => route('weather-predictions.index'),
                 'value' => $num($y['expected'], 2), 'unit' => 't/ha',
                 'note' => $y['last'] !== null
@@ -54,10 +56,12 @@
             // MAO Dashboard – Naicel (2026-10-08): the second row.
             ['key' => 'plans', 'label' => $t('tiles.plans.label'), 'icon' => 'calendar', 'href' => route('mao.planner.index'),
                 'value' => $plans ? $num($plans['with']) : null, 'unit' => $plans ? $t('tiles.plans.of', ['total' => $num($plans['of'])]) : null,
-                'note' => $plans ? $t('tiles.plans.note', ['percent' => $plans['percent'], 'season' => $season]) : null],
+                'note' => $plans ? $t('tiles.plans.note', ['percent' => $plans['percent'], 'season' => $season]) : null,
+                'short' => $plans ? $t('tiles.plans.short', ['percent' => $plans['percent']]) : null],
             ['key' => 'harvests', 'label' => $t('tiles.harvests.label', ['days' => $dueDays]), 'icon' => 'clock', 'href' => route('mao.planner.index'),
                 'value' => $harvests ? $num($harvests['count']) : null, 'unit' => $harvests ? trans_choice('mao.dashboard.tiles.harvests.unit', (int) $harvests['count']) : null,
-                'note' => $harvests ? ($harvests['count'] > 0 ? $t('tiles.harvests.note', ['hectares' => $num($harvests['hectares'], 1)]) : $t('tiles.harvests.none', ['days' => $dueDays])) : null],
+                'note' => $harvests ? ($harvests['count'] > 0 ? $t('tiles.harvests.note', ['hectares' => $num($harvests['hectares'], 1)]) : $t('tiles.harvests.none', ['days' => $dueDays])) : null,
+                'short' => $harvests && $harvests['count'] > 0 ? $t('tiles.harvests.short', ['hectares' => $num($harvests['hectares'], 1), 'days' => $dueDays]) : null],
             ['key' => 'production', 'label' => $t('tiles.production.label', ['year' => $production['year'] ?? '']), 'icon' => 'report', 'href' => route('rice-productions.index'),
                 'value' => $production ? $num($production['production'], 1) : null, 'unit' => $t('tiles.production.unit'),
                 // Season totals split across barangays are not barangay reports, and an unvalidated record says so.
@@ -66,7 +70,8 @@
                     : (($production['yield'] !== null
                         ? $t('tiles.production.note', ['area' => $num($production['area'], 1), 'yield' => $num($production['yield'], 2), 'count' => $production['barangays'], 'total' => $barangays])
                         : $t('tiles.production.note_no_yield', ['count' => $production['barangays'], 'total' => $barangays]))
-                        .(($production['provenance'] ?? null) === \App\Support\RecordProvenance::VERIFIED ? '' : ' · '.$t('tiles.production.unverified')))) : null],
+                        .(($production['provenance'] ?? null) === \App\Support\RecordProvenance::VERIFIED ? '' : ' · '.$t('tiles.production.unverified')))) : null,
+                'short' => $production && ! empty($production['year']) ? $t('tiles.production.short', ['year' => $production['year']]) : null],
             ['key' => 'advisories', 'label' => $t('tiles.advisories.label'), 'icon' => 'advisory', 'href' => route('planting-advisories.index'),
                 'value' => $num($inEffect), 'unit' => null,
                 'note' => $inEffect === null ? null : ($inEffect > 0 ? $t('tiles.advisories.note') : $t('tiles.advisories.none'))],
@@ -126,31 +131,62 @@
     @endphp
 
     <div class="mtd mhd" data-mao-dashboard data-dashboard-realtime data-dashboard-user-id="{{ auth()->id() }}" data-dashboard-role="mao" lang="{{ $locale }}">
-        <header class="mtd-header">
+        {{-- 2026-11 redesign (second design version): the deep-green hero of the prototype. Coverage and season chips
+             from the existing scope and season; the municipal status is worked out here from values the page already
+             has: an active typhoon alert or a Severe barangay → alert, any High/Severe barangay → monitoring N, else
+             normal (only when this week's risk ratings exist). --}}
+        @php
+            $heroAlert = $mao['weather_alert'] ?? null;
+            $heroSevere = in_array('severe', array_values($risk['levels'] ?? []), true);
+            $heroStatus = match (true) {
+                ($heroAlert['kind'] ?? null) === 'typhoon' || $heroSevere => ['key' => 'alert', 'text' => $t('status.alert')],
+                ($risk['high'] ?? 0) > 0 => ['key' => 'monitoring', 'text' => trans_choice('mao.dashboard.status.monitoring', (int) $risk['high'], ['count' => $risk['high']])],
+                $risk['state'] === 'ok' => ['key' => 'normal', 'text' => $t('status.normal')],
+                default => null,
+            };
+            $heroAt = $mao['generated_at'];
+            $heroUpdated = $heroAt->isToday()
+                ? $t('status.updated_today', ['time' => $heroAt->format('g:i A')])
+                : $t('status.updated_on', ['date' => $heroAt->locale($locale)->translatedFormat('M j'), 'time' => $heroAt->format('g:i A')]);
+        @endphp
+        <header class="mtd-header rd-mhd-hero">
             <div class="mtd-header-main">
                 <span class="mtd-kicker">{{ $t('office') }}</span>
                 <h1>{{ auth()->user()?->isMaoHead() ? $t('head_title') : $t('title') }}</h1>
-                <p class="mtd-place">@include('dashboards.mao.icon', ['name' => 'map']){{ $t('place') }} · {{ $season }}</p>
-                {{-- Panel revision 4.4 B: which barangays the figures below cover. --}}
-                @if (! empty($mao['scope']['filtered']))
-                    <p class="scope-pill is-filtered" data-mao-scope="filtered">{{ $t('scope.filtered', ['barangays' => implode(', ', $mao['scope']['barangays'])]) }}</p>
-                @else
-                    <p class="scope-pill" data-mao-scope="all">{{ $t('scope.municipal') }}</p>
-                @endif
+                <p class="rd-mhd-sub">{{ $t('subtitle') }}</p>
+                <div class="rd-mhd-chips" data-mao-scope="{{ ! empty($mao['scope']['filtered']) ? 'filtered' : 'all' }}">
+                    <span class="rd-mhd-chip" @if (! empty($mao['scope']['filtered'])) title="{{ implode(', ', $mao['scope']['barangays']) }}" @endif>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>
+                        {{ ! empty($mao['scope']['filtered']) ? trans_choice('mao.dashboard.scope.chip_mine', $scopedBarangays, ['count' => $scopedBarangays]) : $t('scope.chip_all', ['count' => $barangays]) }}
+                    </span>
+                    @if ($season !== '')
+                        <span class="rd-mhd-chip">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                            {{ $season }}
+                        </span>
+                    @endif
+                </div>
             </div>
-            <div class="mtd-tools">
-                <x-updated-at :at="$mao['generated_at']" />
+            <div class="rd-mhd-status" @if ($heroStatus) data-mao-status="{{ $heroStatus['key'] }}" @endif>
+                <span class="rd-mhd-dot is-{{ $heroStatus['key'] ?? 'normal' }}" aria-hidden="true"></span>
+                <div>
+                    @if ($heroStatus)
+                        <small>{{ $t('status.label') }}</small>
+                        <strong>{{ $heroStatus['text'] }}</strong>
+                    @endif
+                    <p>{{ $heroUpdated }}</p>
+                </div>
             </div>
         </header>
         {{-- Panel revision 1.4: find a farmer as you type, from the dashboard. --}}
-        @include('partials.live-search', ['url' => route('farmers.search'), 'id' => 'maoFarmerFinder', 'label' => $t('finder.label'), 'placeholder' => $t('finder.placeholder'), 'class' => 'mhd-finder'])
+        @include('partials.live-search', ['url' => route('farmers.search'), 'id' => 'maoFarmerFinder', 'label' => $t('finder.label'), 'placeholder' => $t('finder.placeholder'), 'class' => 'mhd-finder', 'icon' => 'user'])
 
         {{-- 1. KPI tiles: up to eight, four in a row on a wide screen --}}
         @if ($tiles !== [])
         <section class="mhd-tiles" aria-label="{{ $t('key_figures') }}" data-mao-kpis style="--mhd-tile-cols: {{ min(4, count($tiles)) }}">
             @foreach ($tiles as $tile)
                 <a class="mhd-tile" href="{{ $tile['href'] }}" data-kpi="{{ $tile['key'] }}">
-                    <span class="mhd-tile-label">@include('dashboards.mao.icon', ['name' => $tile['icon']]){{ $tile['label'] }}<i class="ic-go" aria-hidden="true"></i></span>
+                    <span class="mhd-tile-label">@include('dashboards.mao.icon', ['name' => $tile['icon']]){{ $tile['label'] }}<span class="rd-mhd-go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></span>
                     <span class="mhd-tile-value"><span data-kpi-value>{{ $tile['value'] }}</span>@if ($tile['unit'])<small>{{ $tile['unit'] }}</small>@endif</span>
                     @if ($tile['key'] === 'yield')
                         @include('components.unvalidated-estimate', ['compact' => true])
@@ -161,7 +197,20 @@
                             <strong>{{ $y['change_percent'] > 0 ? '+' : '' }}{{ rtrim(rtrim(number_format($y['change_percent'], 1), '0'), '.') }}%</strong> {{ $t('tiles.yield.vs') }}
                         </span>
                     @endif
-                    <span class="mhd-tile-note">{{ $tile['note'] }}</span>
+                    {{-- One short helper line on the card (2026-11 redesign); the full explanation is its tooltip and is read out. --}}
+                    @php
+                        $tileShort = $tile['short'] ?? null;
+                        if ($tile['key'] === 'yield' && $y['change_percent'] !== null) {
+                            $tileShort = $y['change_percent'] == 0 ? $t('tiles.yield.same')
+                                : $t('tiles.yield.'.($y['change_percent'] > 0 ? 'above' : 'below'), ['value' => ($y['change_percent'] > 0 ? '+' : '').rtrim(rtrim(number_format(abs($y['change_percent']), 1), '0'), '.')]);
+                        }
+                    @endphp
+                    @if ($tileShort && $tileShort !== $tile['note'])
+                        <span class="mhd-tile-note rd-mhd-short" aria-hidden="true" title="{{ $tile['note'] }}">{{ $tileShort }}</span>
+                        <span class="visually-hidden">{{ $tile['note'] }}</span>
+                    @else
+                        <span class="mhd-tile-note" title="{{ $tile['note'] }}">{{ $tile['note'] }}</span>
+                    @endif
                 </a>
             @endforeach
         </section>

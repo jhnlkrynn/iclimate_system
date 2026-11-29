@@ -35,6 +35,16 @@ return [
         'office' => 'Municipal Agriculture Office',
         'title' => 'MAO Staff Dashboard',
         'head_title' => 'MAO Head Dashboard',
+        // 2026-11 redesign (second design version): the deep-green dashboard hero.
+        'subtitle' => 'Monitor farmer activity, field risk, and rice production across Lian.',
+        'status' => [
+            'label' => 'Municipal status',
+            'normal' => 'Normal operations',
+            'monitoring' => 'Monitoring :count barangay|Monitoring :count barangays',
+            'alert' => 'Alert active',
+            'updated_today' => 'Updated today · :time',
+            'updated_on' => 'Updated :date · :time',
+        ],
         'place' => 'Lian, Batangas',
         'season' => ['wet' => 'Wet season :years', 'dry' => 'Dry season :years'],
         'season_short' => ['wet' => 'Wet', 'dry' => 'Dry'],
@@ -45,29 +55,34 @@ return [
         'more' => '+:count more',
         'finder' => [
             'label' => 'Find a farmer',
-            'placeholder' => 'Name, farmer ID, barangay or organization',
+            'placeholder' => 'Find a farmer by name, ID, barangay, or organization',
         ],
         'tiles' => [
             // Panel revision 4.1: every registered farmer account; labelled when filtered to an MAO user's barangays.
-            'farmers' => ['label' => 'Total farmers', 'label_filtered' => 'Total farmers (filtered)', 'note' => 'All registered farmer accounts',
+            'farmers' => ['label' => 'Registered farmers', 'label_filtered' => 'Registered farmers (filtered)', 'note' => 'All registered farmer accounts',
                 'breakdown' => ':active active · :pending waiting for approval', 'filtered_note' => 'Your barangays only · All of Lian: :all'],
-            'area' => ['label' => 'Area planted this season', 'note' => 'From :count planting plan · :season|From :count planting plans · :season'],
+            'area' => ['label' => 'Area planted', 'short' => 'From :count planting plan this season|From :count planting plans this season', 'note' => 'From :count planting plan · :season|From :count planting plans · :season'],
             'yield' => [
-                'label' => 'Expected yield vs last season',
+                'label' => 'Expected yield',
+                'above' => ':value% above last season',
+                'below' => ':value% below last season',
+                'same' => 'Same as last season',
                 'vs' => 'vs last season',
                 'last' => ':season: :value t/ha',
                 'no_last' => 'No earlier season on record',
             ],
             'risk' => ['label' => 'High-risk barangays', 'of' => 'of :total', 'none' => 'None this week'],
-            'plans' => ['label' => 'Farmers with a planting plan', 'of' => 'of :total', 'note' => ':percent% of registered farmers · :season'],
+            'plans' => ['label' => 'With planting plan', 'short' => ':percent% of registered farmers', 'of' => 'of :total', 'note' => ':percent% of registered farmers · :season'],
             'harvests' => [
-                'label' => 'Harvests due in :days days',
+                'label' => 'Harvests due',
+                'short' => ':hectares ha in the next :days days',
                 'unit' => 'plan|plans',
                 'note' => ':hectares ha to be harvested',
                 'none' => 'No harvest date falls in the next :days days',
             ],
             'production' => [
-                'label' => 'Rice production (:year)',
+                'label' => 'Rice production',
+                'short' => 'Municipal total for :year',
                 'unit' => 'tons',
                 'note' => ':area ha · :yield t/ha · :count of :total barangays reported',
                 'note_no_yield' => ':count of :total barangays reported',
@@ -207,6 +222,8 @@ return [
         ],
         'scope' => [
             'filtered' => 'Showing your barangays: :barangays',
+            'chip_all' => 'All :count barangays',
+            'chip_mine' => 'My :count barangay|My :count barangays',
             'municipal' => 'Showing all of Lian',
         ],
         'survey' => [
