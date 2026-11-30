@@ -34,6 +34,8 @@ return [
         'yc_none' => 'Wala pang tantiya para sa season na ito.',
         'yc_none_note' => 'Kumuha ng tantiya sa Yield prediction para maikumpara sa karaniwang ani.',
         'learn_more' => 'Alamin pa',
+        'trend' => ['stable' => 'Matatag', 'wetter' => 'Lumalakas ang ulan', 'drier' => 'Humihina ang ulan'],
+        'trend_help' => 'Tsansa ng ulan sa dulo ng linggo kumpara sa simula',
         'feedback_eyebrow' => 'Hula kahapon',
         'feedback' => [
             'title' => 'Tama ba ang hulang :condition?',

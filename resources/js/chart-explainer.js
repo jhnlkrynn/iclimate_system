@@ -569,10 +569,14 @@ function attachLearnMore(chart) {
     btn.className = 'ic-info-btn';
     btn.setAttribute('aria-haspopup', 'dialog');
     const iconOnly = canvas.dataset.chartInfoStyle === 'icon';
+    // data-chart-info-style="text" (farmer dashboard, Figma 2026-11-30): the words only, from data-chart-info-label.
+    const textOnly = canvas.dataset.chartInfoStyle === 'text';
     btn.classList.toggle('is-icon', iconOnly);
     btn.innerHTML = iconOnly
         ? '<span aria-hidden="true">ⓘ</span><span class="visually-hidden">About this chart: ' + escapeHtml(title) + '</span>'
-        : '<span aria-hidden="true">ⓘ</span> Learn More<span class="visually-hidden"> about ' + escapeHtml(title) + '</span>';
+        : textOnly
+            ? escapeHtml(canvas.dataset.chartInfoLabel || 'Learn more') + '<span class="visually-hidden"> about ' + escapeHtml(title) + '</span>'
+            : '<span aria-hidden="true">ⓘ</span> Learn More<span class="visually-hidden"> about ' + escapeHtml(title) + '</span>';
     btn.addEventListener('click', (e) => { e.stopPropagation(); openInfo(chart, null, btn); });
 
     const heading = findHeading(canvas);

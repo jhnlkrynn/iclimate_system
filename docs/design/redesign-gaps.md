@@ -342,3 +342,12 @@ Follow-up (owner: "make sure to implement this"): the Yield comparison card is n
 is known, so "Next 14 days" and "Yield comparison" share a row as in Figma. With no estimate for this season the
 Expected row shows "—" with an empty bar and the note reads "No estimate for this season yet. Get an estimate on Yield
 prediction…" (no made-up number). "Learn more" on the card opens the Yield prediction page.
+
+Follow-up 2 (owner asked for all three):
+- "Stable" chip on "Chance of rain this week". Rule (chosen here, change if wanted): average chance of rain of the last
+  three days minus the first three days; +15 points or more = "Getting wetter", −15 or less = "Getting drier", else
+  "Stable". Needs at least 6 days. Hover text explains it.
+- Next 14 days: Figma line style (smooth solid temperature #b5582a, dashed rain #4a7088, line legend), one temperature
+  axis; the right rain axis is hidden (rain still drawn on 0–100 %, the tooltip gives the % per day).
+- "Learn more" without the ⓘ on the farmer dashboard charts: chart-explainer.js gained data-chart-info-style="text" +
+  data-chart-info-label; every other chart keeps "ⓘ Learn More".

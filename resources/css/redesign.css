@@ -3740,3 +3740,12 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-bt
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc .rd-yc-more { display: inline-flex; align-items: center; text-decoration: none; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row.is-empty strong { color: #5f6a62; font-weight: 600; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .ic-info-btn { min-height: 36px; padding: 6px 12px; font-size: 13px !important; font-weight: 600; }
+/* Rain-trend chip (Figma "Stable"), top right of "Chance of rain this week". */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-chip { position: absolute; top: 28px; right: 32px; display: inline-flex; align-items: center; min-height: 30px; padding: 4px 12px; border: 1px solid #cfdccb; border-radius: 999px; background: #eef3ec; color: #2f5233; font-size: 13px; font-weight: 600; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-chip.is-wetter { border-color: #c9d8e2; background: #eaf1f5; color: #2f5a72; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-chip.is-drier { border-color: #e6dcc4; background: #f8f3e6; color: #6b5420; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts [data-fh-analytic="rain-week"] .fh-kicker { padding-right: 150px; }
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-chip { position: static; align-self: flex-start; margin-top: 8px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts [data-fh-analytic="rain-week"] .fh-kicker { padding-right: 0; }
+}

@@ -40,10 +40,22 @@
 @endphp
 <div class="fh-charts" data-fh-charts>
     {{-- 2026-11 redesign order: rain this week, my harvest per season, next 14 days, yield comparison, then crop progress. --}}
+    @php
+        // 2026-11-30 (owner asked for the Figma "Stable" chip). Rule: the average chance of rain of the last three days
+        // against the first three days of the week. 15 points or more higher = "Getting wetter", 15 or more lower =
+        // "Getting drier", otherwise "Stable".
+        $rainTrend = null;
+        if (count($rainWeek) >= 6) {
+            $rwChances = array_column($rainWeek, 'chance');
+            $rwShift = array_sum(array_slice($rwChances, -3)) / 3 - array_sum(array_slice($rwChances, 0, 3)) / 3;
+            $rainTrend = $rwShift >= 15 ? 'wetter' : ($rwShift <= -15 ? 'drier' : 'stable');
+        }
+    @endphp
     @if (count($rainWeek) >= 3)
     <section class="fh-card" aria-labelledby="fhRainWeekTitle" data-fh-analytic="rain-week">
         <h2 id="fhRainWeekTitle" class="fh-kicker">{{ __('redesign.dashboard.ch_rain_title') }}</h2>
         <p class="fh-muted">{{ __('redesign.dashboard.ch_rain_sub', ['place' => $weather['location']]) }}</p>
+        @if ($rainTrend)<span class="rd-ch-chip is-{{ $rainTrend }}" title="{{ __('redesign.dashboard.trend_help') }}">{{ __('redesign.dashboard.trend.'.$rainTrend) }}</span>@endif
         <div class="fh-pills-scroll" tabindex="0" role="group" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
             <ol class="fh-pills" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
                 @foreach ($rainWeek as $day)
@@ -65,7 +77,7 @@
         @unless ($harvestData)<span class="rd-ch-tag">{{ __('redesign.dashboard.ch_harvest_none') }}</span>@endunless
         @if ($harvestData)
             <div class="fh-chart-box">
-                <canvas id="fhHarvestChart" role="img" aria-label="{{ __('farmer.charts.harvest_title') }}: {{ $harvestWords }}"></canvas>
+                <canvas id="fhHarvestChart" data-chart-info-style="text" data-chart-info-label="{{ __('redesign.dashboard.learn_more') }}" role="img" aria-label="{{ __('farmer.charts.harvest_title') }}: {{ $harvestWords }}"></canvas>
             </div>
             <script type="application/json" data-fh-chart-data="harvest">@json($harvestData)</script>
         @else
@@ -84,7 +96,7 @@
         @if ($weatherData)
             <p class="fh-muted">{{ __('redesign.dashboard.ch_weather_sub', ['place' => $weather['location']]) }}</p>
             <div class="fh-chart-box">
-                <canvas id="fhWeatherChart" role="img" aria-label="{{ __('farmer.charts.weather_title') }}: {{ __('farmer.charts.temp') }}, {{ __('farmer.charts.rain_chance') }}"></canvas>
+                <canvas id="fhWeatherChart" data-chart-info-style="text" data-chart-info-label="{{ __('redesign.dashboard.learn_more') }}" role="img" aria-label="{{ __('farmer.charts.weather_title') }}: {{ __('farmer.charts.temp') }}, {{ __('farmer.charts.rain_chance') }}"></canvas>
             </div>
             <script type="application/json" data-fh-chart-data="weather">@json($weatherData)</script>
         @else

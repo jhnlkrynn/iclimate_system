@@ -35,6 +35,8 @@ return [
         'yc_none' => 'No estimate for this season yet.',
         'yc_none_note' => 'Get an estimate on Yield prediction to compare with the usual yield.',
         'learn_more' => 'Learn more',
+        'trend' => ['stable' => 'Stable', 'wetter' => 'Getting wetter', 'drier' => 'Getting drier'],
+        'trend_help' => 'Chance of rain at the end of the week compared with the start',
         'feedback_eyebrow' => 'Yesterday’s forecast',
         'feedback' => [
             'title' => 'Was the :condition forecast right?',

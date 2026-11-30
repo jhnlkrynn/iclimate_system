@@ -58,9 +58,13 @@ export async function initFarmerHomeCharts(root) {
 
     const weatherCanvas = root.querySelector('#fhWeatherChart');
     if (weather && weatherCanvas) {
-        const datasets = [{ label: weather.text.temp, data: weather.temperature, yAxisID: 'y', borderColor: warm, backgroundColor: warm, borderWidth: 3, pointRadius: 4, tension: 0.3, spanGaps: true }];
+        // 2026-11-30 Figma (owner request): smooth solid temperature line, dashed rain line, one temperature axis on the
+        // left (the rain line keeps its own 0–100% scale, unlabelled; the tooltip gives the % per day), line legend.
+        const tempColor = '#b5582a';
+        const rainColor = '#4a7088';
+        const datasets = [{ label: weather.text.temp, data: weather.temperature, yAxisID: 'y', borderColor: tempColor, backgroundColor: tempColor, borderWidth: 2.5, pointRadius: 3.5, pointHoverRadius: 5, tension: 0.45, spanGaps: true }];
         if (weather.has_rain) {
-            datasets.push({ label: weather.text.rain, data: weather.rain, yAxisID: 'y1', borderColor: blue, backgroundColor: blue, borderWidth: 3, borderDash: [6, 4], pointRadius: 4, tension: 0.3, spanGaps: false });
+            datasets.push({ label: weather.text.rain, data: weather.rain, yAxisID: 'y1', borderColor: rainColor, backgroundColor: rainColor, borderWidth: 2.5, borderDash: [6, 5], pointRadius: 3.5, pointHoverRadius: 5, tension: 0.45, spanGaps: false });
         }
         new Chart(weatherCanvas, {
             type: 'line',
@@ -68,9 +72,14 @@ export async function initFarmerHomeCharts(root) {
             options: {
                 ...common,
                 scales: {
-                    x: { ticks: { font: { size: FONT }, maxRotation: 0, autoSkip: true, maxTicksLimit: narrow ? 5 : 14 }, grid: { display: false } },
-                    y: { position: 'left', title: { display: !narrow, text: weather.text.temp, font: { size: FONT } }, ticks: { font: { size: FONT }, callback: (v) => v + '°' } },
-                    y1: { display: weather.has_rain, position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: !narrow, text: weather.text.rain, font: { size: FONT } }, ticks: { font: { size: FONT }, callback: (v) => v + '%' } },
+                    x: { ticks: { font: { size: FONT }, color: '#6e7670', maxRotation: 0, autoSkip: true, maxTicksLimit: narrow ? 5 : 14 }, grid: { display: false }, border: { display: false } },
+                    y: { position: 'left', grace: '5%', title: { display: false }, ticks: { font: { size: FONT }, color: '#6e7670', callback: (v) => v + '°' }, grid: { color: '#edf0eb' }, border: { display: false } },
+                    y1: { display: false, min: 0, max: 100 },
+                },
+                plugins: {
+                    ...common.plugins,
+                    legend: { position: 'bottom', labels: { font: { size: FONT }, color: '#3f4a42', usePointStyle: true, pointStyle: 'line', pointStyleWidth: 28, padding: 18 } },
+                    tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + (c.parsed.y ?? '—') + (c.dataset.yAxisID === 'y1' ? '%' : '°C') } },
                 },
             },
         });
