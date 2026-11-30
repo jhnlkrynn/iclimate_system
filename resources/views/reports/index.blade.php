@@ -66,11 +66,15 @@
     </style>
 
     <div class="report-page">
-    <section class="page-hero">
+    @php $rdRep = auth()->user()?->role === \App\Models\User::ROLE_MAO; @endphp
+    <section @class(['page-hero', 'rd-rec-hero' => $rdRep])>
         <div>
-            <div class="eyebrow mb-2">iClimate Reports</div>
+            <div class="eyebrow mb-2">{{ $rdRep ? 'Municipal records' : 'iClimate Reports' }}</div>
             <h1 class="h2 fw-bold mb-2">Reports</h1>
-            <p class="mb-0" style="color: var(--ic-ink-mid);">Choose a report and dates, then press Generate Report.</p>
+            <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $rdRep ? 'Generate operational reports from the latest municipal records.' : 'Choose a report and dates, then press Generate Report.' }}</p>
+            @if ($rdRep)
+                <div class="rd-staff-chips"><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'report'])Latest data · {{ $sourceStats['last_refreshed']->shortDateTime('M d, Y') }}</span></div>
+            @endif
         </div>
     </section>
 
@@ -90,7 +94,7 @@
     <div class="report-shell">
     {{-- data-live-region: the source-data counts follow new records while open. A generated report is a snapshot of
          the moment it was made and stays as it is. --}}
-    <div class="card no-lift" data-live-region="report-sources" data-live-areas="farmers,climate,rice,advisories,community-posts">
+    <div @class(['card no-lift', 'rd-rep-sources' => $rdRep]) data-live-region="report-sources" data-live-areas="farmers,climate,rice,advisories,community-posts">
         <div class="card-body p-3">
             <div class="report-live-strip">
                 <div class="report-live-item">
@@ -108,10 +112,15 @@
 
     @include('reports._lower-yield')
 
-    <details class="ic-collapse" data-force-open="true">
+    <details @class(['ic-collapse', 'rd-rep-builder' => $rdRep]) data-force-open="true" @if ($rdRep) open @endif>
         <summary><span class="ic-collapse-title">Generate Report</span></summary>
     <div class="card filter-panel no-lift">
         <div class="card-body p-4">
+            @if ($rdRep)
+                <x-rd.sec-head eyebrow="Report builder" title="Generate report" sub="Choose a report and coverage period for staff review.">
+                    Data refreshed {{ $sourceStats['last_refreshed']->shortDateTime('M d ·') }}
+                </x-rd.sec-head>
+            @endif
             <form method="POST" action="{{ route('reports.generate') }}" class="row g-3" data-loading="true">
                 @csrf
                 <div class="col-lg-4">

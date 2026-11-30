@@ -17,12 +17,24 @@
         </style>
     @endif
 
-    <section class="page-hero">
+    @php
+        // 2026-11 Figma "Dashboard Redesign" (MAO): Climate records / Rice production get the records hero, summary cards,
+        // an open filter card and a "Database" heading. Other lists on this view are unchanged.
+        $rdRec = in_array($routeName, ['climate-records', 'rice-productions'], true) && auth()->user()?->role === \App\Models\User::ROLE_MAO;
+        $rdCopy = [
+            'climate-records' => ['Climate records', 'Review monthly rainfall, temperature, and humidity observations.'],
+            'rice-productions' => ['Rice production records', 'Manage municipal yield, planted area, and harvest totals.'],
+        ][$routeName] ?? null;
+    @endphp
+    <section @class(['page-hero', 'rd-rec-hero' => $rdRec])>
         <div class="d-flex flex-column flex-xl-row justify-content-between gap-3 align-items-xl-end">
             <div>
-                <div class="eyebrow mb-2">Records</div>
-                <h1 class="h2 fw-bold mb-2">{{ $title }}s</h1>
-                <p class="mb-0" style="color: var(--ic-ink-mid);">Find, view, and update records here.</p>
+                <div class="eyebrow mb-2">{{ $rdRec ? 'Municipal records' : 'Records' }}</div>
+                <h1 class="h2 fw-bold mb-2">{{ $rdRec ? $rdCopy[0] : $title.'s' }}</h1>
+                <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $rdRec ? $rdCopy[1] : 'Find, view, and update records here.' }}</p>
+                @if ($rdRec)
+                    <div class="rd-staff-chips"><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'report']){{ number_format(count($allRows ?? [])) }} records</span></div>
+                @endif
             </div>
             <div class="d-flex flex-column flex-sm-row gap-2 align-self-start align-self-xl-end action-cluster">
                 @if ($routeName === 'notifications')
@@ -60,6 +72,44 @@
                 <a href="{{ route('reports.index') }}" class="ic-tab">Reports</a>
             @endif
         </nav>
+    @endif
+    @if ($rdRec)
+        @php
+            // Summary cards from every row of this list (all sources), not only the current page.
+            $rdRows = collect($allRows ?? []);
+            $rdNum = fn ($v) => is_string($v) ? (float) str_replace(',', '', $v) : (float) $v;
+            if ($routeName === 'climate-records') {
+                $rdYears = $rdRows->pluck('year')->filter()->map(fn ($y) => (int) $y);
+                $rdSource = $rdRows->pluck('source')->filter()->countBy()->sortDesc()->keys()->first();
+                $rdCards = [
+                    ['Total records', number_format($rdRows->count())],
+                    ['Months covered', number_format($rdRows->map(fn ($r) => ($r->year ?? '').'-'.($r->month ?? ''))->unique()->count())],
+                    ['Date range', $rdYears->isEmpty() ? '—' : ($rdYears->min() === $rdYears->max() ? (string) $rdYears->min() : $rdYears->min().'–'.$rdYears->max())],
+                    ['Primary source', $rdSource ? \App\Services\Climate\ClimateRecordHistory::displaySource($rdSource) : '—'],
+                ];
+            } else {
+                $rdLatest = $rdRows->pluck('year')->filter()->map(fn ($y) => (int) $y)->max();
+                // The published dataset and the MAO's entered rows describe the same harvests: total one of them, never
+                // both (the dataset when it has totals for the year, else the entered rows). Area = planted area.
+                $rdYearAll = $rdRows->filter(fn ($r) => (int) ($r->year ?? 0) === $rdLatest);
+                $rdDataset = $rdYearAll->filter(fn ($r) => ($r->is_source_dataset ?? false) && $rdNum($r->total_production ?? 0) > 0);
+                $rdYearRows = $rdDataset->isNotEmpty() ? $rdDataset : $rdYearAll->reject(fn ($r) => $r->is_source_dataset ?? false);
+                $rdTons = $rdYearRows->sum(fn ($r) => $rdNum($r->total_production ?? 0));
+                $rdArea = $rdYearRows->sum(fn ($r) => $rdNum($r->area_hectares ?? 0));
+                $rdFmt = fn (float $v, int $d = 1) => rtrim(rtrim(number_format($v, $d), '0'), '.');
+                $rdCards = [
+                    ['Production records', number_format($rdRows->count())],
+                    [$rdLatest ? $rdLatest.' harvest' : 'Latest harvest', $rdTons > 0 ? $rdFmt($rdTons).' t' : '—'],
+                    [$rdLatest ? $rdLatest.' area planted' : 'Area planted', $rdArea > 0 ? $rdFmt($rdArea).' ha' : '—'],
+                    [$rdLatest ? $rdLatest.' average yield' : 'Average yield', $rdTons > 0 && $rdArea > 0 ? number_format($rdTons / $rdArea, 2).' t/ha' : '—'],
+                ];
+            }
+        @endphp
+        <section class="rd-rec-kpis" aria-label="Summary">
+            @foreach ($rdCards as $i => [$rdLabel, $rdValue])
+                <article @class(['rd-rec-kpi', 'is-primary' => $i === 0])><small>{{ $rdLabel }}</small><strong>{{ $rdValue }}</strong></article>
+            @endforeach
+        </section>
     @endif
     {{-- Manuscript – Naicel (2026-10-08): Farmers and Farmer Approvals are two tabs of one sidebar item. --}}
     @if ($routeName === 'farmer-profiles')
@@ -174,7 +224,7 @@
             + collect(array_keys($filterable))->filter(fn ($field) => request()->filled($field))->count();
         $showRecordActions = ! in_array($routeName, ['climate-records', 'rice-productions'], true);
     @endphp
-    <details class="ic-collapse" @if($activeFilterCount) data-force-open="true" @endif>
+    <details @class(['ic-collapse', 'rd-rec-filters' => $rdRec]) @if($activeFilterCount || $rdRec) data-force-open="true" @endif @if ($rdRec) open @endif>
         <summary>
             <span class="ic-collapse-title">
                 Filters
@@ -223,9 +273,9 @@
     </details>
 
     {{-- data-live-region: rows others add or change appear without reloading (resources/js/live-page.js). --}}
-    <div class="card no-lift" @if (! empty($liveAreas)) data-live-region="records" data-live-areas="{{ $liveAreas }}" @endif>
-        <div class="card-header border-0 d-flex flex-column flex-md-row justify-content-between gap-2 py-3">
-            <div class="fw-semibold">Records</div>
+    <div @class(['card no-lift', 'rd-rec-table' => $rdRec]) @if (! empty($liveAreas)) data-live-region="records" data-live-areas="{{ $liveAreas }}" @endif>
+        <div @class(['card-header border-0 d-flex flex-column flex-md-row justify-content-between gap-2 py-3', 'rd-rec-head' => $rdRec])>
+            <div class="fw-semibold">@if ($rdRec)<span class="rd-sh-eyebrow">Database</span>@endif Records</div>
             <div class="small text-muted">Showing {{ $records->firstItem() ?? 0 }}-{{ $records->lastItem() ?? 0 }} of {{ $records->total() }}</div>
         </div>
         @if ($records->count())

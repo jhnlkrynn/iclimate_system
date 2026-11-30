@@ -254,3 +254,18 @@ Left out on purpose (no data or feature behind them; owner decision: leave out a
   file and its saved date only.
 - "Now in Lian" shows "Feels like" only when the stored reading has it; otherwise humidity.
 - PB3 (dashboard weather-impact bars black) was fixed in 95f0ff46.
+
+## MAO Figma pass, Records & Reports (2026-11-30)
+
+Done (MAO only; other lists on crud.index unchanged): Figma records hero with a count chip, summary cards, an open
+filter card, "Database / Records" card with status pills on Climate records and Rice production; Barangay records hero,
+icon KPI cards and a "Directory" list (edit stays inline); Reports hero, five source tiles and the Report builder card.
+
+Figures: Climate = all rows, distinct year-months, year range, most common source. Rice = rows, and for the latest year
+the total harvest, planted area and tons ÷ area from ONE source only (the published dataset when it has totals for that
+year, else the MAO-entered rows) — the two describe the same harvests and would double-count if summed.
+
+Left out (no data or feature behind them):
+- Barangays "Coverage map" (Figma shows sample polygons; this page has no map). The Heat Map is the map.
+- Barangays Figma "High-risk areas" uses the MAO classification ("Classified High risk"), not the weekly forecast.
+- Reports "About this report" card: no per-report description text exists.

@@ -3484,3 +3484,87 @@ html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes :is(small
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes small { color: var(--rd-st-faint) !important; font-size: 12px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes strong { margin-top: 4px; color: #435047; font-size: 15px; font-weight: 700; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes p { margin-top: 3px; color: var(--rd-st-sub) !important; font-size: 13px !important; line-height: 1.5; }
+
+/* ================================================================== Records & Reports (MAO): Figma records hero,
+   summary cards, open filter card, "Database" table card, status pills. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .page-hero.rd-rec-hero { padding: 28px 30px !important; border-radius: 17px !important; margin-bottom: 16px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-hero h1 { margin-top: 7px !important; font-size: clamp(28px, 3vw, 34px) !important; font-weight: 700 !important; line-height: 1.5 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-hero h1 + p { margin-top: 6px !important; color: #d2dfd1 !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-hero .rd-staff-chips { margin-top: 17px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-hero .action-cluster { align-self: center !important; gap: 8px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-hero .action-cluster :is(.btn, a.btn) { min-height: 40px; padding: 8px 14px !important; border-radius: 7px !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-hero::after { top: auto !important; bottom: -170px !important; }
+
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 16px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi { min-height: 100px; padding: 18px 20px; border: 1px solid var(--rd-st-line); border-radius: 13px; background: #fff; box-shadow: 0 1px 2px rgb(29 45 34 / 4%); }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi :is(small, strong) { display: block; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi small { color: var(--rd-st-muted); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi strong { margin-top: 8px; color: var(--rd-st-ink); font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.03em; overflow-wrap: anywhere; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi.is-primary { border-color: #38553d; background: #38553d; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi.is-primary small { color: #ceddcd; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpi.is-primary strong { color: #fff; }
+@media (max-width: 1023px) { html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-kpis { grid-template-columns: 1fr; } }
+
+/* Filters: always open, no "Filters" bar (Figma filter card). */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters { margin: 0 0 16px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters > summary { display: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters > .filter-panel { margin: 0 !important; border: 1px solid var(--rd-st-line) !important; border-radius: 14px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters .card-body { padding: 18px 20px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters .form-label { margin-bottom: 5px; color: var(--rd-st-muted); font-size: 12px !important; font-weight: 700 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters :is(.form-control, .form-select) { min-height: 44px !important; border: 1px solid #dce3da !important; border-radius: 7px !important; background-color: #fafbf9 !important; color: #4c5a50 !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rec-filters .btn { min-height: 44px; border-radius: 7px !important; font-size: 13px !important; }
+
+/* Records card: "Database" eyebrow + Records title + showing note; Figma table and status pills. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table { overflow: hidden; border: 1px solid var(--rd-st-line) !important; border-radius: 14px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-head { align-items: flex-end !important; padding: 20px 22px 16px !important; border-bottom: 1px solid var(--rd-st-line-soft) !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-head > .fw-semibold { color: var(--rd-st-ink); font-size: 22px; font-weight: 700 !important; letter-spacing: -.03em; line-height: 1.3; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-head .rd-sh-eyebrow { display: block; margin-bottom: 3px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-head > .small { color: var(--rd-st-faint) !important; font-size: 12px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table .table thead th { padding: 12px 18px !important; background: #f5f7f3 !important; color: #69746c !important; font-size: 12px !important; letter-spacing: .05em; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table .table tbody td { padding: 13px 18px !important; color: #4f5b53; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table .badge { padding: 4px 8px !important; border: 0 !important; border-radius: 5px !important; font-size: 12px !important; font-weight: 700 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table .badge.text-bg-light { background: #e3efe1 !important; color: #3f6045 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table .badge.text-bg-success { background: #e3efe1 !important; color: #3f6045 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rec-table .badge.text-bg-warning { background: #fff1c7 !important; color: #8a6014 !important; }
+
+/* Barangays: icon KPI cards and the directory card (Figma barangay records). */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpi { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 18px 20px; border: 1px solid var(--rd-st-line); border-radius: 13px; background: #fff; box-shadow: 0 1px 2px rgb(29 45 34 / 4%); color: #4f6853; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpi > .mtd-svg { flex: none; width: 24px; height: 24px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpi :is(small, strong) { display: block; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpi small { color: var(--rd-st-muted); font-size: 12px; font-weight: 600; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpi strong { margin-top: 3px; color: var(--rd-st-ink); font-size: 20px; font-weight: 700; }
+@media (max-width: 1023px) { html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-kpis { grid-template-columns: 1fr; } }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .mfd-card.rd-brgy-dir { padding: 24px 28px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-dir .table thead th { padding: 10px 12px !important; background: #f5f7f3 !important; color: #69746c !important; font-size: 12px !important; letter-spacing: .05em; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-dir .table tbody td { padding: 14px 12px !important; border-bottom: 1px solid #edf0eb !important; background: #fff !important; color: #59665d; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-name { display: flex; align-items: center; gap: 12px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-icon { display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9px; background: #f0f3ee; color: #5c705f; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-icon > .mtd-svg { width: 18px; height: 18px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-name strong { display: block; color: var(--rd-st-ink); font-size: 14px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-name small { display: block; margin-top: 2px; color: var(--rd-st-faint); font-size: 12px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-count { display: block; color: #3f4d43; font-size: 13px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-area { display: block; margin-top: 2px; color: var(--rd-st-faint); font-size: 12px; }
+
+/* Reports: source counts as five Figma tiles (the "Latest records" tile moves into the hero chip), builder card. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources > .card-body { padding: 0 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-item:first-child { display: none; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-item { padding: 18px 20px; border: 1px solid var(--rd-st-line); border-radius: 13px; background: #fff; box-shadow: 0 1px 2px rgb(29 45 34 / 4%); }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-item strong { color: var(--rd-st-ink); font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-item span { margin-top: 6px; color: var(--rd-st-muted); font-size: 12px; font-weight: 600; letter-spacing: .05em; }
+@media (max-width: 1023px) { html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources .report-live-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder { margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder > summary { display: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder > .filter-panel { border: 1px solid var(--rd-st-line) !important; border-radius: 14px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder .card-body { padding: 26px 28px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder .form-label { margin-bottom: 5px; color: var(--rd-st-muted); font-size: 12px !important; font-weight: 700 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder :is(.form-control, .form-select) { min-height: 44px !important; border: 1px solid #dce3da !important; border-radius: 7px !important; background-color: #fafbf9 !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder .report-action-bar .btn { min-height: 44px; border-radius: 7px !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder .report-action-bar .btn-primary { background: var(--rd-st-btn) !important; border-color: var(--rd-st-btn) !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell [data-barangays-page] > .rd-brgy-kpis { margin-bottom: 16px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell [data-barangays-page] > .itp-section { margin-top: 0 !important; padding-top: 0 !important; }

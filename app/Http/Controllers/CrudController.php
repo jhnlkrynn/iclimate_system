@@ -194,6 +194,8 @@ abstract class CrudController extends Controller
             'printable' => $this->printable,
             'coverageBarangays' => $this->barangayColumn !== null ? \App\Support\MaoScope::barangays($request->user()) : null,
             'liveAreas' => $this->liveAreas(),
+            // 2026-11 Figma redesign: the page's summary cards read the rows already loaded here (no extra query).
+            'allRows' => $rows,
             'records' => new LengthAwarePaginator($filtered->forPage($page, $perPage)->values(), $filtered->count(), $perPage, $page, [
                 'path' => $request->url(),
                 'query' => $request->query(),

@@ -3,24 +3,29 @@
     {{-- Manuscript – Naicel (2026-10-08), Phase 3: BarangayProfileController. A tab of Records. The heat map's
          Flood-prone, Drought-prone and MAO classification layers read what is saved here. --}}
     <div class="mfd itd itp" data-barangays-page>
-        <x-shared.page-header kicker="Records" title="Barangays" lede="Lian's 19 barangays: location, rice area and the MAO's risk classification. Flood- and drought-prone barangays show on the Heat Map." />
+        {{-- 2026-11 Figma "Dashboard Redesign": records hero with a count chip. --}}
+        <x-rd.staff-hero kicker="Municipal records" title="Barangay records" lede="Review locations, farmer coverage, rice area, and local classifications.">
+            <x-slot:chips><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'report']){{ $rows->count() }} barangays</span></x-slot:chips>
+        </x-rd.staff-hero>
 
         @include('partials.manuscript-tabs', ['group' => 'records', 'label' => 'Records'])
 
         {{-- data-live-region: updates while open when this data changes (resources/js/live-page.js). --}}
-        <div class="itp-grid mb-4" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));" data-live-region="barangay-summary" data-live-areas="barangays,farmers">
-            <div class="mfd-card"><span class="small text-muted">Flood-prone</span><div class="h4 mb-0">{{ $summary['flood'] }}</div></div>
-            <div class="mfd-card"><span class="small text-muted">Drought-prone</span><div class="h4 mb-0">{{ $summary['drought'] }}</div></div>
-            <div class="mfd-card"><span class="small text-muted">Classified High risk</span><div class="h4 mb-0">{{ $summary['high'] }}</div></div>
-            <div class="mfd-card"><span class="small text-muted">Rice area (MAO)</span><div class="h4 mb-0">{{ $summary['area'] > 0 ? rtrim(rtrim(number_format($summary['area'], 2), '0'), '.').' ha' : '—' }}</div></div>
+        {{-- 2026-11 Figma "Dashboard Redesign": four icon cards (coverage, registered farmers, high-risk, rice area). --}}
+        <div class="rd-brgy-kpis" data-live-region="barangay-summary" data-live-areas="barangays,farmers">
+            <div class="rd-brgy-kpi">@include('dashboards.mao.icon', ['name' => 'chart'])<span><small>Municipal coverage</small><strong>{{ $rows->count() }} barangays</strong></span></div>
+            <div class="rd-brgy-kpi">@include('dashboards.mao.icon', ['name' => 'farmers'])<span><small>Registered farmers</small><strong>{{ number_format($rows->sum('farmers')) }}</strong></span></div>
+            <div class="rd-brgy-kpi">@include('dashboards.mao.icon', ['name' => 'alert'])<span><small>Classified High risk</small><strong>{{ $summary['high'] }}</strong></span></div>
+            <div class="rd-brgy-kpi">@include('dashboards.mao.icon', ['name' => 'sprout'])<span><small>Rice area (MAO)</small><strong>{{ $summary['area'] > 0 ? rtrim(rtrim(number_format($summary['area'], 2), '0'), '.').' ha' : '—' }}</strong></span></div>
         </div>
 
         <section class="itp-section" aria-labelledby="brgyTitle" data-live-region="barangays" data-live-areas="barangays,farmers">
-            <div class="itp-section-head">
-                <h2 id="brgyTitle">All barangays</h2>
-                <p>Open a barangay to edit it. "Registered" figures come from farmers' own farm details in iClimate.</p>
-            </div>
-            <div class="table-responsive mfd-card p-0">
+            <div class="mfd-card rd-brgy-dir">
+            <x-rd.sec-head id="brgyTitle" eyebrow="Directory" title="All barangays"
+                :sub="'Open a barangay to edit it. “Registered” figures come from farmers\' own farm details in iClimate.'">
+                Flood-prone {{ $summary['flood'] }} · Drought-prone {{ $summary['drought'] }}
+            </x-rd.sec-head>
+            <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead>
                         <tr><th>Barangay</th><th>Location</th><th>Registered</th><th class="text-end">Edit</th></tr>
@@ -29,9 +34,9 @@
                         @foreach ($rows as $row)
                             @php $p = $row->profile; $slug = str($row->barangay)->slug(); @endphp
                             <tr id="b-{{ $slug }}" data-barangay-row="{{ $row->barangay }}">
-                                <td><strong>{{ \App\Services\Risk\HeatMapPanel::displayName($row->barangay) }}</strong></td>
+                                <td><span class="rd-brgy-name"><span class="rd-brgy-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'chart'])</span><span><strong>{{ \App\Services\Risk\HeatMapPanel::displayName($row->barangay) }}</strong>@if ($p->risk_classification || $p->flood_prone || $p->drought_prone)<small>{{ collect([$p->risk_classification ? $p->risk_classification.' risk' : null, $p->flood_prone ? 'Flood-prone' : null, $p->drought_prone ? 'Drought-prone' : null])->filter()->implode(' · ') }}</small>@endif</span></span></td>
                                 <td class="small">{{ $p->latitude !== null ? number_format((float) $p->latitude, 4).', '.number_format((float) $p->longitude, 4) : '—' }}</td>
-                                <td class="small">{{ $row->farmers }} {{ \Illuminate\Support\Str::plural('farmer', $row->farmers) }}@if ($row->registered_area) · {{ rtrim(rtrim(number_format($row->registered_area, 2), '0'), '.') }} ha @endif</td>
+                                <td class="small"><strong class="rd-brgy-count">{{ $row->farmers }} {{ \Illuminate\Support\Str::plural('farmer', $row->farmers) }}</strong>@if ($row->registered_area)<span class="rd-brgy-area">{{ rtrim(rtrim(number_format($row->registered_area, 2), '0'), '.') }} ha</span>@endif</td>
                                 <td class="text-end">
                                     <details>
                                         <summary class="btn btn-outline-primary btn-sm">Edit</summary>
@@ -59,6 +64,7 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
             </div>
         </section>
     </div>
