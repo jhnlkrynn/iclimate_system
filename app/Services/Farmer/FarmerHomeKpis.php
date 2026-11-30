@@ -242,7 +242,7 @@ class FarmerHomeKpis
         if ($planted->gt($today)) {
             $days = (int) $today->diffInDays($planted);
 
-            return $tile + ['label' => __('farmer.kpis.crop.to_planting'), 'value' => (string) $days, 'unit' => trans_choice('farmer.kpis.days', $days),
+            return $tile + ['phase' => 'planting', 'label' => __('farmer.kpis.crop.to_planting'), 'value' => (string) $days, 'unit' => trans_choice('farmer.kpis.days', $days),
                 'note' => __('farmer.kpis.crop.planting_on', ['date' => $day($planted)]),
                 'detail' => $this->detail(__('farmer.kpis.crop.to_planting'), $facts([__('farmer.kpis.detail.days_to_planting') => $days.' '.trans_choice('farmer.kpis.days', $days)]), $basis, link: $link)];
         }
@@ -252,7 +252,7 @@ class FarmerHomeKpis
         if ($harvest->lt($today)) {
             $late = (int) $harvest->diffInDays($today);
 
-            return $late > self::OVERDUE_DAYS ? null : $tile + ['label' => __('farmer.kpis.crop.passed'), 'value' => (string) $late, 'unit' => trans_choice('farmer.kpis.days_ago', $late),
+            return $late > self::OVERDUE_DAYS ? null : $tile + ['phase' => 'passed', 'label' => __('farmer.kpis.crop.passed'), 'value' => (string) $late, 'unit' => trans_choice('farmer.kpis.days_ago', $late),
                 'note' => __('farmer.kpis.crop.record'),
                 'detail' => $this->detail(__('farmer.kpis.crop.passed'), $facts([__('farmer.kpis.detail.days_since') => $late.' '.trans_choice('farmer.kpis.days_ago', $late)]),
                     __('farmer.kpis.crop.record'), 100, link: $link)];
@@ -262,7 +262,7 @@ class FarmerHomeKpis
         $total = (int) $planted->diffInDays($harvest);
         $progress = $total > 0 ? max(0, min(100, (int) round(($total - $days) / $total * 100))) : null;
 
-        return $tile + ['label' => __('farmer.kpis.crop.to_harvest'), 'value' => (string) $days, 'unit' => trans_choice('farmer.kpis.days', $days),
+        return $tile + ['phase' => 'harvest', 'label' => __('farmer.kpis.crop.to_harvest'), 'value' => (string) $days, 'unit' => trans_choice('farmer.kpis.days', $days),
             // The variety the date comes from, when the farmer recorded one ("Harvest around Feb 16 · NSIC Rc 480 (GSR 8)").
             'note' => __('farmer.kpis.crop.harvest_on', ['date' => $day($harvest)]).($variety ? ' · '.$variety : ''),
             'progress' => $progress,
@@ -515,7 +515,7 @@ class FarmerHomeKpis
         $label = __('farmer.kpis.season.'.strtolower($season['season']));
         $long = fn (CarbonImmutable $d): string => $d->locale(app()->getLocale())->translatedFormat('M j, Y');
 
-        return ['key' => 'season', 'icon' => 'calendar', 'href' => route('farmer.my-farm'),
+        return ['key' => 'season', 'phase' => 'season', 'icon' => 'calendar', 'href' => route('farmer.my-farm'),
             'label' => $label, 'value' => (string) $days, 'unit' => trans_choice('farmer.kpis.days', $days),
             'note' => __('farmer.kpis.season.ends', ['date' => $end->locale(app()->getLocale())->translatedFormat('M j')]),
             'detail' => $this->detail($label, [
