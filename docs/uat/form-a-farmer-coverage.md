@@ -96,3 +96,20 @@ opens the Drought layer.
 
 Phase 3 is still to do on the live system (owner/MAO actions; not done from here because it touches the shared
 database and services).
+
+## Walkthrough on the test server (2026-11-30, after 06a15aa6 … 3ee5713e)
+
+Automated check as a farmer, English and Filipino, desktop and phone (390 px): every feature item is on the page.
+- #1, 2, 7, 8, 10, 15, 22: dashboard parts present in both languages (7 day cards, note, 7/14 toggle, weekly summary,
+  Yield comparison with Last harvest, five cards + hero, Today's message, MAO contact, card opens its details).
+- #3, 9, 19: advisories list with "What to do"; detail window with Helpful / Not Helpful in both languages. Valid
+  dates show only when the advisory has an end date (the test advisory had none).
+- #11: menu Home, Heat Map, Advisories, Yield Prediction, My Farm, Explore farm results, Rice Varieties.
+- #14: no sideways scrolling on any farmer page at phone width.
+- #17, 25: Explore shows group results only, four filters plus Rainfed / Irrigated.
+- #20: flags switch the language; advisory pages now Filipino too (except MAO-written advisory text and the dates on
+  the full advisory page).
+- #23, 24: Drought-prone chip in the legend; meaning, main factor and what to do on the Heat Map.
+- Hero fix: the big number's words now follow what it counts (planting, harvest, harvest passed, season left).
+
+Still depends on live data on UAT day: #4, #5, #6 (and #3's valid dates). See Phase 3.
