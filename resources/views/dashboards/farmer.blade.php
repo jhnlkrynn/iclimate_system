@@ -89,8 +89,7 @@
         {!! $slotHtml('week') !!}
         @if (! empty($farmerForecastSurvey))
             <div class="rd-dash-feedback">
-                <p class="rd-eyebrow">{{ __('redesign.dashboard.feedback_eyebrow') }}</p>
-                @include('weather-predictions.partials.forecast-survey', ['survey' => $farmerForecastSurvey])
+                @include('weather-predictions.partials.forecast-survey', ['survey' => $farmerForecastSurvey, 'rd' => true])
             </div>
         @endif
 

@@ -1090,16 +1090,16 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week .fh-advice .fh
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week :is(.fh-prediction-note, .forecast-prediction-note, [data-forecast-prediction-note]) { font-size: 13px; }
 
 /* Forecast feedback ("Was the forecast right?"): left accent card, pill choices. */
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback {
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback > .wpx-survey {
     position: relative;
-    padding: 28px;
-    border: 1px solid var(--rd-line);
-    border-left: 4px solid #5c825b;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: var(--rd-shadow-card);
+    margin: 0;
+    padding: 28px 32px;
+    border: 1px solid var(--rd-line) !important;
+    border-left: 4px solid #5c825b !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: var(--rd-shadow-card) !important;
 }
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback .wpx-survey { margin: 6px 0 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback .wpx-survey-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback h2 { margin: 0; color: var(--rd-ink); font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback .fad-support { margin-top: 4px; color: var(--rd-muted); font-size: 14px; }
@@ -1209,7 +1209,7 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-survey { padding: 24px 2
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid { gap: 12px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid :is(.fh-kpi, [data-fh-harvest], [data-fh-usual-yield], [data-fh-last-harvest]) { min-height: 138px; padding: 15px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-kpi-value { font-size: 30px; }
-    html body[data-ui="rd"] .mfd[data-farmer-dashboard] :is(.rd-dash-week, .rd-dash-feedback) { padding: 20px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] :is(.rd-dash-week, .rd-dash-feedback > .wpx-survey) { padding: 20px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week .fh-advice { flex-wrap: wrap; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .fh-tags { flex-wrap: wrap; gap: 6px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .fh-tags li { flex: 1 1 100%; justify-content: flex-start; padding: 2px 0; border-right: 0; }
@@ -3674,3 +3674,40 @@ html body[data-ui="rd"] .rd-ex-confidence-bar i { position: absolute; inset: 0 a
 html body[data-ui="rd"] .rd-ex-confidence.is-moderate .rd-ex-confidence-bar i { background: #d6c97a; }
 html body[data-ui="rd"] .rd-ex-confidence.is-good .rd-ex-confidence-bar i { background: #93c495; }
 html body[data-ui="rd"] .rd-ex-confidence-note { margin-left: auto; color: #c7d8c6; }
+
+/* Farmer dashboard: "Was the forecast right?" (Figma 2026-11-30). Square radio cards, a line above "What really
+   happened?", icons on the weather choices, a pale Send button until an answer is picked. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs { display: flex; flex-direction: column; gap: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .rd-eyebrow { margin: 0 0 10px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs h2 { font-size: 26px; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-head .fad-support { margin-top: 8px; font-size: 15px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-skip] { border: 0 !important; background: transparent !important; box-shadow: none !important; color: #2f5233 !important; font-size: 15px !important; font-weight: 600; padding: 8px 4px !important; min-height: 44px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-choices { gap: 12px; margin-top: 24px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-choice { min-height: 52px; padding: 10px 18px; border-color: #d9e1d7; border-radius: 6px; font-size: 15px; font-weight: 500; color: #2f3a31; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-choice:has(input:checked) { border-color: #5c825b; background: #eef3ec; color: #2f5233; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs input[name="accuracy"] { appearance: none; flex: none; display: grid; place-content: center; width: 18px; height: 18px; margin: 0; border: 1.5px solid #6e7670; border-radius: 50%; background: #fff; cursor: pointer; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs input[name="accuracy"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2f5233; transform: scale(0); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs input[name="accuracy"]:checked { border-color: #2f5233; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs input[name="accuracy"]:checked::before { transform: scale(1); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs input[name="accuracy"]:focus-visible { outline: 2px solid #2f5233; outline-offset: 2px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-observed] { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--rd-line); }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-observed][hidden] { display: none; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-observed] legend { margin: 0 !important; font-size: 18px !important; font-weight: 500 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .rd-fs-hint { flex-basis: 100%; margin: -6px 0 6px; color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-observed] .wpx-survey-choice { position: relative; gap: 10px; min-height: 52px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-observed] input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-observed] .wpx-survey-choice:has(input:focus-visible) { outline: 2px solid #2f5233; outline-offset: 2px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .rd-fs-icon { display: inline-flex; color: #3c4b3f; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .rd-fs-icon svg { width: 18px; height: 18px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-actions { margin-top: 28px; gap: 16px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs button[type="submit"] { min-height: 52px; padding: 0 20px; border-radius: 6px; font-size: 17px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs:not(:has(input[name="accuracy"]:checked)) button.fad-btn.is-primary[type="submit"] { background: #dfe8dc !important; border-color: #dfe8dc !important; color: #4a6a4b !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .rd-fs-time { color: var(--rd-muted); font-size: 15px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback > .wpx-survey-thanks { padding: 24px 32px; font-size: 16px; }
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs h2 { font-size: 22px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-head { flex-direction: column-reverse; gap: 4px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs [data-forecast-survey-skip] { align-self: flex-end; margin: -12px -4px 0 0; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-choice { flex: 1 1 calc(50% - 12px); justify-content: flex-start; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-actions .fad-btn { flex: 1 1 100%; }
+}

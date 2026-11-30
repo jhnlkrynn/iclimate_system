@@ -313,3 +313,14 @@ Not changed: staff Heat Map title stays "Heat Map" (not "Lian crop risk map": He
 Map" on pages); its overview banner and toolbar were done in fbe8570d. My farm keeps Edit / Remove Farm (Figma shows
 Edit farm / View schedule; Schedule is the tab). Season comparison "−22% vs usual yield" chip and "forecast wetter than
 the last five" note not added (no per-season rain forecast to compare).
+
+## Farmer dashboard, "Was the forecast right?" card (2026-11-30)
+
+Done (UI only, farmer dashboard only; the Forecast page keeps its plain survey): the "Yesterday's forecast" label moved
+inside the card (so "Skip for now" no longer leaves an empty box), the forecast in the question ("Was the cloudy
+forecast right?"), full date, Figma answer words, square answer cards with a green dot, a line above "What really
+happened?" with a hint and an icon per weather, "Send feedback" pale until an answer is picked (still clickable; the
+browser asks for an answer), "Takes less than 10 seconds". Answer values, the save and the skip are unchanged.
+Filipino keeps the tested words "Tama / Medyo tama / Mali" and "Laktawan muna".
+
+Not changed: the 7-day strip's rain percentages (owner declined day-card numbers) and "Best field-work window" (D6).
