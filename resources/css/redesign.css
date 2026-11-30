@@ -3711,3 +3711,29 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-feedback > .wpx-sur
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-choice { flex: 1 1 calc(50% - 12px); justify-content: flex-start; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-fs .wpx-survey-actions .fad-btn { flex: 1 1 100%; }
 }
+
+/* Farmer dashboard, Season insights + Local support (Figma 2026-11-30): bigger sentence-case card titles with a line
+   under each, "Learn more" and "No records yet" at the top right, MAO contacts as cards with the name first. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .fh-card { padding: 30px 32px; border-radius: 16px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-kicker { padding-right: 130px; font-size: 19px !important; font-weight: 500 !important; letter-spacing: -.02em; line-height: 1.3 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card > .fh-muted { margin-top: 4px !important; font-size: 15px !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .ic-info-btn { position: absolute; top: 28px; right: 32px; margin: 0 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-tag { position: absolute; top: 32px; right: 32px; color: var(--rd-muted); font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-chart-box { margin-top: 28px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact { padding: 30px 32px !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-title { font-size: 28px !important; font-weight: 500 !important; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 22px 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list li { grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row dense; row-gap: 2px; column-gap: 16px; padding: 18px 20px; border-radius: 12px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-avatar { grid-column: 1; grid-row: 1 / span 3; width: 46px; height: 46px; font-size: 14px; font-weight: 600; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list strong { grid-column: 2; grid-row: 1; font-size: 17px; font-weight: 500; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-role { grid-column: 2; grid-row: 2; font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-phone { grid-column: 2; grid-row: 3; color: #46504a; font-size: 15px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-btn { min-height: 48px; font-size: 16px; }
+@media (max-width: 640px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .fh-card { padding: 22px 20px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-kicker { padding-right: 0; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .ic-info-btn { position: static; align-self: flex-start; margin-top: 8px !important; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-tag { position: static; margin-top: 4px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact { padding: 22px 20px !important; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-title { font-size: 22px !important; }
+}

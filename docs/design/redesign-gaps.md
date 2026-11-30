@@ -324,3 +324,16 @@ browser asks for an answer), "Takes less than 10 seconds". Answer values, the sa
 Filipino keeps the tested words "Tama / Medyo tama / Mali" and "Laktawan muna".
 
 Not changed: the 7-day strip's rain percentages (owner declined day-card numbers) and "Best field-work window" (D6).
+
+## Farmer dashboard, Season insights + Local support (2026-11-30)
+
+Done (UI only): sentence-case card titles at the Figma size with a line under each ("Chance of rain this week ·
+Daily chance of rain · <place>", "My harvest per season · Your recorded harvests", "Next 14 days · Temperature and
+chance of rain · <place>"), "No records yet" at the top right of an empty harvest card, "Learn more" at the top right,
+"Your MAO field team" with contact cards (name first, then role and phone; no colon on the dashboard only; the profile
+page keeps "Your MAO personnel"). English and Filipino.
+
+Not changed: the "Stable" chip on the rain chart (no rule says what "stable" means), the place stays the forecast
+location (Lian) instead of the farmer's barangay (the forecast is for Lian, not per barangay), the 14-day chart's
+drawing and second axis, and "Help us improve" (kept; not in Figma). Yield comparison shows only with a current-season
+estimate (unchanged from 8754f090).

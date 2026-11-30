@@ -104,7 +104,7 @@
         </section>
 
         {{-- Panel revision 4.4 C: the farmer's assigned MAO personnel. --}}
-        @include('partials.farmer-mao-contact', ['locale' => $dashLocale, 'eyebrow' => __('redesign.dashboard.support_eyebrow')])
+        @include('partials.farmer-mao-contact', ['locale' => $dashLocale, 'eyebrow' => __('redesign.dashboard.support_eyebrow'), 'title' => __('redesign.dashboard.support_title')])
 
         {{-- Farmer Survey – Naicel (2026-10-09): the way in to the short survey about the predictions and advice. --}}
         <section class="fh-card fh-survey" aria-labelledby="fhSurveyTitle" data-fh-survey>

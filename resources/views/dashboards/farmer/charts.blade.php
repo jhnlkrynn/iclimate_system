@@ -42,8 +42,8 @@
     {{-- 2026-11 redesign order: rain this week, my harvest per season, next 14 days, yield comparison, then crop progress. --}}
     @if (count($rainWeek) >= 3)
     <section class="fh-card" aria-labelledby="fhRainWeekTitle" data-fh-analytic="rain-week">
-        <h2 id="fhRainWeekTitle" class="fh-kicker">{{ __('farmer.kpis.rain_week.title') }}</h2>
-        <p class="fh-muted">{{ __('farmer.kpis.rain_week.sub') }}</p>
+        <h2 id="fhRainWeekTitle" class="fh-kicker">{{ __('redesign.dashboard.ch_rain_title') }}</h2>
+        <p class="fh-muted">{{ __('redesign.dashboard.ch_rain_sub', ['place' => $weather['location']]) }}</p>
         <div class="fh-pills-scroll" tabindex="0" role="group" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
             <ol class="fh-pills" aria-label="{{ __('farmer.kpis.rain_week.title') }}">
                 @foreach ($rainWeek as $day)
@@ -60,7 +60,9 @@
     @endif
 
     <section class="fh-card" aria-labelledby="fhHarvestChartTitle" data-fh-chart="harvest">
-        <h2 id="fhHarvestChartTitle" class="fh-kicker">{{ __('farmer.charts.harvest_title') }}</h2>
+        <h2 id="fhHarvestChartTitle" class="fh-kicker">{{ __('redesign.dashboard.ch_harvest_title') }}</h2>
+        <p class="fh-muted">{{ __('redesign.dashboard.ch_harvest_sub') }}</p>
+        @unless ($harvestData)<span class="rd-ch-tag">{{ __('redesign.dashboard.ch_harvest_none') }}</span>@endunless
         @if ($harvestData)
             <div class="fh-chart-box">
                 <canvas id="fhHarvestChart" role="img" aria-label="{{ __('farmer.charts.harvest_title') }}: {{ $harvestWords }}"></canvas>
@@ -78,9 +80,9 @@
     </section>
 
     <section class="fh-card" aria-labelledby="fhWeatherChartTitle" data-fh-chart="weather">
-        <h2 id="fhWeatherChartTitle" class="fh-kicker">{{ __('farmer.charts.weather_title') }}</h2>
+        <h2 id="fhWeatherChartTitle" class="fh-kicker">{{ __('redesign.dashboard.ch_weather_title') }}</h2>
         @if ($weatherData)
-            <p class="fh-muted">{{ __('farmer.predictions.for_place', ['place' => $weather['location']]) }}</p>
+            <p class="fh-muted">{{ __('redesign.dashboard.ch_weather_sub', ['place' => $weather['location']]) }}</p>
             <div class="fh-chart-box">
                 <canvas id="fhWeatherChart" role="img" aria-label="{{ __('farmer.charts.weather_title') }}: {{ __('farmer.charts.temp') }}, {{ __('farmer.charts.rain_chance') }}"></canvas>
             </div>
