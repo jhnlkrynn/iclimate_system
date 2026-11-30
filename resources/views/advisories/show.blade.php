@@ -52,14 +52,30 @@
                         @php
                             // UAT Form A item 20: the advisory's fixed labels (type, status, area …), in Filipino when the page is.
                             $tl = fn (?string $text): ?string => $text === null || app()->getLocale() !== 'fil' ? $text : ((array) trans('advisory_modal.labels'))[$text] ?? $text;
+    // Dates in the page's language ("Nobyembre 30, 2026 5:49 PM"); English output is unchanged.
+    $dt = fn ($d, string $format): ?string => $d ? trim($d->locale(app()->getLocale())->translatedFormat($format).' '.$d->shortTime()) : null;
+    // The verification line has numbers in it ("75% of 4 farmer(s) marked this advisory helpful.").
+    $tvPatterns = [
+        '/^(\d+)% of (\d+) farmer\(s\) marked this advisory helpful\.$/u' => '$1% ng $2 magsasaka ang nagsabing nakatulong ang abisong ito.',
+        '/^Only (\d+)% of (\d+) farmer\(s\) found this advisory helpful — MAO should review it\.$/u' => '$1% lang ng $2 magsasaka ang natulungan ng abisong ito — dapat itong suriin ng MAO.',
+        '/^(\d+) farmer\(s\) have responded so far \((\d+)% helpful\) — not yet enough feedback for a confident verification\.?$/u' => '$1 magsasaka pa lang ang sumagot ($2% nakatulong) — kulang pa para matiyak.',
+    ];
+    $tv = function (?string $text) use ($tl, $tvPatterns): ?string {
+        if ($text === null || app()->getLocale() !== 'fil') {
+            return $text;
+        }
+        $out = preg_replace(array_keys($tvPatterns), array_values($tvPatterns), $text);
+
+        return $out !== $text ? $out : $tl($text);
+    };
                         @endphp
                         <span class="badge {{ $advisory->typeBadgeClass() }}">{{ $tl($advisory->typeLabel()) }}</span>
                         <span class="badge text-bg-light">{{ $tl($advisory->horizonLabel()) }}</span>
                         <span class="badge {{ $advisory->severityBadgeClass() }}">{{ $tl($advisory->severityLabel()) }}</span>
                         <span class="badge {{ $advisory->statusBadgeClass() }}">{{ $tl($advisory->statusLabel()) }}</span>
-                        <span class="badge text-bg-{{ $verification['tone'] }}" title="{{ $tl($verification['detail']) }}">{{ $tl($verification['badge']) }}</span>
+                        <span class="badge text-bg-{{ $verification['tone'] }}" title="{{ $tv($verification['detail']) }}">{{ $tl($verification['badge']) }}</span>
                     </div>
-                    <div class="small text-muted mb-3">{{ $tl($verification['detail']) }}</div>
+                    <div class="small text-muted mb-3">{{ $tv($verification['detail']) }}</div>
                     <h2 class="h5">{{ __('advisory_modal.happening') }}</h2>
                     <div class="advisory-full-text mb-4" style="white-space: pre-line; line-height: 1.65; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->displayMessage() }}</div>
                     <h2 class="h5 mt-4">{{ __('advisory_modal.what_to_do') }}</h2>
@@ -170,7 +186,7 @@
                                         <span class="badge text-bg-{{ $feedbackItem->is_helpful ? 'success' : 'danger' }}">{{ $feedbackItem->is_helpful ? 'Helpful' : 'Not helpful' }}</span>
                                         <strong class="ms-2">{{ $feedbackItem->user?->name }}</strong>
                                     </div>
-                                    <span class="small text-muted">{{ $feedbackItem->created_at?->shortDateTime('M d, Y') }}</span>
+                                    <span class="small text-muted">{{ $dt($feedbackItem->created_at, 'M d, Y') }}</span>
                                 </div>
                                 @if ($feedbackItem->comment)
                                     <p class="mb-2 mt-2">{{ $feedbackItem->comment }}</p>
@@ -204,10 +220,10 @@
                         <dt>{{ __('advisory_modal.applies_to') }}</dt><dd>{{ $tl($advisory->targetLabel()) }}</dd>
                         <dt>{{ __('advisory_modal.source') }}</dt><dd>{{ $advisory->source && stripos($advisory->source, 'pagasa') !== false ? 'PAGASA' : $tl('Live weather and iClimate guidance') }}</dd>
                         <dt>{{ __('advisory_modal.period') }}</dt><dd>{{ $tl($advisory->horizonLabel()) }} - {{ $tl(data_get($advisory->metadata, 'advisory_horizon_description', 'Forecast outlook')) }}</dd>
-                        <dt>{{ __('advisory_modal.issued') }}</dt><dd>{{ $advisory->created_at?->timezone('Asia/Manila')?->shortDateTime('F d, Y') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span></dd>
+                        <dt>{{ __('advisory_modal.issued') }}</dt><dd>{{ $dt($advisory->created_at?->timezone('Asia/Manila'), 'F d, Y') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span></dd>
                         <dt>{{ __('advisory_modal.valid') }}</dt><dd>
                             @if ($advisory->valid_from || $advisory->valid_until)
-                                {{ $advisory->valid_from?->timezone('Asia/Manila')?->shortDateTime('M d, Y') }} {{ __('advisory_modal.to') }} {{ $advisory->valid_until?->timezone('Asia/Manila')?->shortDateTime('M d, Y') ?? __('advisory_modal.until_notice') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span>
+                                {{ $dt($advisory->valid_from?->timezone('Asia/Manila'), 'M d, Y') }} {{ __('advisory_modal.to') }} {{ $dt($advisory->valid_until?->timezone('Asia/Manila'), 'M d, Y') ?? __('advisory_modal.until_notice') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span>
                             @else
                                 {{ __('advisory_modal.until_notice') }}
                             @endif
