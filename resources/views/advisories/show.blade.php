@@ -49,17 +49,21 @@
             <div class="card no-lift mb-4">
                 <div class="card-body">
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge {{ $advisory->typeBadgeClass() }}">{{ $advisory->typeLabel() }}</span>
-                        <span class="badge text-bg-light">{{ $advisory->horizonLabel() }}</span>
-                        <span class="badge {{ $advisory->severityBadgeClass() }}">{{ $advisory->severityLabel() }}</span>
-                        <span class="badge {{ $advisory->statusBadgeClass() }}">{{ $advisory->statusLabel() }}</span>
-                        <span class="badge text-bg-{{ $verification['tone'] }}" title="{{ $verification['detail'] }}">{{ $verification['badge'] }}</span>
+                        @php
+                            // UAT Form A item 20: the advisory's fixed labels (type, status, area …), in Filipino when the page is.
+                            $tl = fn (?string $text): ?string => $text === null || app()->getLocale() !== 'fil' ? $text : ((array) trans('advisory_modal.labels'))[$text] ?? $text;
+                        @endphp
+                        <span class="badge {{ $advisory->typeBadgeClass() }}">{{ $tl($advisory->typeLabel()) }}</span>
+                        <span class="badge text-bg-light">{{ $tl($advisory->horizonLabel()) }}</span>
+                        <span class="badge {{ $advisory->severityBadgeClass() }}">{{ $tl($advisory->severityLabel()) }}</span>
+                        <span class="badge {{ $advisory->statusBadgeClass() }}">{{ $tl($advisory->statusLabel()) }}</span>
+                        <span class="badge text-bg-{{ $verification['tone'] }}" title="{{ $tl($verification['detail']) }}">{{ $tl($verification['badge']) }}</span>
                     </div>
-                    <div class="small text-muted mb-3">{{ $verification['detail'] }}</div>
+                    <div class="small text-muted mb-3">{{ $tl($verification['detail']) }}</div>
                     <h2 class="h5">{{ __('advisory_modal.happening') }}</h2>
                     <div class="advisory-full-text mb-4" style="white-space: pre-line; line-height: 1.65; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->displayMessage() }}</div>
                     <h2 class="h5 mt-4">{{ __('advisory_modal.what_to_do') }}</h2>
-                    <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->recommended_action ?: 'Inspect actual field conditions and consult the Municipal Agriculture Office before acting.' }}</p>
+                    <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->recommended_action ?: __('advisory_modal.default_action') }}</p>
                 </div>
             </div>
 
@@ -69,47 +73,51 @@
                 <div class="card-body">
                     @php
                         $wx = $advisoryWeather;
+                        // UAT Form A item 20: the weather service's fixed English phrases, in Filipino when the page is.
+                        $tx = fn (?string $text): ?string => $text === null || app()->getLocale() !== 'fil'
+                            ? $text
+                            : strtr($text, (array) trans('advisory_modal.phrases'));
                         $wxTime = fn ($iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->timezone(\App\Services\Advisories\AdvisoryWeatherService::TIMEZONE)->format('M j, Y g:i A') : null;
                     @endphp
 
                     @if ($wx['status'] === 'unavailable')
                         <div class="alert alert-warning mb-3" role="status">
                             <strong>{{ __('advisory_modal.weather_unavailable') }}</strong>
-                            <div class="small mt-1">{{ implode(' ', $wx['messages']) }}</div>
+                            <div class="small mt-1">{{ $tx(implode(' ', $wx['messages'])) }}</div>
                         </div>
                         <dl class="row mb-0 details-list g-3">
-                            <dt class="col-sm-4">Forecast period</dt><dd class="col-sm-8">{{ $wx['period'] }}</dd>
-                            <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ $wx['location'] }}</dd>
+                            <dt class="col-sm-4">{{ __('advisory_modal.forecast_period') }}</dt><dd class="col-sm-8">{{ $tx($wx['period']) }}</dd>
+                            <dt class="col-sm-4">{{ __('advisory_modal.location') }}</dt><dd class="col-sm-8">{{ $wx['location'] }}</dd>
                         </dl>
                     @else
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                            <span class="badge text-bg-info">{{ $wx['kind'] }}</span>
-                            <span class="small text-muted">for {{ $wx['location'] }} · not observed weather, not an ML prediction</span>
+                            <span class="badge text-bg-info">{{ $tx($wx['kind']) }}</span>
+                            <span class="small text-muted">{{ __('advisory_modal.for_place', ['place' => $wx['location']]) }}</span>
                         </div>
                         <dl class="row mb-0 details-list g-3">
                             @foreach ($wx['rows'] as $row)
-                                <dt class="col-sm-4">{{ $row['label'] }}</dt>
+                                <dt class="col-sm-4">{{ ! empty($row['key']) && \Illuminate\Support\Facades\Lang::has('advisory_modal.rows.'.$row['key']) ? __('advisory_modal.rows.'.$row['key']) : $row['label'] }}</dt>
                                 <dd class="col-sm-8">
                                     @if ($row['value'] !== null)
                                         <strong>{{ $row['value'] }}</strong>
-                                        @if ($row['detail'])<span class="small text-muted ms-1">{{ $row['detail'] }}</span>@endif
+                                        @if ($row['detail'])<span class="small text-muted ms-1">{{ $tx($row['detail']) }}</span>@endif
                                     @else
-                                        <span class="text-muted">Not provided by source</span>
+                                        <span class="text-muted">{{ __('advisory_modal.not_provided') }}</span>
                                     @endif
                                 </dd>
                             @endforeach
-                            <dt class="col-sm-4">Forecast period</dt><dd class="col-sm-8"><strong>{{ $wx['period'] }}</strong></dd>
+                            <dt class="col-sm-4">{{ __('advisory_modal.forecast_period') }}</dt><dd class="col-sm-8"><strong>{{ $tx($wx['period']) }}</strong></dd>
                         </dl>
                         @foreach ($wx['messages'] as $message)
-                            <p class="small text-muted mt-3 mb-0">{{ $message }}</p>
+                            <p class="small text-muted mt-3 mb-0">{{ $tx($message) }}</p>
                         @endforeach
                     @endif
 
                     <div class="small text-muted border-top pt-2 mt-3" data-advisory-weather-source>
-                        <div><strong>Source:</strong> {{ $wx['source'] }}@if (! empty($wx['source_url'])) &middot; <a href="{{ $wx['source_url'] }}" target="_blank" rel="noopener">{{ parse_url($wx['source_url'], PHP_URL_HOST) }}</a>@endif</div>
-                        <div><strong>Forecast issued:</strong> {{ $wx['issued'] }}</div>
-                        <div><strong>Last updated:</strong> {{ $wx['updated'] ? $wxTime($wx['updated']).' (Philippine time)' : 'Not available — no forecast was retrieved' }}{{ ! empty($wx['stale']) ? ' — the source could not be reached, so this is the last copy retrieved' : '' }}</div>
-                        @if ($wx['window_note'])<div>{{ $wx['window_note'] }}</div>@endif
+                        <div><strong>{{ __('advisory_modal.source') }}:</strong> {{ $wx['source'] }}@if (! empty($wx['source_url'])) &middot; <a href="{{ $wx['source_url'] }}" target="_blank" rel="noopener">{{ parse_url($wx['source_url'], PHP_URL_HOST) }}</a>@endif</div>
+                        <div><strong>{{ __('advisory_modal.forecast_issued') }}:</strong> {{ $tx($wx['issued']) }}</div>
+                        <div><strong>{{ __('advisory_modal.last_updated') }}:</strong> {{ $tx($wx['updated'] ? $wxTime($wx['updated']).' (Philippine time)' : 'Not available — no forecast was retrieved') }}{{ $tx(! empty($wx['stale']) ? ' — the source could not be reached, so this is the last copy retrieved' : '') }}</div>
+                        @if ($wx['window_note'])<div>{{ $tx($wx['window_note']) }}</div>@endif
                     </div>
                 </div>
             </div>
@@ -117,7 +125,7 @@
 
             @unless($feedbackFeatureReady ?? true)
                 <div class="alert alert-warning mt-4" role="status">
-                    <strong>Advisory feedback is temporarily unavailable.</strong>
+                    <strong>{{ __('advisory_modal.feedback_paused') }}</strong>
                     You can still read this advisory while the database update is completed.
                 </div>
             @endunless
@@ -126,7 +134,7 @@
                 <div class="card no-lift mt-4">
                     <div class="card-body">
                         <h2 class="h5">{{ __('advisory_modal.helpful_q') }}</h2>
-                        <p class="text-muted small mb-3">Your feedback helps MAO know which advisories are working and which need a closer look.</p>
+                        <p class="text-muted small mb-3">{{ __('advisory_modal.helpful_note') }}</p>
                         <form method="POST" action="{{ route('planting-advisories.feedback', $advisory) }}" class="d-flex flex-column gap-3" data-loading="true">
                             @csrf
                             <div class="d-flex gap-2">
@@ -140,7 +148,7 @@
                         </form>
                         @if ($myFeedback?->mao_response)
                             <div class="alert alert-success mt-3 mb-0">
-                                <strong>MAO responded:</strong> {{ $myFeedback->mao_response }}
+                                <strong>{{ __('advisory_modal.reply') }}:</strong> {{ $myFeedback->mao_response }}
                             </div>
                         @endif
                         {{-- Farmer Survey – Naicel (2026-10-09): the three-question survey, saved with this advisory. --}}
@@ -193,9 +201,9 @@
             <div class="card no-lift mb-4">
                 <div class="card-body">
                     <div class="details-list">
-                        <dt>{{ __('advisory_modal.applies_to') }}</dt><dd>{{ $advisory->targetLabel() }}</dd>
-                        <dt>{{ __('advisory_modal.source') }}</dt><dd>{{ $advisory->source && stripos($advisory->source, 'pagasa') !== false ? 'PAGASA' : 'Live weather and iClimate guidance' }}</dd>
-                        <dt>{{ __('advisory_modal.period') }}</dt><dd>{{ $advisory->horizonLabel() }} - {{ data_get($advisory->metadata, 'advisory_horizon_description', 'Forecast outlook') }}</dd>
+                        <dt>{{ __('advisory_modal.applies_to') }}</dt><dd>{{ $tl($advisory->targetLabel()) }}</dd>
+                        <dt>{{ __('advisory_modal.source') }}</dt><dd>{{ $advisory->source && stripos($advisory->source, 'pagasa') !== false ? 'PAGASA' : $tl('Live weather and iClimate guidance') }}</dd>
+                        <dt>{{ __('advisory_modal.period') }}</dt><dd>{{ $tl($advisory->horizonLabel()) }} - {{ $tl(data_get($advisory->metadata, 'advisory_horizon_description', 'Forecast outlook')) }}</dd>
                         <dt>{{ __('advisory_modal.issued') }}</dt><dd>{{ $advisory->created_at?->timezone('Asia/Manila')?->shortDateTime('F d, Y') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span></dd>
                         <dt>{{ __('advisory_modal.valid') }}</dt><dd>
                             @if ($advisory->valid_from || $advisory->valid_until)
@@ -204,21 +212,21 @@
                                 {{ __('advisory_modal.until_notice') }}
                             @endif
                         </dd>
-                        <dt>{{ __('advisory_modal.review_status') }}</dt><dd>{{ $advisory->approved_at ? __('advisory_modal.approved_by', ['name' => $advisory->approvedBy?->name]) : $advisory->statusLabel() }}</dd>
+                        <dt>{{ __('advisory_modal.review_status') }}</dt><dd>{{ $advisory->approved_at ? __('advisory_modal.approved_by', ['name' => $advisory->approvedBy?->name]) : $tl($advisory->statusLabel()) }}</dd>
                     </div>
                 </div>
             </div>
             </details>
             <div class="alert alert-warning shadow-sm">
-                <strong>Disclaimer.</strong>
-                {{ $advisory->metadata['disclaimer'] ?? 'This advisory is based on the weather forecast and iClimate guidance. Actual farm conditions may differ. Consult the Municipal Agriculture Office and follow official PAGASA or local government warnings during severe weather.' }}
+                <strong>{{ __('advisory_modal.disclaimer') }}.</strong>
+                {{ $advisory->metadata['disclaimer'] ?? __('advisory_modal.disclaimer_text') }}
             </div>
             <div class="card no-lift">
                 <div class="card-body">
                     <h2 class="h6 fw-bold">{{ __('advisory_modal.official') }}</h2>
                     <div class="d-grid gap-2">
-                        <a class="btn btn-outline-primary btn-sm" href="https://www.pagasa.dost.gov.ph/" target="_blank" rel="noopener">PAGASA Website</a>
-                        <a class="btn btn-outline-primary btn-sm" href="https://www.facebook.com/PAGASA.DOST.GOV.PH" target="_blank" rel="noopener">PAGASA Updates</a>
+                        <a class="btn btn-outline-primary btn-sm" href="https://www.pagasa.dost.gov.ph/" target="_blank" rel="noopener">{{ __('advisory_modal.pagasa_site') }}</a>
+                        <a class="btn btn-outline-primary btn-sm" href="https://www.facebook.com/PAGASA.DOST.GOV.PH" target="_blank" rel="noopener">{{ __('advisory_modal.pagasa_updates') }}</a>
                     </div>
                 </div>
             </div>

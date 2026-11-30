@@ -48,4 +48,25 @@ return [
     'ph_time' => 'Philippine time',
     'to' => 'to',
     'weather_unavailable' => 'Weather data unavailable',
+    'forecast_period' => 'Forecast period',
+    'location' => 'Location',
+    'for_place' => 'for :place · not observed weather, not an ML prediction',
+    'not_provided' => 'Not provided by source',
+    'forecast_issued' => 'Forecast issued',
+    'last_updated' => 'Last updated',
+    'default_action' => 'Inspect actual field conditions and consult the Municipal Agriculture Office before acting.',
+    'disclaimer' => 'Disclaimer',
+    'disclaimer_text' => 'This advisory is based on the weather forecast and iClimate guidance. Actual farm conditions may differ. Consult the Municipal Agriculture Office and follow official PAGASA or local government warnings during severe weather.',
+    'pagasa_site' => 'PAGASA Website',
+    'pagasa_updates' => 'PAGASA Updates',
+    'feedback_paused' => 'Advisory feedback is temporarily unavailable.',
+    // Exact labels from the advisory model, Filipino page only (advisories/show.blade.php $tl).
+    'labels' => [
+    ],
+    'rows' => [
+        'rainfall' => 'Expected rainfall',
+        'probability' => 'Chance of rain',
+        'temperature' => 'Maximum temperature',
+        'wind' => 'Strongest wind',
+    ],
 ];
