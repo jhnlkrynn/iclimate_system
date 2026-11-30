@@ -300,3 +300,16 @@ filling the row to four (FarmerHomeKpisTest expectation updated); Yield comparis
 bars + difference line, only when both exist; otherwise the old comparison chart); page footer with the reading time.
 Not applied (owner choice): day cards with temperature / rain % and moving the 7 / 14 days toggle.
 The "Yesterday's forecast" card already exists; it shows only when the farmer has a forecast question waiting.
+
+## Farmer pages + staff Heat Map, Figma batch (2026-11-30)
+
+Checked against the Figma screens with a farm and saved estimates (throwaway DB): Yield prediction, My farm, Explore
+results and Rice varieties already follow the design (ported in P-A); the yield page's "Your estimate vs Usual in
+Lian" scale, gap tile and Normal / At risk pills appear whenever an estimate has a usual-yield value.
+Added: Rice varieties "Good to know" tip beside "Which rice did you plant?", catalog count chip and All / Hybrid /
+Inbred switch (same "type" filter as the Filters panel); Explore "data confidence" bar (2 or fewer farms = low, same rule
+as the service's "Few farms" note; 3–9 moderate; 10+ good — the 10 is a design choice).
+Not changed: staff Heat Map title stays "Heat Map" (not "Lian crop risk map": HeatMapTerminologyTest forbids "Risk
+Map" on pages); its overview banner and toolbar were done in fbe8570d. My farm keeps Edit / Remove Farm (Figma shows
+Edit farm / View schedule; Schedule is the tab). Season comparison "−22% vs usual yield" chip and "forecast wetter than
+the last five" note not added (no per-season rain forecast to compare).

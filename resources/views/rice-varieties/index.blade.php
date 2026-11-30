@@ -112,6 +112,11 @@
                         <p>{{ __('rice_varieties.prompt.text') }}</p>
                     </div>
                     <a class="rv-btn is-primary" href="{{ route('farmer.planting-schedules.edit', $myVariety['plan']) }}">{{ __('rice_varieties.prompt.button') }}</a>
+                    {{-- 2026-11 Figma "Dashboard Redesign": a plain tip beside the question. --}}
+                    <aside class="rd-rv-tip">
+                        <p class="rd-eyebrow">{{ app()->getLocale() === 'fil' ? 'Mabuting malaman' : 'Good to know' }}</p>
+                        <p>{{ app()->getLocale() === 'fil' ? 'Ang mas maikling gulang ay nakababawas sa panganib ng panahon sa huling bahagi ng season.' : 'Shorter maturity can reduce exposure to late-season weather.' }}</p>
+                    </aside>
                 </section>
             @endif
         @endif
@@ -123,6 +128,17 @@
                 <h2 id="rvCatalogTitle">{{ __('rice_varieties.catalog.title') }}</h2>
                 @if (auth()->user()->isMao() && $varieties)
                     <p class="rd-rv-showing">Showing {{ $varieties->count() }} of {{ number_format($varieties->total()) }} varieties</p>
+                @endif
+                {{-- 2026-11 Figma "Dashboard Redesign": the catalog count and a quick All / Hybrid / Inbred switch (the same
+                     "type" filter as the Filters panel, so search and sort are kept). --}}
+                @if ($varieties)
+                    <span class="rd-rv-count"><strong>{{ number_format($varieties->total()) }}</strong> {{ app()->getLocale() === 'fil' ? 'barayti' : 'varieties' }}</span>
+                    <nav class="rd-rv-type" aria-label="{{ app()->getLocale() === 'fil' ? 'Uri ng palay' : 'Variety type' }}">
+                        @foreach (['' => app()->getLocale() === 'fil' ? 'Lahat' : 'All', 'Hybrid' => 'Hybrid', 'Inbred' => 'Inbred'] as $rvType => $rvLabel)
+                            @php $rvOn = (string) ($filters['type'] ?? '') === $rvType; @endphp
+                            <a href="{{ route('rice-varieties.index', array_filter(array_merge(request()->except(['type', 'page']), ['type' => $rvType]), fn ($v) => $v !== '' && $v !== null)) }}" @class(['is-active' => $rvOn]) @if ($rvOn) aria-current="true" @endif>{{ $rvLabel }}</a>
+                        @endforeach
+                    </nav>
                 @endif
             </div>
 

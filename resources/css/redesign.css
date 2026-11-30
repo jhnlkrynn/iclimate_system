@@ -3655,3 +3655,22 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note span { color: #4
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 8px; padding-top: 24px; border-top: 1px solid #dfe5dc; color: #5f6b62; font-size: 14px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .fh-weather-now.rd-wnow { justify-content: flex-start; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow .rd-weather-main { text-align: left; }
+
+/* ================================================================== Farmer pages: Figma follow-up (2026-11-30). */
+html body[data-ui="rd"] .rv-page .rv-prompt .rd-rv-tip { flex: 1 1 260px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin: -4px 0; padding: 4px 0 4px 26px; border-left: 1px solid rgb(255 255 255 / 12%); }
+html body[data-ui="rd"] .rv-page .rv-prompt .rd-rv-tip p:last-child { margin: 0; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.5; }
+@media (max-width: 767px) { html body[data-ui="rd"] .rv-page .rv-prompt .rd-rv-tip { padding: 14px 0 0; border-top: 1px solid rgb(255 255 255 / 12%); border-left: 0; } }
+html body[data-ui="rd"] .rv-page .rv-section-head { position: relative; }
+html body[data-ui="rd"] .rv-page .rd-rv-count { position: absolute; top: 0; right: 0; display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 12px; border-radius: 8px; background: #edf3eb; color: #4f6853; font-size: 13px; }
+html body[data-ui="rd"] .rv-page .rd-rv-count strong { color: #3f6045; font-size: 20px; }
+html body[data-ui="rd"] .rv-page .rd-rv-type { display: inline-flex; gap: 2px; margin-top: 12px; padding: 3px; border: 1px solid #d9e0d6; border-radius: 8px; background: #f5f7f3; }
+html body[data-ui="rd"] .rv-page .rd-rv-type a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 6px; color: #56625a; font-size: 14px; font-weight: 600; text-decoration: none; }
+html body[data-ui="rd"] .rv-page .rd-rv-type a.is-active { background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); color: #263b2b; }
+html body[data-ui="rd"] .rv-page .rd-rv-type a:focus-visible { outline: 3px solid #2f6db0; outline-offset: 2px; }
+@media (max-width: 640px) { html body[data-ui="rd"] .rv-page .rd-rv-count { position: static; margin-top: 8px; } }
+html body[data-ui="rd"] .rd-ex-hero .rd-ex-confidence { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 26px; border-top: 1px solid rgb(255 255 255 / 10%); background: rgb(255 255 255 / 4%); color: #dce9db; font-size: 13px; }
+html body[data-ui="rd"] .rd-ex-confidence-bar { position: relative; width: 140px; height: 6px; overflow: hidden; border-radius: 3px; background: rgb(255 255 255 / 15%); }
+html body[data-ui="rd"] .rd-ex-confidence-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: #e7c66f; }
+html body[data-ui="rd"] .rd-ex-confidence.is-moderate .rd-ex-confidence-bar i { background: #d6c97a; }
+html body[data-ui="rd"] .rd-ex-confidence.is-good .rd-ex-confidence-bar i { background: #93c495; }
+html body[data-ui="rd"] .rd-ex-confidence-note { margin-left: auto; color: #c7d8c6; }

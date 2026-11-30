@@ -126,6 +126,17 @@
                         {{ $result['based_on'] }}@if (! empty($result['few_farms_note'])) · {{ $result['few_farms_note'] }}@endif
                     </p>
                 </div>
+                @php
+                    // 2026-11 Figma "Dashboard Redesign": how much to trust the result, from the number of approved farms
+                    // (2 or fewer = few, as the service's own "Few farms" note; 10 or more = good).
+                    $exN = (int) $result['farm_count'];
+                    $exLevel = $exN <= 2 ? 'low' : ($exN < 10 ? 'moderate' : 'good');
+                    $exWords = ['low' => ['Low data confidence', 'Mababa ang katiyakan'], 'moderate' => ['Moderate data confidence', 'Katamtaman ang katiyakan'], 'good' => ['Good data confidence', 'Mataas ang katiyakan']][$exLevel];
+                @endphp
+                <div class="rd-ex-confidence is-{{ $exLevel }}">
+                    <span class="rd-ex-confidence-bar" aria-hidden="true"><i style="width: {{ ['low' => 25, 'moderate' => 60, 'good' => 100][$exLevel] }}%"></i></span>
+                    <span>{{ $locale === 'fil' ? $exWords[1] : $exWords[0] }}</span>
+                </div>
             </section>
 
             <div class="rd-ex-metrics">
