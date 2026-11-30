@@ -98,6 +98,7 @@ return [
         'No farmer feedback has been submitted for this advisory yet.' => 'Wala pang sagot ng magsasaka para sa abisong ito.',
         'Forecast' => 'Forecast',
     ],
+    'live_source' => 'Kasalukuyang panahon at gabay ng iClimate',
     'rows' => [
         'rainfall' => 'Inaasahang ulan',
         'probability' => 'Tsansa ng ulan',

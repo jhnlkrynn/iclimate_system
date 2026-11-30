@@ -252,7 +252,7 @@ class PlantingAdvisory extends Model
         }
 
         if (stripos($label, 'open-meteo') !== false) {
-            return 'Live weather and iClimate guidance';
+            return (string) __('advisory_modal.live_source');
         }
 
         return $label;

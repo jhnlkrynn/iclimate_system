@@ -63,6 +63,7 @@ return [
     // Exact labels from the advisory model, Filipino page only (advisories/show.blade.php $tl).
     'labels' => [
     ],
+    'live_source' => 'Live weather and iClimate guidance',
     'rows' => [
         'rainfall' => 'Expected rainfall',
         'probability' => 'Chance of rain',
