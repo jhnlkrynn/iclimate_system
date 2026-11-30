@@ -246,7 +246,9 @@ Model evaluation report card, readiness bar, stat icons and "Evaluation use" col
 
 Left out on purpose (no data or feature behind them; owner decision: leave out and list):
 - Forecast tab "Selected day" detail and "Field-work window / Prepare guidance": no day-selection or field-window logic.
-- Weather analysis notes card (Wettest period / Warmest period / Planning note): no computed periods.
+- Weather analysis notes card: added on owner request (2026-11-30). Wettest = the six months in a row with the most
+  rain in the charts' series, with their share of the year's rain; warmest = the two months in a row with the highest
+  average temperature; shown only when 10+ months have values. The planning note is fixed text.
 - Yield forecast "Weather-informed model" badge: a claim about the model the page does not verify.
 - Model evaluation "Deployed model" tiles with Version/Trained dates and the "Active" badge: the page shows the model
   file and its saved date only.

@@ -146,6 +146,44 @@
                     </div>
                 @endforeach
 
+                @if ($rdMao)
+                    @php
+                        // 2026-11 Figma "Dashboard Redesign" notes card, worked out from the same monthly series as the
+                        // charts above (Jan–Dec of the range shown). Shown only when 10 or more months have a value.
+                        $rdRain = array_values($comparison['rainfall']['current'] ?? []);
+                        $rdTemp = array_values($comparison['temperature']['current'] ?? []);
+                        $rdName = fn (int $i) => $monthNames[$i % 12 + 1] ?? '';
+                        $rdWet = null; $rdWarm = null;
+                        if (count(array_filter($rdRain, fn ($v) => $v !== null)) >= 10) {
+                            $rdTotal = array_sum(array_map('floatval', array_filter($rdRain, fn ($v) => $v !== null)));
+                            foreach (range(0, 11) as $i) {
+                                $sum = 0.0; foreach (range(0, 5) as $k) { $sum += (float) ($rdRain[($i + $k) % 12] ?? 0); }
+                                if ($rdWet === null || $sum > $rdWet['sum']) { $rdWet = ['start' => $i, 'sum' => $sum]; }
+                            }
+                            $rdWet = $rdTotal > 0 ? $rdWet + ['pct' => (int) round($rdWet['sum'] / $rdTotal * 100)] : null;
+                        }
+                        if (count(array_filter($rdTemp, fn ($v) => $v !== null)) >= 10) {
+                            foreach (range(0, 11) as $i) {
+                                $a = $rdTemp[$i] ?? null; $b = $rdTemp[($i + 1) % 12] ?? null;
+                                if ($a === null || $b === null) { continue; }
+                                $avg = ((float) $a + (float) $b) / 2;
+                                if ($rdWarm === null || $avg > $rdWarm['avg']) { $rdWarm = ['start' => $i, 'avg' => $avg]; }
+                            }
+                        }
+                    @endphp
+                    <div class="col-12 col-lg-6">
+                        <section class="fad-card h-100 rd-wa-notes" aria-label="{{ __('redesign.staff.weather.record') }}" data-wa-notes>
+                            @if ($rdWet)
+                                <div>@include('dashboards.mao.icon', ['name' => 'rain'])<span><small>{{ __('redesign.staff.weather.wettest') }}</small><strong>{{ $rdName($rdWet['start']) }}–{{ $rdName($rdWet['start'] + 5) }}</strong><p>{{ __('redesign.staff.weather.wettest_text', ['pct' => $rdWet['pct']]) }}</p></span></div>
+                            @endif
+                            @if ($rdWarm)
+                                <div>@include('dashboards.mao.icon', ['name' => 'sun'])<span><small>{{ __('redesign.staff.weather.warmest') }}</small><strong>{{ $rdName($rdWarm['start']) }}–{{ $rdName($rdWarm['start'] + 1) }}</strong><p>{{ __('redesign.staff.weather.warmest_text', ['value' => number_format($rdWarm['avg'], 1)]) }}</p></span></div>
+                            @endif
+                            <div>@include('dashboards.mao.icon', ['name' => 'sprout'])<span><small>{{ __('redesign.staff.weather.planning') }}</small><strong>{{ __('redesign.staff.weather.planning_title') }}</strong><p>{{ __('redesign.staff.weather.planning_text') }}</p></span></div>
+                        </section>
+                    </div>
+                @endif
+
                 @if ($isFarmer)
                     <div class="col-12 col-lg-6">
                         <section class="fad-card h-100 d-flex flex-column" aria-labelledby="waYearSummaryTitle" data-wa-year-summary>

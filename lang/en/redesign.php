@@ -171,6 +171,13 @@ return [
             'moisture' => 'Moisture',
             'season_comparison' => 'Season comparison',
             'annual' => 'Annual records',
+            'wettest' => 'Wettest period',
+            'wettest_text' => ':pct% of the year\'s rain fell in these six months.',
+            'warmest' => 'Warmest period',
+            'warmest_text' => 'Averaged :value °C, the warmest two months in a row.',
+            'planning' => 'Planning note',
+            'planning_title' => 'Use recent local checks',
+            'planning_text' => 'Historical patterns guide planning but are not a forecast.',
         ],
         'impact' => [
             'title' => 'Weather impact analysis',

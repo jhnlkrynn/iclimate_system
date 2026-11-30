@@ -3474,3 +3474,13 @@ html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fc-outlook .wpx-da
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fc-outlook .wpx-day-numbers :is(dt, dd) { text-align: left; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-me > .me-hero .badge.rd-me-badge { border: 0 !important; background: #f3f5f1 !important; color: #4e5c52 !important; font-size: 12px !important; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-me-warn-text li { color: #5a4a20; font-size: 13px !important; line-height: 1.55; }
+
+/* Weather analysis notes card (Figma climate-notes-card): wettest / warmest period from the charts' series + note. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .mfd.itp .rd-wa-notes.fad-card { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 21px !important; background: #f8faf7 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes > div { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid #e3e8e1; border-radius: 9px; background: #fff; color: #5c755f; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes > div > .mtd-svg { flex: none; width: 22px; height: 22px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes span { flex: 1; min-width: 0; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes :is(small, strong, p) { display: block; margin: 0; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes small { color: var(--rd-st-faint) !important; font-size: 12px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes strong { margin-top: 4px; color: #435047; font-size: 15px; font-weight: 700; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-wa-notes p { margin-top: 3px; color: var(--rd-st-sub) !important; font-size: 13px !important; line-height: 1.5; }

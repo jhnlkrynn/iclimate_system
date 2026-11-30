@@ -170,6 +170,13 @@ return [
             'moisture' => 'Halumigmig',
             'season_comparison' => 'Paghahambing ng season',
             'annual' => 'Taunang tala',
+            'wettest' => 'Pinakamaulang panahon',
+            'wettest_text' => ':pct% ng ulan sa buong taon ang bumuhos sa anim na buwang ito.',
+            'warmest' => 'Pinakamainit na panahon',
+            'warmest_text' => 'Karaniwang :value °C, ang pinakamainit na magkasunod na dalawang buwan.',
+            'planning' => 'Paalala sa pagpaplano',
+            'planning_title' => 'Gamitin ang mga bagong lokal na tala',
+            'planning_text' => 'Gabay sa pagpaplano ang nakaraang takbo ng panahon, hindi ito taya.',
         ],
         'impact' => [
             'title' => 'Pagsusuri ng epekto ng panahon',
