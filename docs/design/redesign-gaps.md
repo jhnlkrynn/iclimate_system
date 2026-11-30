@@ -282,3 +282,11 @@ show all-time Approved / Rejected totals instead (same MAO scope as the list), a
 hectares of pending farms), Missing map pins (pending farms with no pin and no boundary).
 Not changed: the requests stay a table (Figma shows label/value row cards); the Association reports period list and
 association table keep their current layout under the new headings.
+
+## MAO Figma pass, Rice Varieties (2026-11-30)
+
+Done (MAO only; farmer page pixel-identical): Figma title copy, "Catalog management" banner (Manage varieties, Add
+variety record), four summary cards from one grouped count of active varieties by type, "Catalog records" heading
+with "Showing N of M".
+Left out: "Print catalog" (no print route) and "Locally recommended" (no recommendation data) — the fourth card shows
+"Other types" (traditional / unlisted) instead. The All / Hybrid / Inbred toggle stays inside the existing Filters panel.

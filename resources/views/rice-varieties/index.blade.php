@@ -11,9 +11,10 @@
         {{-- 2026-11 redesign: title block with the official source on the right. --}}
         <header class="rd-title rd-rv-title">
             <div>
-                <p class="rd-eyebrow">{{ __('redesign.varieties.eyebrow') }}</p>
+                @php $rdMaoRv = auth()->user()->isMao(); @endphp
+                <p class="rd-eyebrow">{{ $rdMaoRv ? 'Municipal seed reference' : __('redesign.varieties.eyebrow') }}</p>
                 <h1>{{ __('rice_varieties.title') }}</h1>
-                <p class="rd-title-sub">{{ __('rice_varieties.intro') }}</p>
+                <p class="rd-title-sub">{{ $rdMaoRv ? 'Maintain the NSIC catalog used in farmer planting plans and municipal recommendations.' : __('rice_varieties.intro') }}</p>
             </div>
             <div class="rd-rv-source">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
@@ -21,7 +22,32 @@
             </div>
         </header>
         @if (auth()->user()->isMao())
-            <a class="rv-btn is-primary mb-3" href="{{ route('rice-varieties.index', ['manage' => 1]) }}">{{ app()->getLocale() === 'fil' ? 'Pamahalaan ang mga binhi' : 'Manage varieties' }}</a>
+            {{-- 2026-11 Figma "Dashboard Redesign": the Catalog management banner and the catalog's type counts. --}}
+            <section class="rd-rv-manage" aria-label="Catalog management">
+                <div>
+                    <p class="rd-rv-manage-eyebrow">Catalog management</p>
+                    <h2>Keep local variety guidance current</h2>
+                    <p>Review official records, add municipal notes, and control which varieties staff recommend to farmers.</p>
+                </div>
+                <div class="rd-rv-manage-actions">
+                    <a class="rv-btn is-quiet" href="{{ route('rice-varieties.index', ['manage' => 1]) }}">{{ app()->getLocale() === 'fil' ? 'Pamahalaan ang mga binhi' : 'Manage varieties' }}</a>
+                    @can('create', \App\Models\RiceVariety::class)<a class="rv-btn is-primary" href="{{ route('rice-varieties.create') }}">Add variety record</a>@endcan
+                </div>
+            </section>
+            @if (is_array($typeCounts ?? null))
+                @php
+                    $rvTotal = array_sum($typeCounts);
+                    $rvHybrid = (int) ($typeCounts['Hybrid'] ?? 0);
+                    $rvInbred = (int) ($typeCounts['Inbred'] ?? 0) + (int) ($typeCounts['Inbred GM/Biotech'] ?? 0);
+                    $rvPct = fn (int $n) => $rvTotal > 0 ? round($n / $rvTotal * 100).'% of catalog' : '';
+                @endphp
+                <section class="rd-rv-kpis" aria-label="Catalog summary">
+                    <article><small>NSIC varieties</small><strong>{{ number_format($rvTotal) }}</strong><span>Active in the catalog</span></article>
+                    <article><small>Hybrid records</small><strong>{{ number_format($rvHybrid) }}</strong><span>{{ $rvPct($rvHybrid) }}</span></article>
+                    <article><small>Inbred records</small><strong>{{ number_format($rvInbred) }}</strong><span>{{ $rvPct($rvInbred) }}</span></article>
+                    <article><small>Other types</small><strong>{{ number_format(max(0, $rvTotal - $rvHybrid - $rvInbred)) }}</strong><span>Traditional and unlisted types</span></article>
+                </section>
+            @endif
         @endif
 
         @if ($isFarmer && $myVariety)
@@ -93,8 +119,11 @@
         {{-- B. Variety catalog --}}
         <section class="rv-catalog" aria-labelledby="rvCatalogTitle">
             <div class="rv-section-head">
-                <p class="rd-eyebrow">{{ __('redesign.varieties.browse') }}</p>
+                <p class="rd-eyebrow">{{ auth()->user()->isMao() ? 'Catalog records' : __('redesign.varieties.browse') }}</p>
                 <h2 id="rvCatalogTitle">{{ __('rice_varieties.catalog.title') }}</h2>
+                @if (auth()->user()->isMao() && $varieties)
+                    <p class="rd-rv-showing">Showing {{ $varieties->count() }} of {{ number_format($varieties->total()) }} varieties</p>
+                @endif
             </div>
 
             {{-- Same toolbar as the IT list: search, sort, Filters (closed until opened), removable filter chips. --}}

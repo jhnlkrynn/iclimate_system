@@ -70,6 +70,9 @@ class RiceVarietyController extends Controller
             'plantUrl' => $isFarmer ? $this->plantUrl($plan) : null,
             'filtering' => $filtering,
             'notLoaded' => ! $ready || ! RiceVariety::query()->active()->exists(),
+            // 2026-11 Figma redesign (MAO): catalog counts by type for the summary cards (one grouped read).
+            'typeCounts' => $user->isMao() && $ready ? RiceVariety::query()->active()->toBase()
+                ->selectRaw('variety_type, COUNT(*) AS n')->groupBy('variety_type')->pluck('n', 'variety_type')->map(fn ($n) => (int) $n)->all() : null,
         ]);
     }
 
