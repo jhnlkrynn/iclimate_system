@@ -231,11 +231,15 @@
             .me-lede { color: #4a5c52; }
     </style>
 
+    {{-- 2026-11 Figma "Dashboard Redesign": the Forecast module hero, then the report card (title moved to an h2). --}}
+    <div class="rd-me">
+    @include('partials.staff.forecast-hero', ['title' => __('redesign.staff.model.title'), 'lede' => __('redesign.staff.model.lede')])
+    @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
     <section class="me-hero">
         <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
             <div>
                 <div class="me-eyebrow mb-2">Model Evaluation Report</div>
-                <h1 class="h2 fw-bold mb-2">Rice Yield Algorithm Comparison</h1>
+                <h2 class="h2 fw-bold mb-2">Rice Yield Algorithm Comparison</h2>
         <p class="mb-0 me-lede" style="max-width: 820px;">
                     @if ($verified)
                         Metrics on this page are computed by the iClimate ML service from validated rice and climate records, testing each season separately.
@@ -244,40 +248,54 @@
                     @endif
                 </p>
             </div>
-            <span class="badge text-bg-light border px-3 py-2">Selected: {{ $best }}</span>
+            <span class="badge text-bg-light border px-3 py-2 rd-me-badge">@unless ($verified)@include('dashboards.mao.icon', ['name' => 'alert'])Evaluation unavailable · @endunless Selected: {{ $best }}</span>
         </div>
     </section>
-    {{-- 2026-11 redesign: the section tabs sit under the page hero, as on the other staff pages. --}}
-    @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
 
     @unless ($verified)
-        <div class="alert alert-warning" role="status" data-insufficient-evidence>
-            <strong>{{ $evidence['headline'] }}.</strong> Model accuracy cannot be evaluated yet.
-            <ul class="mb-0 mt-2">
-                @foreach ($evidence['reasons'] as $reason)
-                    <li>{{ $reason }}</li>
-                @endforeach
-            </ul>
+        @php
+            $rdHave = (int) ($evidence['rice']['verified'] ?? 0);
+            $rdNeed = max(1, (int) ($evidence['minimum'] ?? 1));
+        @endphp
+        <div class="alert alert-warning rd-me-warn" role="status" data-insufficient-evidence>
+            <span class="rd-me-warn-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'alert'])</span>
+            <div class="rd-me-warn-text">
+                <strong>{{ $evidence['headline'] }}.</strong> Model accuracy cannot be evaluated yet.
+                <ul class="mb-0 mt-2">
+                    @foreach ($evidence['reasons'] as $reason)
+                        <li>{{ $reason }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            {{-- Validation readiness: verified records against the minimum the evidence check needs. --}}
+            <div class="rd-me-ready">
+                <p><span>Validation readiness</span><strong>{{ $rdHave }} of {{ $rdNeed }}</strong></p>
+                <i aria-hidden="true"><b style="width: {{ min(100, round($rdHave / $rdNeed * 100)) }}%"></b></i>
+                <small>{{ max(0, $rdNeed - $rdHave) === 0 ? 'Enough verified records' : max(0, $rdNeed - $rdHave).' verified records still needed' }}</small>
+            </div>
         </div>
     @endunless
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
-            <div class="me-stat">
+            <div class="me-stat rd-me-stat">
+                <span class="rd-me-stat-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'report'])</span>
                 <div class="me-label">Verified Observations</div>
                 <div class="me-value" data-verified-observations>{{ $evidence['rice']['verified'] }}</div>
                 <div class="small text-muted mt-2">Validated, separately measured rice records. At least {{ $evidence['minimum'] }} are needed.</div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="me-stat">
+            <div class="me-stat rd-me-stat">
+                <span class="rd-me-stat-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'chart'])</span>
                 <div class="me-label">Metric Source</div>
                 <div class="me-value" style="font-size: 1.15rem;">{{ $verified && ($source['computed_live'] ?? false) ? 'Live Evaluation' : 'Unavailable' }}</div>
                 <div class="small text-muted mt-2">{{ $source['name'] ?? 'iClimate ML service' }}</div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="me-stat">
+            <div class="me-stat rd-me-stat">
+                <span class="rd-me-stat-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'sprout'])</span>
                 <div class="me-label">Best Performing Algorithm</div>
                 <div class="me-value" style="font-size: 1.15rem;">{{ $best }}</div>
                 <div class="small text-muted mt-2">Active yield model is deployed for predictions.</div>
@@ -292,10 +310,11 @@
         </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0 me-table">
-                <thead><tr><th>Source</th><th class="text-end">Records</th><th>Meaning</th></tr></thead>
+                <thead><tr><th>Source</th><th class="text-end">Records</th><th>Evaluation use</th><th>Meaning</th></tr></thead>
                 <tbody>
                     @foreach (\App\Support\RecordProvenance::LABELS as $class => $label)
-                        <tr data-provenance="{{ $class }}"><td class="fw-bold">{{ $label }}</td><td class="text-end">{{ $evidence['rice'][$class] }}</td><td class="small text-muted">{{ \App\Support\RecordProvenance::NOTES[$class] }}</td></tr>
+                        {{-- Only verified observations are evidence (App\Support\EvaluationEvidence); the rest are excluded. --}}
+                        <tr data-provenance="{{ $class }}"><td class="fw-bold">{{ $label }}</td><td class="text-end">{{ $evidence['rice'][$class] }}</td><td><span @class(['rd-me-use', 'is-counted' => $class === \App\Support\RecordProvenance::VERIFIED])>{{ $class === \App\Support\RecordProvenance::VERIFIED ? 'Counts when available' : 'Excluded' }}</span></td><td class="small text-muted">{{ \App\Support\RecordProvenance::NOTES[$class] }}</td></tr>
                     @endforeach
                 </tbody>
             </table>
@@ -757,4 +776,5 @@
             })();
         </script>
     @endif
+    </div>{{-- .rd-me --}}
 </x-app-layout>

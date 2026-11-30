@@ -235,3 +235,20 @@ failed (`critical-workflows.spec.mjs`, assign chairman): the larger cell padding
 pinned action cells, and the next row's cell covered the open chairman list. Fixed in CSS (the cell with an open list
 is raised); the spec was not changed and passes again.
 - Found, not changed: the MAO dashboard "Weather impact" bars draw black (PB3).
+
+## MAO Figma pass, Forecast module (2026-11-30, branch ui-mao-dashboard-redesign)
+
+Done (MAO only; farmer and IT views unchanged, pixel-checked for farmers): the Forecast-module hero on all five tabs
+(chips, "Now in Lian" from the stored current reading, read only), Figma tabs, card headings with eyebrows, the
+Forecast guidance panel and daily-outlook cards, the Weather analysis range panel, the Impact analysis result
+(headline, three tiles, plain reading, r bars, pills), Yield forecast form/history/follow-up with empty states, and the
+Model evaluation report card, readiness bar, stat icons and "Evaluation use" column.
+
+Left out on purpose (no data or feature behind them; owner decision: leave out and list):
+- Forecast tab "Selected day" detail and "Field-work window / Prepare guidance": no day-selection or field-window logic.
+- Weather analysis notes card (Wettest period / Warmest period / Planning note): no computed periods.
+- Yield forecast "Weather-informed model" badge: a claim about the model the page does not verify.
+- Model evaluation "Deployed model" tiles with Version/Trained dates and the "Active" badge: the page shows the model
+  file and its saved date only.
+- "Now in Lian" shows "Feels like" only when the stored reading has it; otherwise humidity.
+- PB3 (dashboard weather-impact bars black) was fixed in 95f0ff46.

@@ -45,9 +45,15 @@
         };
     @endphp
 
+    @php $rdMao = auth()->user()?->role === \App\Models\User::ROLE_MAO; @endphp
     @unless ($isFarmer)
     <div class="mfd itd itp">
+        @if ($rdMao)
+            {{-- 2026-11 Figma "Dashboard Redesign": the Forecast module hero (chips + "Now in Lian"). --}}
+            @include('partials.staff.forecast-hero', ['title' => __('redesign.staff.weather.title'), 'lede' => __('redesign.staff.weather.lede')])
+        @else
         <x-shared.page-header :kicker="$L('kicker')" :title="$L('title')" :lede="$L('intro')" />
+        @endif
     @endunless
     <div class="fad wpx" data-weather-analysis>
         @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
@@ -61,8 +67,15 @@
             </header>
         @endif
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <div class="btn-group btn-group-sm" role="group" aria-label="{{ $L('filters') }}" data-wa-range-toggle>
+        <div @class(['d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3', 'rd-wa-range' => $rdMao])>
+            @if ($rdMao)
+                {{-- 2026-11 Figma "Dashboard Redesign": the range toggle sits in a "Historical climate record" panel. --}}
+                <div class="rd-wa-range-text">
+                    <p class="rd-sh-eyebrow">{{ __('redesign.staff.weather.record') }}</p>
+                    <strong>{{ $range === 'this_year' ? __('redesign.staff.weather.compared', ['period' => $yearSeriesLabel]) : ($range === 'last_3_years' ? $L('range_last_3_years') : $L('range_all_years')) }}</strong>
+                </div>
+            @endif
+            <div @class(['btn-group btn-group-sm', 'rd-seg rd-seg-solid' => $rdMao]) role="group" aria-label="{{ $L('filters') }}" data-wa-range-toggle>
                 @foreach (['this_year' => $yearBtnLabel, 'last_3_years' => $L('range_last_3_years'), 'all_years' => $L('range_all_years')] as $rKey => $rText)
                     <a href="{{ route('analysis.weather', array_filter(['range' => $rKey, 'season' => $filters['season'], 'month' => $filters['month']])) }}"
                        @class(['btn', 'btn-success' => $range === $rKey, 'btn-outline-secondary' => $range !== $rKey])
@@ -114,7 +127,8 @@
                     'humidity' => ['waHumidityChart', 'line', '%', 'humidity', 'meaning_humidity'],
                 ] as $series => [$canvasId, $type, $unit, $titleKey, $meaningKey])
                     <div class="col-12 col-lg-6">
-                        <section class="fad-card h-100" aria-labelledby="{{ $canvasId }}Title">
+                        <section @class(['fad-card h-100', 'rd-wa-chart' => $rdMao]) aria-labelledby="{{ $canvasId }}Title">
+                            @if ($rdMao)<p class="rd-sh-eyebrow">{{ __('redesign.staff.weather.'.['rainfall' => 'precipitation', 'temperature' => 'air_temperature', 'humidity' => 'moisture'][$series]) }}</p>@endif
                             <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-1">
                                 <h2 class="mb-0 fw-bold" id="{{ $canvasId }}Title" style="font-size: 22px; color: var(--sage-800);">
                                     {{ $L($titleKey) }} <span class="fw-normal text-muted" style="font-size: 16px;">· {{ $unit }}</span>
@@ -184,7 +198,8 @@
                 @endif
             </div>
 
-            <section class="fad-card mt-3" aria-labelledby="waCompareTitle" data-season-comparison>
+            <section @class(['fad-card mt-3', 'rd-wa-table' => $rdMao]) aria-labelledby="waCompareTitle" data-season-comparison>
+                @if ($rdMao)<p class="rd-sh-eyebrow">{{ __('redesign.staff.weather.season_comparison') }}</p>@endif
                 <h2 class="h5 fw-bold" id="waCompareTitle">{{ $L('compare_title') }}</h2>
                 <p class="small text-muted">{{ $L('compare_note') }}</p>
                 <div class="table-responsive">
@@ -199,7 +214,8 @@
                 </div>
             </section>
 
-            <section class="fad-card mt-3" aria-labelledby="waYearlyTitle">
+            <section @class(['fad-card mt-3', 'rd-wa-table' => $rdMao]) aria-labelledby="waYearlyTitle">
+                @if ($rdMao)<p class="rd-sh-eyebrow">{{ __('redesign.staff.weather.annual') }}</p>@endif
                 <h2 class="h5 fw-bold" id="waYearlyTitle">{{ $L('yearly_title') }}</h2>
                 <div class="table-responsive">
                     <table class="table table-sm mb-0">

@@ -17,10 +17,15 @@
     {{-- Same page styling as before: farmers get the farmer page header; MAO and IT keep the staff page header. --}}
     @unless ($isFarmer)
     <div class="mfd itd itp">
+        @if ($role === \App\Models\User::ROLE_MAO)
+            {{-- 2026-11 Figma "Dashboard Redesign": the Forecast module hero (chips + "Now in Lian"). --}}
+            @include('partials.staff.forecast-hero', ['title' => __('redesign.staff.forecast.title'), 'lede' => __('redesign.staff.forecast.lede'), 'scopeLabel' => $barangay ?: null])
+        @else
         <x-shared.page-header
             :kicker="app()->getLocale() === 'fil' ? 'Panahon at Ani ng Palay' : 'Weather and Rice Yield'"
             :title="__('mao.nav.forecast')"
             :lede="app()->getLocale() === 'fil' ? 'Taya ng panahon sa mga susunod na araw at inaasahang ani ngayong panahon.' : 'The coming days\' weather and this season\'s expected harvest for Lian.'" />
+        @endif
     @endunless
     <div @class(['fad', 'wpx', 'is-farmer' => $isFarmer]) data-predictions>
         {{-- Manuscript – Naicel (2026-10-08): Weather Analysis, Yield Prediction / Impact Analysis, Yield Forecast tabs. --}}
@@ -49,7 +54,41 @@
         @endif
 
         {{-- Weather: the stored daily forecast, days 1–7 or 1–14. --}}
-        <section class="fad-card wpx-panel" id="weather" aria-labelledby="wpxWeatherTitle" data-wpx-weather>
+        @if ($role === \App\Models\User::ROLE_MAO)
+            {{-- 2026-11 Figma "Dashboard Redesign": guidance + period + barangay in one panel above the daily outlook. --}}
+            <section class="rd-fc-controls" aria-label="{{ __('redesign.staff.forecast.guidance') }}">
+                <div class="rd-fc-guidance">
+                    <span class="rd-fc-guidance-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'alert'])</span>
+                    <div>
+                        <strong>{{ __('redesign.staff.forecast.guidance') }}</strong>
+                        @include('partials.forecast-prediction-note', ['updatedAt' => $forecast['updated_at'] ?? null, 'locale' => app()->getLocale()])
+                    </div>
+                </div>
+                <div class="rd-fc-control-set">
+                    <nav class="wpx-range" aria-label="{{ __('farmer.predictions.weather_title') }}">
+                        <a href="{{ $rangeUrl('week') }}" @class(['is-active' => $range === 'week']) @if ($range === 'week') aria-current="page" @endif>{{ __('farmer.predictions.this_week') }}</a>
+                        <a href="{{ $rangeUrl('2weeks') }}" @class(['is-active' => $range === '2weeks']) @if ($range === '2weeks') aria-current="page" @endif>{{ __('farmer.predictions.two_weeks') }}</a>
+                    </nav>
+                    <form class="wpx-filter" method="GET" action="{{ route('weather-predictions.index') }}" data-wpx-filter>
+                        <label for="wpxBarangay">{{ __('farmer.predictions.barangay') }}</label>
+                        <select id="wpxBarangay" name="barangay">
+                            <option value="">{{ ($maoScoped ?? false) ? (app()->getLocale() === 'fil' ? 'Lahat ng naka-assign na barangay' : 'All assigned barangays') : __('farmer.predictions.all_lian') }}</option>
+                            @foreach ((array) $barangays as $name)
+                                <option value="{{ $name }}" @selected($barangay === $name)>{{ $name }}</option>
+                            @endforeach
+                        </select>
+                        @if ($range === '2weeks')<input type="hidden" name="range" value="2weeks">@endif
+                        <button type="submit" class="fad-btn is-primary">{{ __('farmer.predictions.show') }}</button>
+                    </form>
+                </div>
+            </section>
+        @endif
+        <section @class(['fad-card wpx-panel', 'rd-fc-outlook' => $role === \App\Models\User::ROLE_MAO]) id="weather" aria-labelledby="wpxWeatherTitle" data-wpx-weather>
+            @if ($role === \App\Models\User::ROLE_MAO)
+            <x-rd.sec-head id="wpxWeatherTitle" :eyebrow="__('redesign.staff.forecast.outlook')"
+                :title="$range === '2weeks' ? __('farmer.predictions.two_weeks') : __('farmer.predictions.this_week')"
+                :sub="__('farmer.predictions.for_place', ['place' => $forecast['location']])" />
+            @else
             <div class="wpx-head">
                 <div>
                     <h2 id="wpxWeatherTitle">{{ $isFarmer ? __('farmer.predictions.days_title') : __('farmer.predictions.weather_title') }}</h2>
@@ -63,19 +102,6 @@
                     <a href="{{ $rangeUrl('2weeks') }}" @class(['is-active' => $range === '2weeks']) @if ($range === '2weeks') aria-current="page" @endif>{{ __('farmer.predictions.two_weeks') }}</a>
                 </nav>
             </div>
-
-            @if ($role === \App\Models\User::ROLE_MAO)
-                <form class="wpx-filter" method="GET" action="{{ route('weather-predictions.index') }}" data-wpx-filter>
-                    <label for="wpxBarangay">{{ __('farmer.predictions.barangay') }}</label>
-                    <select id="wpxBarangay" name="barangay">
-                        <option value="">{{ ($maoScoped ?? false) ? (app()->getLocale() === 'fil' ? 'Lahat ng naka-assign na barangay' : 'All assigned barangays') : __('farmer.predictions.all_lian') }}</option>
-                        @foreach ((array) $barangays as $name)
-                            <option value="{{ $name }}" @selected($barangay === $name)>{{ $name }}</option>
-                        @endforeach
-                    </select>
-                    @if ($range === '2weeks')<input type="hidden" name="range" value="2weeks">@endif
-                    <button type="submit" class="fad-btn is-primary">{{ __('farmer.predictions.show') }}</button>
-                </form>
             @endif
 
             {{-- data-live-region: a new forecast (scheduled weather refresh) shows while the page is open (live-page.js). --}}

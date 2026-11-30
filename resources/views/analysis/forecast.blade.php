@@ -10,13 +10,13 @@
         $predictionLabels = ['requested' => 'Preparing…', 'processing' => 'Processing…', 'completed' => 'Completed', 'failed' => 'Failed'];
     @endphp
     <div class="mfd itd itp">
-        <x-shared.page-header kicker="Weather and Rice Yield" title="Yield Forecast" lede="Forecast rice yield per barangay or for the whole municipality, by season and irrigation, and compare past forecasts with actual harvests." />
+        @include('partials.staff.forecast-hero', ['title' => __('redesign.staff.yield.title'), 'lede' => __('redesign.staff.yield.lede')])
         <div class="fad wpx" data-yield-forecast data-prediction-realtime data-prediction-labels='@json($predictionLabels)' @if ($pending) data-yield-pending @endif>
             @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
 
-            <form class="fad-card mb-3" method="POST" action="{{ route('analysis.forecast.store') }}" data-loading="true">
+            <form class="fad-card mb-3 rd-yf-form" method="POST" action="{{ route('analysis.forecast.store') }}" data-loading="true">
                 @csrf
-                <h2 class="h5 fw-bold">Run a forecast</h2>
+                <x-rd.sec-head :eyebrow="__('redesign.staff.yield.new')" title="Run a forecast" sub="Choose the municipal area or a barangay and the growing conditions to estimate rice yield." />
                 <div class="row g-2 align-items-end">
                     <div class="col-md-3"><label class="form-label fw-semibold" for="yfScope">For</label>
                         <select class="form-select" id="yfScope" name="scope">
@@ -37,15 +37,17 @@
                         <input class="form-control" id="yfArea" name="area_hectares" type="number" step="0.01" min="0.01" value="{{ old('area_hectares') }}" placeholder="From records">
                     </div>
                 </div>
-                <p class="small text-muted mt-2 mb-0">Leave the area empty to use the rice area on the Barangays page (or what farmers registered){{ $areas ? ': all of Lian '.$num(array_sum($areas), ' ha') : '' }}.</p>
                 @if ($errors->any())<div class="text-danger small mt-2">{{ $errors->first() }}</div>@endif
-                <button class="btn btn-primary mt-3" type="submit" data-loading-text="Queuing...">Run forecast</button>
+                <div class="rd-yf-footer">
+                    <p class="small text-muted mb-0">@include('dashboards.mao.icon', ['name' => 'report'])<span>Leave the area empty to use the rice area on the Barangays page (or what farmers registered){{ $areas ? ': all of Lian '.$num(array_sum($areas), ' ha') : '' }}.</span></p>
+                    <button class="btn btn-primary rd-st-btn" type="submit" data-loading-text="Queuing...">@include('dashboards.mao.icon', ['name' => 'report'])Run forecast</button>
+                </div>
             </form>
 
-            <section class="fad-card mb-3" aria-labelledby="yfHistory" data-forecast-history data-live-region="forecast-history" data-live-areas="yield-requests,rice">
-                <h2 class="h5 fw-bold" id="yfHistory">Forecast history</h2>
+            <section class="fad-card mb-3 rd-yf-card" aria-labelledby="yfHistory" data-forecast-history data-live-region="forecast-history" data-live-areas="yield-requests,rice">
+                <x-rd.sec-head id="yfHistory" :eyebrow="__('redesign.staff.yield.recent')" title="Forecast history" />
                 @if ($requests->isEmpty())
-                    <p class="mb-0">No forecast has been run yet.</p>
+                    <div class="rd-st-empty">@include('dashboards.mao.icon', ['name' => 'report'])<p><strong>No forecast has been run yet.</strong><span>Municipal and barangay estimates will appear here.</span></p></div>
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
@@ -89,10 +91,12 @@
                 @endif
             </section>
 
-            <section class="fad-card" aria-labelledby="yfActual" data-predicted-vs-actual data-live-region="forecast-actual" data-live-areas="model-feedback,rice,yield-requests">
-                <h2 class="h5 fw-bold" id="yfActual">Predicted vs actual (farmers' harvests)</h2>
+            <section class="fad-card rd-yf-card" aria-labelledby="yfActual" data-predicted-vs-actual data-live-region="forecast-actual" data-live-areas="model-feedback,rice,yield-requests">
+                <x-rd.sec-head id="yfActual" :eyebrow="__('redesign.staff.yield.follow_up')" title="Predicted vs actual (farmers' harvests)" sub="Staff forecasts compared with harvests recorded by farmers.">
+                    @if (($corrections['count'] ?? 0) === 0)<span class="rd-st-tag">Awaiting harvest data</span>@endif
+                </x-rd.sec-head>
                 @if (($corrections['count'] ?? 0) === 0)
-                    <p class="mb-0">No farmer has recorded an actual harvest next to a prediction yet. Farmers answer "What was your real harvest?" on My Farm after harvest.</p>
+                    <div class="rd-st-empty">@include('dashboards.mao.icon', ['name' => 'sprout'])<p><strong>No matched harvests yet.</strong><span>No farmer has recorded an actual harvest next to a prediction yet. Farmers answer "What was your real harvest?" on My Farm after harvest.</span></p></div>
                 @else
                     <p>{{ $corrections['count'] }} harvests · average predicted {{ $num($corrections['predicted'], ' t/ha') }} · average actual {{ $num($corrections['actual'], ' t/ha') }} · average miss (MAE) <strong>{{ $num($corrections['error'], ' t/ha') }}</strong>.</p>
                     <div class="table-responsive">
