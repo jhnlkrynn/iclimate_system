@@ -113,3 +113,15 @@ Automated check as a farmer, English and Filipino, desktop and phone (390 px): e
 - Hero fix: the big number's words now follow what it counts (planting, harvest, harvest passed, season left).
 
 Still depends on live data on UAT day: #4, #5, #6 (and #3's valid dates). See Phase 3.
+
+## Live check on 127.0.0.1:8000 (2026-11-30, staging DB, one real farmer account in Humayingan)
+
+Scheduler, queue worker and the yield model service running. Every feature item passes in English and Filipino and
+at phone width, after two fixes found by this check (7843e174):
+- Hottest day was dropped for a farmer who has an Expected harvest card; advisories and hottest day are now always in.
+- No MAO staff are assigned to any barangay and no Municipal Agriculturist is set, so the contact card was hidden; it
+  now shows the Municipal Agriculture Office of Lian with Message the MAO. **Owner/MAO action:** assign MAO personnel
+  to barangays (MAO > personnel) so farmers see a named contact (item 22).
+
+Data seen: weather updated within minutes; Humayingan Low Risk; estimate 4.07 t/ha vs usual 4.16; stored estimates
+range 3.04–5.29 t/ha (14 distinct values). This farmer has no harvest recorded ("No harvest recorded yet").
