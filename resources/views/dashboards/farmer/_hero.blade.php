@@ -48,5 +48,12 @@
                 </a>
             </div>
         @endif
+        {{-- UAT Form A item 22: "Today's message" in words, on every day the hero carries the message. --}}
+        @if (! empty($m['text']))
+            <div class="rd-hero-message" data-fh-today-message>
+                <p class="rd-hero-message-label">{{ __('farmer.home.message.title', [], $heroLocale) }}</p>
+                <p class="rd-hero-message-text">{{ $m['text'] }}</p>
+            </div>
+        @endif
     </div>
 </section>

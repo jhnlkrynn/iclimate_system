@@ -201,6 +201,10 @@ final class FarmerDashboardService
             'harvest' => $harvest,
             'expected_yield' => $expectedYield,
             'week' => $week,
+            // UAT Form A item 7 (2026-11-30): the same plain weekly summary as the Forecast page ("Rain most days this
+            // week. Good for planting."), for the farmer's barangay (Lian-wide when the barangay has no forecast).
+            'weekly' => rescue(fn (): ?array => (($w = \App\Http\Controllers\WeatherPredictionController::plainForecast(
+                app(\App\Services\Weather\DailyForecastService::class)->forLocation($barangay, 7))['answer'])['key'] ?? 'none') === 'none' ? null : $w, null, false),
             'advisory' => $advisory,
             'advisory_count' => $advisoryCount,
             'typhoon' => $typhoon,

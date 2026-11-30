@@ -54,7 +54,7 @@ class FarmerPagesSimplificationTest extends TestCase
 
         preg_match_all('/<span class="sidebar-label">([^<]+)<\/span>/', $menu, $m);
         // Rice Production is a staff-only page; Rice Varieties sits beside Explore farm results.
-        $this->assertSame(['Farmer Dashboard', 'Heat Map', 'Advisories', 'Yield Prediction', 'My Farm', 'Explore farm results', 'Rice Varieties'], array_slice($m[1], 0, 7));
+        $this->assertSame(['Home', 'Heat Map', 'Advisories', 'Yield Prediction', 'My Farm', 'Explore farm results', 'Rice Varieties'], array_slice($m[1], 0, 7));
         foreach (['Climate Records', 'Community', 'Calendar', 'Weather Analysis'] as $gone) {
             $this->assertNotContains($gone, $m[1]);
         }
@@ -62,7 +62,7 @@ class FarmerPagesSimplificationTest extends TestCase
         $farmer->forceFill(['preferred_language' => 'fil'])->save();
         $html = $this->actingAs($farmer)->get(route('farmer.my-farm'))->getContent();
         preg_match_all('/<span class="sidebar-label">([^<]+)<\/span>/', substr($html, strpos($html, 'class="ic-sidebar'), 8000), $m);
-        $this->assertSame(['Farmer Dashboard', 'Mapa ng Panganib', 'Payo', 'Taya ng Ani', 'Aking Bukid', 'Suriin ang ani ng mga bukid', 'Mga Binhi ng Palay'], array_slice($m[1], 0, 7));
+        $this->assertSame(['Home', 'Mapa ng Panganib', 'Payo', 'Taya ng Ani', 'Aking Bukid', 'Suriin ang ani ng mga bukid', 'Mga Binhi ng Palay'], array_slice($m[1], 0, 7));
         $this->assertNotContains('Pagsusuri ng Panahon', $m[1]);
     }
 

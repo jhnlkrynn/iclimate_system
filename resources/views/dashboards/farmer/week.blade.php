@@ -32,8 +32,22 @@
                 </li>
             @endforeach
         </ol>
+        {{-- UAT Form A item 1: the forecast-only note under the day cards. --}}
+        @include('partials.forecast-prediction-note', ['updatedAt' => $f['weather']['updated_at'] ?? null, 'locale' => $weekLocale])
     @else
         <x-no-data :label="__('farmer.home.no_data')" :note="__('farmer.home.no_data_note')" />
+    @endif
+
+    {{-- UAT Form A item 7: the plain weekly summary ("Rain most days this week. Good for planting."). --}}
+    @if (! empty($f['weekly']))
+        <div class="rd-week-summary is-{{ $f['weekly']['tone'] }}" data-fh-weekly="{{ $f['weekly']['key'] }}">
+            <span class="rd-week-summary-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $f['weekly']['icon']])</span>
+            <div>
+                <p class="rd-eyebrow">{{ __('redesign.dashboard.week_summary', [], $weekLocale) }}</p>
+                <p class="rd-week-summary-head">{{ $f['weekly']['headline'] }}</p>
+                <p class="rd-week-summary-action">{{ $f['weekly']['action'] }}</p>
+            </div>
+        </div>
     @endif
 
     <div class="fh-advice rd-dash-advice" data-fh-advice>

@@ -36,6 +36,10 @@ return [
         'learn_more' => 'Alamin pa',
         'trend' => ['stable' => 'Matatag', 'wetter' => 'Lumalakas ang ulan', 'drier' => 'Humihina ang ulan'],
         'trend_help' => 'Tsansa ng ulan sa dulo ng linggo kumpara sa simula',
+        'week_summary' => 'Ngayong linggo',
+        'yc_last' => 'Huling ani',
+        'yc_last_none' => 'Wala pang naitalang ani',
+        'tons' => 'tonelada',
         'feedback_eyebrow' => 'Hula kahapon',
         'feedback' => [
             'title' => 'Tama ba ang hulang :condition?',

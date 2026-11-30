@@ -114,8 +114,11 @@
         $ycHasEstimate = $ycOk && ($ycH['state'] ?? null) === 'ok' && is_numeric($ycH['yield'] ?? null);
         if ($ycOk) {
             $ycUsual = (float) $ycH['usual'];
+            // UAT Form A items 2 and 8: the farmer's last recorded harvest as a third row.
+            $ycLast = $f['expected_yield']['last_harvest'] ?? null;
+            $ycLastYield = is_numeric($ycLast['yield'] ?? null) ? (float) $ycLast['yield'] : null;
             $ycYield = $ycHasEstimate ? (float) $ycH['yield'] : null;
-            $ycMax = max($ycYield ?? 0, $ycUsual) * 1.1;
+            $ycMax = max($ycYield ?? 0, $ycUsual, $ycLastYield ?? 0) * 1.1;
             $ycDiff = $ycHasEstimate ? $ycYield - $ycUsual : null;
             $ycLine = ! $ycHasEstimate ? __('redesign.dashboard.yc_none')
                 : (abs($ycDiff) < 0.05 ? __('redesign.dashboard.yc_same')
@@ -134,6 +137,19 @@
                 <i aria-hidden="true"><b style="width: {{ $ycHasEstimate ? round($ycYield / $ycMax * 100) : 0 }}%"></b><em style="left: {{ round($ycUsual / $ycMax * 100) }}%"></em></i></div>
             <div class="rd-yc-row is-usual"><p><span>{{ __('redesign.dashboard.yc_usual') }}</span><strong>{{ number_format($ycUsual, 2) }} t/ha</strong></p>
                 <i aria-hidden="true"><b style="width: {{ round($ycUsual / $ycMax * 100) }}%"></b></i></div>
+            <div @class(['rd-yc-row', 'is-last', 'is-empty' => $ycLastYield === null]) data-fh-last-harvest-row>
+                <p><span>{{ __('redesign.dashboard.yc_last') }}@if (! empty($ycLast['harvested_on'])) <small>· {{ \Carbon\CarbonImmutable::parse($ycLast['harvested_on'])->locale(app()->getLocale())->translatedFormat('M Y') }}</small>@endif</span>
+                    <strong>
+                        @if ($ycLastYield !== null)
+                            {{ number_format($ycLastYield, 2) }} t/ha
+                            @if (is_numeric($ycLast['tons'] ?? null))
+                                <small>({{ number_format((float) $ycLast['tons'], 2) }} {{ __('redesign.dashboard.tons') }})</small>
+                            @endif
+                        @else
+                            <a href="{{ route('farmer.my-farm') }}#harvests">{{ __('redesign.dashboard.yc_last_none') }}</a>
+                        @endif
+                    </strong></p>
+                <i aria-hidden="true"><b style="width: {{ $ycLastYield !== null ? round($ycLastYield / $ycMax * 100) : 0 }}%"></b></i></div>
         </div>
         <div class="rd-yc-note"><strong>{{ $ycLine }}</strong><span>{{ $ycHasEstimate ? __('redesign.dashboard.yc_note') : __('redesign.dashboard.yc_none_note') }}</span></div>
     </section>

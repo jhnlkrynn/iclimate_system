@@ -741,7 +741,7 @@ return [
     // ------------------------------------------------------------------ 2026-10 simpleng mga pahina ng magsasaka (Phase 2)
     'nav' => [
         'association_reports' => 'Mga ulat ng samahan',
-        'home' => 'Farmer Dashboard',
+        'home' => 'Home',
         'forecast' => 'Taya ng Panahon',
         'heat_map' => 'Mapa ng Panganib',
         'advisories' => 'Payo',

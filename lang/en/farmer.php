@@ -751,7 +751,7 @@ return [
     // ------------------------------------------------------------------ 2026-10 simple farmer pages (Phase 2)
     'nav' => [
         'association_reports' => 'Association reports',
-        'home' => 'Farmer Dashboard',
+        'home' => 'Home',
         'forecast' => 'Forecast',
         'heat_map' => 'Heat Map',
         'advisories' => 'Advisories',

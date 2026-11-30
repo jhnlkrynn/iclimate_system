@@ -37,6 +37,10 @@ return [
         'learn_more' => 'Learn more',
         'trend' => ['stable' => 'Stable', 'wetter' => 'Getting wetter', 'drier' => 'Getting drier'],
         'trend_help' => 'Chance of rain at the end of the week compared with the start',
+        'week_summary' => 'This week',
+        'yc_last' => 'Last harvest',
+        'yc_last_none' => 'No harvest recorded yet',
+        'tons' => 'tons',
         'feedback_eyebrow' => 'Yesterday’s forecast',
         'feedback' => [
             'title' => 'Was the :condition forecast right?',
