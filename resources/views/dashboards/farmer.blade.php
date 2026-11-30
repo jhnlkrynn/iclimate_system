@@ -114,6 +114,14 @@
             <a class="mfd-btn" href="{{ route('farmer.survey.show') }}" style="align-self: flex-start">{{ __('farmer.survey.open') }}</a>
         </section>
 
+        {{-- 2026-11 Figma "Dashboard Redesign": page footer with the time of the saved weather reading. --}}
+        <footer class="rd-dash-footer">
+            <span>{{ __('redesign.dashboard.footer') }}</span>
+            @if (($f['weather']['state'] ?? null) === 'ok' && ! empty($f['weather']['updated_at']))
+                <span>{{ __('redesign.dashboard.footer_updated', ['time' => \Illuminate\Support\Carbon::parse($f['weather']['updated_at'])->timezone('Asia/Manila')->format('g:i A')]) }}</span>
+            @endif
+        </footer>
+
         {{-- Farmer – Naicel (2026-11-22): the one summary panel the cards open. Every card is a <button data-panel="…">
              (kpis, weather, risk and harvest partials); clicking one shows only its section below. A drawer from the
              right with a dark overlay (a sheet from the bottom on a phone); closes with the X, the overlay or Esc.

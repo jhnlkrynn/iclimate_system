@@ -290,3 +290,13 @@ variety record), four summary cards from one grouped count of active varieties b
 with "Showing N of M".
 Left out: "Print catalog" (no print route) and "Locally recommended" (no recommendation data) — the fourth card shows
 "Other types" (traditional / unlisted) instead. The All / Hybrid / Inbred toggle stays inside the existing Filters panel.
+
+## Farmer dashboard, Figma follow-up (2026-11-30, owner choices)
+
+Applied: "Weather now" card (icon tile, temperature + Feels, condition, rain % / wind km/h / humidity row from the stored
+reading; words when a number is missing — FarmerDashboardService::weather now also returns feels_like, humidity,
+wind_kmh, rain_chance); KPI row ordered Farm size, Expected harvest, Rainy days, Yield outlook with place figures only
+filling the row to four (FarmerHomeKpisTest expectation updated); Yield comparison card (estimate vs Lian's usual,
+bars + difference line, only when both exist; otherwise the old comparison chart); page footer with the reading time.
+Not applied (owner choice): day cards with temperature / rain % and moving the 7 / 14 days toggle.
+The "Yesterday's forecast" card already exists; it shows only when the farmer has a forecast question waiting.

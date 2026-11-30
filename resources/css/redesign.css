@@ -3627,3 +3627,31 @@ html body[data-ui="rd"][data-user-role="mao"] .rv-page .rd-rv-kpis span { margin
 html body[data-ui="rd"][data-user-role="mao"] .rv-page .rd-rv-showing { margin: 4px 0 0; color: #6f7971; font-size: 13px; }
 @media (max-width: 1023px) { html body[data-ui="rd"][data-user-role="mao"] .rv-page .rd-rv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { html body[data-ui="rd"][data-user-role="mao"] .rv-page .rd-rv-manage { padding: 23px; } }
+
+/* ================================================================== Farmer dashboard: Figma "Weather now" card,
+   Yield comparison card and page footer (2026-11-30, owner request). */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow { gap: 18px; margin-top: 10px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-icon { order: -1; width: 72px; height: 72px; border-radius: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-icon svg { width: 34px; height: 34px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow .fh-big { display: flex; align-items: baseline; gap: 8px; font-size: 44px; font-weight: 600; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-feels { color: #55686c; font-size: 15px; font-weight: 500; letter-spacing: 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow .fh-words { margin-top: 8px; font-size: 17px; font-weight: 600; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-stats { justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e3ebee; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-stats li { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; color: #55686c; font-size: 13px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-stats li .mtd-svg { width: 16px; height: 16px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow-stats li b { color: #1e2922; font-weight: 700; }
+
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc .rd-yc-rows { display: flex; flex-direction: column; gap: 26px; margin-top: 28px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row p { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 10px; color: #3f4a42; font-size: 15px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row strong { color: #1e2922; font-weight: 700; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row i { position: relative; display: block; height: 16px; border-radius: 4px; background: #edf0eb; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row i b { display: block; height: 100%; border-radius: 4px; background: #3f5f45; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row.is-usual i b { background: #8ea596; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row i em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1e2922; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note { display: flex; flex-direction: column; gap: 6px; margin-top: 30px; padding: 18px 20px; border-radius: 10px; background: #f3f5f1; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note strong { color: #1e2922; font-size: 16px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note span { color: #4f5b53; font-size: 15px; line-height: 1.55; }
+
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 8px; padding-top: 24px; border-top: 1px solid #dfe5dc; color: #5f6b62; font-size: 14px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .fh-weather-now.rd-wnow { justify-content: flex-start; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-weather .rd-wnow .rd-weather-main { text-align: left; }

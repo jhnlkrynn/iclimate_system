@@ -4,6 +4,17 @@
 // say the same thing; only words the old pages never had are here. Filipino: lang/fil/redesign.php.
 return [
     'dashboard' => [
+        // 2026-11 Figma: Yield comparison card and page footer.
+        'yc_title' => 'Yield comparison',
+        'yc_sub' => 'Your estimate compared with the usual yield in Lian',
+        'yc_expected' => 'Expected this season',
+        'yc_usual' => 'Usual in Lian',
+        'yc_below' => ':diff t/ha below the usual yield.',
+        'yc_above' => ':diff t/ha above the usual yield.',
+        'yc_same' => 'About the same as the usual yield.',
+        'yc_note' => 'An estimate, not a promise. Your real harvest can be different.',
+        'footer' => 'iClimate · Municipal Agriculture Office of Lian',
+        'footer_updated' => 'Forecast data updated :time',
         'subtitle' => 'Here’s what needs your attention across your farms today.',
         'planting_outlook' => 'Planting outlook',
         'view_plan' => 'View planting plan',

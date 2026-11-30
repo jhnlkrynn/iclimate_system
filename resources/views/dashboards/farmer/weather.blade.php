@@ -10,7 +10,6 @@
             : rescue(fn () => \Illuminate\Support\Carbon::parse($w['updated_at']), null, false))
         : null;
     $isWeatherOver6h = $wTime ? $wTime->diffInHours(now('Asia/Manila')) >= 6 : false;
-    $hasStats = $w['state'] === 'ok' && (! empty($w['rain']) || ! empty($w['wind']) || is_numeric($w['rain_chance'] ?? null));
 @endphp
 <section @class(['fh-card', 'fh-card-opens' => $w['state'] === 'ok', 'rd-dash-weather']) aria-labelledby="fhWeatherTitle" data-fh-weather>
     <div class="rd-dash-card-head">
@@ -22,32 +21,33 @@
         @endif
     </div>
     @if ($w['state'] === 'ok')
-        <div class="fh-weather-now rd-weather-now">
+        {{-- 2026-11 Figma "Dashboard Redesign": icon tile, temperature with "Feels", the condition, then one row of
+             rain chance / wind / humidity (numbers from the stored reading; words when a number is missing). --}}
+        <div class="fh-weather-now rd-weather-now rd-wnow">
+            <span class="fh-weather-icon rd-wnow-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $w['icon']])</span>
             <div class="rd-weather-main">
-                <p class="fh-big">{{ number_format($w['temperature'], 0) }}°C</p>
-                <p class="fh-words"><span class="fh-when">{{ __('farmer.home.weather.now') }}:</span> {{ $w['condition'] }}</p>
+                <p class="fh-big">{{ number_format($w['temperature'], 0) }}°C @if (is_numeric($w['feels_like'] ?? null))<small class="rd-wnow-feels">{{ app()->getLocale() === 'fil' ? 'Pakiramdam' : 'Feels' }} {{ number_format((float) $w['feels_like'], 0) }}°</small>@endif</p>
+                <p class="fh-words"><span class="visually-hidden">{{ __('farmer.home.weather.now') }}:</span>{{ $w['condition'] }}</p>
             </div>
-            <span class="fh-weather-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $w['icon']])</span>
         </div>
-        @if ($hasStats)
-            <ul class="fh-tags rd-weather-stats">
-                @if (! empty($w['rain']))
-                    <li>
-                        <span class="rd-wstat-label">{{ __('redesign.dashboard.rain_today') }}</span>
-                        <span class="rd-wstat-val">@include('dashboards.mao.icon', ['name' => 'rain']){{ $w['rain'] }}</span>
-                    </li>
-                @endif
-                @if (is_numeric($w['rain_chance'] ?? null))
-                    <li>
-                        <span class="rd-wstat-label">{{ __('redesign.dashboard.rain_chance') }}</span>
-                        <span class="rd-wstat-val">{{ number_format((float) $w['rain_chance'], 0) }}%</span>
-                    </li>
-                @endif
-                @if (! empty($w['wind']))
-                    <li>
-                        <span class="rd-wstat-label">{{ __('redesign.dashboard.wind') }}</span>
-                        <span class="rd-wstat-val">@include('dashboards.mao.icon', ['name' => 'wind']){{ $w['wind'] }}</span>
-                    </li>
+        @if ($w['state'] === 'ok')
+            <ul class="fh-tags rd-weather-stats rd-wnow-stats">
+                <li>@include('dashboards.mao.icon', ['name' => 'rain'])<span>
+                    @if (is_numeric($w['rain_chance'] ?? null))
+                        <b>{{ number_format((float) $w['rain_chance'], 0) }}%</b> {{ app()->getLocale() === 'fil' ? 'ulan' : 'rain' }}
+                    @else
+                        {{ $w['rain'] ?? '—' }}
+                    @endif
+                </span></li>
+                <li>@include('dashboards.mao.icon', ['name' => 'wind'])<span>
+                    @if (is_numeric($w['wind_kmh'] ?? null))
+                        <b>{{ number_format((float) $w['wind_kmh'], 0) }}</b> km/h
+                    @else
+                        {{ $w['wind'] ?? '—' }}
+                    @endif
+                </span></li>
+                @if (is_numeric($w['humidity'] ?? null))
+                    <li>@include('dashboards.mao.icon', ['name' => 'humidity'])<span><b>{{ number_format((float) $w['humidity'], 0) }}%</b> {{ app()->getLocale() === 'fil' ? 'halumigmig' : 'humidity' }}</span></li>
                 @endif
             </ul>
         @endif

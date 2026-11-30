@@ -3,6 +3,17 @@
 // 2026-11 redesign: Filipino for lang/en/redesign.php (plain, short words for farmers).
 return [
     'dashboard' => [
+        // 2026-11 Figma: Paghahambing ng ani at footer.
+        'yc_title' => 'Paghahambing ng ani',
+        'yc_sub' => 'Ang tantya mo kumpara sa karaniwang ani sa Lian',
+        'yc_expected' => 'Inaasahan ngayong season',
+        'yc_usual' => 'Karaniwan sa Lian',
+        'yc_below' => ':diff t/ha na mas mababa sa karaniwang ani.',
+        'yc_above' => ':diff t/ha na mas mataas sa karaniwang ani.',
+        'yc_same' => 'Halos kapareho ng karaniwang ani.',
+        'yc_note' => 'Tantya lamang ito. Maaaring iba ang tunay mong ani.',
+        'footer' => 'iClimate · Municipal Agriculture Office ng Lian',
+        'footer_updated' => 'Na-update ang taya :time',
         'subtitle' => 'Narito ang dapat mong bantayan sa iyong bukid ngayon.',
         'planting_outlook' => 'Tanaw sa pagtatanim',
         'view_plan' => 'Tingnan ang plano sa pagtatanim',

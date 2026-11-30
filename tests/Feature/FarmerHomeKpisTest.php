@@ -207,7 +207,9 @@ class FarmerHomeKpisTest extends TestCase
         preg_match_all('#data-fh-kpi="([a-z]+)"#', $m[1], $keys);
         // No estimate and no forecast here, so "expected" and "rain" are left out; the row is filled with figures about the
         // farmer's place that need nothing from the farmer (2026-10-09).
-        $this->assertSame(['farm', 'crop', 'advisories', 'season', 'usual'], $keys[1]);
+        // 2026-11 Figma redesign: the row shows four cards (the "crop" tile is the hero's number and stays in the markup
+        // hidden); Lian's usual yield is on the Yield outlook card, so the "usual" place figure is not repeated.
+        $this->assertSame(['farm', 'crop', 'advisories', 'season'], $keys[1]);
         $text = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1])));
         $this->assertStringContainsString('Farm size 1.5 ha Irrigated', $text);
         $this->assertStringContainsString('Days to harvest 30 days', $text);

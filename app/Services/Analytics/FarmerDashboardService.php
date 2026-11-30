@@ -280,6 +280,11 @@ final class FarmerDashboardService
             'rain_key' => $rainKey,
             'rain' => $rainKey ? __('farmer.home.rain.'.$rainKey) : null,
             'wind' => self::windWords($wind),
+            // 2026-11 Figma redesign: the Weather now card's number row (stored reading only).
+            'feels_like' => is_numeric($current['feels_like'] ?? null) ? (float) $current['feels_like'] : null,
+            'humidity' => is_numeric($current['humidity'] ?? null) ? (float) $current['humidity'] : null,
+            'wind_kmh' => $wind,
+            'rain_chance' => is_numeric($todayTotals['precipitation_probability'] ?? null) ? (float) $todayTotals['precipitation_probability'] : null,
             'updated_at' => $updated,
             'stale' => (bool) ($w['stale'] ?? false) || $updated === null
                 || $updated->diffInMinutes($now) > (int) config('farmer_dashboard.weather.stale_after_minutes', 60),

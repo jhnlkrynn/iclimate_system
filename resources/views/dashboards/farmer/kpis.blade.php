@@ -11,6 +11,17 @@
     // same choice) is left out of this row while the hero is on the page. It stays in the markup for the refresh.
     $heroTileKey = collect($tiles)->first(fn (array $t): bool => in_array($t['key'], ['crop', 'season'], true))['key'] ?? null;
     $heroWarningDay = in_array($f['message']['tone'] ?? null, ['watch', 'danger'], true);
+    // 2026-11 Figma "Dashboard Redesign": Farm size, Expected harvest, Rainy days and Yield outlook first; the figures
+    // about the farmer's place (advisories, hottest day, season, usual yield) only fill the row up to four cards.
+    $hOut = $f['harvest'] ?? ['state' => 'nodata'];
+    $hasYieldPct = ($hOut['state'] ?? null) === 'ok' && is_numeric($hOut['yield'] ?? null) && is_numeric($hOut['usual'] ?? null) && (float) $hOut['usual'] > 0;
+    $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
+    $rank = ['farm' => 0, 'crop' => 1, 'expected' => 2, 'rain' => 3];
+    $tiles = collect($tiles)->values()->sortBy(fn (array $t, int $i) => ($rank[$t['key']] ?? 10) * 100 + $i)->values()->all();
+    $fillerKeys = ['advisories', 'hot', 'season', 'usual'];
+    $shownCore = collect($tiles)->filter(fn (array $t) => ! in_array($t['key'], [...$fillerKeys, 'risk'], true) && $t['key'] !== $heroTileKey)->count()
+        + (($hasYieldPct || $hasUsualOnly) ? 1 : 0);
+    $fillersLeft = max(0, 4 - $shownCore);
 @endphp
 {{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero). --}}
 @if ($heroWarningDay && $heroTileKey)
@@ -20,6 +31,10 @@
 <section class="fh-kpis" aria-label="{{ __('farmer.kpis.title') }}" @if ($heroTileKey) data-rd-hero-tile="{{ $heroTileKey }}" @endif data-fh-kpis>
     @foreach ($tiles as $tile)
         @continue($tile['key'] === 'risk')
+        @if (in_array($tile['key'], $fillerKeys, true))
+            @continue($fillersLeft <= 0 || ($tile['key'] === 'usual' && ($hasYieldPct || $hasUsualOnly)))
+            @php $fillersLeft--; @endphp
+        @endif
         @php
             $rainRanges = $tile['key'] === 'rain' ? ($tile['ranges'] ?? null) : null;
             if ($rainRanges && isset($rainRanges['week'])) {
@@ -48,14 +63,6 @@
             @if (! empty($tile['note']))<span class="fh-kpi-note" @if ($rainRanges) data-rain-card-note @endif>{{ $tile['note'] }}</span>@endif
         </button>
     @endforeach
-    @php
-        $hOut = $f['harvest'] ?? ['state' => 'nodata'];
-        $hasYieldPct = ($hOut['state'] ?? null) === 'ok'
-            && is_numeric($hOut['yield'] ?? null)
-            && is_numeric($hOut['usual'] ?? null)
-            && (float) $hOut['usual'] > 0;
-        $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
-    @endphp
     @if ($hasYieldPct)
         @php
             $yoPct = (int) round(((float) $hOut['yield'] / (float) $hOut['usual']) * 100);
