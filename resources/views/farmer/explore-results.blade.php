@@ -128,9 +128,9 @@
                 </div>
                 @php
                     // 2026-11 Figma "Dashboard Redesign": how much to trust the result, from the number of approved farms
-                    // (2 or fewer = few, as the service's own "Few farms" note; 10 or more = good).
+                    // (results need 3 farms; 3-4 = few, as the service's own "Few farms" note; 10 or more = good).
                     $exN = (int) $result['farm_count'];
-                    $exLevel = $exN <= 2 ? 'low' : ($exN < 10 ? 'moderate' : 'good');
+                    $exLevel = $exN < 5 ? 'low' : ($exN < 10 ? 'moderate' : 'good');
                     $exWords = ['low' => ['Low data confidence', 'Mababa ang katiyakan'], 'moderate' => ['Moderate data confidence', 'Katamtaman ang katiyakan'], 'good' => ['Good data confidence', 'Mataas ang katiyakan']][$exLevel];
                 @endphp
                 <div class="rd-ex-confidence is-{{ $exLevel }}">

@@ -75,3 +75,24 @@ Each questionnaire item is marked:
 1. Phase 1 (P1-1 to P1-6). Needs one owner answer: "Home" or "Today" (P1-6).
 2. Phase 2 (P2-1 to P2-3). Needs one owner answer: the Drought-prone choice (P2-3).
 3. Phase 3 on the day before UAT.
+
+## Status (2026-11-30)
+
+Phase 1 done (77374786) and Phase 2 done (next commit), with the default choices: the menu says **Home** (English
+and Filipino, matching the questionnaire), and **Drought-prone** is a chip at the end of the Heat Map risk legend that
+opens the Drought layer.
+
+| Fix | Done | Notes |
+|---|---|---|
+| P1-1 | Yes | Forecast-only note + source and update time under the 7 day cards. |
+| P1-2 | Yes | "This week" box: same words as the Forecast page (e.g. "Strong wind today. Do not spray…"), for the farmer's barangay. |
+| P1-3 | Yes | Last harvest row in Yield comparison: t/ha, tons and month, or "No harvest recorded yet" linking to My Farm. |
+| P1-4 | Yes | Five cards: Farm size, Rainy days, Advisories in effect, Hottest day, Yield outlook. Days to harvest stays the hero's big number. |
+| P1-5 | Yes | "Today's message" box with the message words inside the green hero, every day (also on warning days). |
+| P1-6 | Yes | Side menu and phone menu say "Home". |
+| P2-1 | Yes | Advisory window fully English/Filipino (new `lang/*/advisory_modal.php`). Full advisory page: headings, vote, comment and details translated. Still English on the full page: the weather rows ("Expected rainfall" …), the tag chips, "Hide", the disclaimer and the MAO-only reply box. |
+| P2-2 | Yes | Explore shows a result only for 3+ approved farms (`FARMER_EXPLORE_MIN_FARMS`, default 3); 1–2 farms get "Fewer than 3 farms match. To protect each farmer…". Confidence bar: under 5 low, under 10 moderate, 10+ good. |
+| P2-3 | Yes | Drought-prone chip in the risk legend. The map itself is unchanged. |
+
+Phase 3 is still to do on the live system (owner/MAO actions; not done from here because it touches the shared
+database and services).

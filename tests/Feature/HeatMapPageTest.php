@@ -128,7 +128,7 @@ class HeatMapPageTest extends TestCase
         $this->assertMatchesRegularExpression('#data-heat-map-range="2weeks" aria-pressed="false">2 Weeks</button>#', $html);
 
         $this->assertSame(1, preg_match('#<div class="hmx-legend".*?</div>#s', $html, $m));
-        $this->assertSame('Weather risk to crops Low Risk Moderate Risk High Risk Severe Risk', trim((string) preg_replace('/\s+/', ' ', strip_tags($m[0]))));
+        $this->assertSame('Weather risk to crops Low Risk Moderate Risk High Risk Severe Risk Drought-prone', trim((string) preg_replace('/\s+/', ' ', strip_tags($m[0]))));
         foreach (['#2E7D32', '#F2C230', '#C62828'] as $color) {
             $this->assertStringContainsString('--hmx-color: '.$color, $m[0]);
         }

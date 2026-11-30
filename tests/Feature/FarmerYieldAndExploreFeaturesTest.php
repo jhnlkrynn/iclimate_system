@@ -226,6 +226,8 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
     public function test_explore_farm_results_shows_1_farm_excludes_demo_and_unapproved_and_handles_no_harvest_and_empty_state(): void
     {
+        // Written for single-farm results; the 3-farm minimum has its own test below.
+        config(['farmer_dashboard.explore_min_farms' => 1]);
         $viewer = $this->farmer('Humayingan');
         $variety = RiceVariety::create([
             'import_key' => 'nsic_rc_222_explore',
@@ -506,6 +508,8 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
     public function test_explore_results_shows_stored_farm_estimate_barangay_fallback_actual_vs_est_and_real_farm_area(): void
     {
+        // Written for single-farm results; the 3-farm minimum has its own test below.
+        config(['farmer_dashboard.explore_min_farms' => 1]);
         $viewer = $this->farmer('Balibago');
         $owner = $this->farmer('Balibago', 'bal1');
         $farm1 = $this->approvedFarm($owner, [
@@ -610,6 +614,8 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
     public function test_explore_results_defaults_to_current_season_and_year_remembers_session_resets_and_shows_empty_buttons(): void
     {
+        // Written for single-farm results; the 3-farm minimum has its own test below.
+        config(['farmer_dashboard.explore_min_farms' => 1]);
         $this->travelTo(\Carbon\CarbonImmutable::parse('2026-11-29 10:00:00', 'Asia/Manila'));
 
         $viewer = $this->farmer('Humayingan');
@@ -679,5 +685,24 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         $filEmpty->assertOk();
         $filEmpty->assertSee('Ipakita ang nakaraang panahon');
         $filEmpty->assertSee('Ipakita lahat ng taon');
+    }
+
+    /** UAT Form A item 17: a result is a group average, so one or two matching farms never show their numbers. */
+    public function test_explore_results_need_three_approved_farms(): void
+    {
+        $viewer = $this->farmer('Humayingan', 'viewer');
+        foreach (['a', 'b'] as $prefix) {
+            $this->approvedFarm($this->farmer('Humayingan', $prefix), ['farm_type' => 'Rainfed', 'farm_size_hectares' => 2]);
+        }
+        $filters = ['farm_type' => 'Rainfed', 'barangay' => 'Humayingan'];
+
+        $two = $this->actingAs($viewer)->get(route('farmer.explore-results.index', $filters))->assertOk();
+        $two->assertSee('Fewer than 3 farms match. To protect each farmer, results show only for 3 or more farms.');
+        $two->assertDontSee('Based on 2 farms');
+
+        $this->approvedFarm($this->farmer('Humayingan', 'c'), ['farm_type' => 'Rainfed', 'farm_size_hectares' => 2]);
+        $three = $this->actingAs($viewer)->get(route('farmer.explore-results.index', $filters))->assertOk();
+        $three->assertSee('Based on 3 farms');
+        $three->assertDontSee('Fewer than 3 farms match');
     }
 }

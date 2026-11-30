@@ -3771,3 +3771,8 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row.is-empty a { colo
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis .fh-kpi-value { font-size: 30px !important; }
 }
+/* Heat Map legend: the Drought-prone chip beside the risk levels (UAT Form A items 6, 23). Opens the Drought layer. */
+html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px; border: 1px dashed #b98a3e; border-radius: 999px; background: #fbf6ea; color: #6b5420; font-weight: 600; text-decoration: none; }
+html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip .hmx-dot { --hmx-color: #b98a3e; }
+html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:hover { background: #f5ecd6; }
+html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:focus-visible { outline: 2px solid #6b5420; outline-offset: 2px; }

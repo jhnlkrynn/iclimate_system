@@ -23,7 +23,14 @@ use Illuminate\Support\Collection;
  */
 class FarmResultsExplorationService
 {
-    public const MIN_FARMS = 1;
+    // UAT Form A item 17 (2026-11-30): a result is a group average only, so never fewer than three farms (one or two
+    // farms would show a person's own harvest).
+    public const MIN_FARMS = 3;
+
+    public static function minFarms(): int
+    {
+        return max(1, (int) config('farmer_dashboard.explore_min_farms', self::MIN_FARMS));
+    }
 
     /**
      * @param  array{farm_type?: ?string, barangay?: ?string, season?: ?string, year?: ?int, variety_id?: ?int}  $filters
@@ -66,13 +73,13 @@ class FarmResultsExplorationService
             $farmCount = $matchingFarms->count();
         }
 
-        if ($farmCount < self::MIN_FARMS) {
-            return $this->emptyResult($farmType, $barangay, $season, $year, $varietyId, $fil);
+        if ($farmCount < self::minFarms()) {
+            return $this->emptyResult($farmType, $barangay, $season, $year, $varietyId, $fil, $farmCount > 0);
         }
 
         $totalArea = $this->computeTotalArea($matchingFarms, $activeRows);
         $basedOn = $this->basedOnLabel($farmCount, $fil);
-        $fewFarmsNote = $farmCount <= 2
+        $fewFarmsNote = $farmCount < 5
             ? ($fil ? 'Kaunti pa ang bukid, kaya maaaring mag-iba ang resulta.' : 'Few farms, so results may vary.')
             : null;
 
@@ -531,7 +538,7 @@ class FarmResultsExplorationService
     /**
      * @return array<string, mixed>
      */
-    private function emptyResult(string $farmType, ?string $barangay, ?string $season, ?int $year, ?int $varietyId, bool $fil): array
+    private function emptyResult(string $farmType, ?string $barangay, ?string $season, ?int $year, ?int $varietyId, bool $fil, bool $tooFew = false): array
     {
         return [
             'sufficient' => false,
@@ -554,9 +561,14 @@ class FarmResultsExplorationService
             'by_season' => [],
             'top_varieties' => [],
             'common_months' => [],
-            'insight' => $fil
+            'too_few' => $tooFew,
+            'insight' => $tooFew
+                ? ($fil
+                    ? 'Kulang sa 3 bukid ang tugma. Para maprotektahan ang mga magsasaka, ipinapakita lang ang karaniwan kapag 3 o higit pang bukid. Subukan ang Buong Lian o ibang taon.'
+                    : 'Fewer than 3 farms match. To protect each farmer, results show only for 3 or more farms. Try All of Lian or another year.')
+                : ($fil
                 ? 'Wala pang aprubadong bukid na tugma sa mga filter. Subukan ang Buong Lian o ibang taon.'
-                : 'No approved farms match these filters yet. Try All of Lian or another year.',
+                : 'No approved farms match these filters yet. Try All of Lian or another year.'),
         ];
     }
 }

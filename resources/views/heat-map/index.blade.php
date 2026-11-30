@@ -197,6 +197,12 @@
                 @if ($hasNoData)
                     <span class="hmx-legend-item"><span class="hmx-dot" style="--hmx-color: {{ $colors['nodata'] }}"></span>{{ $labels['nodata'] }}</span>
                 @endif
+                {{-- UAT Form A items 6 and 23 (2026-11-30): Drought-prone beside the levels; it opens the Drought layer. --}}
+                @if (in_array('drought', $layerKeys, true))
+                    <a class="hmx-legend-item rd-hm-drought-chip" href="{{ route('heat-map.index', ['range' => 'drought']) }}" data-heat-map-drought-chip>
+                        <span class="hmx-dot" aria-hidden="true"></span>{{ $t('layers.drought') }}
+                    </a>
+                @endif
             </div>
             {{-- Manuscript – Naicel (2026-10-08): one legend per map layer, shown with its layer. --}}
             @foreach ($layerKeys as $layerKey)

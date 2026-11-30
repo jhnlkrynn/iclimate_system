@@ -28,14 +28,14 @@
     <section class="page-hero">
         <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
             <div>
-                <div class="eyebrow mb-2">Advisory Details</div>
+                <div class="eyebrow mb-2">{{ __('advisory_modal.details') }}</div>
                 <h1 class="h2 fw-bold mb-2">{{ $advisory->title }}</h1>
                 <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $advisory->displaySummary() }}</p>
             </div>
             <div class="d-flex flex-wrap gap-2 advisory-hero-actions">
                 <a class="btn btn-outline-light advisory-back-btn" href="{{ url()->previous() }}">
                     <span aria-hidden="true">&larr;</span>
-                    <span>Back</span>
+                    <span>{{ __('advisory_modal.back') }}</span>
                 </a>
                 @if($canManage)
                     <a class="btn btn-light" href="{{ route('planting-advisories.edit', $advisory) }}">Edit</a>
@@ -56,15 +56,15 @@
                         <span class="badge text-bg-{{ $verification['tone'] }}" title="{{ $verification['detail'] }}">{{ $verification['badge'] }}</span>
                     </div>
                     <div class="small text-muted mb-3">{{ $verification['detail'] }}</div>
-                    <h2 class="h5">What Is Happening</h2>
+                    <h2 class="h5">{{ __('advisory_modal.happening') }}</h2>
                     <div class="advisory-full-text mb-4" style="white-space: pre-line; line-height: 1.65; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->displayMessage() }}</div>
-                    <h2 class="h5 mt-4">What To Do</h2>
+                    <h2 class="h5 mt-4">{{ __('advisory_modal.what_to_do') }}</h2>
                     <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->recommended_action ?: 'Inspect actual field conditions and consult the Municipal Agriculture Office before acting.' }}</p>
                 </div>
             </div>
 
             <details class="ic-collapse" open data-advisory-weather="{{ $advisoryWeather['status'] }}">
-                <summary><span class="ic-collapse-title">Weather Behind This Advice</span></summary>
+                <summary><span class="ic-collapse-title">{{ __('advisory_modal.weather_behind') }}</span></summary>
             <div class="card no-lift">
                 <div class="card-body">
                     @php
@@ -74,7 +74,7 @@
 
                     @if ($wx['status'] === 'unavailable')
                         <div class="alert alert-warning mb-3" role="status">
-                            <strong>Weather data unavailable</strong>
+                            <strong>{{ __('advisory_modal.weather_unavailable') }}</strong>
                             <div class="small mt-1">{{ implode(' ', $wx['messages']) }}</div>
                         </div>
                         <dl class="row mb-0 details-list g-3">
@@ -125,17 +125,17 @@
             @if (($feedbackFeatureReady ?? true) && auth()->user()->role === \App\Models\User::ROLE_FARMER)
                 <div class="card no-lift mt-4">
                     <div class="card-body">
-                        <h2 class="h5">Was This Advisory Helpful?</h2>
+                        <h2 class="h5">{{ __('advisory_modal.helpful_q') }}</h2>
                         <p class="text-muted small mb-3">Your feedback helps MAO know which advisories are working and which need a closer look.</p>
                         <form method="POST" action="{{ route('planting-advisories.feedback', $advisory) }}" class="d-flex flex-column gap-3" data-loading="true">
                             @csrf
                             <div class="d-flex gap-2">
-                                <button type="submit" name="is_helpful" value="1" class="btn {{ $myFeedback?->is_helpful === true ? 'btn-success' : 'btn-outline-success' }}">Yes, helpful</button>
-                                <button type="submit" name="is_helpful" value="0" class="btn {{ $myFeedback && $myFeedback->is_helpful === false ? 'btn-danger' : 'btn-outline-danger' }}">No, not helpful</button>
+                                <button type="submit" name="is_helpful" value="1" class="btn {{ $myFeedback?->is_helpful === true ? 'btn-success' : 'btn-outline-success' }}">{{ __('advisory_modal.yes') }}</button>
+                                <button type="submit" name="is_helpful" value="0" class="btn {{ $myFeedback && $myFeedback->is_helpful === false ? 'btn-danger' : 'btn-outline-danger' }}">{{ __('advisory_modal.no') }}</button>
                             </div>
                             <div>
-                                <label class="form-label fw-semibold" for="advisoryFeedbackComment">Optional comment</label>
-                                <textarea id="advisoryFeedbackComment" name="comment" class="form-control" rows="2" maxlength="2000" placeholder="Tell MAO more about your experience with this advisory...">{{ old('comment', $myFeedback?->comment) }}</textarea>
+                                <label class="form-label fw-semibold" for="advisoryFeedbackComment">{{ __('advisory_modal.comment') }}</label>
+                                <textarea id="advisoryFeedbackComment" name="comment" class="form-control" rows="2" maxlength="2000" placeholder="{{ __('advisory_modal.comment_hint') }}">{{ old('comment', $myFeedback?->comment) }}</textarea>
                             </div>
                         </form>
                         @if ($myFeedback?->mao_response)
@@ -189,16 +189,22 @@
 
         <div class="col-lg-4">
             <details class="ic-collapse">
-                <summary><span class="ic-collapse-title">View Details</span></summary>
+                <summary><span class="ic-collapse-title">{{ __('advisory_modal.view_details') }}</span></summary>
             <div class="card no-lift mb-4">
                 <div class="card-body">
                     <div class="details-list">
-                        <dt>Applies to</dt><dd>{{ $advisory->targetLabel() }}</dd>
-                        <dt>Source</dt><dd>{{ $advisory->source && stripos($advisory->source, 'pagasa') !== false ? 'PAGASA' : 'Live weather and iClimate guidance' }}</dd>
-                        <dt>Period</dt><dd>{{ $advisory->horizonLabel() }} - {{ data_get($advisory->metadata, 'advisory_horizon_description', 'Forecast outlook') }}</dd>
-                        <dt>Issued on</dt><dd>{{ $advisory->created_at?->timezone('Asia/Manila')?->shortDateTime('F d, Y') }} <span class="small text-muted">(Philippine time)</span></dd>
-                        <dt>Valid</dt><dd>{{ $advisory->valid_from?->timezone('Asia/Manila')?->shortDateTime('M d, Y') }} to {{ $advisory->valid_until?->timezone('Asia/Manila')?->shortDateTime('M d, Y') }} <span class="small text-muted">(Philippine time)</span></dd>
-                        <dt>Review status</dt><dd>{{ $advisory->approved_at ? 'Approved by '.$advisory->approvedBy?->name : $advisory->statusLabel() }}</dd>
+                        <dt>{{ __('advisory_modal.applies_to') }}</dt><dd>{{ $advisory->targetLabel() }}</dd>
+                        <dt>{{ __('advisory_modal.source') }}</dt><dd>{{ $advisory->source && stripos($advisory->source, 'pagasa') !== false ? 'PAGASA' : 'Live weather and iClimate guidance' }}</dd>
+                        <dt>{{ __('advisory_modal.period') }}</dt><dd>{{ $advisory->horizonLabel() }} - {{ data_get($advisory->metadata, 'advisory_horizon_description', 'Forecast outlook') }}</dd>
+                        <dt>{{ __('advisory_modal.issued') }}</dt><dd>{{ $advisory->created_at?->timezone('Asia/Manila')?->shortDateTime('F d, Y') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span></dd>
+                        <dt>{{ __('advisory_modal.valid') }}</dt><dd>
+                            @if ($advisory->valid_from || $advisory->valid_until)
+                                {{ $advisory->valid_from?->timezone('Asia/Manila')?->shortDateTime('M d, Y') }} {{ __('advisory_modal.to') }} {{ $advisory->valid_until?->timezone('Asia/Manila')?->shortDateTime('M d, Y') ?? __('advisory_modal.until_notice') }} <span class="small text-muted">({{ __('advisory_modal.ph_time') }})</span>
+                            @else
+                                {{ __('advisory_modal.until_notice') }}
+                            @endif
+                        </dd>
+                        <dt>{{ __('advisory_modal.review_status') }}</dt><dd>{{ $advisory->approved_at ? __('advisory_modal.approved_by', ['name' => $advisory->approvedBy?->name]) : $advisory->statusLabel() }}</dd>
                     </div>
                 </div>
             </div>
@@ -209,7 +215,7 @@
             </div>
             <div class="card no-lift">
                 <div class="card-body">
-                    <h2 class="h6 fw-bold">Official Advisories</h2>
+                    <h2 class="h6 fw-bold">{{ __('advisory_modal.official') }}</h2>
                     <div class="d-grid gap-2">
                         <a class="btn btn-outline-primary btn-sm" href="https://www.pagasa.dost.gov.ph/" target="_blank" rel="noopener">PAGASA Website</a>
                         <a class="btn btn-outline-primary btn-sm" href="https://www.facebook.com/PAGASA.DOST.GOV.PH" target="_blank" rel="noopener">PAGASA Updates</a>
