@@ -120,9 +120,12 @@
             $ycYield = $ycHasEstimate ? (float) $ycH['yield'] : null;
             $ycMax = max($ycYield ?? 0, $ycUsual, $ycLastYield ?? 0) * 1.1;
             $ycDiff = $ycHasEstimate ? $ycYield - $ycUsual : null;
-            $ycLine = ! $ycHasEstimate ? __('redesign.dashboard.yc_none')
+            // UAT Form A item 16: with no farm size the card says so and links to the farm, instead of "no estimate yet".
+            $ycNeedsSize = ! $ycHasEstimate && ! empty($ycH['needs_area']);
+            $ycLine = $ycNeedsSize ? (string) ($ycH['reason'] ?? __('farms.yield.needs_size'))
+                : (! $ycHasEstimate ? __('redesign.dashboard.yc_none')
                 : (abs($ycDiff) < 0.05 ? __('redesign.dashboard.yc_same')
-                : __($ycDiff < 0 ? 'redesign.dashboard.yc_below' : 'redesign.dashboard.yc_above', ['diff' => number_format(abs($ycDiff), 2)]));
+                : __($ycDiff < 0 ? 'redesign.dashboard.yc_below' : 'redesign.dashboard.yc_above', ['diff' => number_format(abs($ycDiff), 2)])));
         }
     @endphp
     @if ($ycOk)
@@ -151,7 +154,13 @@
                     </strong></p>
                 <i aria-hidden="true"><b style="width: {{ $ycLastYield !== null ? round($ycLastYield / $ycMax * 100) : 0 }}%"></b></i></div>
         </div>
-        <div class="rd-yc-note"><strong>{{ $ycLine }}</strong><span>{{ $ycHasEstimate ? __('redesign.dashboard.yc_note') : __('redesign.dashboard.yc_none_note') }}</span></div>
+        <div @class(['rd-yc-note', 'is-needs-size' => $ycNeedsSize]) @if ($ycNeedsSize) data-size-reminder @endif><strong>{{ $ycLine }}</strong>
+            @if ($ycNeedsSize)
+                <a class="rd-yc-size-link" href="{{ ! empty($ycH['farm_id']) && \Illuminate\Support\Facades\Route::has('farmer.farms.edit') ? route('farmer.farms.edit', $ycH['farm_id']) : route('farmer.my-farm') }}">{{ __('redesign.dashboard.add_size') }}</a>
+            @else
+                <span>{{ $ycHasEstimate ? __('redesign.dashboard.yc_note') : __('redesign.dashboard.yc_none_note') }}</span>
+            @endif
+        </div>
     </section>
     @elseif ($compareData)
     <section class="fh-card" aria-labelledby="fhCompareChartTitle" data-fh-chart="compare">

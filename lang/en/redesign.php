@@ -41,6 +41,7 @@ return [
         'yc_last' => 'Last harvest',
         'yc_last_none' => 'No harvest recorded yet',
         'tons' => 'tons',
+        'add_size' => 'Add farm size',
         'feedback_eyebrow' => 'Yesterday’s forecast',
         'feedback' => [
             'title' => 'Was the :condition forecast right?',

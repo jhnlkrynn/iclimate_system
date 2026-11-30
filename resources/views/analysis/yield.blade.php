@@ -98,6 +98,8 @@
 
                     <div class="col-12" data-missing-size-wrap @if ($activeFarmData['has_size']) hidden @endif>
                         <div class="yp-missing-size">
+                            {{-- UAT Form A item 16: say why the size is asked before an estimate is made. --}}
+                            <p class="yp-size-reminder" role="note" data-size-reminder>{{ __('farms.yield.needs_size') }}</p>
                             <label class="form-label fw-semibold" for="ypArea">{{ $Y('area') }}</label>
                             <input class="form-control yp-area-input" id="ypArea" name="area_hectares" type="number" step="0.01" min="0.01" max="1000" value="{{ old('area_hectares') }}" @if (! $activeFarmData['has_size']) required @else disabled @endif>
                             <div class="form-check mt-2">

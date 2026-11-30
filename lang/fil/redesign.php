@@ -40,6 +40,7 @@ return [
         'yc_last' => 'Huling ani',
         'yc_last_none' => 'Wala pang naitalang ani',
         'tons' => 'tonelada',
+        'add_size' => 'Ilagay ang sukat ng bukid',
         'feedback_eyebrow' => 'Hula kahapon',
         'feedback' => [
             'title' => 'Tama ba ang hulang :condition?',

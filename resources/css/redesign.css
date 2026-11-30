@@ -3776,3 +3776,7 @@ html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip { display: inline-f
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip .hmx-dot { --hmx-color: #b98a3e; }
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:hover { background: #f5ecd6; }
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:focus-visible { outline: 2px solid #6b5420; outline-offset: 2px; }
+/* UAT Form A item 16: the farm-size reminder (dashboard Yield comparison, Yield prediction form). */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note.is-needs-size { background: #f8f3e6; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-size-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 14px; border: 1px solid #b98a3e; border-radius: 8px; background: #fff; color: #6b5420; font-weight: 600; text-decoration: none; }
+html body[data-ui="rd"] .yp-size-reminder { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: #f8f3e6; color: #6b5420; font-weight: 600; }
