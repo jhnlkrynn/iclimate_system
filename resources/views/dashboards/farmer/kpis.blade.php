@@ -11,8 +11,7 @@
     // same choice) is left out of this row while the hero is on the page. It stays in the markup for the refresh.
     $heroTileKey = collect($tiles)->first(fn (array $t): bool => in_array($t['key'], ['crop', 'season'], true))['key'] ?? null;
     $heroWarningDay = in_array($f['message']['tone'] ?? null, ['watch', 'danger'], true);
-    // 2026-11 Figma "Dashboard Redesign": Farm size, Expected harvest, Rainy days and Yield outlook first; the figures
-    // about the farmer's place (advisories, hottest day, season, usual yield) only fill the row up to four cards.
+    // 2026-11 Figma "Dashboard Redesign": Farm size, Expected harvest, Rainy days first, then the place figures.
     $hOut = $f['harvest'] ?? ['state' => 'nodata'];
     $hasYieldPct = ($hOut['state'] ?? null) === 'ok' && is_numeric($hOut['yield'] ?? null) && is_numeric($hOut['usual'] ?? null) && (float) $hOut['usual'] > 0;
     $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
@@ -20,10 +19,14 @@
     // first, then yield outlook; days to harvest is the hero's big number.
     $rank = ['farm' => 0, 'crop' => 1, 'expected' => 2, 'rain' => 3, 'advisories' => 4, 'hot' => 5, 'season' => 6, 'usual' => 7];
     $tiles = collect($tiles)->values()->sortBy(fn (array $t, int $i) => ($rank[$t['key']] ?? 10) * 100 + $i)->values()->all();
-    $fillerKeys = ['advisories', 'hot', 'season', 'usual'];
-    $shownCore = collect($tiles)->filter(fn (array $t) => ! in_array($t['key'], [...$fillerKeys, 'risk'], true) && $t['key'] !== $heroTileKey)->count()
-        + (($hasYieldPct || $hasUsualOnly) ? 1 : 0);
-    $fillersLeft = max(0, 5 - $shownCore);
+    // Live check (2026-11-30): advisories in effect and hottest day are always shown (the questionnaire names them);
+    // Yield outlook only takes a slot that is left, since the Yield comparison card shows the same figures.
+    $mustKeys = ['advisories', 'hot'];
+    $fillerKeys = ['season', 'usual'];
+    $shownCore = collect($tiles)->filter(fn (array $t) => ! in_array($t['key'], [...$fillerKeys, ...$mustKeys, 'risk'], true) && $t['key'] !== $heroTileKey)->count()
+        + collect($tiles)->filter(fn (array $t) => in_array($t['key'], $mustKeys, true))->count();
+    $showYieldOutlook = ($hasYieldPct || $hasUsualOnly) && $shownCore < 5;
+    $fillersLeft = max(0, 5 - $shownCore - ($showYieldOutlook ? 1 : 0));
 @endphp
 {{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero). --}}
 @if ($heroWarningDay && $heroTileKey)
@@ -65,7 +68,7 @@
             @if (! empty($tile['note']))<span class="fh-kpi-note" @if ($rainRanges) data-rain-card-note @endif>{{ $tile['note'] }}</span>@endif
         </button>
     @endforeach
-    @if ($hasYieldPct)
+    @if ($hasYieldPct && $showYieldOutlook)
         @php
             $yoPct = (int) round(((float) $hOut['yield'] / (float) $hOut['usual']) * 100);
             $yoDiff = (float) $hOut['yield'] - (float) $hOut['usual'];
@@ -80,7 +83,7 @@
             <span class="fh-kpi-value"><span>{{ $yoPct }}%</span> <small>{{ __('redesign.dashboard.of_usual') }}</small></span>
             <span class="fh-kpi-note">{{ $yoNote }}</span>
         </button>
-    @elseif ($hasUsualOnly)
+    @elseif ($hasUsualOnly && $showYieldOutlook)
         <button type="button" class="fh-kpi" data-fh-kpi="yield-outlook" data-panel="expected-harvest" aria-haspopup="dialog" aria-controls="fhDrawer">
             <span class="fh-kpi-label"><span class="rd-kpi-icon-tile" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'yield'])</span><span>{{ __('redesign.dashboard.yield_outlook') }}</span><i class="ic-go" aria-hidden="true"></i></span>
             <span class="fh-kpi-value"><span>{{ number_format((float) $hOut['usual'], 2) }}</span> <small>t/ha</small></span>

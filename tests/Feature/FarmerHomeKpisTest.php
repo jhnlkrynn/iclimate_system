@@ -327,11 +327,11 @@ class FarmerHomeKpisTest extends TestCase
         $this->assertSame(['33', '°C', 'Sat 10'], [$sparse['hot']['value'], $sparse['hot']['unit'], $sparse['hot']['note']]);
         $this->assertSame(['4.00', 't/ha'], [$sparse['usual']['value'], $sparse['usual']['unit']]);
 
-        // With all four of the farmer's own figures, one place figure completes the five.
+        // With all four of the farmer's own figures: those, then advisories and the hottest day.
         $this->plan($farmer, '2026-07-28', '2026-11-05');
         $full = $tiles($this->farm($farmer), ['state' => 'ok', 'yield' => 4.2], $this->week(['light', 'none', 'heavy']));
-        $this->assertSame(['farm', 'crop', 'expected', 'rain', 'advisories'], array_keys($full));
-        $this->assertCount(FarmerHomeKpis::MAX_TILES, $full);
+        // Advisories and the hottest day are always there (UAT form); the crop figure is the dashboard hero's number.
+        $this->assertSame(['farm', 'crop', 'expected', 'rain', 'advisories', 'hot'], array_keys($full));
     }
 
     public function test_the_weather_risk_and_yield_row_always_has_three_cards(): void

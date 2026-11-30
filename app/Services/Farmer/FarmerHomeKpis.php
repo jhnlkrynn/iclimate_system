@@ -70,9 +70,12 @@ class FarmerHomeKpis
 
         // Fill the row with the figures about the farmer's place, in this order, until there are MAX_TILES.
         // UAT Form A item 10 (2026-11-30): advisories in effect and the hottest day come first; risk has its own card.
+        // Live UAT check (2026-11-30): advisories and the hottest day are always added (the UAT form names them; the
+        // crop figure is shown in the dashboard hero, not as a card), then the rest fill up to MAX_TILES.
         if ($place !== null) {
             foreach (['advisoriesTile', 'hotTile', 'riskTile', 'seasonTile', 'usualTile'] as $filler) {
-                if (count($tiles) >= self::MAX_TILES) {
+                $always = in_array($filler, ['advisoriesTile', 'hotTile'], true);
+                if (! $always && count($tiles) >= self::MAX_TILES) {
                     break;
                 }
                 $tile = rescue(fn (): ?array => $this->{$filler}($place, $now), null, false);
