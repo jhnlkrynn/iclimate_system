@@ -331,7 +331,8 @@
                                             $pct = isset($rowNums[$label]) && $rowMax > 0
                                                 ? max(12, min(100, (int) round(($rowNums[$label] / $rowMax) * 100)))
                                                 : null;
-                                            $rowIcon = $dayWeatherIcons[$label]
+                                            $rowIcon = ($d['row_icons'][$label] ?? null)
+                                                ?? $dayWeatherIcons[$label]
                                                 ?? (in_array($key, ['hot', 'rain'], true) ? ($weekDays[$loop->index]['_viz_icon'] ?? null) : null)
                                                 ?? ($d['icon'] ?? null);
                                         @endphp

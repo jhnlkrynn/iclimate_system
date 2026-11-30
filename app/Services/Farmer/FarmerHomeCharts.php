@@ -162,7 +162,11 @@ class FarmerHomeCharts
         $labels = [];
         $temperature = [];
         $rain = [];
+        $icons = [];
         foreach ($forecast['days'] as $i => $day) {
+            // The day's weather icon (sun, rain, cloud …), the same rule as the dashboard's 7 day cards.
+            $icon = $day['icon'] ?? null;
+            $icons[] = $icon === 'rain' && ($day['rain_key'] ?? null) === 'none' ? 'sun' : $icon;
             $labels[] = $i === 0 ? __('farmer.predictions.today') : $day['date']->locale(app()->getLocale())->translatedFormat('D j');
             $high = $day['high'] ?? $day['avg'] ?? null;
             $temperature[] = is_numeric($high) ? round((float) $high) : null;
@@ -178,6 +182,7 @@ class FarmerHomeCharts
             'labels' => $labels,
             'temperature' => $temperature,
             'rain' => $rain,
+            'icons' => $icons,
             'has_rain' => array_filter($rain, fn ($v): bool => $v !== null) !== [],
             'location' => $forecast['location'],
         ];

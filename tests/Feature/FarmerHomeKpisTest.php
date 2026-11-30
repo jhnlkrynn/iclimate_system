@@ -321,7 +321,7 @@ class FarmerHomeKpisTest extends TestCase
 
         // Nothing of the farmer's own: the four place figures.
         $sparse = $tiles(null, ['state' => 'nodata'], ['state' => 'nodata', 'days' => []]);
-        $this->assertSame(['risk', 'advisories', 'hot', 'season', 'usual'], array_keys($sparse));
+        $this->assertSame(['advisories', 'hot', 'risk', 'season', 'usual'], array_keys($sparse));
         $this->assertSame(['Days left in the wet season', '25', 'days', 'Ends Oct 31'], [$sparse['season']['label'], $sparse['season']['value'], $sparse['season']['unit'], $sparse['season']['note']]);
         $this->assertSame(['Low', 'Prenza'], [$sparse['risk']['value'], $sparse['risk']['note']]);
         $this->assertSame(['33', '°C', 'Sat 10'], [$sparse['hot']['value'], $sparse['hot']['unit'], $sparse['hot']['note']]);
@@ -330,7 +330,7 @@ class FarmerHomeKpisTest extends TestCase
         // With all four of the farmer's own figures, one place figure completes the five.
         $this->plan($farmer, '2026-07-28', '2026-11-05');
         $full = $tiles($this->farm($farmer), ['state' => 'ok', 'yield' => 4.2], $this->week(['light', 'none', 'heavy']));
-        $this->assertSame(['farm', 'crop', 'expected', 'rain', 'risk'], array_keys($full));
+        $this->assertSame(['farm', 'crop', 'expected', 'rain', 'advisories'], array_keys($full));
         $this->assertCount(FarmerHomeKpis::MAX_TILES, $full);
     }
 

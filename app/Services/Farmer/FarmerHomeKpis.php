@@ -69,8 +69,9 @@ class FarmerHomeKpis
         ]));
 
         // Fill the row with the figures about the farmer's place, in this order, until there are MAX_TILES.
+        // UAT Form A item 10 (2026-11-30): advisories in effect and the hottest day come first; risk has its own card.
         if ($place !== null) {
-            foreach (['riskTile', 'advisoriesTile', 'hotTile', 'seasonTile', 'usualTile'] as $filler) {
+            foreach (['advisoriesTile', 'hotTile', 'riskTile', 'seasonTile', 'usualTile'] as $filler) {
                 if (count($tiles) >= self::MAX_TILES) {
                     break;
                 }
@@ -479,13 +480,21 @@ class FarmerHomeKpis
         $on = array_search($hottest, $days, true);
 
         $rows = [];
+        $rowIcons = [];
         foreach ($days as $i => $temperature) {
-            $rows[(string) ($forecast['labels'][$i] ?? $i)] = (int) round((float) $temperature).'°C';
+            $label = (string) ($forecast['labels'][$i] ?? $i);
+            $rows[$label] = (int) round((float) $temperature).'°C';
+            // 2026-11-30 (owner): each day in the pop-up shows its weather (sunny, rainy, cloudy …), not a thermometer.
+            if (! empty($forecast['icons'][$i])) {
+                $rowIcons[$label] = (string) $forecast['icons'][$i];
+            }
         }
+        $detail = $this->detail(__('farmer.kpis.hot.label'), $rows, __('farmer.kpis.detail.hot_how'), link: route('farmer.dashboard').'#week');
+        $detail['row_icons'] = $rowIcons;
 
         return ['key' => 'hot', 'icon' => 'temperature', 'href' => route('farmer.dashboard').'#week', 'label' => __('farmer.kpis.hot.label'),
             'value' => (string) (int) round((float) $hottest), 'unit' => '°C', 'note' => (string) ($forecast['labels'][$on] ?? ''),
-            'detail' => $this->detail(__('farmer.kpis.hot.label'), $rows, __('farmer.kpis.detail.hot_how'), link: route('farmer.dashboard').'#week')];
+            'detail' => $detail];
     }
 
     /**

@@ -26,7 +26,7 @@
                 @endphp
                 <li @class(['fh-day', 'is-today' => $day['is_today']]) @if ($day['is_today']) aria-current="date" @endif>
                     <span class="fh-day-when"><span class="fh-day-name">{{ $day['label'] }}</span>@if ($dayDateLabel)<span class="fh-day-date">{{ $dayDateLabel }}</span>@endif</span>
-                    <span class="fh-day-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => $day['icon']])</span>
+                    <span class="fh-day-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => ($day['icon'] === 'rain' && ($day['rain_key'] ?? null) === 'none') ? 'sun' : $day['icon']])</span>
                     <span class="fh-day-words">{{ $day['condition'] }}</span>
                     @if ($day['rain'])<span class="fh-day-rain">{{ $day['rain'] }}</span>@endif
                 </li>
