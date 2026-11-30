@@ -1,15 +1,24 @@
 <x-app-layout>
     <x-slot:title>Farm Verification</x-slot:title>
     <div class="mfd itd itp" data-mao-farm-verification>
-        <x-shared.page-header
-            kicker="Municipal Agriculture Office"
-            title="Farm Verification"
+        {{-- 2026-11 Figma "Dashboard Redesign": registry hero, then one panel with tiles, filters and the queue. --}}
+        <x-rd.staff-hero kicker="Municipal farmer registry" title="Farm verification"
             :lede="$isFiltered
-                ? 'Verify farmer-submitted farms in your assigned barangays before they count toward yields and dashboards.'
-                : 'Verify farmer-submitted farms across Lian before they count toward yields and dashboards.'" />
+                ? 'Validate farmer-submitted farms in your assigned barangays before they count toward municipal reporting.'
+                : 'Validate farmer-submitted farms before they count toward municipal reporting.'">
+            <x-slot:chips><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'farmers']){{ number_format($pendingCount) }} pending</span></x-slot:chips>
+        </x-rd.staff-hero>
 
         @include('partials.manuscript-tabs', ['group' => 'approvals', 'label' => 'Approvals and reports'])
 
+        <div class="rd-fa-panel">
+        <div class="rd-fa-tiles">
+            <article><small>Pending review</small><strong>{{ number_format($pendingCount) }}</strong></article>
+            <article><small>Approved</small><strong>{{ number_format($stats['approved'] ?? 0) }}</strong></article>
+            <article><small>Reported area pending</small><strong>{{ ($stats['pending_area'] ?? null) !== null ? rtrim(rtrim(number_format($stats['pending_area'], 2), '0'), '.').' ha' : '—' }}</strong></article>
+            <article><small>Missing map pins</small><strong>{{ number_format($stats['missing_pins'] ?? 0) }}</strong></article>
+        </div>
+        <div class="rd-fa-bar">
         <nav class="itp-subtabs" role="tablist" aria-label="Verification status">
             <a href="{{ route('mao.farm-verification.index', ['show' => 'pending', 'barangay' => $barangay, 'search' => $search]) }}"
                 @class(['itp-subtab', 'is-active' => $show === 'pending'])>
@@ -39,6 +48,7 @@
                 <a class="btn btn-outline-secondary" href="{{ route('mao.farm-verification.index', ['show' => $show]) }}">Clear</a>
             @endif
         </form>
+        </div>
 
         <section class="mfd-card p-0" aria-label="Farm verification list">
             @if ($farms->isEmpty())
@@ -153,5 +163,6 @@
                 @endif
             @endif
         </section>
+        </div>{{-- .rd-fa-panel --}}
     </div>
 </x-app-layout>

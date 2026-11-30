@@ -45,6 +45,16 @@
         $groupKey = 'farmers';
     }
     $tabs = array_values(array_filter($groups[$groupKey] ?? [], fn (array $tab): bool => \Illuminate\Support\Facades\Route::has($tab[0]) && in_array($role, $tab[3], true)));
+    // 2026-11 Figma "Dashboard Redesign": waiting counts on the MAO's Account Requests and Farm Verification tabs, in the
+    // MAO user's barangay scope. Read only; a failed count simply shows no badge.
+    $tabCounts = [];
+    if ($groupKey === 'farmers' && $role === $mao) {
+        $scope = \App\Support\MaoScope::barangays(auth()->user());
+        $tabCounts['mao.farmer-approvals.index'] = rescue(fn () => \App\Models\User::query()->where('role', $farmerRole)->where('status', \App\Models\User::STATUS_PENDING)
+            ->when($scope !== null, fn ($q) => $q->where(fn ($s) => $s->whereIn('barangay', $scope)->orWhereNull('barangay')->orWhere('barangay', '')))->count(), null, false);
+        $tabCounts['mao.farm-verification.index'] = rescue(fn () => \App\Support\SchemaCache::hasColumn('farms', 'verification_status')
+            ? \App\Models\Farm::query()->active()->where('verification_status', \App\Models\Farm::VERIFICATION_PENDING)->when($scope !== null, fn ($q) => $q->whereIn('farms.barangay', $scope))->count() : null, null, false);
+    }
 @endphp
 @if (count($tabs) > 1)
     <nav class="ic-tabs mb-4" aria-label="{{ $label ?? 'Pages' }}" data-manuscript-tabs="{{ $group }}">
@@ -53,7 +63,7 @@
                 $active = request()->routeIs(...$patterns);
                 $text = is_array($tabLabel) ? ($tabLocale === 'fil' ? $tabLabel[1] : $tabLabel[0]) : $tabLabel;
             @endphp
-            <a href="{{ route($tabRoute) }}" @class(['ic-tab', 'is-active' => $active]) @if ($active) aria-current="page" @endif>{{ $text }}</a>
+            <a href="{{ route($tabRoute) }}" @class(['ic-tab', 'is-active' => $active]) @if ($active) aria-current="page" @endif>{{ $text }}@if (! empty($tabCounts[$tabRoute]))<span class="ic-tab-count">{{ number_format($tabCounts[$tabRoute]) }}</span>@endif</a>
         @endforeach
     </nav>
 @endif

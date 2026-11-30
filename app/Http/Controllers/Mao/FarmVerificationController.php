@@ -71,6 +71,17 @@ class FarmVerificationController extends Controller
 
         $farms = $listQuery->paginate(CrudController::PER_PAGE)->withQueryString();
 
+        // 2026-11 Figma redesign: read-only figures for the summary tiles, in the same scope as the queue.
+        $stats = ['approved' => 0, 'pending_area' => null, 'missing_pins' => 0];
+        if (SchemaCache::hasColumn('farms', 'verification_status')) {
+            $scoped = fn () => Farm::query()->active()->when($scopedBarangays !== null, fn ($q) => $q->whereIn('farms.barangay', $scopedBarangays));
+            $stats['approved'] = $scoped()->where('verification_status', Farm::VERIFICATION_APPROVED)->count();
+            $pendingFarms = $scoped()->where('verification_status', Farm::VERIFICATION_PENDING)->with('boundary')->get();
+            $area = $pendingFarms->sum(fn (Farm $f) => $f->knownHectares() ?? 0);
+            $stats['pending_area'] = $area > 0 ? round($area, 2) : null;
+            $stats['missing_pins'] = $pendingFarms->filter(fn (Farm $f) => $f->latitude === null && empty($f->boundary?->boundary_coordinates))->count();
+        }
+
         $userIds = $farms->getCollection()->pluck('user_id')->unique()->filter()->values()->all();
         $farmCountsByUser = $userIds !== []
             ? Farm::query()->active()->whereIn('user_id', $userIds)->selectRaw('user_id, count(*) as total')->groupBy('user_id')->pluck('total', 'user_id')
@@ -83,6 +94,7 @@ class FarmVerificationController extends Controller
             'barangays' => $allowedBarangays,
             'farms' => $farms,
             'pendingCount' => $pendingCount,
+            'stats' => $stats,
             'farmCountsByUser' => $farmCountsByUser,
             'isFiltered' => $scopedBarangays !== null,
         ]);

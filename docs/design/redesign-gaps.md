@@ -269,3 +269,16 @@ Left out (no data or feature behind them):
 - Barangays "Coverage map" (Figma shows sample polygons; this page has no map). The Heat Map is the map.
 - Barangays Figma "High-risk areas" uses the MAO classification ("Classified High risk"), not the weekly forecast.
 - Reports "About this report" card: no per-report description text exists.
+
+## MAO Figma pass, Farmers & Approvals (2026-11-30)
+
+Done (MAO only): registry heroes with count chips on all five tabs; waiting counts on the Account Requests and Farm
+Verification tabs; one panel per queue with summary tiles, status pills + search, and rows (initials avatar on
+account requests); "Registry structure / Farmers by association" card; Association reports section headings.
+
+Changed from Figma, on purpose: "Approved / Rejected this session" and "Linked this session" have no data — the tiles
+show all-time Approved / Rejected totals instead (same MAO scope as the list), and Association requests shows Waiting
++ Associations available only. Farm verification tiles: Pending, Approved, Reported area pending (sum of known
+hectares of pending farms), Missing map pins (pending farms with no pin and no boundary).
+Not changed: the requests stay a table (Figma shows label/value row cards); the Association reports period list and
+association table keep their current layout under the new headings.

@@ -3,10 +3,20 @@
     {{-- Manuscript – Naicel (2026-10-08), Phase 1: FarmerApprovalController. Farmer sign-ups wait here as Pending until the
          MAO approves them (they can then log in) or rejects them with a reason. --}}
     <div class="mfd itd itp">
-        <x-shared.page-header kicker="Municipal Agriculture Office" title="Account Requests" lede="New farmer sign-ups wait here. Approve a farmer so they can log in, or reject the sign-up with a reason." />
+        {{-- 2026-11 Figma "Dashboard Redesign": registry hero, then one panel with tiles, filters and the requests. --}}
+        <x-rd.staff-hero kicker="Municipal farmer registry" title="Account requests" lede="Review new farmer sign-ups before granting access to the platform.">
+            <x-slot:chips><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'farmers']){{ number_format($pendingCount) }} waiting</span></x-slot:chips>
+        </x-rd.staff-hero>
 
         @include('partials.manuscript-tabs', ['group' => 'approvals', 'label' => 'Approvals and reports'])
 
+        <div class="rd-fa-panel">
+        <div class="rd-fa-tiles">
+            <article><small>Waiting</small><strong>{{ number_format($pendingCount) }}</strong></article>
+            <article><small>Approved</small><strong>{{ number_format($approvedCount ?? 0) }}</strong></article>
+            <article><small>Rejected</small><strong>{{ number_format($rejectedCount ?? 0) }}</strong></article>
+        </div>
+        <div class="rd-fa-bar">
         <nav class="itp-subtabs" aria-label="Show sign-ups" data-live-region="approval-tabs" data-live-areas="users,farmers">
             @foreach (['pending' => 'Waiting', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $key => $label)
                 <a href="{{ route('mao.farmer-approvals.index', array_filter(['show' => $key, 'barangay' => $barangay, 'search' => $search])) }}" @class(['itp-subtab', 'is-active' => $show === $key]) @if ($show === $key) aria-current="page" @endif>
@@ -26,6 +36,7 @@
             </label>
             <button class="btn btn-primary" type="submit">Search</button>
         </form>
+        </div>
 
         {{-- data-live-region: a new sign-up appears here without reloading (resources/js/live-page.js). --}}
         <section class="itp-section" aria-label="{{ ['pending' => 'Waiting for approval', 'approved' => 'Approved sign-ups', 'rejected' => 'Rejected sign-ups'][$show] }}" data-live-region="approvals" data-live-areas="users,farmers">
@@ -47,8 +58,11 @@
                                 @endphp
                                 <tr data-user-id="{{ $farmer->id }}">
                                     <td>
-                                        <strong>{{ $farmer->name }}</strong>
-                                        <div class="small text-muted">{{ $farmer->email }}@if ($contact) · {{ $contact }}@endif</div>
+                                        <div class="rd-fa-person">
+                                            <span class="rd-fa-avatar" aria-hidden="true">{{ collect(preg_split('/\s+/', trim($farmer->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</span>
+                                            <div><strong>{{ $farmer->name }}</strong>
+                                            <div class="small text-muted">{{ $farmer->email }}@if ($contact) · {{ $contact }}@endif</div></div>
+                                        </div>
                                     </td>
                                     <td>
                                         <div>{{ $farmer->barangay ?: 'Barangay not set' }}</div>
@@ -115,5 +129,6 @@
                 <div class="mt-3">{{ $users->links() }}</div>
             @endif
         </section>
+        </div>{{-- .rd-fa-panel --}}
     </div>
 </x-app-layout>

@@ -52,10 +52,20 @@ class FarmerApprovalController extends Controller
         $pendingQuery = User::query()->where('role', User::ROLE_FARMER)->where('status', User::STATUS_PENDING);
         $applyScopeWithUnsetBarangay($pendingQuery);
 
+        // 2026-11 Figma redesign: approved / rejected totals for the summary tiles, in the same scope as the list.
+        $countStatus = function (array $statuses) use ($applyScopeWithUnsetBarangay): int {
+            $q = User::query()->where('role', User::ROLE_FARMER)->whereIn('status', $statuses);
+            $applyScopeWithUnsetBarangay($q);
+
+            return $q->count();
+        };
+
         return view('mao.farmer-approvals', [
             'show' => $show, 'barangay' => $barangay, 'search' => $search, 'barangays' => $allowedBarangays,
             'users' => $query->paginate(CrudController::PER_PAGE)->withQueryString(),
             'pendingCount' => $pendingQuery->count(),
+            'approvedCount' => $countStatus([User::STATUS_ACTIVE, User::STATUS_APPROVED]),
+            'rejectedCount' => $countStatus([User::STATUS_REJECTED]),
         ]);
     }
 

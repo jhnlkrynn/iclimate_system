@@ -3568,3 +3568,40 @@ html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder
 html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-rep-builder .report-action-bar .btn-primary { background: var(--rd-st-btn) !important; border-color: var(--rd-st-btn) !important; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell [data-barangays-page] > .rd-brgy-kpis { margin-bottom: 16px; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell [data-barangays-page] > .itp-section { margin-top: 0 !important; padding-top: 0 !important; }
+
+/* ================================================================== Farmers & Approvals (MAO): Figma registry panel —
+   one white card with summary tiles, the status pills + search row, and the request rows. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel { padding: 26px 28px; border: 1px solid var(--rd-st-line); border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(29 45 34 / 4%); }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--rd-st-line-soft); }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-tiles article { padding: 18px 18px 16px; border: 1px solid #e3e8e1; border-radius: 10px; background: #fff; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-tiles :is(small, strong) { display: block; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-tiles small { color: var(--rd-st-muted); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-tiles strong { margin-top: 8px; color: var(--rd-st-ink); font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 18px 0; border-bottom: 1px solid var(--rd-st-line-soft); }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itp-subtabs { gap: 6px; margin: 0 !important; border: 0 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itp-subtabs > a { min-height: 38px; padding: 7px 12px !important; border-radius: 7px !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itp-subtabs > a::after { content: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itp-subtabs > :is(.is-active, [aria-current]) { background: #edf3eb !important; color: #3f6045 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itd-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itd-filters label { color: var(--rd-st-muted); font-size: 12px !important; font-weight: 700; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itd-filters :is(input, select) { min-height: 44px !important; min-width: 200px; border: 1px solid #dce3da !important; border-radius: 7px !important; background-color: #fafbf9 !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itd-filters .btn { min-height: 44px; border-radius: 7px !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-note { margin: 0; color: var(--rd-st-sub); font-size: 13px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel :is(.itp-section, section.mfd-card) { margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel :is(.table-responsive, .table-responsive.mfd-card) { border: 0 !important; box-shadow: none !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel .table thead th { padding: 12px 10px !important; border-bottom: 1px solid var(--rd-st-line-soft) !important; background: transparent !important; color: var(--rd-st-faint) !important; font-size: 12px !important; letter-spacing: .05em; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel .table tbody td { padding: 16px 10px !important; border-bottom: 1px solid #edf0eb !important; background: #fff !important; color: #4f5b53; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel .table tbody td strong,
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel .table tbody td .fw-semibold { color: var(--rd-st-ink); font-size: 14px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel .table .btn { min-height: 36px; padding: 6px 12px !important; border-radius: 7px !important; font-size: 13px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel .table .btn-primary { background: var(--rd-st-btn) !important; border-color: var(--rd-st-btn) !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel > section > :is(.fad-empty, .p-4, [role="status"]) { padding: 28px 0 8px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-person { display: flex; align-items: center; gap: 14px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 10px; background: #edf3eb; color: #4f6853; font-size: 13px; font-weight: 700; }
+@media (max-width: 640px) {
+    html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-panel { padding: 18px; }
+    html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-fa-bar .itd-filters :is(input, select) { min-width: 0; width: 100%; }
+}
+/* Association reports sections and the farmers list keep their cards; headings follow x-rd.sec-head. */
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-fp-org > .card { border: 1px solid var(--rd-st-line) !important; border-radius: 14px !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell details.rd-fp-org .card-body { padding: 26px 28px !important; }

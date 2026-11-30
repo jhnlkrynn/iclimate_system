@@ -1,11 +1,10 @@
 <x-app-layout>
     <x-slot:title>Association Reports</x-slot:title>
     <div class="mfd itd itp">
-        <x-shared.page-header
-            kicker="Municipal Agriculture Office"
-            title="Farmers Associations — Rice Yield Monitoring"
-            lede="Create reporting periods, assign association chairmen, and review rice yield reports."
-        />
+        {{-- 2026-11 Figma "Dashboard Redesign": registry hero with the association count. --}}
+        <x-rd.staff-hero kicker="Municipal farmer registry" title="Association yield monitoring" lede="Open reporting periods, assign association chairmen, and review association rice-yield submissions.">
+            <x-slot:chips><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'farmers']){{ $associations->count() }} associations</span></x-slot:chips>
+        </x-rd.staff-hero>
 
         @include('partials.manuscript-tabs', ['group' => 'approvals', 'label' => 'Approvals and reports'])
 
@@ -24,10 +23,7 @@
         @endif
 
         <section class="mfd-card mb-4" aria-labelledby="arCreatePeriodTitle">
-            <div class="itp-section-head mb-3">
-                <h2 id="arCreatePeriodTitle" class="h5 mb-1">Create Reporting Period</h2>
-                <p class="mb-0">Open a new yield submission window with a deadline for association chairmen.</p>
-            </div>
+            <x-rd.sec-head id="arCreatePeriodTitle" eyebrow="Submission window" title="Create reporting period" sub="Open a yield-reporting window with a deadline for association chairpersons." />
             <form method="POST" action="{{ route('mao.association-reports.periods.store') }}" class="row g-3 align-items-end">
                 @csrf
                 <div class="col-md-3">
@@ -68,10 +64,7 @@
         @endif
 
         <section class="itp-section" aria-labelledby="arAssociationsTitle">
-            <div class="itp-section-head">
-                <h2 id="arAssociationsTitle">Associations <span class="ic-tab-count">{{ $associations->count() }}</span></h2>
-                <p>{{ $associations->count() }} associations. MAO acceptance is separate from research verification.</p>
-            </div>
+            <x-rd.sec-head id="arAssociationsTitle" eyebrow="Yield monitoring" title="Associations" sub="MAO acceptance is separate from research verification.">{{ $associations->count() }} associations</x-rd.sec-head>
 
             <div class="table-responsive mfd-card p-0 ar-table-wrap">
                 <table class="table table-sm align-middle mb-0">

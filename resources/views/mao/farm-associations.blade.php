@@ -3,10 +3,20 @@
     {{-- FarmAssociationReviewController: farms whose farmer said "my association isn't listed". Link the farm to an
          association of its barangay, add the association and link it, or reject the name with a note for the farmer. --}}
     <div class="mfd itd itp">
-        <x-shared.page-header kicker="Municipal Agriculture Office" title="Association Requests" lede="Farmers who could not find their association in the list. Link the farm to an association, add the association, or reject the request with a note." />
+        {{-- 2026-11 Figma "Dashboard Redesign": registry hero, then one panel with tiles, the barangay filter and the requests. --}}
+        <x-rd.staff-hero kicker="Municipal farmer registry" title="Association requests" lede="Link farms to local associations or resolve unmatched requests.">
+            <x-slot:chips><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'farmers']){{ number_format($pendingCount) }} waiting</span></x-slot:chips>
+        </x-rd.staff-hero>
 
         @include('partials.manuscript-tabs', ['group' => 'farmers', 'label' => 'Farmers'])
 
+        <div class="rd-fa-panel">
+        <div class="rd-fa-tiles">
+            <article><small>Waiting for review</small><strong>{{ number_format($pendingCount) }}</strong></article>
+            <article><small>Associations available</small><strong>{{ number_format(collect($associations)->count()) }}</strong></article>
+        </div>
+        <div class="rd-fa-bar">
+        <p class="rd-fa-note">Oldest first. Only associations in the farm's barangay can be linked.</p>
         <form class="itd-filters mb-3" method="GET" action="{{ route('mao.farm-associations.index') }}">
             <label>Barangay
                 <select name="barangay" data-autosubmit>
@@ -16,6 +26,7 @@
             </label>
             <noscript><button class="btn btn-primary btn-sm" type="submit">Apply</button></noscript>
         </form>
+        </div>
 
         {{-- data-live-region: new association requests appear without reloading (resources/js/live-page.js). --}}
         <section class="itp-section" aria-labelledby="faaTitle" data-live-region="associations" data-live-areas="farmers">
@@ -93,5 +104,6 @@
                 <div class="mt-3">{{ $farms->links() }}</div>
             @endif
         </section>
+        </div>{{-- .rd-fa-panel --}}
     </div>
 </x-app-layout>

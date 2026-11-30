@@ -20,8 +20,9 @@
     @php
         // 2026-11 Figma "Dashboard Redesign" (MAO): Climate records / Rice production get the records hero, summary cards,
         // an open filter card and a "Database" heading. Other lists on this view are unchanged.
-        $rdRec = in_array($routeName, ['climate-records', 'rice-productions'], true) && auth()->user()?->role === \App\Models\User::ROLE_MAO;
+        $rdRec = in_array($routeName, ['climate-records', 'rice-productions', 'farmer-profiles'], true) && auth()->user()?->role === \App\Models\User::ROLE_MAO;
         $rdCopy = [
+            'farmer-profiles' => ['Farmer profiles', 'Find, review, and maintain registered farmer and farm records.', 'Municipal farmer registry', 'registered'],
             'climate-records' => ['Climate records', 'Review monthly rainfall, temperature, and humidity observations.'],
             'rice-productions' => ['Rice production records', 'Manage municipal yield, planted area, and harvest totals.'],
         ][$routeName] ?? null;
@@ -29,11 +30,11 @@
     <section @class(['page-hero', 'rd-rec-hero' => $rdRec])>
         <div class="d-flex flex-column flex-xl-row justify-content-between gap-3 align-items-xl-end">
             <div>
-                <div class="eyebrow mb-2">{{ $rdRec ? 'Municipal records' : 'Records' }}</div>
+                <div class="eyebrow mb-2">{{ $rdRec ? ($rdCopy[2] ?? 'Municipal records') : 'Records' }}</div>
                 <h1 class="h2 fw-bold mb-2">{{ $rdRec ? $rdCopy[0] : $title.'s' }}</h1>
                 <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $rdRec ? $rdCopy[1] : 'Find, view, and update records here.' }}</p>
                 @if ($rdRec)
-                    <div class="rd-staff-chips"><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => 'report']){{ number_format(count($allRows ?? [])) }} records</span></div>
+                    <div class="rd-staff-chips"><span class="rd-staff-chip">@include('dashboards.mao.icon', ['name' => $routeName === 'farmer-profiles' ? 'farmers' : 'report']){{ number_format(isset($allRows) ? count($allRows) : $records->total()) }} {{ $rdCopy[3] ?? 'records' }}</span></div>
                 @endif
             </div>
             <div class="d-flex flex-column flex-sm-row gap-2 align-self-start align-self-xl-end action-cluster">
@@ -73,7 +74,7 @@
             @endif
         </nav>
     @endif
-    @if ($rdRec)
+    @if ($rdRec && $routeName !== 'farmer-profiles')
         @php
             // Summary cards from every row of this list (all sources), not only the current page.
             $rdRows = collect($allRows ?? []);
@@ -146,7 +147,7 @@
             $topOrg = $namedOrgs->first();
             $maxOrgCount = max(1, (int) ($topOrg['count'] ?? 1));
         @endphp
-        <details class="ic-collapse mb-4" open>
+        <details @class(['ic-collapse mb-4', 'rd-rec-filters rd-fp-org' => $rdRec]) open>
             <summary>
                 <span class="ic-collapse-title">
                     Farmers by Organization
@@ -155,7 +156,13 @@
             </summary>
             <div class="card no-lift" data-association-kpis>
                 <div class="card-body p-4">
+                    @if ($rdRec)
+                        <x-rd.sec-head eyebrow="Registry structure" title="Farmers by association" sub="Registered farmers grouped by their Farmer's Association.">
+                            {{ number_format(max(0, (int) ($farmerOrganizationSummary['totalFarmers'] ?? 0) - $noOrgCount)) }} affiliated · {{ number_format($noOrgCount) }} unaffiliated
+                        </x-rd.sec-head>
+                    @else
                     <p class="text-muted small mb-3">Registered farmers grouped by their Farmer's Association.</p>
+                    @endif
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-lg-3">
                             <div class="border rounded-3 p-3 h-100 bg-white">
@@ -275,7 +282,7 @@
     {{-- data-live-region: rows others add or change appear without reloading (resources/js/live-page.js). --}}
     <div @class(['card no-lift', 'rd-rec-table' => $rdRec]) @if (! empty($liveAreas)) data-live-region="records" data-live-areas="{{ $liveAreas }}" @endif>
         <div @class(['card-header border-0 d-flex flex-column flex-md-row justify-content-between gap-2 py-3', 'rd-rec-head' => $rdRec])>
-            <div class="fw-semibold">@if ($rdRec)<span class="rd-sh-eyebrow">Database</span>@endif Records</div>
+            <div class="fw-semibold">@if ($rdRec)<span class="rd-sh-eyebrow">{{ $routeName === 'farmer-profiles' ? 'Farmer database' : 'Database' }}</span>@endif Records</div>
             <div class="small text-muted">Showing {{ $records->firstItem() ?? 0 }}-{{ $records->lastItem() ?? 0 }} of {{ $records->total() }}</div>
         </div>
         @if ($records->count())
