@@ -125,3 +125,16 @@ at phone width, after two fixes found by this check (7843e174):
 
 Data seen: weather updated within minutes; Humayingan Low Risk; estimate 4.07 t/ha vs usual 4.16; stored estimates
 range 3.04–5.29 t/ha (14 distinct values). This farmer has no harvest recorded ("No harvest recorded yet").
+
+## Final live setup (2026-11-30)
+
+- Farmer harvest recorded through the farmer's own planting form (Farm 1, Dry 2025–26, harvested 2026-03-15,
+  4.16 t/ha = the usual Lian yield, note "UAT setup"): Last harvest now shows on the dashboard (items 2, 8).
+- `php artisan iclimate:assign-mao-head mao@gmail.com --apply` (the app's own break-glass command; audit-logged), then
+  the head's MAO Personnel form set position "Municipal Agriculturist". Farmers now see "Municipal Agriculturist: Mao
+  Staff" (item 22).
+- Live updates: `php artisan reverb:start` running on :8080; MAO pages connect without errors.
+- All 172 published advisories already have valid-until dates (item 3).
+
+Result: every testable item (18) passes on the live system; items 4–6 and the opinion items 12, 13, 18, 21 are for
+the respondents to rate.
