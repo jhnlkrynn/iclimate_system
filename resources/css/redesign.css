@@ -3737,3 +3737,6 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-bt
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact { padding: 22px 20px !important; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-title { font-size: 22px !important; }
 }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc .rd-yc-more { display: inline-flex; align-items: center; text-decoration: none; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row.is-empty strong { color: #5f6a62; font-weight: 600; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .ic-info-btn { min-height: 36px; padding: 6px 12px; font-size: 13px !important; font-weight: 600; }

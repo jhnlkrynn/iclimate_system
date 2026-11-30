@@ -96,27 +96,34 @@
         // 2026-11 Figma "Dashboard Redesign": the Yield comparison card — this season's estimate against Lian's usual
         // yield, two bars and one line about the difference. Only when both figures exist.
         $ycH = $f['harvest'] ?? [];
-        $ycOk = ($ycH['state'] ?? null) === 'ok' && is_numeric($ycH['yield'] ?? null) && is_numeric($ycH['usual'] ?? null) && (float) $ycH['usual'] > 0;
+        // 2026-11-30 (owner: "make sure to implement this"): the card is always shown when Lian's usual yield is known;
+        // with no estimate for this season the Expected row shows "—" and the note says how to get one.
+        $ycOk = is_numeric($ycH['usual'] ?? null) && (float) $ycH['usual'] > 0;
+        $ycHasEstimate = $ycOk && ($ycH['state'] ?? null) === 'ok' && is_numeric($ycH['yield'] ?? null);
         if ($ycOk) {
-            $ycYield = (float) $ycH['yield'];
             $ycUsual = (float) $ycH['usual'];
-            $ycMax = max($ycYield, $ycUsual) * 1.1;
-            $ycDiff = $ycYield - $ycUsual;
-            $ycLine = abs($ycDiff) < 0.05 ? __('redesign.dashboard.yc_same')
-                : __($ycDiff < 0 ? 'redesign.dashboard.yc_below' : 'redesign.dashboard.yc_above', ['diff' => number_format(abs($ycDiff), 2)]);
+            $ycYield = $ycHasEstimate ? (float) $ycH['yield'] : null;
+            $ycMax = max($ycYield ?? 0, $ycUsual) * 1.1;
+            $ycDiff = $ycHasEstimate ? $ycYield - $ycUsual : null;
+            $ycLine = ! $ycHasEstimate ? __('redesign.dashboard.yc_none')
+                : (abs($ycDiff) < 0.05 ? __('redesign.dashboard.yc_same')
+                : __($ycDiff < 0 ? 'redesign.dashboard.yc_below' : 'redesign.dashboard.yc_above', ['diff' => number_format(abs($ycDiff), 2)]));
         }
     @endphp
     @if ($ycOk)
     <section class="fh-card rd-yc" aria-labelledby="fhYieldCompareTitle" data-fh-yield-compare>
         <h2 id="fhYieldCompareTitle" class="fh-kicker">{{ __('redesign.dashboard.yc_title') }}</h2>
         <p class="fh-muted">{{ __('redesign.dashboard.yc_sub') }}</p>
+        @if (\Illuminate\Support\Facades\Route::has('analysis.yield'))
+            <a class="ic-info-btn rd-yc-more" href="{{ route('analysis.yield') }}">{{ __('redesign.dashboard.learn_more') }}<span class="visually-hidden"> {{ __('redesign.dashboard.yc_title') }}</span></a>
+        @endif
         <div class="rd-yc-rows">
-            <div class="rd-yc-row"><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong>{{ number_format($ycYield, 2) }} t/ha</strong></p>
-                <i aria-hidden="true"><b style="width: {{ round($ycYield / $ycMax * 100) }}%"></b><em style="left: {{ round($ycUsual / $ycMax * 100) }}%"></em></i></div>
+            <div @class(['rd-yc-row', 'is-empty' => ! $ycHasEstimate])><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong>{{ $ycHasEstimate ? number_format($ycYield, 2).' t/ha' : '—' }}</strong></p>
+                <i aria-hidden="true"><b style="width: {{ $ycHasEstimate ? round($ycYield / $ycMax * 100) : 0 }}%"></b><em style="left: {{ round($ycUsual / $ycMax * 100) }}%"></em></i></div>
             <div class="rd-yc-row is-usual"><p><span>{{ __('redesign.dashboard.yc_usual') }}</span><strong>{{ number_format($ycUsual, 2) }} t/ha</strong></p>
                 <i aria-hidden="true"><b style="width: {{ round($ycUsual / $ycMax * 100) }}%"></b></i></div>
         </div>
-        <div class="rd-yc-note"><strong>{{ $ycLine }}</strong><span>{{ __('redesign.dashboard.yc_note') }}</span></div>
+        <div class="rd-yc-note"><strong>{{ $ycLine }}</strong><span>{{ $ycHasEstimate ? __('redesign.dashboard.yc_note') : __('redesign.dashboard.yc_none_note') }}</span></div>
     </section>
     @elseif ($compareData)
     <section class="fh-card" aria-labelledby="fhCompareChartTitle" data-fh-chart="compare">

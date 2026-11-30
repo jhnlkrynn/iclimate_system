@@ -32,6 +32,9 @@ return [
         'ch_weather_title' => 'Next 14 days',
         'ch_weather_sub' => 'Temperature and chance of rain · :place',
         'support_title' => 'Your MAO field team',
+        'yc_none' => 'No estimate for this season yet.',
+        'yc_none_note' => 'Get an estimate on Yield prediction to compare with the usual yield.',
+        'learn_more' => 'Learn more',
         'feedback_eyebrow' => 'Yesterday’s forecast',
         'feedback' => [
             'title' => 'Was the :condition forecast right?',

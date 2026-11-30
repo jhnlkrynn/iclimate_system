@@ -337,3 +337,8 @@ Not changed: the "Stable" chip on the rain chart (no rule says what "stable" mea
 location (Lian) instead of the farmer's barangay (the forecast is for Lian, not per barangay), the 14-day chart's
 drawing and second axis, and "Help us improve" (kept; not in Figma). Yield comparison shows only with a current-season
 estimate (unchanged from 8754f090).
+
+Follow-up (owner: "make sure to implement this"): the Yield comparison card is now always shown when Lian's usual yield
+is known, so "Next 14 days" and "Yield comparison" share a row as in Figma. With no estimate for this season the
+Expected row shows "—" with an empty bar and the note reads "No estimate for this season yet. Get an estimate on Yield
+prediction…" (no made-up number). "Learn more" on the card opens the Yield prediction page.

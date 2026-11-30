@@ -31,6 +31,9 @@ return [
         'ch_weather_title' => 'Susunod na 14 na araw',
         'ch_weather_sub' => 'Init at tsansa ng ulan · :place',
         'support_title' => 'Ang inyong MAO field team',
+        'yc_none' => 'Wala pang tantiya para sa season na ito.',
+        'yc_none_note' => 'Kumuha ng tantiya sa Yield prediction para maikumpara sa karaniwang ani.',
+        'learn_more' => 'Alamin pa',
         'feedback_eyebrow' => 'Hula kahapon',
         'feedback' => [
             'title' => 'Tama ba ang hulang :condition?',
