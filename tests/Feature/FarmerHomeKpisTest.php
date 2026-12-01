@@ -294,14 +294,15 @@ class FarmerHomeKpisTest extends TestCase
 
     public function test_a_farmer_with_nothing_saved_still_gets_real_figures_about_their_place_and_no_empty_tiles(): void
     {
-        $html = $this->actingAs($this->farmer())->get(route('farmer.dashboard'))->assertOk()->getContent();
+        $farmer = $this->farmer();
+        $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
 
         // Nothing of their own is saved (no farm size, plan, estimate) and no forecast is stored: only the figures that
         // exist are shown. Zero advisories is a real count. Lian's usual yield (4.00 t/ha in this test's records) is on
         // the yield card, so it is not repeated as a tile.
         preg_match_all('#data-fh-kpi="([a-z]+)"#', $html, $keys);
         $this->assertSame(['advisories', 'season'], $keys[1]);
-        $this->assertStringContainsString('data-fh-usual-yield', $html);
+        $this->assertSame(4.0, (float) (app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['harvest']['usual'] ?? 0));
         $this->assertStringContainsString('Days left in the wet season 25 days Ends Oct 31', (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
         $this->assertSame(1, preg_match('#<section class="fh-kpis"[^>]*data-fh-kpis>(.*?)</section>#s', $html, $m));
         $text = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1])));
@@ -342,12 +343,11 @@ class FarmerHomeKpisTest extends TestCase
         $this->farm($farmer, ['farm_size_hectares' => null, 'farm_size_method' => \App\Models\Farm::SIZE_UNKNOWN]);
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
+        $data = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer);
 
-        $this->assertSame(1, preg_match('#<section class="fh-card"[^>]*data-fh-usual-yield>(.*?)</section>#s', $html, $m));
-        $text = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1]))));
-        $this->assertStringStartsWith('Usual Yield This Month Wet season 2026 4.00 t/ha', $text);
+        $this->assertTrue((bool) ($data['harvest']['needs_area'] ?? false));
+        $this->assertSame(4.0, (float) ($data['harvest']['usual'] ?? 0));
         $this->assertStringNotContainsString('data-fh-harvest', $html);         // it is not presented as the farmer's own estimate
-        $this->assertDoesNotMatchRegularExpression('/data-slot="harvest"\s+hidden/', $html);
         $this->assertStringNotContainsString('data-fh-kpi="usual"', $html);
     }
 

@@ -69,6 +69,10 @@ html body[data-ui="rd"] .page-shell {
 html body[data-ui="rd"] .page-shell::before { content: none !important; }
 @media (max-width: 1023px) { html body[data-ui="rd"] .page-shell { padding: 28px 20px 56px !important; } }
 @media (max-width: 640px) { html body[data-ui="rd"] .page-shell { padding: 20px 16px 96px !important; } }
+@media (max-width: 767.98px) {
+    html body[data-ui="rd"] .page-shell { padding-bottom: calc(var(--ic-mobile-tabbar-height, 58px) + var(--ic-mobile-content-gap, 16px) + env(safe-area-inset-bottom)) !important; }
+    html body[data-ui="rd"]:has(.mobile-context-strip) .page-shell { padding-bottom: calc(var(--ic-mobile-tabbar-height, 58px) + var(--ic-mobile-context-height, 44px) + var(--ic-mobile-content-gap, 16px) + env(safe-area-inset-bottom)) !important; }
+}
 
 /* Manrope for the content and the drawer. The top bar keeps Inter (unchanged), and the Leaflet map keeps its own. */
 html body[data-ui="rd"] :is(.page-shell, #mobileSidebar, .modal, .ic-drawer, .ic-logout-confirm),
@@ -2291,6 +2295,10 @@ html body[data-ui="rd"] .topbar.ic-topbar :is(.ic-topbar-menu-btn, .ic-topbar-br
         min-height: 44px !important;
     }
 }
+@media (max-width: 899.98px) {
+    html body[data-ui="rd"] .topbar.ic-topbar .gov-brand-text { display: none !important; }
+    html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-right { min-width: 0; }
+}
 @media (max-width: 767.98px) {
     html[data-theme] body[data-ui="rd"] .topbar.ic-topbar { padding: 0 10px !important; gap: 6px; }
     html body[data-ui="rd"] .topbar.ic-topbar .ic-topbar-left { gap: 6px !important; }
@@ -3735,7 +3743,7 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .rd-ch-tag { posi
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-chart-box { margin-top: 28px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact { padding: 30px 32px !important; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-title { font-size: 28px !important; font-weight: 500 !important; }
-html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 22px 0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 22px 0; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list li { grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row dense; row-gap: 2px; column-gap: 16px; padding: 18px 20px; border-radius: 12px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-avatar { grid-column: 1; grid-row: 1 / span 3; width: 46px; height: 46px; font-size: 14px; font-weight: 600; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .mao-contact .mao-contact-list strong { grid-column: 2; grid-row: 1; font-size: 17px; font-weight: 500; }

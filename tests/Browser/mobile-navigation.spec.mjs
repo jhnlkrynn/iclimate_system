@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const accounts = [
-    ['farmer', 'farmer@browser.test', '/farmer/dashboard', [/Today|Ngayon/, 'Heat Map', /Advisories|Advice/, /My Farm|Aking Farm/, 'More']],
+    ['farmer', 'farmer@browser.test', '/farmer/dashboard', [/Home|Today|Ngayon/, 'Heat Map', /Advisories|Advice/, /My Farm|Aking Farm/, 'More']],
     ['mao', 'mao@browser.test', '/mao/dashboard', ['Home', 'Heat Map', /Forecast|Panahon/, /Advisories|Advice/, 'More']],
 ];
 const RESPONSIVE_VIEWPORTS = [
@@ -57,9 +57,9 @@ for (const [role, email, dashboard, labels] of accounts) {
             await expect(sheet).toBeVisible();
             await expect(sheet).not.toContainText('MAO Staff');
             await expect(sheet).toContainText(/Daily farm tools|Araw-araw na gamit/i);
-            await expect(sheet).toContainText(/Today's weather and your farm|Panahon ngayon at iyong bukid/);
+            await expect(sheet).toContainText(/Yield Prediction|Rice Varieties/i);
             await expect(sheet).toContainText(/Talk to the MAO|Makipag-usap sa MAO/);
-            await expect(sheet.locator('.mobile-more-row.is-active')).toHaveCount(1);
+            await expect(sheet.locator('.mobile-more-row.is-active')).toHaveCount(0);
             await page.screenshot({ path: testInfo.outputPath('farmer-more-sheet-375.png'), fullPage: false });
             await page.screenshot({ path: '/Users/johnlukereynon/.gemini/antigravity/brain/9e1eb14f-3b21-42e9-8d83-1159b07d2ea2/farmer-more-sheet-375.png', fullPage: false });
             await sheet.locator('button[data-mobile-more-close]').click();

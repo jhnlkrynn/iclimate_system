@@ -179,7 +179,7 @@ class AdvisoriesListTest extends TestCase
 
         $this->assertStringContainsString('<h1>Mga Payo</h1>', $html);
         $this->assertStringContainsString('Mababang Panganib Prenza May bisa: ', $this->item($html, $own));
-        $this->assertStringContainsString('Gawin: Tingnan ang palayan at sukat ng patubig.', $this->item($html, $own));
+        $this->assertStringContainsString('Gawin: Tingnan ang bukid at ang tubig sa pilapil. Linisin ang damo sa mga kanal.', $this->item($html, $own));
         $this->assertStringContainsString('Buong Lian', $this->item($html, $lian));
     }
 

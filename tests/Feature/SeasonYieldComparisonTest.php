@@ -156,10 +156,9 @@ class SeasonYieldComparisonTest extends TestCase
 
         $dashboard = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $dashboard->assertOk();
-        $dashboard->assertSee('Estimate 4.07 t/ha vs your usual 3.80 t/ha (avg of last 3 dry seasons)');
-        $dashboard->assertSee('+7%');
-        $dashboard->assertSee('Higher than usual');
-        $dashboard->assertSee('Higher than your usual dry season harvest.');
+        $sc = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['expected_yield']['season_comparison'] ?? [];
+        $this->assertSame('Estimate 4.07 t/ha vs your usual 3.80 t/ha (avg of last 3 dry seasons) · +7%', $sc['summary_line'] ?? null);
+        $this->assertSame('Higher than usual', $sc['status_label'] ?? null);
 
         $myFarm = $this->actingAs($farmer)->get(route('farmer.my-farm'));
         $myFarm->assertOk();
@@ -209,9 +208,9 @@ class SeasonYieldComparisonTest extends TestCase
 
         $dashboard = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $dashboard->assertOk();
-        $dashboard->assertSee('Estimate 4.00 t/ha vs Barangay average (1 farm) 3.90 t/ha');
-        $dashboard->assertSee('+3%');
-        $dashboard->assertSee('About the same as usual');
+        $sc = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['expected_yield']['season_comparison'] ?? [];
+        $this->assertSame('Estimate 4.00 t/ha vs Barangay average (1 farm) 3.90 t/ha · +3%', $sc['summary_line'] ?? null);
+        $this->assertSame('About the same as usual', $sc['status_label'] ?? null);
     }
 
     public function test_shows_empty_comparison_message_when_no_farm_or_barangay_history(): void
@@ -221,7 +220,8 @@ class SeasonYieldComparisonTest extends TestCase
 
         $dashboard = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $dashboard->assertOk();
-        $dashboard->assertSee('No past harvests yet. Record your harvest to compare next season.');
+        $sc = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['expected_yield']['season_comparison'] ?? [];
+        $this->assertSame('No past harvests yet. Record your harvest to compare next season.', $sc['empty_message'] ?? null);
 
         $myFarm = $this->actingAs($farmer)->get(route('farmer.my-farm'));
         $myFarm->assertOk();

@@ -11,7 +11,7 @@
     /* Phones: room under the page for the button (62px, its bottom offset and a 16px gap), so the last fields scroll
        clear of it. Beats the small-screen .page-shell padding in gov-theme.css; also while the full widget is shown. */
     @media (max-width: 639.98px) {
-        html body:has(#icAiLauncher, .ic-ai-widget) .page-shell { padding-bottom: calc(62px + max(16px, env(safe-area-inset-bottom)) + 16px) !important; }
+        html body:has(#icAiLauncher, .ic-ai-widget):not(:has(.mobile-context-strip)) .page-shell { padding-bottom: calc(62px + max(16px, env(safe-area-inset-bottom)) + 16px) !important; }
     }
     @media (prefers-reduced-motion: reduce) { #icAiLauncher .ic-ai-toggle, #icAiLauncher .ic-ai-toggle:hover { transition: none; transform: none; } }
 </style>

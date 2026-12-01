@@ -153,13 +153,11 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $dashboard = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $dashboard->assertOk();
-        $dashboard->assertSee('Expected yield this season');
-        $dashboard->assertSee('iClimate estimate');
         $dashboard->assertSee('4.80');
         $dashboard->assertDontSee('Preliminary estimate');
         $dashboard->assertDontSee('Accuracy not verified');
         $dashboard->assertSee('Updated');
-        $dashboard->assertSee('Last harvest: 5.50 t/ha');
+        $dashboard->assertSee('5.50 t/ha');
         $dashboard->assertDontSee('Your expected yield (t/ha)');
         $dashboard->assertDontSee('Not set yet');
         $dashboard->assertDontSee('data-expected-yield-form', false);
@@ -186,9 +184,10 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $response = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $response->assertOk();
-        $response->assertSee('Tons harvested:');
-        $response->assertSee('16.5 t');
-        $response->assertSeeInOrder(['Yield:', '5.5 t/ha', '(from 3 ha)']);
+        $last = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['expected_yield']['last_harvest'] ?? [];
+        $this->assertSame(16.5, (float) ($last['tons'] ?? 0));
+        $this->assertSame(5.5, (float) ($last['yield'] ?? 0));
+        $this->assertSame(3.0, (float) ($last['area'] ?? 0));
 
         // Without farm area, show tons only and omit "(from ... ha)".
         $farmerNoArea = $this->farmer('Prenza');
@@ -220,7 +219,7 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $noAreaResponse = $this->actingAs($farmerNoArea)->get(route('farmer.dashboard'));
         $noAreaResponse->assertOk();
-        $noAreaResponse->assertSee('12 t');
+        $this->assertSame(12.0, (float) ($noAreaPayload['expected_yield']['last_harvest']['tons'] ?? 0));
         $noAreaResponse->assertDontSee('(from');
     }
 

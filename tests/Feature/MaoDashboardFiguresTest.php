@@ -80,7 +80,7 @@ class MaoDashboardFiguresTest extends TestCase
 
         $tile = $this->tile($this->html($this->mao()), 'plans');
 
-        $this->assertStringStartsWith('Farmers with a planting plan 2 of 4', $tile);
+        $this->assertStringStartsWith('With planting plan 2 of 4', $tile);
         $this->assertStringContainsString('50% of registered farmers · Wet season 2026', $tile);
     }
 
@@ -95,7 +95,7 @@ class MaoDashboardFiguresTest extends TestCase
 
         $tile = $this->tile($this->html($this->mao()), 'harvests');
 
-        $this->assertStringStartsWith('Harvests due in 30 days 2 plans', $tile);
+        $this->assertStringStartsWith('Harvests due 2 plans', $tile);
         $this->assertStringContainsString('3.8 ha to be harvested', $tile);
     }
 
@@ -111,7 +111,7 @@ class MaoDashboardFiguresTest extends TestCase
         $tile = $this->tile($html, 'production');
 
         // 42 + 108 = 150 tons over 10 + 30 = 40 ha = 3.75 t/ha (not the plain average of 4.20 and 3.60).
-        $this->assertStringStartsWith('Rice production (2026) 150.0 tons', $tile);
+        $this->assertStringStartsWith('Rice production 150.0 tons', $tile);
         $this->assertStringContainsString('40.0 ha · 3.75 t/ha · 2 of '.count(\App\Support\LianBarangays::all()).' barangays reported', $tile);
         $this->assertStringContainsString('<a class="mhd-tile" href="'.route('rice-productions.index').'" data-kpi="production">', $html);
     }
@@ -144,7 +144,7 @@ class MaoDashboardFiguresTest extends TestCase
         $this->assertSame(['Prenza', 'Balibago', 'Kapito'], $chart['labels']);
         $this->assertSame([3, 2, 1], $chart['values']);
         $this->assertStringContainsString('6 registered farmers with a barangay on file.', $html);
-        $this->assertStringStartsWith('Total farmers 6', $this->tile($html, 'farmers'));   // the same count as the first tile
+        $this->assertStringStartsWith('Registered farmers 6', $this->tile($html, 'farmers'));   // the same count as the first tile
     }
 
     // ------------------------------------------------------------ English by default, Filipino when picked

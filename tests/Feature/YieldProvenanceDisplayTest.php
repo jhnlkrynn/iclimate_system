@@ -111,7 +111,7 @@ class YieldProvenanceDisplayTest extends TestCase
 
         $tile = $this->tile($this->dashboard($this->mao()));
 
-        $this->assertStringStartsWith('Rice production (2026) 120.0 tons', $tile);          // 3 x 40 t; the 999 demo tons are not added
+        $this->assertStringStartsWith('Rice production 120.0 tons', $tile);          // 3 x 40 t; the 999 demo tons are not added
         $this->assertStringContainsString('30.0 ha · 4.00 t/ha · municipal season totals split across barangays, not barangay reports', $tile);
         $this->assertStringNotContainsString('barangays reported', $tile);
     }

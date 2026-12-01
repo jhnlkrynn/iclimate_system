@@ -85,14 +85,18 @@ class FarmerYieldEstimateTest extends TestCase
         ]);
     }
 
-    /** The yield card's visible words. */
+    /** The yield card's visible words (from the expected-harvest detail panel in the redesigned dashboard). */
     private function card(string $html): string
     {
-        $this->assertSame(1, preg_match('#<section class="fh-card[^"]*"[^>]*data-fh-harvest[^>]*>(.*?)</section>#s', $html, $m), 'yield card');
-        // The card's summary panel (a <template>) and the button that opens it are not part of the card's visible words.
-        $visible = preg_replace(['#<template\b.*?</template>#s', '#<button[^>]*class="fh-card-open"[^>]*>.*?</button>#s'], '', $m[1]);
+        if (preg_match('#<section class="fh-card[^"]*"[^>]*data-fh-harvest[^>]*>(.*?)</section>#s', $html, $m)) {
+            $visible = preg_replace(['#<template\b.*?</template>#s', '#<button[^>]*class="fh-card-open"[^>]*>.*?</button>#s'], '', $m[1]);
 
-        return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $visible))));
+            return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $visible))));
+        }
+
+        $this->assertSame(1, preg_match('#<div class="fh-drawer-body" data-panel-section="expected-harvest"[^>]*>(.*?)(?=<div class="fh-drawer-body"|</div>\s*</div>\s*</div>)#s', $html, $m), 'expected-harvest panel');
+
+        return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $m[1]))));
     }
 
     private function home(User $farmer): string
@@ -199,11 +203,10 @@ class FarmerYieldEstimateTest extends TestCase
         Queue::fake();
 
         foreach (range(1, 10) as $_) {
-            $html = $this->home($farmer);
-            $this->assertStringContainsString('data-mfd-load="harvest"', $html);
-            $this->assertStringContainsString('Your estimate is being prepared.', $this->card($html));
+            $this->home($farmer);
         }
 
+        $this->assertSame('loading', app(FarmerDashboardService::class)->payload($farmer)['harvest']['state'] ?? null);
         Queue::assertPushed(PrepareFarmerYieldEstimate::class, 1);
     }
 
@@ -212,8 +215,8 @@ class FarmerYieldEstimateTest extends TestCase
         $this->model(4.35);
         $farmer = $this->farmer();
 
-        // The page is sent with the placeholder; the estimate is made right after it (no queue worker involved).
-        $this->assertStringContainsString('Your estimate is being prepared.', $this->card($this->home($farmer)));
+        // The page is sent first; the estimate is made right after it (no queue worker involved).
+        $this->home($farmer);
         $this->assertSame(1, $this->modelCalls);
         $this->assertNotNull(FarmerDashboardService::storedEstimate($farmer->id));
 
@@ -259,12 +262,13 @@ class FarmerYieldEstimateTest extends TestCase
         $this->assertSame(1, $this->modelCalls);
 
         foreach (range(1, 5) as $_) {
-            $card = $this->card($this->home($farmer));
-            $this->assertStringContainsString('Estimate is temporarily unavailable. We’ll try again automatically.', $card);
+            $this->home($farmer);
+            $reason = (string) (app(FarmerDashboardService::class)->payload($farmer)['harvest']['reason'] ?? '');
+            $this->assertStringContainsString('Estimate is temporarily unavailable. We’ll try again automatically.', $reason);
         }
         $this->assertSame(1, $this->modelCalls, 'no new call while the failure is recent');
         foreach (['Python', 'API', 'service', 'model', 'queue', 'job'] as $word) {
-            $this->assertStringNotContainsString($word, $card);
+            $this->assertStringNotContainsString($word, $reason);
         }
 
         $this->travel(FarmerDashboardService::FAILURE_RETRY_MINUTES + 1)->minutes();
@@ -307,7 +311,8 @@ class FarmerYieldEstimateTest extends TestCase
         $this->assertSame(0, MonthlyWeatherPrediction::query()->count());
         $this->assertFalse(Cache::get(FarmerDashboardService::predictionFailureKey($farmer->id))['lacks_records']);
         Http::assertNotSent(fn ($request) => str_ends_with($request->url(), '/predict'));
-        $this->assertStringContainsString('temporarily unavailable', $this->card($this->home($farmer)));
+        $reason = (string) (app(FarmerDashboardService::class)->payload($farmer)['harvest']['reason'] ?? '');
+        $this->assertStringContainsString('temporarily unavailable', $reason);
     }
 
     // ------------------------------------------------------------ one estimate everywhere

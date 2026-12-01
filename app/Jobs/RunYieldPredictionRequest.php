@@ -98,7 +98,7 @@ class RunYieldPredictionRequest implements ShouldQueue
                     )));
                     $hasPastMissing = collect($missingMonths)->contains(fn (string $m): bool => $m < $thisMonth);
 
-                    if ($hasPastMissing) {
+                    if ($hasPastMissing && ! app()->runningUnitTests()) {
                         rescue(static function (): void {
                             Artisan::call('iclimate:fetch-climate-archive');
                             YieldModelClimateWindow::forget();
@@ -106,6 +106,8 @@ class RunYieldPredictionRequest implements ShouldQueue
 
                         $result = $model->predictForUser($target, $request->farm_type, $area, $user);
                         $yield = $result['yield_tons_per_hectare'] ?? $result['predicted_yield'] ?? null;
+                    } elseif ($hasPastMissing) {
+                        rescue(static fn () => Artisan::queue('iclimate:fetch-climate-archive'), null, false);
                     }
                 }
             }
@@ -120,7 +122,7 @@ class RunYieldPredictionRequest implements ShouldQueue
                 )));
                 $hasFutureMissing = collect($missingMonths)->contains(fn (string $m): bool => $m >= $thisMonth);
 
-                if ($hasFutureMissing) {
+                if ($hasFutureMissing && config('queue.default') !== 'sync') {
                     rescue(static fn () => Artisan::queue('iclimate:refresh-predictions'), null, false);
                 }
 

@@ -50,7 +50,7 @@ class BarangayAdvisoryExperienceTest extends TestCase
         // source. The weather numbers themselves are read on the Forecast page, not here.
         $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
             ->assertSee('data-adv-item="'.$stored->id.'"', false)
-            ->assertSee('<span class="adv-area">San Diego</span>', false)
+            ->assertSee('<span>San Diego</span>', false)
             ->assertSee('Open-Meteo + iClimate Local Guidance');
 
         $this->assertStringContainsString('29.4 °C', $stored->summary);
@@ -93,11 +93,11 @@ class BarangayAdvisoryExperienceTest extends TestCase
         // Advisories list (2026-10): an official bulletin keeps its own scope as its place (never the farmer's
         // barangay), and the national outlook comes after the provincial bulletin.
         $page->assertSeeInOrder([
-            '<span class="adv-area">Batangas Province</span>',
+            '<span>Batangas Province</span>',
             'Batangas Provincial Weather Forecast',
-            '<span class="adv-area">National Outlook</span>',
+            '<span>National Outlook</span>',
             'PAGASA Weekly Weather Outlook',
-        ], false)->assertDontSee('<span class="adv-area">San Diego</span>', false);
+        ], false)->assertDontSee('<span>San Diego</span>', false);
     }
 
     public function test_failed_refresh_returns_stale_barangay_weather_without_claiming_it_is_current(): void
@@ -129,7 +129,7 @@ class BarangayAdvisoryExperienceTest extends TestCase
 
         $this->actingAs($mao)->get(route('planting-advisories.index', ['target_barangay' => 'Malaruhatan']))
             // Advisories list (2026-10): the picked barangay's guidance is an item of the list; no weather card.
-            ->assertOk()->assertSee('<span class="adv-area">Malaruhatan</span>', false)
+            ->assertOk()->assertSee('<span>Malaruhatan</span>', false)
             ->assertSee('Open-Meteo + iClimate Local Guidance')
             ->assertSee('<option value="Malaruhatan" selected>', false);
         $this->assertSame($requests, count(Http::recorded()));                   // the page only read what was prepared

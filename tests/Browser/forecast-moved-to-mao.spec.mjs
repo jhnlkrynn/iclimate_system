@@ -53,10 +53,10 @@ test('mao sees Forecast in nav and can open /weather-predictions', async ({ page
     }
 
     await page.goto('/weather-predictions');
-    await expect(page.locator('h1')).toContainText(/Forecast|Taya ng Panahon/);
+    await expect(page.locator('h1')).toContainText(/Forecast|Municipal forecast|Taya ng Panahon/i);
     await expect(page.locator('[data-wpx-weather]')).toBeVisible();
 
     await page.goto('/analysis/weather');
-    await expect(page.locator('h1')).toContainText(/Weather Analysis|Pagsusuri ng Panahon/);
+    await expect(page.locator('h1')).toContainText(/Weather analysis|Pagsusuri ng Panahon/i);
     await expect(page.locator('[data-manuscript-tabs] a[href*="/analysis/weather"]')).toBeVisible();
 });

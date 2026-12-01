@@ -74,7 +74,8 @@ class Phase5YieldTest extends TestCase
 
         $request = YieldPredictionRequest::query()->sole();
         $this->assertSame(YieldPredictionRequest::FAILED, $request->status);
-        $this->assertStringContainsString('rainfall', $request->error);
+        $this->assertStringContainsString('Inihahanda pa ang datos ng panahon', $request->error);
+        $this->assertStringNotContainsString('rainfall', $request->error);
         $this->actingAs($farmer)->get(route('analysis.yield'))->assertSee('Taya ng Ani')->assertSee('Hindi available');
     }
 

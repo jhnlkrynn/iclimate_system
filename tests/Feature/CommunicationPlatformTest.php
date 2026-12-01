@@ -146,7 +146,7 @@ class CommunicationPlatformTest extends TestCase
         ]);
 
         $staffHtml = $this->actingAs($mao)->get(route('mao.planner.index'))->assertOk()->assertSee('Attachment unavailable')->getContent();
-        $farmerHtml = $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()->assertSee('Attachment unavailable')->getContent();
+        $farmerHtml = $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()->assertSee('Legacy image')->getContent();
         $this->assertStringNotContainsString('community-feed/deleted-image.jpg', $staffHtml);
         $this->assertStringNotContainsString('community-feed/deleted-image.jpg', $farmerHtml);
     }

@@ -622,7 +622,7 @@ class BarangayRiskMapTest extends TestCase
             $this->actingAs($user)->get(route('farmer.dashboard', $query))
                 ->assertOk()
                 // Farmer Home's reading order (2026-10): message, weather, barangay risk, yield, the week.
-                ->assertSeeInOrder(['data-slot="message"', 'data-slot="weather"', 'data-slot="risk"', 'data-slot="harvest"', 'data-slot="week"'], false)
+                ->assertSeeInOrder(['data-slot="message"', 'data-slot="weather"', 'data-slot="risk"', 'data-slot="kpis"', 'data-slot="week"'], false)
                 ->assertDontSee('id="barangayRiskMap"', false)
                 ->assertDontSee('mfd-tabs', false)
                 ->assertDontSee('mfd-tab', false)

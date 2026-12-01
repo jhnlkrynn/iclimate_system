@@ -239,7 +239,7 @@ class FarmerAdvisorySourcesTest extends TestCase
         $this->get(route('planting-advisories.index'))->assertOk()
             // Advisories list (2026-10): one list; within a severity the farmer's own barangay comes first.
             ->assertSee('San Diego Farm Weather Guidance')->assertSee('Weather Advisory')
-            ->assertSee('<span class="adv-area">San Diego</span>', false);
+            ->assertSee('<span>San Diego</span>', false);
     }
 
     public function test_warm_municipal_cache_still_starts_the_first_registered_barangay_refresh(): void

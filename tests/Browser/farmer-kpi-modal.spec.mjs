@@ -21,7 +21,7 @@ async function signInFarmer(page) {
 test('farmer KPI detail opens as centered modal on desktop and bottom sheet on mobile, closes on Esc, and returns focus', async ({ page }) => {
     await signInFarmer(page);
 
-    const card = page.locator('[data-panel]').first();
+    const card = page.locator('[data-panel]:visible').first();
     await expect(card).toBeVisible();
     await card.focus();
     await card.click();

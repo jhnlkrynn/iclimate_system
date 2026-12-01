@@ -127,8 +127,9 @@ class YieldModelGateTest extends TestCase
         ]);
 
         $html = $this->actingAs($farmer)->get('/farmer/dashboard')->assertOk()->getContent();
+        $data = app(FarmerDashboardService::class)->payload($farmer);
 
-        $this->assertStringContainsString(__('farmer.home.harvest.unvalidated'), html_entity_decode($html));
+        $this->assertSame(__('farmer.home.harvest.unvalidated'), $data['harvest']['reason'] ?? null);
         $this->assertStringNotContainsString('4.13 t/ha', $html);
     }
 

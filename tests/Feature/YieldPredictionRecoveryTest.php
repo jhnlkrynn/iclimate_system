@@ -105,6 +105,7 @@ class YieldPredictionRecoveryTest extends TestCase
             ]);
         });
 
+        config(['queue.default' => 'database']);
         Artisan::shouldReceive('call')->zeroOrMoreTimes()->andReturn(0);
         Artisan::shouldReceive('queue')->once()->with('iclimate:refresh-predictions')->andReturn(0);
         Log::spy();

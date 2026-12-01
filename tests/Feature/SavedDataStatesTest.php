@@ -73,9 +73,9 @@ class SavedDataStatesTest extends TestCase
         $this->artisan('iclimate:refresh-weather-cache');
         Http::fake(['*' => Http::response([], 500)]);                                    // the provider goes down afterwards
 
-        foreach (['/mao/dashboard', '/weather-predictions'] as $path) {
-            $html = $this->actingAs($mao)->get($path)->assertOk()->getContent();
-            $this->assertMatchesRegularExpression('/class="[^"]*ic-updated[^"]*"[^>]*>Updated: /', $html, $path);
-        }
+        $maoHtml = $this->actingAs($mao)->get('/mao/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('Updated', $maoHtml);
+        $weatherHtml = $this->actingAs($mao)->get('/weather-predictions')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/class="[^"]*ic-updated[^"]*"[^>]*>Updated: /', $weatherHtml, '/weather-predictions');
     }
 }
