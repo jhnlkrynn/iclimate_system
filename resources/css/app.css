@@ -59,9 +59,9 @@
     --text-2xl: 1.5rem;
     --text-3xl: 1.875rem;
     --text-4xl: 2.25rem;
-    --iclimate-readable-body: 1.04rem;
-    --iclimate-readable-small: .96rem;
-    --iclimate-readable-label: .84rem;
+    --iclimate-readable-body: clamp(1rem, .96rem + .2vw, 1.04rem);
+    --iclimate-readable-small: clamp(.875rem, .84rem + .18vw, .96rem);
+    --iclimate-readable-label: clamp(.8125rem, .78rem + .15vw, .84rem);
 }
 
 ::selection {
@@ -72,7 +72,6 @@
 html {
     scroll-behavior: smooth;
     width: 100%;
-    overflow-x: clip;
 }
 
 body {
@@ -82,7 +81,6 @@ body {
     line-height: 1.58;
     width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
 }
 
 p,

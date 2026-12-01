@@ -537,7 +537,13 @@ html[data-theme="dark"] body :is(.mfd-kicker, .mtd-kicker, .fh-kicker, .itd-kick
     html body .topbar.ic-topbar .ic-icon-btn, html body .topbar.ic-topbar .ic-avatar-btn { color: var(--sage-700); }
     html body .topbar.ic-topbar .ic-icon-btn:hover, html body .topbar.ic-topbar .ic-avatar-btn:hover { background: var(--sage-50); }
     html body .app-main { margin-left: 0; }
-    html body .page-shell { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+    html body {
+        --ic-mobile-tabbar-height: 58px;
+        --ic-mobile-context-height: 44px;
+        --ic-mobile-content-gap: 16px;
+    }
+    html body .page-shell { padding-bottom: calc(var(--ic-mobile-tabbar-height) + var(--ic-mobile-content-gap) + env(safe-area-inset-bottom)) !important; }
+    html body:has(.mobile-context-strip) .page-shell { padding-bottom: calc(var(--ic-mobile-tabbar-height) + var(--ic-mobile-context-height) + var(--ic-mobile-content-gap) + env(safe-area-inset-bottom)) !important; }
 
     html body .mobile-nav-shell { position: fixed; right: 0; bottom: 0; left: 0; z-index: 1035; display: block; padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--sage-200); color: var(--palette-ink); }
     html body .mobile-season-line { position: absolute; top: -3px; right: 0; left: 0; height: 3px; overflow: hidden; background: var(--sage-100); }
@@ -545,14 +551,14 @@ html[data-theme="dark"] body :is(.mfd-kicker, .mtd-kicker, .fh-kicker, .itd-kick
     html body .mobile-season-line > span { display: block; height: 100%; background: var(--sage-500); }
     html body .mobile-context-strip { display: block; height: 28px; padding: 5px 12px 4px; overflow: hidden; color: var(--sage-700); font-size: .75rem; line-height: 19px; text-align: center; text-overflow: ellipsis; text-decoration: none; white-space: nowrap; }
     html body .mobile-context-strip:hover { background: var(--sage-50); color: var(--sage-800); }
-    html body .mobile-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 58px; }
-    html body .mobile-tab { position: relative; display: flex; min-width: 0; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 7px 2px 5px; border: 0; background: transparent; color: var(--sage-500); font: inherit; text-decoration: none; }
+    html body .mobile-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: var(--ic-mobile-tabbar-height); }
+    html body .mobile-tab { position: relative; display: flex; min-width: 0; min-height: var(--ic-mobile-tabbar-height); flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 7px 2px 5px; border: 0; background: transparent; color: var(--sage-500); font: inherit; text-decoration: none; }
     html body .mobile-tab::before { content: ''; position: absolute; top: 0; right: 22%; left: 22%; height: 2px; background: transparent; }
     html body .mobile-tab.is-active { color: var(--sage-700); }
     html body .mobile-tab.is-active::before { background: var(--sage-700); }
     html body .mobile-tab-icon { display: block; width: 18px; height: 18px; line-height: 0; }
     html body .mobile-tab-icon svg { width: 18px; height: 18px; }
-    html body .mobile-tab-label { max-width: 100%; overflow: hidden; font-size: .6875rem; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+    html body .mobile-tab-label { max-width: 100%; overflow: hidden; font-size: .75rem; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
     html body .mobile-tab-badge { position: absolute; top: 4px; right: 21%; min-width: 14px; padding: 1px 3px; color: #fff; background: var(--sage-700); border-radius: 8px; font-size: .6rem; line-height: 12px; text-align: center; }
     html body .mobile-tab:focus-visible { outline: 2px solid var(--sage-500); outline-offset: -2px; }
 
@@ -599,7 +605,8 @@ html[data-theme="dark"] body :is(.mfd-kicker, .mtd-kicker, .fh-kicker, .itd-kick
     html body .mobile-more-footer .ic-sb-logout-form, html body .mobile-more-footer .ic-logout-form { margin-left: auto; }
     html body .mobile-more-footer .sidebar-link { min-height: 44px; padding: 8px 0; color: #b42318; font-size: 1rem; }
     html:has(body.mobile-nav-open), html body.mobile-nav-open { overflow: hidden; }
-    html body:has(.mobile-nav-shell) #icAiLauncher { bottom: calc(92px + env(safe-area-inset-bottom)); }
+    html body:has(.mobile-nav-shell) #icAiLauncher { bottom: calc(var(--ic-mobile-tabbar-height) + var(--ic-mobile-content-gap) + env(safe-area-inset-bottom)); }
+    html body:has(.mobile-context-strip) #icAiLauncher { bottom: calc(var(--ic-mobile-tabbar-height) + var(--ic-mobile-context-height) + var(--ic-mobile-content-gap) + env(safe-area-inset-bottom)); }
 }
 
 /* Language switch shows flags (layouts/partials/lang-flag.blade.php): the chosen one is clear, the other dimmed. */
@@ -770,7 +777,7 @@ html body .topbar.ic-topbar .ic-avatar-btn:focus-visible {
     html body .topbar.ic-topbar .gov-mao-logo { width: 38px !important; height: 38px !important; }
     html body .topbar.ic-topbar .gov-app-logo { height: 38px !important; }
     html body .topbar.ic-topbar .ic-topbar-right { gap: 4px !important; }
-    html body main { padding-bottom: 108px; }
+    html body main { padding-bottom: 0; }
     html body .mobile-context-strip { min-height: 44px; height: auto; display: flex; align-items: center; justify-content: center; padding: 8px 12px; }
     html body .mfd .fh-link,
     html body .mfd .mfd-btn,

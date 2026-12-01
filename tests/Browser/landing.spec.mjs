@@ -14,6 +14,15 @@ const ACCOUNTS = {
 };
 
 const isMobile = (testInfo) => testInfo.project.name.startsWith('mobile');
+const RESPONSIVE_VIEWPORTS = [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+    [1366, 768],
+    [1920, 1080],
+];
 
 let consoleErrors;
 // A test that makes a request fail on purpose lists the console messages it expects here.
@@ -53,6 +62,41 @@ async function openLanding(page) {
     await page.goto('/');
     await expect(page.locator('[data-public-nav]')).toBeVisible();
 }
+
+test('public contact and about sections fit the supported viewport sizes', async ({ page }) => {
+    await openLanding(page);
+
+    for (const [width, height] of RESPONSIVE_VIEWPORTS) {
+        await page.setViewportSize({ width, height });
+        const layout = await page.evaluate(() => {
+            const root = document.documentElement;
+            const email = document.querySelector('[data-contact-email]').getBoundingClientRect();
+            const map = document.querySelector('[data-office-map-box]').getBoundingClientRect();
+            const formControls = [...document.querySelectorAll('.contact-form input:not([type="hidden"]):not([aria-hidden="true"]), .contact-form select, .contact-form textarea')];
+            const aboutOverlay = getComputedStyle(document.querySelector('.about-section'), '::before').backgroundColor;
+            const contactOverlay = getComputedStyle(document.querySelector('.contact-section'), '::before').backgroundColor;
+
+            return {
+                clientWidth: root.clientWidth,
+                scrollWidth: root.scrollWidth,
+                emailRight: email.right,
+                mapWidth: map.width,
+                mapHeight: map.height,
+                smallestFormControlHeight: Math.min(...formControls.map((control) => control.getBoundingClientRect().height)),
+                aboutOverlay,
+                contactOverlay,
+            };
+        });
+
+        expect(layout.scrollWidth, `horizontal page overflow at ${width}px`).toBeLessThanOrEqual(layout.clientWidth);
+        expect(layout.emailRight, `contact email exceeds the page at ${width}px`).toBeLessThanOrEqual(layout.clientWidth + 1);
+        expect(layout.mapHeight, `contact map has no height at ${width}px`).toBeGreaterThan(0);
+        expect(Math.abs(layout.mapWidth / layout.mapHeight - 16 / 9), `contact map ratio at ${width}px`).toBeLessThan(0.02);
+        expect(layout.smallestFormControlHeight, `contact controls are too small at ${width}px`).toBeGreaterThanOrEqual(44);
+        expect(layout.aboutOverlay).not.toBe('rgba(0, 0, 0, 0)');
+        expect(layout.contactOverlay).not.toBe('rgba(0, 0, 0, 0)');
+    }
+});
 
 async function openMobileMenuIfNeeded(page, testInfo) {
     if (!isMobile(testInfo)) return;
