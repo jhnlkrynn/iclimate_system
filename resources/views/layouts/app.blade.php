@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="iclimate-realtime" content="{{ config('broadcasting.default') === 'reverb' ? '1' : '0' }}">
         {{-- A page can name itself in the browser tab: <x-slot:title>Dashboard</x-slot:title> gives "Dashboard · iClimate". --}}
@@ -92,20 +92,20 @@
                 --ic-motion-fast: 140ms cubic-bezier(.2,.8,.2,1);
                 --ic-motion-med: 240ms cubic-bezier(.2,.8,.2,1);
                 --ic-motion-slow: 420ms cubic-bezier(.16,1,.3,1);
-                --text-xs: 0.75rem;
-                --text-sm: 0.875rem;
-                --text-base: 1rem;
-                --text-md: 1.04rem;
-                --text-lg: 1.125rem;
-                --text-xl: 1.25rem;
-                --text-2xl: 1.5rem;
-                --text-3xl: 1.875rem;
-                --text-4xl: 2.25rem;
-                --ic-readable-body: 1.04rem;
-                --ic-readable-small: .96rem;
-                --ic-readable-label: .84rem;
+                --text-xs: clamp(.75rem, .72rem + .12vw, .8rem);
+                --text-sm: clamp(.8125rem, .78rem + .15vw, .875rem);
+                --text-base: clamp(.9375rem, .9rem + .16vw, 1rem);
+                --text-md: clamp(.98rem, .94rem + .18vw, 1.04rem);
+                --text-lg: clamp(1.05rem, 1rem + .25vw, 1.125rem);
+                --text-xl: clamp(1.15rem, 1.05rem + .35vw, 1.25rem);
+                --text-2xl: clamp(1.35rem, 1.2rem + .55vw, 1.5rem);
+                --text-3xl: clamp(1.6rem, 1.35rem + .9vw, 1.875rem);
+                --text-4xl: clamp(1.9rem, 1.55rem + 1.4vw, 2.25rem);
+                --ic-readable-body: clamp(1rem, .96rem + .2vw, 1.04rem);
+                --ic-readable-small: clamp(.875rem, .84rem + .18vw, .96rem);
+                --ic-readable-label: clamp(.8125rem, .78rem + .15vw, .84rem);
             }
-            html { background: var(--ic-green-800); width: 100%; overflow-x: clip; }
+            html { background: var(--ic-green-800); width: 100%; }
             body {
                 font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
                 font-size: var(--ic-readable-body);
@@ -114,7 +114,6 @@
                 color: var(--white, #ffffff);
                 width: 100%;
                 max-width: 100%;
-                overflow-x: hidden;
                 transform: none !important;
                 background: var(--sage-700);
             }

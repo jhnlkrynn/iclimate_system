@@ -4,6 +4,15 @@ const accounts = [
     ['farmer', 'farmer@browser.test', '/farmer/dashboard', [/Today|Ngayon/, 'Heat Map', /Advisories|Advice/, /My Farm|Aking Farm/, 'More']],
     ['mao', 'mao@browser.test', '/mao/dashboard', ['Home', 'Heat Map', /Forecast|Panahon/, /Advisories|Advice/, 'More']],
 ];
+const RESPONSIVE_VIEWPORTS = [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+    [1366, 768],
+    [1920, 1080],
+];
 
 async function logIn(page, email, dashboard) {
     await page.goto('/#login');
@@ -58,6 +67,39 @@ for (const [role, email, dashboard, labels] of accounts) {
         }
         await expect(nav.locator('[data-mobile-season-line]')).toBeVisible();
 
+        for (const [width, height] of RESPONSIVE_VIEWPORTS) {
+            await page.setViewportSize({ width, height });
+            const layout = await page.evaluate(() => {
+                const root = document.documentElement;
+                const main = document.querySelector('.app-main');
+                const pageContent = document.querySelector('.page-shell');
+                const navBar = document.querySelector('[data-mobile-nav]');
+
+                return {
+                    viewportWidth: root.clientWidth,
+                    pageWidth: root.scrollWidth,
+                    contentWidth: main.clientWidth,
+                    contentScrollWidth: main.scrollWidth,
+                    navVisible: getComputedStyle(navBar).display !== 'none',
+                    navBottom: navBar.getBoundingClientRect().bottom,
+                    navHeight: navBar.getBoundingClientRect().height,
+                    pageBottomPadding: parseFloat(getComputedStyle(pageContent).paddingBottom),
+                    viewportFit: document.querySelector('meta[name="viewport"]').content.includes('viewport-fit=cover'),
+                    viewportHeight: innerHeight,
+                };
+            });
+
+            expect(layout.pageWidth, `${role} page overflows at ${width}px`).toBeLessThanOrEqual(layout.viewportWidth);
+            expect(layout.contentScrollWidth, `${role} content overflows at ${width}px`).toBeLessThanOrEqual(layout.contentWidth);
+            expect(layout.navVisible, `mobile navigation visibility at ${width}px`).toBe(width < 768);
+            if (width < 768) {
+                expect(layout.navBottom).toBeGreaterThanOrEqual(layout.viewportHeight - 1);
+                expect(layout.pageBottomPadding).toBeGreaterThanOrEqual(layout.navHeight - 1);
+                expect(layout.viewportFit).toBe(true);
+            }
+        }
+
+        await page.setViewportSize({ width: 375, height: 740 });
         await page.screenshot({ path: testInfo.outputPath(`${role}-375.png`), fullPage: false });
         await page.setViewportSize({ width: 414, height: 740 });
         await page.screenshot({ path: testInfo.outputPath(`${role}-414.png`), fullPage: false });

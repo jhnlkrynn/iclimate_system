@@ -47,12 +47,7 @@
     if ($isFarmer) {
         $mLoc = $farmerLocale ?? $navLocale ?? 'en';
         $mText = fn (string $key): string => __('farmer.mobile_menu.'.$key, [], $mLoc);
-        $homeLink = $mobileLink('dashboard', $mText('home'));
         $dailyLinks = array_values(array_filter([
-            $homeLink,
-            $mobileLink('my-farm'),
-            $mobileLink('advisories'),
-            $mobileLink('heatmap'),
             $mobileLink('analysis-yield'),
             $mobileLink('rice-varieties'),
             $mobileLink('explore-results'),

@@ -172,6 +172,7 @@
        photo: white at 90% keeps ink at 14:1 and muted at 5.5:1+ over the brightest and darkest parts of the image. */
     .about-section,
     .contact-section {
+        position: relative;
         isolation: isolate;
         background-color: #fff;
         background-size: cover;
@@ -184,9 +185,15 @@
         content: '';
         position: absolute;
         inset: 0;
-        z-index: -1;
+        z-index: 0;
         pointer-events: none;
         background: rgb(255 255 255 / .9);
+    }
+
+    .about-section > .lp-wrap,
+    .contact-section > .lp-wrap {
+        position: relative;
+        z-index: 1;
     }
 
     .contact-section::before {
@@ -353,15 +360,26 @@
         display: grid;
         grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
         gap: 1rem 1.5rem;
+        min-width: 0;
     }
 
     .contact-details > div {
         display: contents;
     }
 
+    .contact-details dd,
+    .contact-details a {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
     .contact-form {
         container-type: inline-size;
                 border: 0;
+    }
+
+    .contact-form .lp-input {
+        min-height: 44px;
     }
 
     .lp-hero > .lp-wrap > div:first-child,
@@ -583,6 +601,18 @@ html[data-theme="dark"] #roles .text-brand { color: var(--sage-200); }
 
     .contact-layout {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-details {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .contact-details > div {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: .2rem;
     }
 
     .features-layout {
