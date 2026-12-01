@@ -1,0 +1,14 @@
+feature_name,app_input_key,data_type,unit,spatial_scale,aggregation_window,training_min,training_max,source_basis,notes
+RAINFALL,rainfall,float,mm,municipal/station,target_month_total,13.8,450.0,Ambulong Monthly Data.csv / Open-Meteo / forecast,Monthly rainfall for the target period
+TEMP_AVG,temp_avg,float,degC,municipal/station,target_month_mean,26.1,30.5,Ambulong Monthly Data.csv / Open-Meteo / forecast,"Mean temperature ((TMAX + TMIN) / 2)"
+TEMP_RANGE,temp_range,float,degC,municipal/station,target_month_diurnal_range,5.75,9.45,Ambulong Monthly Data.csv / Open-Meteo / forecast,"Diurnal temperature range (TMAX - TMIN)"
+Area,area,float,ha,municipal,target_month_harvested_area,12.0,258.0,mao-planting-summary-2020-2025.csv,Trained on municipal monthly area (12-258 ha); small farm areas are extrapolations
+Previous_Rainfall,previous_rainfall,float,mm,municipal/station,lag_1_month_total,3.2,485.1,Ambulong Monthly Data.csv / Open-Meteo,Rainfall in the month immediately preceding the target month
+Previous_Temp,previous_temp,float,degC,municipal/station,lag_1_month_mean,26.35,30.1,Ambulong Monthly Data.csv / Open-Meteo,Mean temperature in the month immediately preceding the target month
+Rainfall_6M,rainfall_6m,float,mm,municipal/station,rolling_6_month_mean,54.0,311.0,Ambulong Monthly Data.csv / Open-Meteo,6-month rolling mean rainfall ending at target period
+Temp_3M,temp_3m,float,degC,municipal/station,rolling_3_month_mean,26.45,29.7,Ambulong Monthly Data.csv / Open-Meteo,3-month rolling mean temperature ending at target period
+Temp_6M,temp_6m,float,degC,municipal/station,rolling_6_month_mean,27.15,29.25,Ambulong Monthly Data.csv / Open-Meteo,6-month rolling mean temperature ending at target period
+Seasonal_Rainfall,seasonal_rainfall,float,mm,municipal/station,season_window_total,280.4,1863.7,Ambulong Monthly Data.csv / Open-Meteo,Cumulative seasonal rainfall over the growing season window
+Seasonal_Temp,seasonal_temp,float,degC,municipal/station,season_window_mean,27.25,29.0,Ambulong Monthly Data.csv / Open-Meteo,Mean seasonal temperature over the growing season window
+Season,season,categorical,Dry|Wet,municipal,season_calendar,Dry,Wet,RiceSeason calendar,One-hot encoded in deployed pipeline (Dry or Wet)
+AVERAGE_YIELD,yield_per_hectare,float,t/ha,municipal,target_month_yield,3.05,4.48,mao-planting-summary-2020-2025.csv,Target variable (metric tons per hectare)

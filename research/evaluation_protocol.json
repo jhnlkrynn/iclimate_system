@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "model": {
+    "path": "storage/models/rice_yield_model_final.pkl",
+    "sha256": "f3a54e12ecf85e66340475e2c49ce5c15d9c58efd82213435015a275734b777c",
+    "algorithm": "RandomForestRegressor",
+    "features": [
+      "RAINFALL",
+      "TEMP_AVG",
+      "TEMP_RANGE",
+      "Area",
+      "Previous_Rainfall",
+      "Previous_Temp",
+      "Rainfall_6M",
+      "Temp_3M",
+      "Temp_6M",
+      "Seasonal_Rainfall",
+      "Seasonal_Temp",
+      "Season"
+    ],
+    "target": "AVERAGE_YIELD",
+    "target_unit": "t/ha"
+  },
+  "training_provenance": {
+    "reconstructed_dataset": "research/original_training_dataset.csv",
+    "agricultural_source": "database/seeders/data/mao-planting-summary-2020-2025.csv",
+    "climate_source": "database/data/Ambulong Monthly Data.csv",
+    "training_years": [2020, 2021, 2022, 2023, 2024],
+    "training_area_envelope_ha": [12.0, 258.0],
+    "note": "Reconstructed from repository municipal-level MAO and Ambulong climate records; the original 48-row training export is not in version control."
+  },
+  "evaluation": {
+    "split_strategy": "independent_out_of_sample_seasons",
+    "holdout_seasons": ["WS 2025", "DS 2025-26", "WS 2026", "DS 2026-27"],
+    "exclude_sources": ["demo_seed", "derived_allocation", "model_output"],
+    "metrics": ["RMSE", "MAE", "R2"],
+    "pass_thresholds": {
+      "max_mae_t_ha": 0.5,
+      "max_rmse_t_ha": 0.65,
+      "min_r2": 0.0,
+      "min_observations": 10
+    }
+  },
+  "governance": {
+    "auto_set_verified_flag": false,
+    "flag_env_keys": ["ICLIMATE_YIELD_GATE", "ICLIMATE_YIELD_ACCURACY_VERIFIED"],
+    "farm_level_extrapolation_note": "The deployed model was trained on municipal-level data (12-258 ha), so farm-level (small-area) estimates are extrapolations. Keep a softer advisory note for farm-level estimates even after municipal/seasonal verification passes."
+  }
+}
