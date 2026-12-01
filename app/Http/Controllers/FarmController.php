@@ -328,14 +328,16 @@ class FarmController extends Controller
         }
         $data = $request->validate($associationRules + [
             'farm_name' => ['nullable', 'string', 'max:80'],
-            'barangay' => ['required', 'string', Rule::in(LianBarangays::all())],
+            'barangay' => ['required', 'string', new \App\Rules\OfficialBarangay(__('farms.errors.barangay'))],
             'location_description' => ['nullable', 'string', 'max:160'],
             'farm_type' => ['nullable', 'string', Rule::in(['Irrigated', 'Rainfed'])],
             // The size is always an exact number (the old estimate / map / "not yet" choices are gone).
             'farm_size_value' => ['required', 'numeric', 'gt:0', 'max:100000000'],
             'farm_size_unit' => ['required', Rule::in([Farm::UNIT_HECTARES, Farm::UNIT_SQUARE_METERS])],
         ], [
-            'barangay.*' => __('farms.errors.barangay'),
+            // Not "barangay.*": that would also replace OfficialBarangay's "which Poblacion?" message.
+            'barangay.required' => __('farms.errors.barangay'),
+            'barangay.string' => __('farms.errors.barangay'),
             'farm_size_value.*' => __('farms.errors.size_value'),
             'farm_size_unit.*' => __('farms.errors.size_value'),
             'association_status.*' => __('farms.errors.association'),

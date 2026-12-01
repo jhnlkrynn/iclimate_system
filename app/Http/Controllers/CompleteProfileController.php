@@ -44,7 +44,7 @@ class CompleteProfileController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'barangay' => ['required', 'string', Rule::in(LianBarangays::all())],
+            'barangay' => ['required', 'string', new \App\Rules\OfficialBarangay],
             'association_choice' => ['required', 'string'],
             'other_organizations' => ['nullable', 'array', 'max:20'],
             'other_organizations.*' => ['integer', 'distinct', 'exists:farmer_organizations,id'],

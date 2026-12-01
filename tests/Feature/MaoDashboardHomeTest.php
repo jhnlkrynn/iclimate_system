@@ -121,10 +121,14 @@ class MaoDashboardHomeTest extends TestCase
         preg_match_all('#data-kpi="([a-z]+)"#', $html, $tiles);
         // Since 2026-10-08 a second row follows: farmers with a planting plan, harvests due and advisories in effect
         // (rice production has no records here, so it is left out too). MaoDashboardFiguresTest checks their numbers.
+        // Since 2026-11-30 (f22861fd, Figma 8 tiles) the Expected yield tile always stays, empty ("—") without estimates.
         $this->assertSame(['farmers', 'area', 'yield', 'risk', 'plans', 'harvests', 'advisories'], $tiles[1]);
-        foreach (['Registered farmers', 'Area planted', 'Expected yield', 'High-risk barangays'] as $label) {
+        foreach (['Registered farmers', 'Area planted', 'High-risk barangays'] as $label) {
             $this->assertStringContainsString($label, $html, $label);
         }
+        $yieldTile = $this->tile($html, 'yield');
+        $this->assertStringStartsWith('Expected yield — No estimate yet for this season', $yieldTile);
+        $this->assertStringNotContainsString('vs last season', $yieldTile);
         // In reading order: tiles, Needs Action ("Kailangan ng Aksyon" in Filipino), the Heat Map preview, the charts.
         $order = array_map(fn (string $marker) => strpos($html, $marker), ['data-mao-kpis', 'Needs Action', 'id="mhdMapTitle"', 'Rice Yield by Year 2020–2025']);
         $this->assertNotContains(false, $order);
@@ -163,12 +167,14 @@ class MaoDashboardHomeTest extends TestCase
         $html = $this->html();
 
         Http::assertNothingSent();
-        $this->assertStringContainsString('Registered farmers 0', $this->tile($html, 'farmers'));   // a real count of zero
+        $this->assertStringStartsWith('Registered farmers 0', $this->tile($html, 'farmers'));   // a real count of zero
         // MAO/IT – Naicel (2026-10-07): a figure that cannot be worked out is not shown at all (no "Walang datos pa" card);
         // what the MAO can add is asked for in the bell instead (MaoMissingDataNotificationTest).
         foreach (['area', 'risk', 'plans', 'harvests', 'production'] as $key) {
             $this->assertStringNotContainsString('data-kpi="'.$key.'"', $html, $key);
         }
+        // Except Expected yield, which always stays since 2026-11-30 (f22861fd): empty, never a made-up zero.
+        $this->assertStringStartsWith('Expected yield — No estimate yet for this season', $this->tile($html, 'yield'));
         // No saved forecast: no map card; no yield records: no yield or weather-impact chart; no planting dates: no
         // planted-area chart. None of them leaves an empty card behind.
         foreach (['data-heat-map-preview', 'id="mhdMapTitle"', 'data-mao-yield', 'data-mao-planted', 'data-mao-survey'] as $gone) {
@@ -205,6 +211,7 @@ class MaoDashboardHomeTest extends TestCase
         $tile = $this->tile($this->html(), 'area');
 
         $this->assertStringStartsWith('Area planted 3.8 ha', $tile);
+        $this->assertStringContainsString('From 2 planting plans this season', $tile);
         $this->assertStringContainsString('From 2 planting plans · Wet season 2026', $tile);
     }
 

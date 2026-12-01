@@ -247,7 +247,13 @@
                 <div class="ic-skel-lines" role="status"><span></span><span></span><span class="visually-hidden">{{ __('farmer.home.harvest.preparing') }}</span></div>
                 <p class="fad-support" data-municipal-yield-message>{{ ($municipal ? __('farmer.predictions.yield_model_preparing') : ($y['reason'] ?? __('farmer.home.harvest.preparing'))) }}</p>
             @else
-                <x-no-data :label="$noData" :note="$municipal ? null : ($y['reason'] ?? null)" />
+                <div @if ($municipal && ($y['needs_climate'] ?? false)) data-municipal-yield-needs-climate="{{ implode(',', $y['missing_climate_months'] ?? []) }}" @endif>
+                    <x-no-data :label="$noData" :note="$municipal ? null : ($y['reason'] ?? null)" />
+                </div>
+                {{-- Climate Records is an MAO page (routes/web.php, role:mao group), the staff who see this card. --}}
+                @if ($municipal && ($y['needs_climate'] ?? false) && $staff && \Illuminate\Support\Facades\Route::has('climate-records.create'))
+                    <a class="fad-btn is-quiet" href="{{ route('climate-records.create') }}">{{ __('farmer.predictions.yield_needs_climate_add') }}</a>
+                @endif
                 @if ($isFarmer && ($y['needs_area'] ?? false))<a class="fad-btn is-quiet" href="{{ route('profile.edit') }}">{{ __('farmer.home.harvest.add_area') }}</a>@endif
             @endif
         </section>

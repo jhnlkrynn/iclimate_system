@@ -153,11 +153,13 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $dashboard = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $dashboard->assertOk();
-        $dashboard->assertSee('4.80');
+        // Since 2026-11-30 the estimate and the last harvest are rows of the Yield comparison card.
+        $dashboard->assertSee('Yield comparison');
+        $dashboard->assertSeeInOrder(['Expected this season', '4.80 t/ha'], false);
         $dashboard->assertDontSee('Preliminary estimate');
         $dashboard->assertDontSee('Accuracy not verified');
         $dashboard->assertSee('Updated');
-        $dashboard->assertSee('5.50 t/ha');
+        $dashboard->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '5.50 t/ha'], false);
         $dashboard->assertDontSee('Your expected yield (t/ha)');
         $dashboard->assertDontSee('Not set yet');
         $dashboard->assertDontSee('data-expected-yield-form', false);
@@ -184,10 +186,8 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $response = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $response->assertOk();
-        $last = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['expected_yield']['last_harvest'] ?? [];
-        $this->assertSame(16.5, (float) ($last['tons'] ?? 0));
-        $this->assertSame(5.5, (float) ($last['yield'] ?? 0));
-        $this->assertSame(3.0, (float) ($last['area'] ?? 0));
+        // Since 2026-11-30 (UAT items 2 and 8) the last harvest is the Yield comparison card's third row: t/ha with tons.
+        $response->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '5.50 t/ha', '(16.50 tons)'], false);
 
         // Without farm area, show tons only and omit "(from ... ha)".
         $farmerNoArea = $this->farmer('Prenza');
@@ -219,7 +219,9 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $noAreaResponse = $this->actingAs($farmerNoArea)->get(route('farmer.dashboard'));
         $noAreaResponse->assertOk();
-        $this->assertSame(12.0, (float) ($noAreaPayload['expected_yield']['last_harvest']['tons'] ?? 0));
+        // Tons only, never "No harvest recorded yet" (the row said that for a harvest saved without an area until 2026-12-01).
+        $noAreaResponse->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '12.00 tons'], false);
+        $noAreaResponse->assertDontSee('No harvest recorded yet');
         $noAreaResponse->assertDontSee('(from');
     }
 

@@ -49,11 +49,8 @@ final class MunicipalYieldForecastService
             return $base + $cached + ['stale' => $stale];
         }
 
-        if (is_array(Cache::get(self::failureKey($target)))) {
-            return $base + [
-                'state' => 'error',
-                'reason' => __('farmer.predictions.yield_unavailable'),
-            ];
+        if (is_array($failure = Cache::get(self::failureKey($target)))) {
+            return $base + ['state' => 'error'] + self::failureReason($failure);
         }
 
         $this->queueFor($target);
@@ -177,8 +174,10 @@ final class MunicipalYieldForecastService
             ];
         }
 
-        if (is_array(Cache::get(self::failureKey($target)))) {
-            return ['status' => 'unavailable', 'message' => __('farmer.predictions.yield_unavailable')];
+        if (is_array($failure = Cache::get(self::failureKey($target)))) {
+            $why = self::failureReason($failure);
+
+            return ['status' => 'unavailable', 'message' => $why['reason'], 'needs_climate' => $why['needs_climate'], 'missing_climate_months' => $why['missing_climate_months']];
         }
 
         return ['status' => 'preparing', 'message' => __('farmer.predictions.yield_model_preparing')];
@@ -237,12 +236,67 @@ final class MunicipalYieldForecastService
 
     private function recordFailure(CarbonImmutable $target, mixed $error, array $missing): void
     {
+        // Missing climate inputs are named by the months they need (observed months that are over; none is made up),
+        // so the Forecast page can say which months to add instead of "temporarily unavailable".
+        $climateMonths = array_intersect($missing, self::CLIMATE_INPUTS) === [] ? [] : self::missingClimateMonths($target);
         Log::warning('Municipal rice-yield forecast was not produced.', [
             'target_month' => $target->format('Y-m'),
             'reason' => $error,
             'missing_inputs' => $missing,
+            'missing_climate_months' => $climateMonths,
         ]);
         // A failure is short-lived so a later data/model recovery is retried.
-        Cache::put(self::failureKey($target), ['at' => now()->toIso8601String()], now()->addMinutes(30));
+        Cache::put(self::failureKey($target), ['at' => now()->toIso8601String(), 'missing_inputs' => array_values($missing),
+            'missing_climate_months' => $climateMonths], now()->addMinutes(30));
+    }
+
+    /** The model's inputs that come from the monthly climate history (YieldModelClimateWindow). */
+    private const CLIMATE_INPUTS = ['previous_rainfall', 'previous_temp', 'previous_humidity', 'previous_wind_speed',
+        'rainfall_6m', 'temp_3m', 'temp_6m', 'seasonal_rainfall', 'seasonal_temp'];
+
+    /**
+     * Months (Y-m) before the target that have no usable climate record: no entered Climate Record, no station month,
+     * no archive month, and over already (so a forecast may not stand in).
+     *
+     * @return list<string>
+     */
+    private static function missingClimateMonths(CarbonImmutable $target): array
+    {
+        return rescue(function () use ($target): array {
+            $window = \App\Support\YieldModelClimateWindow::features($target, []);
+            $months = array_merge($window['missing_months'], $window['seasonal_missing_months']);
+
+            return collect($months)->reject(fn (string $m): bool => $m === $target->format('Y-m'))->unique()->sort()->values()->all();
+        }, [], false);
+    }
+
+    /**
+     * The failure in words for the Forecast page: which climate months are missing, or the general "unavailable".
+     * Months that are over need recorded values (Climate Records: needs_climate); months that are not over yet need the
+     * stored monthly weather forecast (iclimate:refresh-predictions prepares it).
+     *
+     * @param  array<string, mixed>|null  $failure
+     * @return array{reason: string, needs_climate: bool, missing_climate_months: list<string>, missing_forecast_months: list<string>}
+     */
+    private static function failureReason(?array $failure): array
+    {
+        $months = collect($failure['missing_climate_months'] ?? []);
+        if ($months->isEmpty()) {
+            return ['reason' => __('farmer.predictions.yield_unavailable'), 'needs_climate' => false, 'missing_climate_months' => [], 'missing_forecast_months' => []];
+        }
+        $thisMonth = CarbonImmutable::now('Asia/Manila')->format('Y-m');
+        [$future, $past] = $months->partition(fn (string $m): bool => $m >= $thisMonth);
+        $list = function ($months): string {
+            $names = $months->values()->map(fn (string $m): string => CarbonImmutable::parse($m.'-01')->locale(app()->getLocale())->translatedFormat('F Y'));
+
+            return $names->count() > 1 ? $names->slice(0, -1)->implode(', ').' '.(app()->getLocale() === 'fil' ? 'at' : 'and').' '.$names->last() : (string) $names->first();
+        };
+        $reason = collect([
+            __('farmer.predictions.yield_needs_climate'),
+            $past->isNotEmpty() ? __('farmer.predictions.yield_needs_observed', ['months' => $list($past)]) : null,
+            $future->isNotEmpty() ? __('farmer.predictions.yield_needs_forecast', ['months' => $list($future)]) : null,
+        ])->filter()->implode(' ');
+
+        return ['reason' => $reason, 'needs_climate' => $past->isNotEmpty(), 'missing_climate_months' => $past->values()->all(), 'missing_forecast_months' => $future->values()->all()];
     }
 }

@@ -12,14 +12,18 @@ function setup(t, { desktop = true, auto = false } = {}) {
     const button = { innerHTML: '<svg></svg><span>Refresh PAGASA</span>', disabled: false, setAttribute() {} };
     const form = { action: 'http://localhost/planting-advisories/refresh-pagasa', dataset: {}, querySelector: () => button };
     const details = [{ dataset: {}, open: !desktop }, { dataset: { forceOpen: 'true' }, open: false }];
-    const updated = { querySelectorAll: () => details };
+    // reloadPage() also reads dataset (no second live subscription) and contains() (a control in use is not swapped
+    // out) since the 2026-11-18 release; the doubles carry both.
+    const updated = { dataset: {}, innerHTML: '<p>updated</p>', querySelectorAll: () => details };
     let replaced = 0;
     let autoPromise;
     const modal = { dataset: {}, querySelector: () => ({}), addEventListener() {} };
+    const current = { dataset: {}, innerHTML: '<p>current</p>', contains: () => false, replaceWith() { replaced++; } };
     globalThis.document = {
         body: { appendChild() {} },
+        activeElement: null,
         querySelector: selector => ({ '[data-fad-modal]': modal, '[data-fad-refresh-status]': status,
-            '.fad': { replaceWith() { replaced++; } }, '[data-fad-auto-refresh]': auto ? {} : null,
+            '.fad': current, '[data-fad-auto-refresh]': auto ? {} : null,
             '[data-fad-refresh]': form })[selector],
         getElementById: () => ({}),
         addEventListener: (type, callback, capture) => listeners.push({ type, callback, capture }),

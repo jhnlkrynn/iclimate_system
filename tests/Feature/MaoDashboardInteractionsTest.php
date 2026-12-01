@@ -43,6 +43,8 @@ class MaoDashboardInteractionsTest extends TestCase
         $own = collect($m[1])->map(fn ($h) => html_entity_decode($h))
             ->filter(fn (string $h): bool => str_starts_with($h, url('/')) && ! str_contains($h, '/build/') && ! str_contains($h, '/images/') && ! str_contains($h, '/css/') && ! str_contains($h, '/js/'))
             ->reject(fn (string $h): bool => str_contains($h, 'logout'))
+            // Static files in public/ (favicon, icons) are served by the web server, not by a route.
+            ->reject(fn (string $h): bool => is_file(public_path(ltrim((string) parse_url($h, PHP_URL_PATH), '/'))))
             ->unique()->values();
 
         $this->assertGreaterThan(5, $own->count());

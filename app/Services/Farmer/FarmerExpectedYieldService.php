@@ -122,6 +122,17 @@ class FarmerExpectedYieldService
         return [null, 'none', $fil ? 'Wala pang nailagay' : 'Not set yet'];
     }
 
+    /**
+     * The farmer's last recorded harvest on this farm (the Yield comparison card's third row), on its own: the card's
+     * refresh (?retry=harvest-check) needs only this, not the whole resolve().
+     *
+     * @return ?array{tons: float, yield: ?float, area: ?float, has_area: bool, harvested_on: ?string}
+     */
+    public function lastHarvest(User $user, ?Farm $farm): ?array
+    {
+        return $this->formatLastHarvest($this->lastHarvestPlan($user, $farm), $farm);
+    }
+
     private function lastHarvestPlan(User $user, ?Farm $farm): ?FarmerPlantingSchedule
     {
         if (! SchemaCache::hasTable('farmer_planting_schedules') || ! SchemaCache::hasColumn('farmer_planting_schedules', 'actual_yield')) {

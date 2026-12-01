@@ -236,10 +236,11 @@ class FarmerAdvisorySourcesTest extends TestCase
         $this->postJson(route('planting-advisories.refresh-pagasa'))->assertOk();
         $this->assertSame($requests, count(Http::recorded()));
         $this->assertSame($before, PlantingAdvisory::count());
-        $this->get(route('planting-advisories.index'))->assertOk()
+        $page = $this->get(route('planting-advisories.index'))->assertOk()
             // Advisories list (2026-10): one list; within a severity the farmer's own barangay comes first.
-            ->assertSee('San Diego Farm Weather Guidance')->assertSee('Weather Advisory')
-            ->assertSee('<span>San Diego</span>', false);
+            ->assertSee('San Diego Farm Weather Guidance')->assertSee('Weather Advisory');
+        // Since the 2026-11-29 card redesign (6454c4c2) the place is an icon chip: <span class="adv-area rd-meta-chip"><svg/><span>…</span>.
+        $this->assertMatchesRegularExpression('#<span class="adv-area[^"]*">\s*<svg\b.*?</svg>\s*<span>San Diego</span>#s', $page->getContent());
     }
 
     public function test_warm_municipal_cache_still_starts_the_first_registered_barangay_refresh(): void

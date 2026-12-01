@@ -903,6 +903,12 @@ return [
         'none' => 'No announcements yet.',
         'by' => 'Municipal Agriculture Office',
         'event' => 'Date: :date',
+        // An attachment whose file is gone: farmers get a short notice (staff see the file name to re-upload it).
+        'attachment_unavailable' => [
+            'image' => 'The attached image is no longer available.',
+            'video' => 'The attached video is no longer available.',
+            'file' => 'The attached file is no longer available.',
+        ],
     ],
 
     'profile_setup' => [
@@ -942,6 +948,12 @@ return [
         'yield_model_source' => 'Municipality-wide forecast from the trained rice-yield model; it is separate from farmer saved estimates.',
         'yield_model_preparing' => 'Preparing the latest yield forecast...',
         'yield_unavailable' => 'The municipality forecast is temporarily unavailable; no unverified number is shown.',
+        // The model needs observed monthly rainfall and temperature for months that are over, and the monthly weather
+        // forecast for months that are not; nothing is ever made up in their place.
+        'yield_needs_climate' => 'Not enough climate data for the municipality forecast, so no estimate is shown.',
+        'yield_needs_observed' => 'Missing: the recorded monthly rainfall and temperature for :months.',
+        'yield_needs_forecast' => 'The monthly weather forecast for :months is not ready yet.',
+        'yield_needs_climate_add' => 'Add them in Climate Records',
         'yield_model_stale' => 'Showing the last successful model run while a fresh forecast is prepared.',
         'edit_profile' => 'Change in Profile',
         'tech_toggle' => 'Show technical details',

@@ -350,6 +350,49 @@ class PredictionsPageTest extends TestCase
         Queue::assertNotPushed(\App\Jobs\PrepareMunicipalYieldForecast::class);
     }
 
+    /**
+     * 2026-12-01: when the model lacks climate inputs, the Forecast page says which months are missing (recorded values for
+     * months that are over, the monthly forecast for months that are not) instead of a quiet "temporarily unavailable".
+     */
+    public function test_missing_climate_months_are_named_instead_of_failing_quietly(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 09:00', 'Asia/Manila'));   // harvest target: March 2027 (Dry season)
+        \App\Support\YieldModelClimateWindow::forget();
+        // The months not over yet have their prepared monthly forecast; of the months that are over (the station file
+        // ends in 2025) only September 2026 was recorded, so October and November 2026 are missing.
+        foreach (['2026-12', '2027-01', '2027-02', '2027-03', '2027-04'] as $month) {
+            [$year, $m] = array_map('intval', explode('-', $month));
+            MonthlyWeatherPrediction::query()->create(['prediction_year' => $year, 'prediction_month' => $m, 'weather_model' => MonthlyWeatherRandomForest::MODEL_VERSION,
+                'rainfall' => 120.0, 'tmax' => 31.0, 'tmin' => 23.5, 'temperature_average' => 27.2, 'humidity' => 80, 'wind_speed' => 3.0, 'season' => 'Dry',
+                'status' => MonthlyWeatherPrediction::STATUS_READY, 'generated_at' => now(), 'expires_at' => now()->addDay()]);
+        }
+        \App\Models\ClimateRecord::query()->create(['record_date' => '2026-09-01', 'rainfall' => 310.5, 'temperature' => 27.4, 'humidity' => 84,
+            'wind_speed' => 2.6, 'season' => 'Wet', 'source' => 'MAO Climate Records']);
+        $this->mock(RiceYieldPredictionService::class, function ($mock): void {
+            $mock->shouldReceive('municipalityArea')->andReturn(2.5);
+            $mock->shouldReceive('predictForUser')->once()->andReturn(['success' => false, 'missing_inputs' => ['rainfall_6m', 'temp_6m', 'seasonal_rainfall', 'seasonal_temp'],
+                'api_error' => 'Not enough verified input data to run the rice-yield model.']);
+        });
+        $mao = User::factory()->create(['role' => User::ROLE_MAO]);
+
+        $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk();          // the first visit runs the model once, after the page
+        $html = $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk()->getContent();
+        $text = $this->text($html);
+
+        $this->assertStringContainsString('Not enough climate data for the municipality forecast, so no estimate is shown.', $text);
+        $this->assertStringContainsString('Missing: the recorded monthly rainfall and temperature for October 2026 and November 2026.', $text);
+        $this->assertStringNotContainsString('September 2026', $text);                       // recorded
+        $this->assertStringNotContainsString('forecast for', $text);                          // every future month has its forecast
+        $this->assertStringContainsString('data-municipal-yield-needs-climate="2026-10,2026-11"', $html);
+        $this->assertStringContainsString('href="'.route('climate-records.create').'"', $html);
+        $this->assertStringNotContainsString('temporarily unavailable', $text);
+
+        $this->actingAs($mao)->get(route('weather-predictions.municipality-yield-status'))->assertOk()
+            ->assertJsonPath('status', 'unavailable')
+            ->assertJsonPath('needs_climate', true)
+            ->assertJsonPath('missing_climate_months', ['2026-10', '2026-11']);
+    }
+
     public function test_municipality_failure_cooldown_returns_unavailable_without_restarting_inference(): void
     {
         Cache::put('predictions:municipal-yield-failure:'.\App\Support\RiceSeason::harvestMonth(now('Asia/Manila'))->format('Y-m'), ['at' => now()->toIso8601String()], now()->addMinutes(30));

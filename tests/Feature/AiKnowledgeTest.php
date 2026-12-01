@@ -488,7 +488,7 @@ class AiKnowledgeTest extends TestCase
     public function test_an_unavailable_barangay_reading_is_reported_not_replaced_by_lian_figures(): void
     {
         $this->mock(\App\Services\Weather\LianBarangayWeatherService::class, function ($mock) {
-            $mock->shouldReceive('getCurrentWeather')->andReturn(null);                       // no reading at all: fetched now
+            $mock->shouldReceive('getCurrentWeather')->andReturn(null);                       // no reading at all: a refresh is queued, the reply says unavailable
             $mock->shouldReceive('refreshIfDue')->andReturn(false);
             $mock->shouldReceive('latestForBarangay')->andReturn(['provider' => 'Open-Meteo', 'status' => 'unavailable', 'stale' => true, 'temperature_c' => null]);
         });

@@ -180,6 +180,7 @@ return [
         'too_many' => 'You can list up to :max farms.',
         'not_found' => 'That farm is not in your list.',
         'barangay' => 'Choose one of the 19 barangays of Lian.',
+        'poblacion_ambiguous' => 'Choose which Poblacion barangay: Barangay 1 (Pob.) to Barangay 5 (Pob.).',
         'size_value' => 'Enter the farm size as a number above 0.',
         'size_value_max' => 'Enter the farm size as a number above 0, up to :max hectares.',
         'association' => 'Answer if this farm is part of a farmers\' association.',

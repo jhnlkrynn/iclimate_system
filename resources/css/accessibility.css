@@ -283,3 +283,37 @@ body:is(.login-page, .register-page) :is(.login-form-header h1, .reg-title, .log
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* 2026-12-01: tap targets on phones (WCAG 2.2 SC 2.5.8, at least 24 x 24 px). Checkboxes and radio buttons were
+   18-22 px (Barangays, Alerts, Add farmer, Survey, Profile). Phone widths only: the desktop layout is unchanged.
+   Primary actions keep their 44 px height from the form styles. */
+@media (max-width: 767.98px) {
+    input[type="checkbox"],
+    input[type="radio"],
+    /* Bootstrap sizes its boxes with .form-check-input[type=…] (more specific than the line above). */
+    .form-check-input[type="checkbox"],
+    .form-check-input[type="radio"] {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        min-height: 24px;
+        flex-shrink: 0;
+    }
+    /* The staff page shell (it-pages.css: .mfd.itd.itp .form-check-input, 18 px) on Barangays and Alerts. */
+    .mfd.itd.itp .form-check-input[type="checkbox"],
+    .mfd.itd.itp .form-check-input[type="radio"] {
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+    }
+    /* Bootstrap's .form-check leaves 1.5em for a 1em box: room for the larger one, label text not covered. */
+    .form-check { min-height: 24px; padding-left: 2rem; }
+    .form-check .form-check-input { margin-left: -2rem; margin-top: 0; }
+    .form-check-inline { margin-right: 1.25rem; }
+    /* Stand-alone text links (not inside a sentence) get a 24 px tall hit area. */
+    a.fad-link, a.fh-link, .fad-support > a:only-child, p > a:only-child:not(.btn):not(.fad-btn) {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+    }
+}

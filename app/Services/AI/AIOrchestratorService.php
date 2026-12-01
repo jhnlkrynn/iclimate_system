@@ -512,9 +512,9 @@ class AIOrchestratorService
     }
 
     /**
-     * That barangay's shared weather record — the same reading the Heat Map and Advisories show. A due record
-     * is refreshed after the reply (its last available values are used now, marked delayed when they are); only
-     * a cold cache with no reading at all is fetched now (all 19 in one batched request), time permitting.
+     * That barangay's shared weather record — the same reading the Heat Map and Advisories show, from the cache only.
+     * A due or missing record queues a refresh (App\Jobs\RefreshLianBarangayWeather): the reply uses the last available
+     * values (marked delayed when they are) or says the reading is unavailable, and never waits for the provider.
      *
      * @return array<string, mixed>
      */
@@ -522,10 +522,6 @@ class AIOrchestratorService
     {
         return $this->barangayWeatherMemo[$barangay] ??= $this->timings->time('barangay_weather', function () use ($barangay): array {
             $record = $this->barangayWeatherService->getCurrentWeather($barangay) ?? [];
-
-            if (($record['status'] ?? 'unavailable') === 'unavailable' && $this->timings->remainingSeconds() > 8) {
-                return rescue(fn (): array => $this->barangayWeatherService->latestForBarangay($barangay), $record, false);
-            }
 
             $this->barangayWeatherService->refreshIfDue($barangay);
 

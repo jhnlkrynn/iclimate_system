@@ -84,7 +84,7 @@ class MobileAuthController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults(), new \App\Rules\NotKnownDefaultPassword],
             'contact_number' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string'],
-            'barangay' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::in(\App\Support\LianBarangays::all())],
+            'barangay' => ['required', 'string', 'max:255', new \App\Rules\OfficialBarangay],
             'farm_area' => ['nullable', 'numeric', 'min:0'],
             'farm_type' => ['required', 'string', 'in:Rainfed,Irrigated'],
             'privacy_agreed' => ['required', 'accepted'],

@@ -180,6 +180,7 @@ return [
         'too_many' => 'Hanggang :max bukid lang ang puwedeng ilista.',
         'not_found' => 'Wala sa inyong listahan ang bukid na iyon.',
         'barangay' => 'Pumili ng isa sa 19 na barangay ng Lian.',
+        'poblacion_ambiguous' => 'Piliin kung aling Poblacion: Barangay 1 (Pob.) hanggang Barangay 5 (Pob.).',
         'size_value' => 'Ilagay ang laki ng bukid bilang numerong higit sa 0.',
         'size_value_max' => 'Ilagay ang laki ng bukid bilang numerong higit sa 0, hanggang :max ektarya.',
         'association' => 'Sagutin kung kasapi ang bukid na ito sa samahan ng magsasaka.',

@@ -176,11 +176,13 @@ class FarmerHomeTest extends TestCase
 
         preg_match_all('/data-slot="([a-z]+)"/', $html, $m);
         // 2026-11 redesign: the design's order, the same on screen and for keyboard and screen readers: the typhoon
-        // check-in first (urgent), then the hero (message), Weather now, Barangay risk, the figures (kpis) and the yield
-        // card, then the 7-day outlook. (Before: message, typhoon, kpis, weather, risk, harvest, week.)
-        $this->assertSame(['typhoon', 'message', 'weather', 'risk', 'kpis', 'week'], $m[1]);
+        // check-in first (urgent), then the hero (message), Weather now, Barangay risk, the figures (kpis), the 7-day
+        // outlook, then the Yield comparison card in "Season insights" (2026-11-30, 1b9e6843: next to Next 14 days).
+        // (Before: message, typhoon, kpis, weather, risk, harvest, week.)
+        $this->assertSame(['typhoon', 'message', 'weather', 'risk', 'kpis', 'week', 'harvest'], $m[1]);   // + kpis (2026-10-08, FarmerHomeKpisTest)
         $this->assertMatchesRegularExpression('/data-slot="typhoon"\s+hidden/', $html, 'no typhoon: the check-in is hidden');
-        foreach (['Weather today', 'Barangay risk', 'Weather outlook', 'Latest planting advice'] as $title) {
+        // The 7-day outlook's title since the 2026-11-29 redesign (redesign.dashboard.outlook_title).
+        foreach (['Today', 'Weather today', 'Barangay risk', 'Yield comparison', 'Plan your week around the rain', 'Latest planting advice'] as $title) {
             $this->assertStringContainsString($title, $this->text($html));
         }
     }
@@ -189,7 +191,8 @@ class FarmerHomeTest extends TestCase
     {
         $html = $this->home()->getContent();
 
-        foreach (['My Farm Today', "Today's Highlights", 'Quick Actions', 'Reminders', 'Planting guide', 'Past Harvest',
+        // ">This Month<" is the removed section's heading; "Usual Yield This Month" is the Yield outlook figure's note (2026-11-30).
+        foreach (['My Farm Today', "Today's Highlights", 'Quick Actions', 'Reminders', 'Planting guide', '>This Month<', 'Past Harvest',
             'data-mfd-popup', 'Complete Farm Information', 'data-slot="today"', 'data-slot="highlights"', 'data-slot="quick"'] as $gone) {     // Home has two charts again since 2026-10 (FarmerNaicelFeaturesTest)
             $this->assertStringNotContainsString($gone, $html);
         }
@@ -230,11 +233,16 @@ class FarmerHomeTest extends TestCase
         $html = $this->home()->getContent();
         $weather = $this->section($html, 'data-fh-weather');
 
-        $this->assertStringContainsString('<span class="visually-hidden">Now:</span>Moderate Rain', $weather);
-        $this->assertStringContainsString('16 km/h', strip_tags($weather));
+        // Owner choice 2026-11-30 (8754f090, Figma "Weather now"): the card is the current reading only, labelled "Now"
+        // for screen readers, with wind as the stored km/h; the whole day's rain is the 7-day card's Today, in words.
+        $this->assertStringContainsString('<span class="visually-hidden">Now:</span>', $weather);
+        $this->assertStringContainsString('<b>16</b> km/h', $weather);
+        $this->assertStringNotContainsString('All day', $weather, 'the day\'s rain is not mixed into the current reading');
+        $this->assertStringContainsString('Moderate rain', strip_tags($this->section($html, 'data-fh-week')));
 
-        $fil = $this->section($this->home($this->farmer(attributes: ['email' => 'fil@example.test', 'preferred_language' => 'fil']))->getContent(), 'data-fh-weather');
-        $this->assertStringContainsString('<span class="visually-hidden">Ngayon:</span>Katamtamang Ulan', $fil);
+        $filHtml = $this->home($this->farmer(attributes: ['email' => 'fil@example.test', 'preferred_language' => 'fil']))->getContent();
+        $this->assertStringContainsString('<span class="visually-hidden">Ngayon:</span>', $this->section($filHtml, 'data-fh-weather'));
+        $this->assertStringContainsString('Katamtamang ulan', strip_tags($this->section($filHtml, 'data-fh-week')));
     }
 
     public function test_a_forecast_day_never_names_two_different_rains(): void
@@ -258,10 +266,11 @@ class FarmerHomeTest extends TestCase
         $this->mockRisk('Moderate');
         $text = $this->text($this->home($farmer)->getContent());
 
-        $this->assertMatchesRegularExpression('/Magandang|Tanaw sa pagtatanim/', $text);   // the hero headline
+        // The hero's headline was removed on 2026-11-29 (e513f892); since 2026-11-30 (UAT item 22) it carries "Today's message".
+        $this->assertStringContainsString('Mensahe ngayon', $text);
         $this->assertStringContainsString('Mahangin', $text);
         $this->assertStringContainsString('Katamtaman', $text);
-        $this->assertStringContainsString('Tanaw sa panahon', $text);
+        $this->assertStringContainsString('Planuhin ang linggo ayon sa ulan', $text);   // the 7-day outlook's title since 2026-11-29
     }
 
     public function test_old_saved_weather_is_shown_with_its_time_when_the_provider_is_down(): void
@@ -340,10 +349,12 @@ class FarmerHomeTest extends TestCase
         foreach ([4.1 => 'Normal', 5.0 => 'Higher', 3.0 => 'Lower'] as $yield => $label) {
             $this->mockPrediction((float) $yield);
             $html = $this->home($this->farmer(attributes: ['email' => 'y'.$yield.'@example.test']), estimate: true)->getContent();
-            $this->assertStringContainsString(number_format((float) $yield, 2).' t/ha', $html);
+            // Since 2026-11-30 the estimate is the Yield comparison card's "Expected this season" row.
+            $card = $this->section($html, 'data-fh-yield-compare');
+            $this->assertStringContainsString(number_format((float) $yield, 2).' t/ha', $card);
             $this->assertStringNotContainsString('>'.$label.'</p>', $html, (string) $yield);
             $this->assertStringNotContainsString('Compared with the usual Lian yield', $html);
-            $this->assertStringNotContainsString('data-ml-status="unvalidated-estimate"', $html);
+            $this->assertStringNotContainsString('data-ml-status="unvalidated-estimate"', $card);
         }
         $season = \App\Support\RiceSeason::current() === 'Wet' ? 'Wet season' : 'Dry season';
         $this->assertStringContainsString($season, $this->text($html));
@@ -352,10 +363,10 @@ class FarmerHomeTest extends TestCase
     public function test_an_estimate_not_saved_yet_is_a_placeholder(): void
     {
         Queue::fake();
-        $farmer = $this->farmer();
-        $this->home($farmer)->assertOk();
+        $html = $this->home($this->farmer())->getContent();
 
-        Queue::assertPushed(\App\Jobs\PrepareFarmerYieldEstimate::class);
+        $this->assertStringContainsString('data-mfd-load="harvest"', $html);
+        $this->assertStringContainsString('Your estimate is being prepared.', $html);
     }
 
     public function test_an_unreachable_model_service_is_a_calm_note_and_is_tried_again_soon(): void

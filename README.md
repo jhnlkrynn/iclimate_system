@@ -22,7 +22,10 @@ start-services.bat install-autostart  start everything when you sign in to Windo
 ```
 
 - For real use set `ICLIMATE_WEB_SERVER=apache` in `.env`: the script then runs Apache with four PHP workers instead of
-  the one-request-at-a-time dev server. See [deploy/README.md](deploy/README.md) for the full deployment checklist.
+  the one-request-at-a-time dev server. Before going live, work through
+  [deploy/README.md, "Checklist before real use"](deploy/README.md#checklist-before-real-use): a dedicated database
+  user with a password (not `root`), `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning` or `error`, and a
+  running scheduler and queue worker.
 - PHP 8.2 or newer is required. XAMPP's own PHP 8.0 cannot run the app; the script uses `C:\php85-cli\php.exe`
   (set `ICLIMATE_PHP` to use another one).
 - Each service is restarted automatically if it stops. Logs are in `storage/logs`.
@@ -32,6 +35,33 @@ start-services.bat install-autostart  start everything when you sign in to Windo
 - The farmer masterlist (`database/data/iclimate_farmer_masterlist.csv`) holds personal data and is not kept in git:
   copy it onto the server by hand before running `FarmerMasterlistSeeder`.
 - Check the data with `php artisan iclimate:data-audit`.
+
+### Background workers, by hand (Windows)
+
+Without `start-services.bat`, keep these two running in their own terminals (from the project folder, with PHP 8.2+):
+
+```
+C:\php85-cli\php.exe artisan schedule:work
+C:\php85-cli\php.exe artisan queue:work --queue=analytics,default,broadcasts --tries=2 --timeout=300 --max-time=3600
+```
+
+- The scheduler only *queues* the barangay weather refresh (`App\Jobs\RefreshLianBarangayWeather`, every 10 minutes);
+  the queue worker runs it. Pages and Climora never fetch weather themselves, so without a queue worker the Heat Map,
+  Advisories and Climora keep showing the last saved reading (marked delayed, then unavailable after 24 h).
+- `--max-time=3600` makes the worker exit after an hour; the scheduler or `start-services.bat` starts a new one. When
+  running it by hand, start it again (or leave the flag off).
+- After pulling new code, restart the queue worker (`php artisan queue:restart`) so it loads the new code.
+
+### Local web server without the 20-second stalls
+
+`php artisan serve` handles one request at a time and, on Windows, sometimes holds a finished page open for about
+20 seconds. For a faster local copy, serve this folder through XAMPP's Apache with four PHP workers (it does not touch
+XAMPP's own Apache or the `start-services.bat` copy):
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\start-apache-dev.ps1          # http://127.0.0.1:8003
+powershell -ExecutionPolicy Bypass -File scripts\start-apache-dev.ps1 -Stop
+```
 
 ## About Laravel
 

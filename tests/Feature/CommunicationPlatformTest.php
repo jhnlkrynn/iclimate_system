@@ -145,10 +145,23 @@ class CommunicationPlatformTest extends TestCase
             'path' => 'community-feed/deleted-image.jpg', 'original_name' => 'deleted-image.jpg', 'mime_type' => 'image/jpeg', 'media_type' => 'image', 'size' => 10,
         ]);
 
-        $staffHtml = $this->actingAs($mao)->get(route('mao.planner.index'))->assertOk()->assertSee('Attachment unavailable')->getContent();
-        $farmerHtml = $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()->assertSee('Legacy image')->getContent();
-        $this->assertStringNotContainsString('community-feed/deleted-image.jpg', $staffHtml);
-        $this->assertStringNotContainsString('community-feed/deleted-image.jpg', $farmerHtml);
+        // Staff see which file is gone, so they know what to upload again.
+        $staffHtml = $this->actingAs($mao)->get(route('mao.planner.index'))->assertOk()
+            ->assertSee('Attachment unavailable: deleted-image.jpg')->getContent();
+        // Farmers (2026-12-01 decision) get a short notice in their language, without the file name.
+        $farmerHtml = $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
+            ->assertSee('The attached image is no longer available.')
+            ->assertDontSee('Attachment unavailable')
+            ->assertDontSee('deleted-image.jpg')->getContent();
+        $farmer->forceFill(['preferred_language' => 'fil'])->save();
+        $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
+            ->assertSee('Hindi na makikita ang nakalakip na larawan.')
+            ->assertDontSee('deleted-image.jpg');
+        foreach ([$staffHtml, $farmerHtml] as $html) {
+            // Never a broken image: the missing file is not linked or shown.
+            $this->assertStringNotContainsString('community-feed/deleted-image.jpg', $html);
+            $this->assertDoesNotMatchRegularExpression('#<img[^>]+deleted-image#', $html);
+        }
     }
 
     public function test_invalid_feed_attachment_is_rejected(): void

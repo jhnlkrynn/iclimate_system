@@ -96,6 +96,7 @@ class MaoDashboardFiguresTest extends TestCase
         $tile = $this->tile($this->html($this->mao()), 'harvests');
 
         $this->assertStringStartsWith('Harvests due 2 plans', $tile);
+        $this->assertStringContainsString('in the next 30 days', $tile);
         $this->assertStringContainsString('3.8 ha to be harvested', $tile);
     }
 
@@ -112,6 +113,7 @@ class MaoDashboardFiguresTest extends TestCase
 
         // 42 + 108 = 150 tons over 10 + 30 = 40 ha = 3.75 t/ha (not the plain average of 4.20 and 3.60).
         $this->assertStringStartsWith('Rice production 150.0 tons', $tile);
+        $this->assertStringContainsString('Municipal total for 2026', $tile);
         $this->assertStringContainsString('40.0 ha · 3.75 t/ha · 2 of '.count(\App\Support\LianBarangays::all()).' barangays reported', $tile);
         $this->assertStringContainsString('<a class="mhd-tile" href="'.route('rice-productions.index').'" data-kpi="production">', $html);
     }

@@ -307,9 +307,28 @@ class DashboardController extends Controller
             // Only the yield card, from the stored estimate: no dashboard rebuild. While it is still being prepared nothing
             // is sent, so the placeholder stays; a ready estimate, or the reason there is none, replaces it.
             $harvest = $farmer->seasonEstimate($user);
+            $card = function () use ($user, $harvest): string {
+                // The last harvest and the season comparison come from the prepared Home (no extra queries: the check
+                // costs no more than opening the page, PreparedDashboardsTest). Only a newly saved estimate that the
+                // prepared comparison has not seen yet is compared again, once.
+                $prepared = Cache::get(FarmerDashboardService::cacheKey($user, token: CacheScope::tokenAt(CacheScope::snapshot('farmer-dashboard'))));
+                $expected = is_array($prepared) ? (array) ($prepared['expected_yield'] ?? []) : [];
+                $season = (array) ($expected['season_comparison'] ?? []);
+                $newEstimate = ($harvest['state'] ?? null) === 'ok' && is_numeric($harvest['yield'] ?? null)
+                    && (! is_numeric($season['estimate'] ?? null) || abs((float) $season['estimate'] - (float) $harvest['yield']) >= 0.005);
+                if ($newEstimate) {
+                    $season = rescue(fn () => app(\App\Services\Farmer\SeasonYieldComparisonService::class)->compare(
+                        $user, \App\Support\ActiveFarm::current($user), $harvest, \Carbon\CarbonImmutable::now(FarmerDashboardService::TIMEZONE), app()->getLocale()), $season, false);
+                }
+
+                return view('dashboards.farmer.harvest', ['f' => [
+                    'harvest' => $harvest,
+                    'expected_yield' => ['last_harvest' => $expected['last_harvest'] ?? null, 'season_comparison' => $season],
+                ]])->render();
+            };
 
             return response()->json([
-                'slots' => $harvest['state'] === 'loading' ? [] : ['harvest' => view('dashboards.farmer.harvest', ['f' => ['harvest' => $harvest]])->render()],
+                'slots' => $harvest['state'] === 'loading' ? [] : ['harvest' => $card()],
                 'updated' => now(FarmerDashboardService::TIMEZONE)->format('g:i A'),
             ]);
         }
