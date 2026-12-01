@@ -461,11 +461,10 @@ final class YieldSeasonComparison
         }
         $request = rescue(fn () => YieldPredictionRequest::query()
             ->where('user_id', $user->getKey())->where('farm_id', $farm->getKey())
-            ->where('season', $season)->where('status', YieldPredictionRequest::DONE)
+            ->where('season', $season)
             ->whereDate('target_month', $target->toDateString())
-            ->whereNotNull('predicted_yield')
-            ->latest('created_at')->first(), null, false);
-        if ($request === null) {
+            ->latest('created_at')->latest('id')->first(), null, false);
+        if ($request === null || $request->status !== YieldPredictionRequest::DONE || $request->predicted_yield === null) {
             return null;
         }
 

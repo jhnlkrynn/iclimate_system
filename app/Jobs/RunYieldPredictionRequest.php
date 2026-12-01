@@ -8,9 +8,11 @@ use App\Services\Prediction\PredictionReadMode;
 use App\Services\Prediction\RiceYieldPredictionService;
 use App\Services\Prediction\SeasonYield;
 use App\Support\InteractiveRequest;
+use App\Support\YieldModelClimateWindow;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -82,12 +84,56 @@ class RunYieldPredictionRequest implements ShouldQueue
             if (! ($result['success'] ?? false) || ! is_numeric($yield)) {
                 if (($result['availability'] ?? null) === 'withheld') {
                     $this->markFailed($request, \App\Services\Prediction\YieldModelGate::REASON);
+
                     return;
                 }
+
                 $missing = $result['missing_inputs'] ?? [];
+                if ($missing !== []) {
+                    $window = rescue(fn (): array => YieldModelClimateWindow::features($target), [], false);
+                    $thisMonth = CarbonImmutable::now('Asia/Manila')->format('Y-m');
+                    $missingMonths = array_values(array_unique(array_merge(
+                        (array) ($window['missing_months'] ?? []),
+                        (array) ($window['seasonal_missing_months'] ?? []),
+                    )));
+                    $hasPastMissing = collect($missingMonths)->contains(fn (string $m): bool => $m < $thisMonth);
+
+                    if ($hasPastMissing) {
+                        rescue(static function (): void {
+                            Artisan::call('iclimate:fetch-climate-archive');
+                            YieldModelClimateWindow::forget();
+                        }, null, false);
+
+                        $result = $model->predictForUser($target, $request->farm_type, $area, $user);
+                        $yield = $result['yield_tons_per_hectare'] ?? $result['predicted_yield'] ?? null;
+                    }
+                }
+            }
+
+            if (! ($result['success'] ?? false) || ! is_numeric($yield)) {
+                $missing = $result['missing_inputs'] ?? [];
+                $window = $missing !== [] ? rescue(fn (): array => YieldModelClimateWindow::features($target), [], false) : [];
+                $thisMonth = CarbonImmutable::now('Asia/Manila')->format('Y-m');
+                $missingMonths = array_values(array_unique(array_merge(
+                    (array) ($window['missing_months'] ?? []),
+                    (array) ($window['seasonal_missing_months'] ?? []),
+                )));
+                $hasFutureMissing = collect($missingMonths)->contains(fn (string $m): bool => $m >= $thisMonth);
+
+                if ($hasFutureMissing) {
+                    rescue(static fn () => Artisan::queue('iclimate:refresh-predictions'), null, false);
+                }
+
+                Log::warning('Yield prediction did not produce a result.', [
+                    'request_id' => $request->getKey(),
+                    'missing_inputs' => $missing,
+                    'missing_months' => $missingMonths,
+                    'api_error' => $result['api_error'] ?? null,
+                ]);
+
                 $this->markFailed($request, $missing !== []
-                    ? 'Not enough data to predict yet (missing: '.implode(', ', $missing).').'
-                    : 'The rice-yield model did not give a result. Please try again later.');
+                    ? __('yield_request.preparing_weather')
+                    : __('yield_request.unavailable_retry'));
 
                 return;
             }

@@ -53,7 +53,9 @@ class YieldPredictionController extends Controller
                 YieldPredictionRequest::DONE => 'completed',
                 default => $record->status,
             },
-            'error' => $record->status === YieldPredictionRequest::FAILED ? $record->error : null,
+            'error' => $record->status === YieldPredictionRequest::FAILED
+                ? (str_contains((string) $record->error, 'missing:') ? __('yield_request.preparing_weather') : $record->error)
+                : null,
             'updated_at' => $record->updated_at?->toISOString(),
         ]);
     }
@@ -310,6 +312,7 @@ class YieldPredictionController extends Controller
             ->where('farm_id', $farmId)
             ->where('season', $data['season'])
             ->where('status', YieldPredictionRequest::DONE)
+            ->whereNotNull('predicted_yield')
             ->where('created_at', '>=', now()->subHours(24))
             ->latest('created_at')
             ->first();

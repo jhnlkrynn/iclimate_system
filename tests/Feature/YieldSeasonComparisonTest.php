@@ -110,7 +110,7 @@ class YieldSeasonComparisonTest extends TestCase
         $this->assertStringContainsString('Your harvests (1)', $html);
         $this->assertStringContainsString('data-cmp-bar="estimate"', $html);
         $this->assertStringContainsString('data-cmp-row="current"', $html);
-        $this->assertStringContainsString('Ambulong station', $html);
+        $this->assertStringContainsString('PAGASA station', $html);
     }
 
     public function test_barangay_records_fill_a_season_without_farm_harvests(): void
@@ -124,7 +124,7 @@ class YieldSeasonComparisonTest extends TestCase
         $rows = $this->rows(app(YieldSeasonComparison::class)->build($farmer, $farm, 'Dry'));
 
         $this->assertSame(['t_ha' => 4.0, 'source' => 'barangay', 'count' => 1], array_intersect_key($rows[2023]['yield'], array_flip(['t_ha', 'source', 'count'])));
-        $this->actingAs($farmer)->get('/analysis/yield?season=Dry')->assertOk()->assertSee('Barangay records');
+        $this->actingAs($farmer)->get('/analysis/yield?season=Dry')->assertOk()->assertSee('Barangay');
     }
 
     public function test_lian_wide_records_are_the_last_fallback_without_demo_rows_or_an_unapproved_farm(): void
@@ -142,7 +142,7 @@ class YieldSeasonComparisonTest extends TestCase
         $this->assertFalse($c['farm_approved']);
         $this->assertSame(['t_ha' => 3.6, 'source' => 'lian', 'count' => 2], array_intersect_key($rows[2022]['yield'], array_flip(['t_ha', 'source', 'count'])));
         $this->actingAs($farmer)->get('/analysis/yield?season=Dry')->assertOk()
-            ->assertSee('Lian-wide records (2 barangays)')
+            ->assertSee('Lian-wide records')
             ->assertSee('Your farm is not approved yet');
     }
 

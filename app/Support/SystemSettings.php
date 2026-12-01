@@ -17,7 +17,7 @@ class SystemSettings
         'system_name' => 'iClimate',
         'office_name' => 'Municipal Agriculture Office · Lian, Batangas',
         'logo_path' => null,
-        'weather_source_note' => 'Open-Meteo forecast for Lian; PAGASA bulletins; PAGASA Ambulong station record (history).',
+        'weather_source_note' => 'Open-Meteo forecast for Lian; PAGASA bulletins; PAGASA station record (history).',
         // Climate risk signals (Weather Analysis, Climate Trend report)
         'heavy_rain_month_mm' => 300,
         'dry_month_mm' => 50,

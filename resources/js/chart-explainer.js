@@ -94,19 +94,19 @@ const REGISTRY = {
     },
     'monthly-rainfall': {
         title: 'Monthly Rainfall', unit: 'mm', type: 'mixed',
-        source: 'Ambulong weather records; lighter bars are forecasts',
+        source: 'PAGASA weather records; lighter bars are forecasts',
         method: 'Monthly rainfall totals. Recorded and forecast months are separate series.',
         shows: { farmer: 'How much rain fell each month, and how much is expected.', default: 'Recorded monthly rainfall, with model forecasts shown as lighter bars.' },
         read: 'Taller bars mean more rain (millimetres). Lighter bars are forecasts, not measurements.',
         meaning: {
             farmer: 'Heavy-rain months can flood fields; very dry months may need more irrigation.',
             mao: 'Use it to anticipate flood-prone and dry periods and to time advisories.',
-            it: 'Actual series from the Ambulong monthly dataset; forecast series from stored monthly weather predictions.',
+            it: 'Actual series from the PAGASA monthly dataset; forecast series from stored monthly weather predictions.',
         },
     },
     'weather-trend': {
         title: 'Weather Trend', unit: '', type: 'mixed',
-        source: 'Ambulong monthly weather records; dashed lines are forecasts',
+        source: 'PAGASA monthly weather records; dashed lines are forecasts',
         method: 'Monthly values per measure. Each measure keeps its own scale; forecasts are drawn dashed.',
         shows: 'How the weather measures change through the months.',
         read: 'Solid lines are recorded values. Dashed lines with diamond markers are forecasts. Check each axis for its unit.',

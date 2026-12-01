@@ -46,25 +46,25 @@
         </div>
     </div>
     <style>
-        .flash-toast-stack { position: fixed; top: 1rem; right: 1rem; z-index: 2400; display: flex; flex-direction: column; gap: .6rem; max-width: min(360px, calc(100vw - 2rem)); }
-        .flash-toast { border: 1px solid var(--ic-border, var(--sage-100)); border-radius: 16px; overflow: hidden; background: linear-gradient(145deg, #fff, #f7fbf8); box-shadow: 0 1rem 2.4rem rgb(var(--sage-950-rgb) / .22); animation: flashToastIn .22s ease-out; }
-        .flash-toast.success { --toast-accent: var(--ic-green-500, #52b788); }
-        .flash-toast.review { --toast-accent: #d97706; }
-        .flash-toast.error { --toast-accent: var(--ic-coral, #d85b45); }
-        .flash-toast.info { --toast-accent: var(--iclimate-info, #4B7185); }
-        .flash-toast-accent { height: 4px; background: var(--toast-accent); }
-        .flash-toast-body { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .65rem; align-items: flex-start; padding: .8rem .85rem; }
-        .flash-toast-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: var(--toast-accent); font-weight: 900; flex-shrink: 0; }
-        .flash-toast-title { margin: 0 0 .2rem; color: var(--ic-ink, var(--palette-ink)); font-weight: 900; font-size: .92rem; }
-        .flash-toast-message { margin: 0; color: var(--ic-ink-mid, var(--sage-700)); line-height: 1.4; font-size: .86rem; }
-        .flash-toast-close { border: 0; background: transparent; color: var(--ic-ink-mid, var(--sage-700)); font-size: 1.1rem; line-height: 1; padding: .1rem .3rem; flex-shrink: 0; cursor: pointer; }
-        .flash-toast-close:hover { color: var(--ic-ink, var(--palette-ink)); }
-        .flash-toast-timer { height: 3px; background: color-mix(in srgb, var(--toast-accent) 24%, #fff); }
-        .flash-toast-timer span { display: block; height: 100%; width: 100%; background: var(--toast-accent); animation: flashToastTimer 5s linear forwards; }
-        @keyframes flashToastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .flash-toast-stack { position: fixed; top: 76px; right: 20px; z-index: 2400; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 2rem)); }
+        .flash-toast { position: relative; border: 1px solid #dfe5dc; border-radius: 12px; overflow: hidden; background: #ffffff; box-shadow: 0 10px 28px rgb(29 45 34 / 12%); animation: flashToastIn .2s ease-out; }
+        .flash-toast.success { --toast-accent: #3d5d43; --toast-tint: #eaf2e8; }
+        .flash-toast.review { --toast-accent: #9a6715; --toast-tint: #fff3da; }
+        .flash-toast.error { --toast-accent: #b5503a; --toast-tint: #fdecea; }
+        .flash-toast.info { --toast-accent: #39748d; --toast-tint: #eaf2f6; }
+        .flash-toast-accent { display: none; }
+        .flash-toast-body { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 13px 14px; }
+        .flash-toast-icon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--toast-accent); background: var(--toast-tint); font-weight: 800; font-size: 15px; flex-shrink: 0; }
+        .flash-toast-title { margin: 0 0 2px; color: #1e2922; font-weight: 700; font-size: 14px; line-height: 1.35; }
+        .flash-toast-message { margin: 0; color: #5c6860; line-height: 1.45; font-size: 13px; }
+        .flash-toast-close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #68736b; font-size: 18px; line-height: 1; padding: 0; flex-shrink: 0; cursor: pointer; transition: background .15s, color .15s; }
+        .flash-toast-close:hover { background: #f0f3ed; color: #1e2922; }
+        .flash-toast-timer { height: 2px; background: #edf0eb; }
+        .flash-toast-timer span { display: block; height: 100%; width: 100%; background: var(--toast-accent); opacity: .55; animation: flashToastTimer 5s linear forwards; }
+        @keyframes flashToastIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes flashToastTimer { from { width: 100%; } to { width: 0%; } }
         @media (max-width: 480px) {
-            .flash-toast-stack { top: .6rem; right: .6rem; left: .6rem; max-width: none; }
+            .flash-toast-stack { top: 68px; right: 12px; left: 12px; width: auto; }
         }
     </style>
     <script @nonce>

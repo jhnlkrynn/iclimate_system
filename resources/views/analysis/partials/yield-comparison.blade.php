@@ -171,9 +171,8 @@
                                 @endif
                             </td>
                             <td class="small">
-                                @if ($wx['sources'])<div><span class="text-muted">{{ $Y('cmp_weather') }}:</span> {{ $weatherSource($wx) }}</div>@endif
-                                @if ($yl)<div><span class="text-muted">{{ $Y('cmp_yield') }}:</span> {{ $yieldSource($yl) }}</div>@endif
-                                @if ($upd)<div class="text-muted">{{ $Y('cmp_updated', ['time' => $fmtTime($upd)]) }}</div>@endif
+                                @if ($wx['sources'])<div class="fw-semibold text-body">{{ $weatherSource($wx) }}</div>@endif
+                                @if ($yl)<div class="text-muted">{{ $Y('cmp_yield') }}: {{ $yieldSource($yl) }}</div>@endif
                             </td>
                         </tr>
                     @endforeach

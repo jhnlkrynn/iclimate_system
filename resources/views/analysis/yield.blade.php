@@ -3,6 +3,14 @@
     @vite('resources/css/pages/weather-predictions.css')
     @php
         $Y = fn (string $key, array $replace = []) => __('yield_request.'.$key, $replace);
+        $friendlyError = function (?string $raw) use ($Y): string {
+            $msg = (string) ($raw ?? '');
+            if ($msg === '' || str_contains($msg, 'missing:') || preg_match('/\b(rainfall_6m|temp_6m|seasonal_rainfall|seasonal_temp|temp_range|temp_3m|previous_)\b/', $msg) === 1) {
+                return $Y('preparing_weather');
+            }
+
+            return $msg;
+        };
         $num = fn ($v, int $dec = 2) => rtrim(rtrim(number_format((float) $v, $dec), '0'), '.');
         $areaFmt = fn ($v) => number_format((float) $v, 2);
         $pending = $requests->contains(fn ($r) => $r->status === \App\Models\YieldPredictionRequest::QUEUED && $r->created_at?->gt(now()->subMinutes(3)));
@@ -216,7 +224,18 @@
                 @elseif (in_array($latest->status, ['queued', 'processing'], true))
                     <p class="text-muted mb-0">{{ $Y('preparing') }}</p>
                 @else
-                    <p class="text-muted mb-0">{{ $Y('failed') }}@if ($latest->error) — {{ $latest->error }}@endif</p>
+                    <p class="text-muted mb-3">{{ $friendlyError($latest->error) }}</p>
+                    @if ($latest->farm_id)
+                        <form method="POST" action="{{ route('analysis.yield.store') }}" class="d-inline" data-loading="true">
+                            @csrf
+                            <input type="hidden" name="farm_id" value="{{ $latest->farm_id }}">
+                            <input type="hidden" name="season" value="{{ $latest->season }}">
+                            @if ($latest->area_hectares !== null)
+                                <input type="hidden" name="area_hectares" value="{{ $latest->area_hectares }}">
+                            @endif
+                            <button type="submit" class="btn btn-primary btn-sm">{{ $Y('try_again') }}</button>
+                        </form>
+                    @endif
                 @endif
             </section>
         @endif
@@ -259,7 +278,7 @@
                                     @elseif (in_array($r->status, ['queued', 'processing'], true))
                                         <td colspan="3" class="text-muted" data-prediction-live-status>{{ $Y('preparing') }}</td>
                                     @else
-                                        <td colspan="3" class="text-muted">{{ $Y('failed') }}<div class="small">{{ $r->error }}</div></td>
+                                        <td colspan="3" class="text-muted">{{ $Y('failed') }}<div class="small">{{ $friendlyError($r->error) }}</div></td>
                                     @endif
                                     <td class="small text-muted text-nowrap">{{ $r->created_at?->timezone($tz)->format('M j, Y') }}</td>
                                 </tr>
@@ -287,7 +306,7 @@
                             @elseif (in_array($r->status, ['queued', 'processing'], true))
                                 <div class="small text-muted">{{ $Y('preparing') }}</div>
                             @else
-                                <div class="small text-muted">{{ $Y('failed') }}@if ($r->error) — {{ $r->error }}@endif</div>
+                                <div class="small text-muted">{{ $Y('failed') }} — {{ $friendlyError($r->error) }}</div>
                             @endif
                         </article>
                     @endforeach

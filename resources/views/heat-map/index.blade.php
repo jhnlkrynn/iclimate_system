@@ -145,9 +145,19 @@
                                 <p class="hmx-mine-meaning">{{ $own['meaning'] }}</p>
                             </div>
                         </div>
-                        @if (! empty($own['factor']))
+                        @php $heroNumbers = array_slice((array) ($own['numbers'] ?? []), 0, 4, true); @endphp
+                        @if (! empty($own['factor']) || $heroNumbers !== [])
                             <div class="rd-hero-side">
-                                <p class="hmx-mine-factor"><span class="rd-hero-label">{{ $t('factor_title') }}</span><span class="rd-hero-value">{{ $own['factor'] }}</span></p>
+                                @if (! empty($own['factor']))
+                                    <p class="hmx-mine-factor"><span class="rd-hero-label">{{ $t('factor_title') }}</span><span class="rd-hero-value">{{ $own['factor'] }}</span></p>
+                                @endif
+                                @if ($heroNumbers !== [])
+                                    <div class="hmx-mine-stats">
+                                        @foreach ($heroNumbers as $statLabel => $statValue)
+                                            <p><span class="rd-hero-label">{{ $statLabel }}</span><span class="rd-hero-value">{{ $statValue }}</span></p>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                         @endif
                         <p class="hmx-mine-action rd-hero-guide">
