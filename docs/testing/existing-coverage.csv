@@ -1,0 +1,570 @@
+TC ID,Existing test file::method,Covers,Note
+TC-REG-001,tests/Feature/Auth/RegistrationTest.php::test_new_users_can_register ; tests/Feature/Auth/RegistrationTest.php::test_a_new_farmer_is_saved_once_with_an_incomplete_profile_and_waits_for_approval,fully,
+TC-REG-002,tests/Feature/Auth/RegistrationTest.php::test_a_wrong_form_gets_validation_messages_and_saves_nothing,partly,Checks an error on name; not the exact message
+TC-REG-003,tests/Feature/Auth/RegistrationTest.php::test_a_wrong_form_gets_validation_messages_and_saves_nothing,fully,
+TC-REG-004,tests/Feature/Auth/RegistrationTest.php::test_registration_rejects_duplicate_email_and_keeps_entered_names,fully,
+TC-REG-005,tests/Feature/RejectionAndFarmRestoreTest.php::test_signing_up_with_a_closed_accounts_email_says_so_without_the_reason,fully,
+TC-REG-006,tests/Feature/Auth/RegistrationTest.php::test_registration_rejects_passwords_shorter_than_8_characters,fully,
+TC-REG-007,tests/Feature/Auth/RegistrationTest.php::test_a_wrong_form_gets_validation_messages_and_saves_nothing,fully,
+TC-REG-008,tests/Feature/DefaultPasswordLockdownTest.php::test_new_accounts_cannot_choose_the_default,partly,Mobile registration only; web form not checked
+TC-REG-009,tests/Feature/Auth/RegistrationTest.php::test_registration_fails_when_captcha_is_missing,partly,Error checked; exact message is not
+TC-REG-010,tests/Feature/Auth/RegistrationTest.php::test_registration_fails_when_captcha_is_invalid,partly,Error checked; exact message is not
+TC-REG-011,tests/Feature/Auth/RegistrationTest.php::test_a_wrong_form_gets_validation_messages_and_saves_nothing ; tests/Feature/DataPrivacyNoticeTest.php::test_web_and_mobile_signup_require_privacy_agreement_and_save_timestamp,fully,
+TC-REG-012,,no,
+TC-REG-013,,no,
+TC-REG-014,,no,
+TC-REG-015,tests/Feature/FarmerApprovalNotificationTest.php::test_every_mao_gets_one_notification_per_waiting_sign_up_in_their_language ; tests/Feature/FarmerAccountRequestsTest.php::test_mobile_registration_is_pending_and_notifies_all_active_staff_even_with_legacy_bypass_setting,partly,Notification checked; not from a web registration to the MAO list
+TC-AUTH-001,tests/Feature/Auth/AuthenticationTest.php::test_users_can_authenticate_using_the_login_screen,fully,
+TC-AUTH-002,tests/Feature/Auth/AuthenticationTest.php::test_mao_personnel_is_redirected_after_login,fully,
+TC-AUTH-003,tests/Feature/Auth/AuthenticationTest.php::test_failed_login_shows_inline_alert_without_revealing_which_field_was_wrong,fully,
+TC-AUTH-004,,no,
+TC-AUTH-005,tests/Feature/ApiErrorContractTest.php::test_api_login_denials_return_json_even_without_an_accept_header,partly,Mobile API only
+TC-AUTH-006,tests/Feature/Manuscript/Phase1AccountsTest.php::test_a_pending_farmer_cannot_log_in_and_is_told_why,fully,
+TC-AUTH-007,tests/Feature/FarmerAccountRequestsTest.php::test_pending_and_rejected_users_are_denied_existing_sessions_apis_logins_and_channels,partly,Refusal checked; message and resubmit option are not
+TC-AUTH-008,tests/Feature/Auth/AuthenticationTest.php::test_inactive_account_can_not_sign_in,fully,
+TC-AUTH-009,tests/Feature/AccountDeletionTest.php::test_the_right_password_shows_the_reason_panel_in_the_persons_language_and_a_wrong_one_does_not,fully,
+TC-AUTH-010,tests/Feature/Auth/AuthenticationTest.php::test_captcha_is_required_after_three_consecutive_failed_attempts,fully,
+TC-AUTH-011,tests/Feature/Auth/AuthenticationTest.php::test_login_fails_when_captcha_is_invalid_after_threshold_reached,partly,Error checked; exact message is not
+TC-AUTH-012,,no,
+TC-AUTH-013,,no,
+TC-AUTH-014,tests/Feature/DefaultPasswordLockdownTest.php::test_auth_default_password_lockdown_true_redirects_to_forgot_password_with_reset_link,fully,
+TC-AUTH-015,tests/Feature/Auth/AuthenticationTest.php::test_users_can_logout ; tests/Feature/Auth/AuthenticationTest.php::test_after_logout_the_landing_page_shows_the_sign_in_form,partly,Back button not checked
+TC-AUTH-016,tests/Feature/FieldReportAuthorizationTest.php::test_a_guest_is_sent_to_login,partly,Other protected pages; not /dashboard
+TC-AUTH-017,tests/Feature/Auth/AuthenticationTest.php::test_login_ignores_stray_spaces_and_capitals_in_the_email,fully,
+TC-AUTH-018,tests/Feature/TwoRoleAccessTest.php::test_chairman_is_a_farmer_and_can_only_see_and_submit_for_assigned_association,partly,Page access checked; not the login itself
+TC-AUTH-019,,no,
+TC-PWR-001,tests/Feature/Auth/PasswordResetTest.php::test_reset_password_link_can_be_requested,partly,Link sent; confirmation message not checked
+TC-PWR-002,,no,
+TC-PWR-003,tests/Feature/Auth/PasswordResetTest.php::test_password_can_be_reset_with_valid_token,partly,New login after the reset not checked
+TC-PWR-004,tests/Feature/DefaultPasswordLockdownTest.php::test_any_mao_staff_member_issues_a_one_time_code_after_checking_the_person,partly,Used code refused; exact message not checked
+TC-PWR-005,,no,
+TC-PWR-006,,no,
+TC-PWR-007,tests/Feature/DefaultPasswordLockdownTest.php::test_any_mao_staff_member_issues_a_one_time_code_after_checking_the_person,fully,
+TC-RES-001,tests/Feature/FarmerAccountRequestsTest.php::test_farmer_resubmission_reuses_the_account_preserves_reviews_and_requires_a_new_review,partly,Pending checked; MAO notification is not
+TC-RES-002,,no,
+TC-RES-003,,no,
+TC-RES-004,,no,
+TC-PRV-001,tests/Feature/ExistingUserPrivacyConsentTest.php::test_existing_users_of_all_roles_without_privacy_agreed_at_must_agree_once_on_login,fully,
+TC-PRV-002,tests/Feature/ExistingUserPrivacyConsentTest.php::test_existing_users_of_all_roles_without_privacy_agreed_at_must_agree_once_on_login,fully,
+TC-PRV-003,tests/Feature/ExistingUserPrivacyConsentTest.php::test_existing_users_of_all_roles_without_privacy_agreed_at_must_agree_once_on_login,partly,Error checked; block after the failed submit is not
+TC-PRV-004,tests/Feature/DataPrivacyNoticeTest.php::test_privacy_notice_page_footer_and_profile_links_render_in_english_and_filipino,fully,
+TC-FPW-001,tests/Feature/DefaultPasswordLockdownTest.php::test_a_unique_one_time_password_from_mao_still_uses_the_change_page ; tests/Feature/Phase1AccountHardeningTest.php::test_must_change_blocks_all_http_methods_and_json_but_open_routes_remain_open,fully,
+TC-FPW-002,tests/Feature/DefaultPasswordLockdownTest.php::test_a_unique_one_time_password_from_mao_still_uses_the_change_page,fully,
+TC-FPW-003,tests/Feature/DefaultPasswordLockdownTest.php::test_a_unique_one_time_password_from_mao_still_uses_the_change_page,fully,
+TC-FPW-004,,no,
+TC-CPF-001,tests/Feature/CompleteProfileTest.php::test_completing_profile_saves_details_creates_farm_and_clears_banner_and_notification,fully,
+TC-CPF-002,,no,
+TC-CPF-003,tests/Feature/OfficialBarangayTest.php::test_the_farmer_profile_and_farm_forms_refuse_a_plain_poblacion_and_save_barangay_3,partly,Other forms; by name
+TC-CPF-004,,no,
+TC-CPF-005,,no,
+TC-CPF-006,,no,
+TC-CPF-007,,no,
+TC-CPF-008,,no,
+TC-CPF-009,,no,
+TC-CPF-010,,no,
+TC-CPF-011,,no,
+TC-CPF-012,,no,
+TC-CPF-013,,no,
+TC-CPF-014,tests/Feature/CompleteProfileTest.php::test_incomplete_farmer_sees_banner_prompts_single_notification_and_can_dismiss_for_session,fully,
+TC-PRF-001,tests/Feature/ProfileTest.php::test_profile_information_can_be_updated,partly,Contact number not checked
+TC-PRF-002,tests/Feature/FarmerDashboardPopupsTest.php::test_profile_fields_are_validated_with_messages_under_each_field,partly,"Dashboard pop-up, not the Profile page"
+TC-PRF-003,tests/Feature/FarmerDashboardPopupsTest.php::test_profile_fields_are_validated_with_messages_under_each_field,partly,"Dashboard pop-up, not the Profile page"
+TC-PRF-004,,no,
+TC-PRF-005,,no,
+TC-PRF-006,,no,
+TC-PRF-007,,no,
+TC-PRF-008,,no,
+TC-PRF-009,,no,
+TC-PRF-010,tests/Feature/UserAvatarInitialsTest.php::test_topbar_shows_initials_fallback_and_avatar_image_when_set,fully,
+TC-PRF-011,tests/Feature/Auth/PasswordUpdateTest.php::test_password_can_be_updated,fully,
+TC-PRF-012,tests/Feature/Auth/PasswordUpdateTest.php::test_correct_password_must_be_provided_to_update_password,partly,Error checked; exact message is not
+TC-PRF-013,tests/Feature/FarmerHomeTest.php::test_the_language_choice_is_saved_and_the_numbers_stay,fully,
+TC-PRF-014,,no,
+TC-DEL-001,tests/Feature/ProfileTest.php::test_user_can_delete_their_account ; tests/Feature/FarmerAccountRequestsTest.php::test_self_deletion_preserves_the_account_and_its_review_history,partly,"CONFLICT: the existing test expects the account gone, not marked Deleted; reviewed farmers are refused"
+TC-DEL-002,tests/Feature/ProfileTest.php::test_correct_password_must_be_provided_to_delete_account,fully,
+TC-DEL-003,,no,
+TC-DEL-004,tests/Feature/AccountDeletionTest.php::test_it_deletes_an_account_with_a_reason_and_it_is_closed_not_erased ; tests/Feature/AccountDeletionTest.php::test_a_reason_is_required_other_needs_ten_characters_and_the_name_must_match,fully,
+TC-DEL-005,tests/Feature/AccountDeletionTest.php::test_restore_works_within_thirty_days_and_is_refused_after,partly,Restored to its earlier status; login not checked
+TC-DEL-006,tests/Feature/AccountDeletionTest.php::test_only_it_can_delete_and_never_themselves_or_the_last_it_account,fully,
+TC-DEL-007,tests/Feature/AccountDeletionTest.php::test_restore_works_within_thirty_days_and_is_refused_after,fully,
+TC-FDB-001,tests/Feature/FarmerHomeTest.php::test_home_has_exactly_the_five_parts_in_reading_order,partly,By name
+TC-FDB-002,tests/Feature/FarmerDashboardWeatherTest.php::test_farmer_dashboard_renders_live_weather_and_real_counts,partly,By name
+TC-FDB-003,tests/Feature/SavedDataStatesTest.php::test_saved_weather_is_shown_with_its_updated_time,partly,By name
+TC-FDB-004,tests/Feature/FarmerHomeTest.php::test_seven_days_cards_show_translated_calendar_dates_under_day_names,partly,"Seven dates checked; icon, range and rain chance are not"
+TC-FDB-005,tests/Feature/FarmerHomeTest.php::test_risk_is_one_badge_with_the_heat_maps_week_rating,partly,Level checked; reason is not
+TC-FDB-006,tests/Feature/HeatMapPageTest.php::test_the_farmer_home_badge_is_the_heat_maps_this_week_rating,fully,
+TC-FDB-007,tests/Feature/FarmerHomeTest.php::test_typhoon_check_in_appears_only_during_an_active_typhoon,partly,Card checked; safety steps are not
+TC-FDB-008,tests/Feature/FarmerHomeTest.php::test_typhoon_check_in_appears_only_during_an_active_typhoon,fully,
+TC-FDB-009,tests/Feature/FarmerHomeKpisTest.php::test_farm_size_is_the_known_size_or_the_estimate_the_farmer_picked_never_a_made_up_number ; tests/Feature/FarmerHomeKpisTest.php::test_expected_harvest_is_the_expected_yield_times_the_known_farm_size,partly,By name
+TC-FDB-010,tests/Browser/farmer-kpi-modal.spec.mjs::farmer KPI detail opens,fully,
+TC-FDB-011,tests/Feature/FarmerHomeKpisTest.php::test_days_to_harvest_comes_from_the_current_planting_plan_with_how_far_the_crop_is,partly,By name
+TC-FDB-012,,no,
+TC-FDB-013,tests/Feature/FarmerPlantingInfoTest.php::test_saving_starts_a_plan_and_stores_the_farm_size_for_the_signed_in_farmer,fully,
+TC-FDB-014,tests/Feature/FarmerPlantingInfoTest.php::test_impossible_and_far_off_dates_are_rejected,fully,
+TC-FDB-015,tests/Feature/FarmerPlantingInfoTest.php::test_impossible_and_far_off_dates_are_rejected,fully,
+TC-FDB-016,tests/Feature/FarmerPlantingInfoTest.php::test_impossible_and_far_off_dates_are_rejected,fully,
+TC-FDB-017,tests/Feature/FarmerDashboardPopupsTest.php::test_farm_size_is_saved_on_the_signed_in_farmers_one_profile,partly,Size saved; KPI refresh not checked
+TC-FDB-018,tests/Feature/FarmerDashboardPopupsTest.php::test_farm_size_must_be_a_number_above_zero,partly,"Refused, with a different message"
+TC-FDB-019,tests/Feature/FarmerDashboardPopupsTest.php::test_profile_updates_the_account_and_the_farmers_profile_record,fully,
+TC-FDB-020,tests/Feature/FarmerHomeTest.php::test_with_no_saved_weather_at_all_each_card_says_no_data_yet_never_an_error,partly,"CONFLICT: the existing test expects ""No data yet"" and not ""unavailable"""
+TC-FDB-021,tests/Feature/FarmerHomeTest.php::test_an_unreachable_model_service_is_a_calm_note_and_is_tried_again_soon,partly,Calm note checked; whole dashboard is not
+TC-FDB-022,tests/Feature/DashboardRealtimeTest.php::test_dashboard_frontend_deduplicates_change_ids_and_keeps_polling_fallback,partly,By name; not in a browser
+TC-FDB-023,tests/Feature/FarmAssociationPromptTest.php::test_my_farm_asks_about_one_undeclared_farm_at_a_time_and_stops_once_all_are_answered,partly,"CONFLICT: the prompt is on My Farm, not the dashboard"
+TC-FDB-024,tests/Feature/FarmAssociationPromptTest.php::test_my_farm_asks_about_one_undeclared_farm_at_a_time_and_stops_once_all_are_answered,fully,
+TC-FDB-025,tests/Feature/FarmAssociationPromptTest.php::test_later_hides_the_card_for_seven_days,fully,
+TC-FDB-026,tests/Feature/FarmerHomeTest.php::test_the_language_choice_is_saved_and_the_numbers_stay,partly,"Some labels, not all"
+TC-FDB-027,,no,
+TC-FDB-028,,no,
+TC-FDB-029,tests/Browser/verification.spec.mjs::farmer protected pages,partly,"375 px, not 360 px"
+TC-FRM-001,tests/Feature/FarmAssociationTest.php::test_two_farms_in_different_barangays_link_to_different_associations_and_both_are_memberships,partly,Saved and listed; size and type not checked
+TC-FRM-002,,no,
+TC-FRM-003,,no,
+TC-FRM-004,,no,
+TC-FRM-005,,no,
+TC-FRM-006,,no,
+TC-FRM-007,,no,
+TC-FRM-008,,no,
+TC-FRM-009,tests/Feature/FarmAssociationTest.php::test_the_declaration_is_required_when_adding_a_farm,fully,
+TC-FRM-010,tests/Feature/FarmVerificationTest.php::test_editing_approved_farm_location_or_area_resets_to_pending,partly,Edit saved; type change not checked
+TC-FRM-011,,no,
+TC-FRM-012,,no,
+TC-FRM-013,,no,
+TC-FRM-014,,no,
+TC-FRM-015,tests/Feature/RejectionAndFarmRestoreTest.php::test_a_farmer_restores_their_own_archived_farm_from_my_farms,fully,
+TC-FRM-016,tests/Feature/FarmerYieldAndExploreFeaturesTest.php::test_expected_yield_prefills_from_last_harvest_then_variety_and_saves_with_insight,partly,By name
+TC-FRM-017,,no,
+TC-FRM-018,,no,
+TC-FRM-019,,no,
+TC-MAP-001,,no,
+TC-MAP-002,,no,
+TC-MAP-003,,no,
+TC-MAP-004,tests/Unit/LianGeographyTest.php::test_neighbouring_towns_and_the_sea_are_not_lian,partly,Unit rule only; not the save
+TC-MAP-005,tests/Unit/LianGeographyTest.php::test_an_outline_is_inside_only_when_all_of_it_is,partly,Unit rule only; not the save
+TC-MAP-006,,no,
+TC-MAP-007,,no,
+TC-MAP-008,,no,
+TC-MAP-009,,no,
+TC-MAP-010,,no,
+TC-MAP-011,,no,
+TC-FVR-001,tests/Feature/FarmVerificationTest.php::test_new_account_first_farm_is_pending_and_shown_on_account_approval_screen,partly,By name
+TC-FVR-002,tests/Feature/FarmVerificationTest.php::test_approve_and_reject_notify_farmer_via_in_app_and_email_and_write_audit_log,fully,
+TC-FVR-003,tests/Feature/FarmVerificationTest.php::test_approve_and_reject_notify_farmer_via_in_app_and_email_and_write_audit_log,fully,
+TC-FVR-004,,no,
+TC-FVR-005,tests/Feature/FarmVerificationTest.php::test_mao_staff_outside_barangay_cannot_act_on_farm,fully,
+TC-PLS-001,tests/Feature/RiceVarietiesTest.php::test_saving_a_plan_with_a_variety_writes_the_variety_based_harvest_date,fully,
+TC-PLS-002,,no,
+TC-PLS-003,,no,
+TC-PLS-004,,no,
+TC-PLS-005,tests/Feature/RiceVarietiesTest.php::test_a_harvest_date_the_farmer_typed_is_kept_and_a_new_planting_date_does_not_move_it,fully,
+TC-PLS-006,tests/Feature/RiceVarietiesTest.php::test_saving_a_plan_with_a_variety_writes_the_variety_based_harvest_date ; tests/Unit/VarietyHarvestEstimatorTest.php::test_direct_seeding_counts_from_the_date_itself,partly,Transplanted saved; direct-seeded is a unit rule
+TC-PLS-007,,no,
+TC-PLS-008,,no,
+TC-PLS-009,,no,
+TC-PLS-010,,no,
+TC-PLS-011,,no,
+TC-PLS-012,tests/Feature/FarmerPlantingHarvestCalendarTest.php::test_farmer_can_create_edit_and_delete_a_schedule_with_non_blocking_date_warnings,partly,Planted only; calendar not checked
+TC-PLS-013,,no,
+TC-PLS-014,tests/Feature/RiceVarietiesTest.php::test_an_inactive_variety_leaves_the_pickers_but_stays_on_existing_plans,fully,
+TC-PLS-015,tests/Feature/FarmerPlantingHarvestCalendarTest.php::test_farmer_can_create_edit_and_delete_a_schedule_with_non_blocking_date_warnings,fully,
+TC-PLS-016,tests/Feature/FarmerPlantingHarvestCalendarTest.php::test_farmer_cannot_change_another_farmers_schedule,fully,
+TC-ACT-001,tests/Feature/ActivityVarietyPlantingTest.php::test_planted_activity_requires_variety_and_saves_variety_and_expected_harvest,fully,
+TC-ACT-002,tests/Feature/ActivityVarietyPlantingTest.php::test_planted_activity_requires_variety_and_saves_variety_and_expected_harvest,fully,
+TC-ACT-003,tests/Feature/FarmerNaicelFeaturesTest.php::test_the_calendar_records_planted_and_harvested_on_the_existing_planting_records,fully,
+TC-ACT-004,tests/Feature/ActivityVarietyPlantingTest.php::test_enforces_no_future_planting_and_no_overlap_per_farm ; tests/Feature/FarmerNaicelFeaturesTest.php::test_the_calendar_refuses_what_it_cannot_record,fully,
+TC-ACT-005,,no,
+TC-ACT-006,tests/Feature/FarmerNaicelFeaturesTest.php::test_after_a_harvest_the_farmer_is_asked_for_the_actual_yield_next_to_the_predicted_one,partly,Saved to the schedule; MAO data not checked
+TC-ACT-007,,no,
+TC-ACT-008,,no,
+TC-ACT-009,tests/Feature/FarmerNaicelFeaturesTest.php::test_the_calendar_refuses_what_it_cannot_record,fully,
+TC-CAL-001,tests/Feature/CalendarPageTest.php::test_advisories_and_weather_are_not_on_the_calendar ; tests/Feature/CalendarPageTest.php::test_a_farmers_own_dates_show_on_the_calendar_in_upcoming_and_in_the_records_list,partly,CONFLICT: advisories are not on the calendar; by name
+TC-CAL-002,,no,
+TC-CAL-003,,no,
+TC-CAL-004,,no,NO MATCHING FEATURE: The calendar shows no weather (CalendarController comment; CalendarPageTest)
+TC-CAL-005,,no,
+TC-SRV-001,tests/Feature/FarmerNaicelFeaturesTest.php::test_the_forecast_page_asks_once_about_yesterday_and_saves_the_answer,fully,
+TC-SRV-002,,no,
+TC-SRV-003,,no,
+TC-SRV-004,tests/Feature/FarmerSurveyFeedbackTest.php::test_a_farmer_answers_the_survey_and_it_is_saved_with_the_date_farmer_and_related_item,partly,Advisory and prediction only
+TC-SRV-005,tests/Feature/FarmerSurveyFeedbackTest.php::test_answers_are_checked_and_only_farmers_may_answer,fully,
+TC-SRV-006,,no,
+TC-SRV-007,,no,
+TC-SRV-008,tests/Feature/FarmerSurveyFeedbackTest.php::test_answers_are_checked_and_only_farmers_may_answer,fully,
+TC-SRV-009,tests/Feature/SurveyResultsTest.php::test_mao_dashboard_shows_survey_results,partly,NO MATCHING FEATURE: No Survey Results page with averages and comments per subject; the MAO dashboard only has forecast and yield survey sections
+TC-SRV-010,,no,NO MATCHING FEATURE: The usability survey URL only redirects to the dashboard
+TC-YLD-001,tests/Feature/Manuscript/Phase5YieldTest.php::test_a_farmer_requests_a_prediction_and_gets_tons_usual_yield_and_outlook,partly,Result checked; progress is not
+TC-YLD-002,,no,
+TC-YLD-003,,no,
+TC-YLD-004,,no,
+TC-YLD-005,tests/Feature/FarmerYieldPredictionPageTest.php::test_another_farmers_farm_id_is_rejected,fully,
+TC-YLD-006,tests/Feature/FarmerYieldPredictionPageTest.php::test_missing_size_is_required_and_saved_when_checked,partly,Size saved; its use in the estimate is not checked
+TC-YLD-007,tests/Feature/FarmerYieldPredictionPageTest.php::test_missing_size_is_required_and_saved_when_checked,fully,
+TC-YLD-008,,no,
+TC-YLD-009,,no,
+TC-YLD-010,tests/Feature/FarmerYieldPredictionPageTest.php::test_result_card_shows_forecast_or_fallback_basis_line,partly,Basis line only
+TC-YLD-011,tests/Feature/FarmerYieldPredictionPageTest.php::test_result_card_displays_plain_language_tons_sacks_math_and_useful_feedback,partly,Useful only; not-useful is not checked
+TC-YLD-012,tests/Feature/PredictionRealtimeTest.php::test_yield_status_endpoint_is_private_to_the_owner_or_mao,fully,
+TC-YLD-013,tests/Feature/YieldSeasonComparisonTest.php::test_comparison_endpoint_follows_farm_season_and_language_and_refuses_other_farms,partly,Comparison shown; values not checked here
+TC-YLD-014,tests/Feature/Manuscript/Phase5YieldTest.php::test_a_prediction_the_model_cannot_make_says_why ; tests/Feature/YieldPredictionRecoveryTest.php::test_farmer_sees_friendly_message_and_try_again_button_without_feature_names_in_en_and_fil,partly,"Missing inputs, not a stopped service; second by name"
+TC-YLD-015,tests/Unit/YieldFarmTypeAdjustmentTest.php::test_mao_override_applies_when_below_threshold_and_records_take_priority,fully,
+TC-MYP-001,tests/Feature/Manuscript/Phase5YieldTest.php::test_mao_runs_a_municipal_forecast_using_the_barangay_rice_areas,partly,Only the redirect is checked
+TC-MYP-002,,no,
+TC-MYP-003,tests/Feature/Manuscript/Phase5YieldTest.php::test_a_barangay_forecast_needs_a_barangay,fully,
+TC-MYP-004,,no,
+TC-MYP-005,,no,
+TC-MYP-006,tests/Feature/Manuscript/Phase5YieldTest.php::test_access_follows_the_manuscript_matrix,fully,
+TC-MYP-007,tests/Feature/PredictionParityTest.php::test_shared_rice_yield_service_and_ai_assistant_return_identical_results_for_same_inputs,partly,Page service against chat; not against a direct model run
+TC-WPR-001,tests/Feature/MonthlyWeatherOutlookTest.php::test_model_block_shows_real_values_source_updated_time_and_labelled_outlook,partly,By name
+TC-WPR-002,tests/Feature/PredictionsPageTest.php::test_this_week_is_days_1_to_7_and_next_2_weeks_is_days_1_to_14,partly,By name
+TC-WPR-003,tests/Feature/PredictionsPageTest.php::test_the_farmer_is_redirected_from_predictions_page ; tests/Feature/FarmerPagesSimplificationTest.php::test_every_removed_farmer_url_redirects_to_its_replacement_never_an_error,partly,Same redirect on the page URL; status URL not checked
+TC-WPR-004,tests/Feature/ModelEvaluationPageTest.php::test_mao_staff_see_the_comparison_by_season_and_farming_system,partly,Only that the page opens
+TC-WPR-005,,no,
+TC-WPR-006,tests/Feature/PredictionEngineClimateRecordPlausibilityTest.php::test_implausible_row_id_analog_of_row_6_does_not_influence_derived_features,partly,By name
+TC-WTH-001,tests/Feature/WeatherRefreshIsQueuedTest.php::test_the_queued_job_refreshes_all_nineteen_barangays,partly,By name; fetch log not checked
+TC-WTH-002,tests/Feature/BarangayCurrentWeatherTest.php::test_failed_refresh_keeps_the_last_valid_value_and_marks_it_delayed_only_after_the_threshold,partly,Last data kept; failure log not checked
+TC-WTH-003,tests/Feature/FarmerDashboardWeatherTest.php::test_login_weather_endpoint_reads_the_scheduled_shared_weather_and_reuses_it_on_polling ; tests/Browser/landing.spec.mjs::W1 the weather chip,partly,By name
+TC-WTH-004,tests/Feature/ClimoraWindUnitAndSemanticsTest.php::test_current_weather_wind_text_still_asserts_kmh_because_it_is_confirmed,partly,Wind in chat only; by name
+TC-WTH-005,tests/Unit/WeatherIconMapperTest.php::test_regular_rain_codes_keep_their_intensity_wording ; tests/Unit/WeatherConditionLabelTest.php::test_drizzle_wording_becomes_rain_wording,partly,By name
+TC-WTH-006,tests/Unit/LianBarangaysCoordinatesTest.php::test_every_barangay_coordinate_falls_inside_its_own_polygon ; tests/Feature/BarangayCurrentWeatherTest.php::test_each_barangay_uses_its_own_location,fully,
+TC-WTH-007,tests/Feature/BarangayCurrentWeatherTest.php::test_failed_refresh_keeps_the_last_valid_value_and_marks_it_delayed_only_after_the_threshold,partly,Marked delayed; the shown time is not checked
+TC-HMP-001,tests/Feature/HeatMapPageTest.php::test_the_toggle_is_this_week_and_2_weeks_and_the_legend_is_green_yellow_red,partly,Legend checked; coloured map is not
+TC-HMP-002,tests/Feature/HeatMapPageTest.php::test_the_toggle_is_this_week_and_2_weeks_and_the_legend_is_green_yellow_red ; tests/Feature/HeatMapPageTest.php::test_the_summary_gives_lian_forecast_numbers_from_the_barangays_own_forecasts,partly,Text values; colours not in a browser
+TC-HMP-003,tests/Feature/HeatMapApiTest.php::test_mao_gets_all_nineteen_for_every_layer_and_period ; tests/Browser/heat-map-layers.spec.mjs::sees Heat Map layers,partly,Layer data; highlight not checked
+TC-HMP-004,tests/Feature/HeatMapApiTest.php::test_mao_gets_all_nineteen_for_every_layer_and_period ; tests/Browser/heat-map-layers.spec.mjs::sees Heat Map layers,partly,Layer data; highlight not checked
+TC-HMP-005,tests/Feature/HeatMapApiTest.php::test_mao_gets_all_nineteen_for_every_layer_and_period,partly,Layer data; t/ha display not checked
+TC-HMP-006,tests/Feature/HeatMapPageTest.php::test_a_barangay_view_has_name_level_meaning_and_action,partly,Level and reason; weather not checked
+TC-HMP-007,,no,
+TC-HMP-008,,no,
+TC-HMP-009,tests/Feature/HeatMapApiTest.php::test_mao_gets_all_nineteen_for_every_layer_and_period,fully,
+TC-HMP-010,tests/Feature/FarmerAccountRequestsTest.php::test_pending_and_rejected_users_are_denied_existing_sessions_apis_logins_and_channels,partly,401 for pending users; not a guest
+TC-HMP-011,,no,
+TC-HMP-012,,no,
+TC-HMP-013,tests/Feature/WeatherRiskRealtimeTest.php::test_weather_and_risk_frontends_deduplicate_events_and_refetch_authoritative_endpoints,partly,By name; not in a browser
+TC-BRG-001,,no,"NO MATCHING FEATURE: BarangayInsightController has no route; the Heat Map panel has no farmers, farm area or yield history"
+TC-BRG-002,tests/Feature/BarangayListConsistencyTest.php::test_the_official_list_has_nineteen_unique_names ; tests/Feature/BarangayListConsistencyTest.php::test_the_map_script_uses_the_same_official_names,partly,List and map only
+TC-BRG-003,tests/Feature/Manuscript/Phase3BarangaysTest.php::test_mao_lists_and_edits_a_barangay,partly,"Saved; display not checked. GAP: Editing exists (Barangays), but there is no insight page to show it on"
+TC-BRG-004,tests/Feature/Manuscript/Phase3BarangaysTest.php::test_bad_values_and_unknown_barangays_are_refused,partly,"Farmer refused on the list, not the edit URL"
+TC-ALR-001,tests/Feature/Manuscript/Phase6AlertsTest.php::test_history_counts_delivered_and_read ; tests/Feature/ApprovedFarmerNotificationsTest.php::test_approved_farmers_get_alerts_the_mao_sends,partly,"Message for ""all"" not checked"
+TC-ALR-002,tests/Feature/Manuscript/Phase6AlertsTest.php::test_an_alert_to_two_barangays_reaches_only_their_farmers_as_weather_alerts,fully,
+TC-ALR-003,tests/Feature/Manuscript/Phase6AlertsTest.php::test_a_scheduled_alert_waits_then_the_command_publishes_it,partly,Sent on time; message not checked
+TC-ALR-004,tests/Feature/Manuscript/Phase6AlertsTest.php::test_a_scheduled_alert_can_be_cancelled_and_a_past_time_is_refused,partly,Error checked; exact message is not
+TC-ALR-005,,no,
+TC-ALR-006,,no,
+TC-ALR-007,,no,
+TC-ALR-008,,no,
+TC-ALR-009,,no,
+TC-ALR-010,,no,
+TC-ALR-011,,no,
+TC-ALR-012,,no,
+TC-ALR-013,,no,
+TC-ALR-014,,no,
+TC-ALR-015,,no,
+TC-ALR-016,tests/Feature/Manuscript/Phase6AlertsTest.php::test_a_scheduled_alert_can_be_cancelled_and_a_past_time_is_refused,fully,
+TC-ALR-017,,no,
+TC-ALR-018,tests/Feature/Manuscript/Phase6AlertsTest.php::test_history_counts_delivered_and_read,partly,Sent alerts; scheduled status not checked
+TC-ALR-019,,no,
+TC-ALR-020,tests/Feature/WeatherAlertModalTest.php::test_farmer_dashboard_shows_popup_modal_instead_of_inline_banner_when_alert_is_active,partly,By name; not real time
+TC-ALR-021,tests/Feature/Manuscript/Phase6AlertsTest.php::test_only_mao_sends_alerts_and_the_advisories_page_links_to_it,fully,
+TC-PAD-001,tests/Feature/AdvisoriesListTest.php::test_the_severity_colours_are_green_yellow_and_red_and_the_most_severe_comes_first ; tests/Feature/AdvisoriesListTest.php::test_approve_and_publish_shows_the_advisory_to_the_barangay_and_alerts_only_its_farmers,fully,
+TC-PAD-002,tests/Feature/AdvisoriesListTest.php::test_approve_and_publish_shows_the_advisory_to_the_barangay_and_alerts_only_its_farmers,fully,
+TC-PAD-003,tests/Feature/OnlineAgriculturalAdvisorySystemTest.php::test_view_opens_the_advisory_in_a_popup_and_the_full_page_still_works,partly,By name
+TC-PAD-004,tests/Feature/AdvisoriesListTest.php::test_approve_and_publish_shows_the_advisory_to_the_barangay_and_alerts_only_its_farmers,fully,
+TC-PAD-005,tests/Feature/OnlineAgriculturalAdvisorySystemTest.php::test_filters_and_validation_are_user_friendly,fully,
+TC-PAD-006,,no,
+TC-PAD-007,tests/Feature/AdvisoriesListTest.php::test_the_optional_mao_activity_is_kept_with_the_advisory_and_needs_a_date,fully,
+TC-PAD-008,tests/Feature/OnlineAgriculturalAdvisorySystemTest.php::test_mao_can_approve_and_farmer_cannot_approve,partly,CONFLICT: approving publishes at once; there is no Approved status
+TC-PAD-009,,no,
+TC-PAD-010,,no,
+TC-PAD-011,tests/Feature/AdvisoriesListTest.php::test_the_quick_approve_button_alerts_farmers_and_an_advisory_for_all_of_lian_alerts_every_farmer ; tests/Feature/ApprovedFarmerNotificationsTest.php::test_approved_farmers_get_published_advisory_alerts,fully,
+TC-PAD-012,,no,
+TC-PAD-013,tests/Feature/ReportsHeatmapNotificationsTest.php::test_mao_can_queue_live_advisory_generation_and_return_to_management,partly,Queued only; by name
+TC-PAD-014,tests/Feature/OnlineAgriculturalAdvisorySystemTest.php::test_pagasa_service_stores_official_lian_batangas_online_advisory,partly,By name
+TC-PAD-015,,no,
+TC-PAD-016,tests/Feature/FarmerAdvisoryLocalizationTest.php::test_local_barangay_guidance_says_what_is_happening_in_plain_words,partly,By name
+TC-PAD-017,tests/Feature/OnlineAgriculturalAdvisorySystemTest.php::test_expired_advisories_are_marked_expired,partly,Marked expired; farmer list not checked
+TC-AFB-001,tests/Feature/AdvisoryFeedbackTest.php::test_farmer_can_submit_and_update_feedback_on_an_advisory,fully,
+TC-AFB-002,,no,
+TC-AFB-003,,no,
+TC-AFB-004,tests/Feature/AdvisoryFeedbackTest.php::test_mao_can_view_and_respond_to_feedback_which_notifies_the_farmer,fully,
+TC-AFB-005,,no,
+TC-AI-001,tests/Feature/ClimoraGreetingTest.php::test_greets_each_role_by_first_name,partly,Greeting; widget not opened in a browser
+TC-AI-002,tests/Feature/AiKnowledgeTest.php::test_a_weather_question_naming_a_barangay_answers_with_that_barangays_own_reading,partly,By name
+TC-AI-003,tests/Feature/BarangayRiskSyncTest.php::test_heat_map_dashboards_and_climora_share_one_rating,partly,By name
+TC-AI-004,tests/Feature/AiPredictionReadOnlyTest.php::test_a_yield_question_never_trains_the_forest_and_queues_a_refresh,partly,By name
+TC-AI-005,tests/Feature/AiKnowledgeTest.php::test_how_to_questions_use_approved_faqs,partly,By name
+TC-AI-006,tests/Feature/AIChatTest.php::test_ai_assistant_rejects_out_of_system_questions,partly,Different off-topic question
+TC-AI-007,tests/Feature/AiLanguageFilterTest.php::test_a_blocked_message_gets_a_short_neutral_reply_in_the_persons_language ; tests/Feature/AiLanguageFilterTest.php::test_moderation_logs_hold_only_safe_metadata,fully,
+TC-AI-008,,no,
+TC-AI-009,,no,
+TC-AI-010,,no,
+TC-AI-011,tests/Feature/FarmerConversationLanguageTest.php::test_farmer_can_choose_english_or_tagalog_and_preference_persists_without_clearing_chat ; tests/Feature/FarmerConversationLanguageTest.php::test_taglish_question_uses_the_selected_conversation_language,partly,Choice saved; second by name
+TC-AI-012,tests/Feature/FarmerConversationLanguageTest.php::test_invalid_language_save_does_not_change_the_authoritative_preference_or_create_chat_error,fully,
+TC-AI-013,,no,
+TC-AI-014,tests/Feature/AiKnowledgeTest.php::test_a_weather_question_with_no_data_is_declined_not_invented,partly,By name
+TC-AI-015,tests/Feature/AiResponseSpeedTest.php::test_response_time_covers_the_whole_request,partly,Timing recorded; target not measured
+TC-AI-016,tests/Feature/AiPredictionReadOnlyTest.php::test_an_unreachable_yield_service_returns_a_safe_answer_quickly,partly,By name; not in a browser
+TC-AI-017,,no,
+TC-AI-018,tests/Feature/ClimoraLianFarmerTest.php::test_feedback_saved_and_mao_page_filtered_by_mao_scope,partly,Thumbs down with a reason; thumbs up not checked
+TC-AI-019,,no,
+TC-AI-020,tests/Feature/ClimoraLianFarmerTest.php::test_feedback_saved_and_mao_page_filtered_by_mao_scope,fully,
+TC-AI-021,,no,
+TC-AI-022,,no,
+TC-AI-023,,no,
+TC-AI-024,tests/Feature/ClimoraLianFarmerTest.php::test_feedback_saved_and_mao_page_filtered_by_mao_scope,partly,List by barangay; reasons not checked
+TC-ASC-001,tests/Browser/critical-workflows.spec.mjs::ordinary staff assigns ; tests/Feature/AssociationReportingWorkflowTest.php::test_duplicate_period_key_returns_validation_error_instead_of_server_error,fully,
+TC-ASC-002,tests/Feature/AssociationReportingWorkflowTest.php::test_duplicate_period_key_returns_validation_error_instead_of_server_error,fully,
+TC-ASC-003,,no,
+TC-ASC-004,,no,
+TC-ASC-005,,no,
+TC-ASC-006,,no,
+TC-ASC-007,tests/Feature/FarmerAccountRequestsTest.php::test_chairman_invitation_does_not_approve_account_or_activate_assignment,partly,Still pending and not assigned; the message is not checked
+TC-ASC-008,,no,
+TC-ASC-009,,no,
+TC-ASC-010,tests/Feature/TwoRoleAccessTest.php::test_mao_assigns_a_farmer_and_manages_reporting_periods_without_changing_the_role,partly,Assigned; other-barangay refusal not checked
+TC-ASC-011,,no,
+TC-ASC-012,,no,
+TC-AYR-001,tests/Feature/TwoRoleAccessTest.php::test_chairman_is_a_farmer_and_can_only_see_and_submit_for_assigned_association,partly,Association shown; periods and statuses not checked
+TC-AYR-002,,no,
+TC-AYR-003,tests/Feature/AssociationReportingWorkflowTest.php::test_chairman_submission_revision_and_acceptance_preserve_review_history,partly,Submitted; MAO notification not checked
+TC-AYR-004,,no,
+TC-AYR-005,,no,
+TC-AYR-006,,no,
+TC-AYR-007,,no,
+TC-AYR-008,tests/Feature/AssociationReportIntegrityTest.php::test_submission_snapshots_and_supporting_documents_remain_private_and_preserved,partly,"Image, not a PDF"
+TC-AYR-009,,no,
+TC-AYR-010,tests/Feature/AssociationReportIntegrityTest.php::test_submission_snapshots_and_supporting_documents_remain_private_and_preserved,partly,.php refused; .docx not checked
+TC-AYR-011,,no,
+TC-AYR-012,tests/Feature/AssociationReportIntegrityTest.php::test_submission_snapshots_and_supporting_documents_remain_private_and_preserved,partly,Regular farmer refused; not another chairman
+TC-AYR-013,tests/Feature/AssociationReportingWorkflowTest.php::test_chairman_submission_revision_and_acceptance_preserve_review_history ; tests/Feature/AssociationReportIntegrityTest.php::test_submission_snapshots_and_supporting_documents_remain_private_and_preserved,fully,
+TC-AYR-014,tests/Feature/TwoRoleAccessTest.php::test_chairman_is_a_farmer_and_can_only_see_and_submit_for_assigned_association,fully,
+TC-AYR-015,,no,
+TC-AYR-016,,no,
+TC-AYR-017,tests/Feature/AssociationReportingWorkflowTest.php::test_chairman_submission_revision_and_acceptance_preserve_review_history,partly,Accepted report refused; a submitted one is not checked
+TC-ARV-001,,no,
+TC-ARV-002,tests/Feature/AssociationReportingWorkflowTest.php::test_chairman_submission_revision_and_acceptance_preserve_review_history,partly,Accepted; use in yield figures not checked
+TC-ARV-003,tests/Feature/AssociationReportingWorkflowTest.php::test_chairman_submission_revision_and_acceptance_preserve_review_history,partly,Notes visible; notification not checked
+TC-ARV-004,,no,
+TC-ARV-005,tests/Feature/ApprovedFarmerNotificationsTest.php::test_approved_chairmen_get_scheduled_and_manual_reminders ; tests/Feature/AssociationReminderApprovalTest.php::test_newly_approved_chairman_receives_scheduled_and_manual_reminders_once,partly,Sent; log not checked
+TC-ARV-006,,no,
+TC-ARV-007,,no,
+TC-FAL-001,tests/Feature/FarmAssociationTest.php::test_an_unlisted_association_goes_to_the_mao_queue_and_can_be_linked_added_or_rejected,fully,
+TC-FAL-002,tests/Feature/FarmAssociationTest.php::test_an_unlisted_association_goes_to_the_mao_queue_and_can_be_linked_added_or_rejected,fully,
+TC-FAL-003,,no,
+TC-FAL-004,,no,
+TC-FAL-005,tests/Feature/FarmAssociationTest.php::test_an_unlisted_association_goes_to_the_mao_queue_and_can_be_linked_added_or_rejected ; tests/Feature/FarmAssociationTest.php::test_the_farmer_is_told_in_their_language_when_the_mao_decides_and_the_rejection_opens_the_farm,partly,Rejected with note; notification test not read in full
+TC-FAL-006,tests/Feature/FarmAssociationPromptTest.php::test_the_mao_sees_counts_and_bulk_sets_only_same_barangay_associations_inside_their_coverage,fully,
+TC-FAL-007,,no,
+TC-FAL-008,tests/Feature/FederationAssociationImportTest.php::test_heat_map_irrigation_query_redirects_and_mao_confirmation_flow,fully,
+TC-FAL-009,tests/Unit/YieldFarmTypeAdjustmentTest.php::test_mao_override_applies_when_below_threshold_and_records_take_priority,fully,
+TC-FAL-010,,no,
+TC-FAL-011,,no,
+TC-FED-001,tests/Feature/CommunicationPlatformTest.php::test_mao_can_publish_feed_post_with_media ; tests/Feature/ReportsHeatmapNotificationsTest.php::test_farmer_sees_community_feed_announcements,partly,Farmers see it; top of the MAO feed not checked
+TC-FED-002,,no,
+TC-FED-003,tests/Feature/CommunicationPlatformTest.php::test_mao_can_publish_feed_post_with_media,partly,One PDF; images and download not checked
+TC-FED-004,,no,
+TC-FED-005,,no,
+TC-FED-006,tests/Feature/CommunicationPlatformTest.php::test_invalid_feed_attachment_is_rejected,fully,
+TC-FED-007,,no,
+TC-FED-008,,no,
+TC-FED-009,tests/Feature/FarmerPagesSimplificationTest.php::test_every_removed_farmer_url_redirects_to_its_replacement_never_an_error,partly,Redirect checked; that nothing is created is not
+TC-FED-010,tests/Feature/CommunicationPlatformTest.php::test_mao_can_edit_archive_and_delete_own_feed_post,fully,
+TC-FED-011,tests/Feature/CommunicationPlatformTest.php::test_archived_feed_posts_are_hidden_from_farmers_and_closed_for_interactions,fully,
+TC-FED-012,tests/Feature/CommunicationPlatformTest.php::test_mao_can_edit_archive_and_delete_own_feed_post,fully,
+TC-FED-013,tests/Feature/CommunicationPlatformTest.php::test_farmers_cannot_react_or_comment_but_staff_still_can,partly,Saved; display not checked
+TC-FED-014,,no,
+TC-FED-015,,no,
+TC-FED-016,tests/Feature/CommunicationPlatformTest.php::test_archived_feed_posts_are_hidden_from_farmers_and_closed_for_interactions,fully,
+TC-FED-017,,no,
+TC-FED-018,,no,
+TC-FED-019,,no,
+TC-FED-020,tests/Feature/CommunicationPlatformTest.php::test_farmers_cannot_react_or_comment_but_staff_still_can,fully,
+TC-MSG-001,tests/Feature/CommunicationPlatformTest.php::test_farmer_and_mao_can_exchange_messages ; tests/Feature/MessageBroadcastingTest.php::test_created_message_broadcasts_after_commit_on_its_private_conversation_channel,partly,Saved and broadcast; not in a browser
+TC-MSG-002,tests/Feature/CommunicationPlatformTest.php::test_farmer_and_mao_can_exchange_messages,partly,Saved; live display not checked
+TC-MSG-003,,no,
+TC-MSG-004,,no,
+TC-MSG-005,,no,
+TC-MSG-006,,no,
+TC-MSG-007,,no,
+TC-MSG-008,tests/Feature/CommunicationPlatformTest.php::test_message_json_endpoints_still_enforce_conversation_membership,fully,
+TC-MSG-009,,no,
+TC-MSG-010,,no,
+TC-MSG-011,,no,
+TC-MSG-012,tests/Feature/CommunicationPlatformTest.php::test_message_search_returns_bounded_authorized_accounts_with_empty_and_partial_queries,fully,
+TC-MSG-013,tests/Feature/CommunicationPlatformTest.php::test_json_conversation_loading_and_idempotent_replies_are_supported,fully,
+TC-MSG-014,tests/Feature/CriticalFixesTest.php::test_message_attachments_are_private_to_the_two_people_in_the_conversation,fully,
+TC-NTF-001,,no,
+TC-NTF-002,tests/Feature/ApprovedFarmerNotificationsTest.php::test_approved_farmers_get_notifications_sent_to_farmers,partly,"Farmers only; ""MAO only"" not checked"
+TC-NTF-003,tests/Feature/NotificationsPopupTest.php::test_staff_can_send_edit_and_delete_from_the_pop_up_without_a_redirect,fully,
+TC-NTF-004,,no,
+TC-NTF-005,,no,
+TC-NTF-006,tests/Feature/NotificationsPopupTest.php::test_the_feed_keeps_its_default_shape_for_the_bell,partly,Count in the feed; badge not checked
+TC-NTF-007,tests/Feature/ReportsHeatmapNotificationsTest.php::test_mao_can_send_notifications_to_farmers_and_farmer_can_mark_read,partly,Marked read; count not checked
+TC-NTF-008,tests/Feature/Manuscript/Phase6AlertsTest.php::test_mark_all_read_dates_the_notifications,partly,Read date; count not checked
+TC-NTF-009,tests/Feature/NotificationBroadcastingTest.php::test_new_notification_broadcasts_after_commit_to_only_the_recipient,partly,By name; not in a browser
+TC-NTF-010,tests/Feature/ResilientBroadcastingTest.php::test_reverb_stopped_notification_is_saved_and_a_retry_is_queued_without_leaking_secrets,partly,Saved without Reverb; by name
+TC-NTF-011,tests/Feature/ReportsHeatmapNotificationsTest.php::test_notifications_index_is_current_users_inbox,partly,Own inbox only; opening by id not checked
+TC-NTF-012,tests/Feature/NotificationsPopupTest.php::test_farmers_cannot_send_edit_or_delete,fully,
+TC-CNT-001,tests/Feature/CriticalFixesTest.php::test_the_home_page_contact_form_reaches_mao_staff,fully,
+TC-CNT-002,tests/Feature/LandingPageTest.php::test_the_contact_form_validates_and_submits,fully,
+TC-CNT-003,,no,
+TC-CNT-004,tests/Feature/LandingPageTest.php::test_the_contact_form_validates_and_submits,fully,
+TC-CNT-005,tests/Feature/CriticalFixesTest.php::test_the_home_page_contact_form_reaches_mao_staff,fully,
+TC-MDB-001,tests/Feature/MaoDashboardHomeTest.php::test_the_dashboard_is_four_tiles_the_action_list_the_map_preview_and_the_charts,partly,By name
+TC-MDB-002,tests/Feature/MaoDashboardHomeTest.php::test_registered_farmers_counts_farmer_profiles_and_opens_farmer_profiles,partly,By name
+TC-MDB-003,tests/Feature/MaoDashboardActionItemsTest.php::test_mao_dashboard_renders_and_highlights_pending_action_items,partly,By name
+TC-MDB-004,tests/Feature/MaoMissingDataNotificationTest.php::test_with_no_data_the_check_creates_one_notification_per_missing_item_in_filipino,partly,In the notifications; by name
+TC-MDB-005,tests/Feature/MaoOptionalDataFailureTest.php::test_weather_api_failure_does_not_crash_mao_dashboard_or_endpoints,partly,By name
+TC-MDB-006,,no,
+TC-MDB-007,,no,
+TC-APR-001,tests/Feature/Manuscript/Phase1AccountsTest.php::test_mao_sees_pending_sign_ups_and_approves_one,fully,
+TC-APR-002,tests/Feature/Manuscript/Phase1AccountsTest.php::test_mao_sees_pending_sign_ups_and_approves_one ; tests/Feature/FarmerAccountRequestsTest.php::test_approval_sends_one_decision_notification_and_email_and_enables_web_mobile_and_reverb_access,fully,
+TC-APR-003,tests/Feature/RejectionAndFarmRestoreTest.php::test_rejecting_needs_a_listed_reason_and_the_note_goes_under_it_in_the_farmers_language ; tests/Feature/FarmerAccountRequestsTest.php::test_rejection_requires_a_reason_records_reviewer_and_notifies_farmer_once,fully,
+TC-APR-004,tests/Feature/RejectionAndFarmRestoreTest.php::test_rejecting_needs_a_listed_reason_and_the_note_goes_under_it_in_the_farmers_language,fully,
+TC-APR-005,tests/Feature/RejectionAndFarmRestoreTest.php::test_rejecting_needs_a_listed_reason_and_the_note_goes_under_it_in_the_farmers_language,fully,
+TC-APR-006,,no,
+TC-APR-007,tests/Feature/FarmerAccountRequestsTest.php::test_conflicting_review_requests_and_stale_revisions_cannot_change_the_first_decision,partly,First decision kept (409); message not checked
+TC-APR-008,tests/Feature/FarmerApprovalScopeTest.php::test_scoped_mao_only_sees_assigned_barangay_farmers_and_gets_403_for_others,fully,
+TC-APR-009,,no,
+TC-APR-010,tests/Feature/DefaultPasswordLockdownTest.php::test_any_mao_staff_member_issues_a_one_time_code_after_checking_the_person,fully,
+TC-APR-011,tests/Feature/FarmerApprovalScopeTest.php::test_scoped_mao_only_sees_assigned_barangay_farmers_and_gets_403_for_others,partly,Own barangay can be opened; approving it is not checked
+TC-APR-012,tests/Feature/FarmVerificationTest.php::test_approve_and_reject_notify_farmer_via_in_app_and_email_and_write_audit_log ; tests/Feature/FarmerApprovalScopeTest.php::test_scoped_mao_only_sees_assigned_barangay_farmers_and_gets_403_for_others,partly,Not read in full for the Head
+TC-APR-013,tests/Feature/Manuscript/Phase1AccountsTest.php::test_only_pending_farmer_sign_ups_can_be_decided_and_only_by_mao,fully,
+TC-USR-001,tests/Feature/UserListSortTest.php::test_search_filters_and_paging_keep_the_order_and_the_count ; tests/Feature/UserListSortTest.php::test_the_sort_select_changes_the_order,partly,"Role, status and sort; there is no barangay filter. GAP: The user list has no barangay filter"
+TC-USR-002,tests/Feature/UserManagementBarangayTest.php::test_edit_user_preselects_and_persists_a_changed_barangay,fully,
+TC-USR-003,tests/Feature/AccountDeletionTest.php::test_a_reason_is_required_other_needs_ten_characters_and_the_name_must_match,fully,
+TC-USR-004,tests/Feature/AccountDeletionTest.php::test_it_deletes_an_account_with_a_reason_and_it_is_closed_not_erased,fully,
+TC-USR-005,tests/Feature/TwoRoleAccessTest.php::test_account_management_requires_mao_head_and_rejects_removed_roles,fully,
+TC-USR-006,tests/Feature/AssignMaoHeadCommandTest.php::test_ordinary_mao_staff_cannot_make_themselves_head_through_any_form,partly,Edit refused; create not checked
+TC-USR-007,tests/Feature/AccountDeletionTest.php::test_only_it_can_delete_and_never_themselves_or_the_last_it_account ; tests/Feature/DeploymentReadinessTest.php::test_it_cannot_delete_deactivate_or_demote_their_own_account,fully,
+TC-USR-008,tests/Feature/AssignMaoHeadCommandTest.php::test_the_previous_head_is_replaced_so_there_is_exactly_one,partly,"Command, not the form"
+TC-USR-009,tests/Feature/Manuscript/Phase1AccountsTest.php::test_it_resets_a_users_password_to_a_one_time_temporary_password,partly,New password set; shown once is not checked
+TC-USR-010,tests/Feature/Manuscript/Phase1AccountsTest.php::test_it_resets_a_users_password_to_a_one_time_temporary_password,partly,403 checked; unchanged password is not
+TC-MPS-001,tests/Feature/PanelRevisionsTest.php::test_the_admin_adds_an_account_with_a_generated_email_and_resets_to_a_new_one_time_password,fully,
+TC-MPS-002,tests/Feature/PanelRevisionsTest.php::test_the_admin_adds_an_account_with_a_generated_email_and_resets_to_a_new_one_time_password,fully,
+TC-MPS-003,,no,
+TC-MPS-004,tests/Feature/PanelRevisionsTest.php::test_the_admin_adds_an_account_with_a_generated_email_and_resets_to_a_new_one_time_password,partly,Set Inactive; login not checked
+TC-MPS-005,tests/Feature/PanelRevisionsTest.php::test_the_admin_adds_an_account_with_a_generated_email_and_resets_to_a_new_one_time_password,fully,
+TC-MPS-006,tests/Feature/PanelRevisionsTest.php::test_only_the_municipal_agriculturist_manages_mao_accounts_and_coverage,partly,Edit refused; buttons and add request not checked
+TC-MPS-007,,no,
+TC-MPS-008,,no,
+TC-REC-001,,no,
+TC-REC-002,,no,
+TC-REC-003,,no,
+TC-REC-004,,no,
+TC-REC-005,,no,
+TC-REC-006,,no,
+TC-REC-007,,no,
+TC-REC-008,,no,
+TC-REC-009,tests/Feature/ReportsHeatmapNotificationsTest.php::test_rice_production_rejects_invalid_barangay_season_and_irrigation,partly,"Rice production form, not the historical record"
+TC-REC-010,,no,
+TC-REC-011,tests/Feature/PrintListsTest.php::test_climate_records_and_rice_production_print_every_row_of_the_filtered_list,partly,By name
+TC-IMP-001,tests/Feature/Manuscript/Phase2RecordsTest.php::test_the_template_downloads_with_its_columns,fully,
+TC-IMP-002,tests/Feature/Manuscript/Phase2RecordsTest.php::test_climate_csv_imports_valid_rows_and_lists_skipped_ones,partly,"2 rows, not 50"
+TC-IMP-003,tests/Feature/Manuscript/Phase2RecordsTest.php::test_climate_csv_imports_valid_rows_and_lists_skipped_ones,partly,"Some other headers; not ""temp"" or ""rh"""
+TC-IMP-004,tests/Feature/Manuscript/Phase2RecordsTest.php::test_climate_csv_imports_valid_rows_and_lists_skipped_ones,fully,
+TC-IMP-005,,no,
+TC-IMP-006,,no,
+TC-IMP-007,,no,
+TC-IMP-008,tests/Feature/Manuscript/Phase2RecordsTest.php::test_climate_csv_imports_valid_rows_and_lists_skipped_ones,partly,Already recorded row skipped; not twice in one file
+TC-VAL-001,tests/Feature/Manuscript/Phase2RecordsTest.php::test_mao_validates_and_unvalidates_a_record_and_the_list_shows_it,partly,Marked; use by models not checked
+TC-VAL-002,tests/Feature/Manuscript/Phase2RecordsTest.php::test_mao_validates_and_unvalidates_a_record_and_the_list_shows_it,fully,
+TC-VAL-003,tests/Feature/Manuscript/Phase2RecordsTest.php::test_validate_all_marks_every_unvalidated_record,fully,
+TC-VAR-001,tests/Feature/RiceVarietiesTest.php::test_mao_sees_the_catalog_and_the_planted_overview_but_cannot_add,partly,Catalog opens; days and yield not checked
+TC-VAR-002,tests/Feature/RiceVarietiesTest.php::test_it_adds_a_variety_and_farmers_can_pick_it_right_away,fully,
+TC-VAR-003,tests/Feature/RiceVarietiesTest.php::test_it_validation_checks_ranges_years_and_unique_numbers,fully,
+TC-VAR-004,,no,
+TC-VAR-005,tests/Feature/RiceVarietiesTest.php::test_an_inactive_variety_leaves_the_pickers_but_stays_on_existing_plans,fully,
+TC-VAR-006,tests/Feature/RiceVarietiesTest.php::test_it_runs_the_import_from_the_empty_list_and_it_is_logged,fully,
+TC-VAR-007,tests/Feature/RiceVarietiesTest.php::test_the_estimate_endpoint_gives_the_preview_line,fully,
+TC-VAR-008,,no,
+TC-PLN-001,tests/Feature/MaoPlannerTest.php::test_mao_adds_edits_and_deletes_only_their_own_activities,fully,
+TC-PLN-002,tests/Feature/MaoPlannerTest.php::test_mao_adds_edits_and_deletes_only_their_own_activities,fully,
+TC-PLN-003,,no,
+TC-PLN-004,tests/Feature/MaoPlannerTest.php::test_mao_adds_edits_and_deletes_only_their_own_activities,fully,
+TC-PLN-005,tests/Feature/MaoPlannerTest.php::test_mao_adds_edits_and_deletes_only_their_own_activities,fully,
+TC-PLN-006,tests/Feature/MaoPlannerTest.php::test_mao_adds_edits_and_deletes_only_their_own_activities,fully,
+TC-LOG-001,tests/Feature/PanelRevisionsTest.php::test_the_activity_log_shows_everyone_to_the_head_and_only_their_own_to_others,fully,
+TC-LOG-002,tests/Feature/PanelRevisionsTest.php::test_the_activity_log_shows_everyone_to_the_head_and_only_their_own_to_others,partly,Barangay filter only
+TC-LOG-003,,no,
+TC-LOG-004,,no,
+TC-RPT-001,tests/Feature/ReportsHeatmapNotificationsTest.php::test_every_report_type_counts_real_filtered_database_rows_and_saves_applied_filters ; tests/Feature/Manuscript/Phase7ReportsTest.php::test_the_other_new_report_types_build,partly,Types built; every title and column not checked
+TC-RPT-002,,no,
+TC-RPT-003,,no,
+TC-RPT-004,tests/Feature/ReportsHeatmapNotificationsTest.php::test_every_report_type_counts_real_filtered_database_rows_and_saves_applied_filters,partly,Not read in full
+TC-RPT-005,,no,
+TC-RPT-006,,no,
+TC-RPT-007,tests/Feature/ReportsHeatmapNotificationsTest.php::test_every_report_type_counts_real_filtered_database_rows_and_saves_applied_filters,partly,Not read in full
+TC-RPT-008,tests/Feature/ReportsHeatmapNotificationsTest.php::test_empty_filtered_report_is_saved_with_zero_rows_and_shows_no_records_found,partly,Queued; the message is not checked
+TC-RPT-009,,no,
+TC-RPT-010,tests/Feature/PrintListsTest.php::test_the_print_page_has_the_office_header_the_print_date_and_no_sidebar_or_list_buttons,partly,"List print, not a report; logo not checked"
+TC-RPT-011,tests/Feature/Manuscript/Phase7ReportsTest.php::test_mao_publishes_a_report_and_downloads_excel_and_pdf,partly,PDF downloads; match with the screen not checked
+TC-RPT-012,tests/Feature/Manuscript/Phase7ReportsTest.php::test_mao_publishes_a_report_and_downloads_excel_and_pdf,fully,
+TC-RPT-013,tests/Feature/FarmerRegistrationExportPrivacyTest.php::test_non_head_mao_and_it_get_masked_contact_and_rsbsa_in_csv_xlsx_pdf_and_exports_are_logged,partly,CSV downloads; columns not checked
+TC-RPT-014,tests/Unit/ReportPdfRowLimitTest.php::test_the_pdf_row_limit_follows_the_cell_budget,partly,Unit rule; by name
+TC-RPT-015,tests/Feature/Manuscript/Phase7ReportsTest.php::test_mao_publishes_a_report_and_downloads_excel_and_pdf,partly,Published; who can see it is not checked
+TC-RPT-016,tests/Feature/FarmerRegistrationExportPrivacyTest.php::test_non_head_mao_and_it_get_masked_contact_and_rsbsa_in_csv_xlsx_pdf_and_exports_are_logged,partly,Masked; absence of passwords not checked
+TC-RPT-017,tests/Feature/Manuscript/Phase7ReportsTest.php::test_a_farmer_reads_and_downloads_my_reports,partly,PDF downloads; own data only is not checked
+TC-RPT-018,tests/Feature/Manuscript/Phase7ReportsTest.php::test_only_mao_exports_and_publishes_reports,partly,"Farmer refused on export, not /reports"
+TC-RPT-019,tests/Feature/PrintListsTest.php::test_every_filtered_row_is_printed_not_only_the_page_on_screen,partly,Field reports list
+TC-RPT-020,,no,NO MATCHING FEATURE: Harvest Training and its export only redirect to the MAO dashboard
+TC-RPT-021,tests/Feature/FarmerRegistrationExportPrivacyTest.php::test_mao_head_receives_unmasked_farmer_registration_exports,partly,Unmasked; absence of passwords not checked
+TC-SEC-001,tests/Feature/Auth/AuthenticationTest.php::test_farmers_can_not_open_the_staff_dashboards ; tests/Feature/Manuscript/Phase3BarangaysTest.php::test_bad_values_and_unknown_barangays_are_refused,partly,"Some URLs, not each"
+TC-SEC-002,tests/Feature/FarmerPagesSimplificationTest.php::test_my_farm_is_for_farmers_only,fully,
+TC-SEC-003,tests/Feature/FieldReportAuthorizationTest.php::test_a_guest_is_sent_to_login,partly,"Some pages, not any"
+TC-SEC-004,tests/Feature/FarmerPlantingHarvestCalendarTest.php::test_farmer_cannot_change_another_farmers_schedule ; tests/Feature/CommunicationPlatformTest.php::test_message_json_endpoints_still_enforce_conversation_membership,partly,Schedule and message; farm and report not together
+TC-SEC-005,tests/Feature/FarmerDashboardPopupsTest.php::test_profile_changes_only_the_signed_in_farmer ; tests/Feature/FarmerYieldPredictionPageTest.php::test_another_farmers_farm_id_is_rejected,partly,Some fields
+TC-SEC-006,tests/Feature/Auth/RegistrationTest.php::test_a_sign_up_can_never_create_a_mao_or_it_account,partly,"Sign-up, not profile update; by name"
+TC-SEC-007,,no,
+TC-SEC-008,tests/Feature/ClimoraGreetingTest.php::test_name_is_escaped_in_the_greeting,partly,Name in chat only; by name
+TC-SEC-009,tests/Browser/verification.spec.mjs::public HTTP boundary,fully,
+TC-SEC-010,,no,
+TC-SEC-011,,no,
+TC-SEC-012,tests/Feature/Auth/RegistrationTest.php::test_a_new_farmer_is_saved_once_with_an_incomplete_profile_and_waits_for_approval,partly,Hash verified; table not scanned
+TC-SEC-013,tests/Feature/SecurityHardeningTest.php::test_public_pages_include_browser_security_headers ; tests/Feature/DeploymentReadinessTest.php::test_pages_send_the_security_headers,partly,HSTS not checked
+TC-SEC-014,tests/Feature/StrictContentSecurityPolicyTest.php::test_the_policy_blocks_inline_handlers_plugins_and_foreign_framing ; tests/Browser/alpine-csp.spec.mjs::profile modal,partly,Policy text; a blocked script is not observed
+TC-SEC-015,tests/Feature/CommunicationPlatformTest.php::test_message_attachments_reject_unsafe_file_types,partly,.php refused; disguised .jpg not checked
+TC-SEC-016,tests/Feature/CriticalFixesTest.php::test_message_attachments_are_private_to_the_two_people_in_the_conversation,fully,
+TC-SEC-017,tests/Feature/BroadcastChannelAuthorizationTest.php::test_user_and_role_channels_are_restricted_to_their_authorized_roles,fully,
+TC-SEC-018,tests/Feature/AccountDeletionTest.php::test_it_deletes_an_account_with_a_reason_and_it_is_closed_not_erased ; tests/Feature/Manuscript/Phase1AccountsTest.php::test_mao_sees_pending_sign_ups_and_approves_one,partly,Deletion and approval; lockout and alerts not checked
+TC-SEC-019,tests/Feature/DataServiceUnavailableTest.php::test_an_ordinary_sql_error_is_a_500_not_a_data_service_outage,partly,By name
+TC-SEC-020,,no,
+TC-SEC-021,tests/Feature/ApiErrorContractTest.php::test_api_login_denials_return_json_even_without_an_accept_header,partly,Login and unknown URL; not a bad parameter
+TC-SEC-022,tests/Feature/FarmerAccountRequestsTest.php::test_approval_sends_one_decision_notification_and_email_and_enables_web_mobile_and_reverb_access ; tests/Feature/ApiErrorContractTest.php::test_api_login_denials_return_json_even_without_an_accept_header,partly,"CONFLICT: 200 and 422 checked, but the app gives no token"
+TC-SEC-023,tests/Feature/OfficialBarangayTest.php::test_the_mobile_sign_up_refuses_a_plain_poblacion,partly,Barangay only; by name
+TC-SEC-024,tests/Feature/DefaultPasswordLockdownTest.php::test_rate_limits_and_pending_accounts,partly,Mobile password only
+TC-SEC-025,tests/Feature/AccountDeletionTest.php::test_a_deleted_user_cannot_log_in_use_the_app_or_reset_their_password_and_is_signed_out,fully,
+TC-SEC-026,tests/Feature/FarmerRegistrationExportPrivacyTest.php::test_non_head_mao_and_it_get_masked_contact_and_rsbsa_in_csv_xlsx_pdf_and_exports_are_logged,partly,Contact data; passwords and tokens not checked
+TC-SEC-027,tests/Feature/TwoRoleAccessTest.php::test_account_management_requires_mao_head_and_rejects_removed_roles ; tests/Feature/PanelRevisionsTest.php::test_the_admin_adds_an_account_with_a_generated_email_and_resets_to_a_new_one_time_password,partly,"Several actions, not every one"
+TC-SEC-028,,no,
+TC-SEC-029,tests/Feature/FarmerPlantingInfoTest.php::test_only_signed_in_farmers_can_save,partly,401 JSON; redirect for a form not checked
+TC-PER-001,,no,
+TC-PER-002,,no,
+TC-PER-003,,no,
+TC-PER-004,,no,
+TC-PER-005,,no,
+TC-PER-006,tests/Feature/PagePerformanceTest.php::test_lists_are_paginated_and_only_the_requested_page_is_loaded,partly,"Pagination; 10,000 rows and time not measured"
+TC-PER-007,tests/Feature/PagePerformanceTest.php::test_cached_dashboards_need_almost_no_queries_on_the_second_visit,partly,"Queries, not time; by name"
+TC-USB-001,,no,
+TC-USB-002,,no,
+TC-USB-003,tests/Feature/FarmerLanguageTest.php::test_farmer_pages_show_no_technical_words_in_either_language ; tests/Feature/FarmerHomeTest.php::test_no_technical_terms_on_home,partly,By name
+TC-USB-004,,no,
+TC-USB-005,tests/Browser/landing.spec.mjs::G2 at every size,partly,Landing only
+TC-USB-006,tests/Browser/landing.spec.mjs::G4 keyboard focus,partly,Landing only
+TC-CMP-001,,no,
+TC-CMP-002,tests/Browser/verification.spec.mjs::farmer protected pages ; tests/Browser/crud-mobile.spec.mjs::CRUD lists,partly,"375 px, overflow only"
+TC-CMP-003,tests/Browser/mobile-navigation.spec.mjs::mobile navigation,partly,768x1024 overflow on the dashboard only
+TC-CMP-004,tests/Browser/mobile-navigation.spec.mjs::mobile navigation,partly,Opens and closes; not every link
+TC-CMP-005,tests/Feature/MaoDashboardFiguresTest.php::test_the_dashboard_is_in_english_until_the_mao_picks_filipino ; tests/Feature/CalendarPageTest.php::test_days_and_today_follow_the_lian_clock_not_utc,partly,Calendar only; by name
+TC-LOC-001,tests/Feature/TranslationParityTest.php::test_english_and_filipino_translation_files_have_identical_keys,partly,By name
+TC-LOC-002,tests/Feature/FarmerHomeTest.php::test_seven_days_cards_show_translated_calendar_dates_under_day_names,partly,Day names only
+TC-ACC-001,tests/Feature/MachineLearning/EndToEndRiceYieldHoldoutTest.php::test_2025_end_to_end_weather_to_rice_yield_holdout,partly,By name; manuscript targets not checked
+TC-ACC-002,tests/Feature/MachineLearning/MonthlyWeatherRandomForestHoldoutTest.php::test_2025_is_a_true_unseen_holdout,partly,"Holdout, not 30 days; by name"
+TC-ACC-003,tests/Unit/AgriculturalRiskScorerTest.php::test_high_stress_inputs_score_as_severe ; tests/Unit/BarangayWeekRiskRuleTest.php::test_heavy_rain_days,partly,Rules; by name
+TC-ACC-004,tests/Unit/VarietyHarvestEstimatorTest.php::test_the_exact_season_and_method_cell_is_used_with_its_range_as_the_window,partly,Rules; not against actual harvests
+TC-REL-001,tests/Feature/DatabaseBackupTest.php::test_command_creates_a_valid_backup_file ; tests/Feature/DatabaseBackupTest.php::test_file_is_named_with_a_timestamp,partly,Fake pg_dump; the real command fails on this PC
+TC-REL-002,tests/Feature/OffsiteBackupTest.php::test_the_newest_backup_is_encrypted_verified_copied_and_recorded,partly,Skipped on Windows; by name
+TC-REL-003,tests/Feature/BackupRestoreTestTest.php::test_a_valid_backup_restores_into_an_isolated_temporary_container,partly,Postgres in a container; by name
+TC-REL-004,tests/Feature/BackupVerificationTest.php::test_a_valid_backup_is_verified_with_pg_restore_list_only ; tests/Feature/BackupVerificationTest.php::test_sha256_and_size_are_persisted,partly,By name
+TC-REL-005,tests/Feature/SystemHealthCommandTest.php::test_all_healthy_exits_zero,partly,Database and ML lines only
+TC-REL-006,tests/Feature/SystemHealthTest.php::test_scheduler_freshness_detection,partly,By name; not 24 hours
+TC-REL-007,tests/Feature/ResilientBroadcastingTest.php::test_with_the_worker_stopped_the_retry_waits_and_is_delivered_once_reverb_and_the_worker_are_back,partly,"Broadcast retry, not a prediction; by name"
+TC-REL-008,,no,
