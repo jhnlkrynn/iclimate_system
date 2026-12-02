@@ -1507,7 +1507,8 @@ class AIOrchestratorService
         $season = $row->season ?: RiceSeason::window($seasonStart)['season'];
         $adjustment = app(YieldFarmTypeAdjustment::class)->forRequest($farmContext->farmType, $season, (float) $row->predicted_yield);
         $adjustedYield = (float) $adjustment['adjusted_yield'];
-        $area = $farmContext->farmArea ?? (is_numeric($row->area_hectares) ? (float) $row->area_hectares : null);
+        // A barangay row's area is not this farm's: without a farm size there is no total.
+        $area = $farmContext->farmArea ?? ($row->scope === YieldPrediction::SCOPE_FARM && is_numeric($row->area_hectares) ? (float) $row->area_hectares : null);
         $totalTons = $area !== null ? round($adjustedYield * $area, 2) : null;
 
         $updated = $this->formatUpdatedAt($row->generated_at ?? $row->updated_at, $tagalog);
