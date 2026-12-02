@@ -1,0 +1,43 @@
+{
+  "model_name": "(d2) Shallow RF depth=4 (no WS 2022/2024)",
+  "algorithm": "RandomForestRegressor",
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 4,
+    "min_samples_leaf": 2,
+    "random_state": 42
+  },
+  "features": [
+    "Season",
+    "RAINFALL",
+    "TMAX",
+    "TMIN",
+    "RH",
+    "MONTH"
+  ],
+  "excluded_training_seasons": [
+    "WS 2022",
+    "WS 2024"
+  ],
+  "training_rows": 50,
+  "loso_metrics_all_60_rows": {
+    "mae": 0.4362,
+    "rmse": 0.6901,
+    "r2": -0.0939
+  },
+  "prediction_interval_80": {
+    "residual_q10_t_ha": -0.8889,
+    "residual_q90_t_ha": 0.3891,
+    "symmetric_half_width_t_ha": 0.6073
+  },
+  "feature_importances": {
+    "Season_Dry": 0.053826,
+    "Season_Wet": 0.038858,
+    "RAINFALL": 0.234472,
+    "TMAX": 0.336564,
+    "TMIN": 0.130092,
+    "RH": 0.127411,
+    "MONTH": 0.078777
+  },
+  "fallback_model": "storage/models/rice_yield_model_final.pkl"
+}

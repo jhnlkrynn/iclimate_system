@@ -4,7 +4,7 @@
     the timed refresh and the card's own check (?retry=harvest-check) re-render it from the stored estimate.
 
     States of the estimate ($f['harvest']['state'], FarmerDashboardService::harvest()):
-      ok       the estimate, with the time it was made (Updated: …)
+      ok       the RF v2 model's 80% range (YieldRangeFormatter) with its point estimate, and the time it was made
       loading  being prepared in the background: "Your estimate is being prepared." and data-mfd-load="harvest", which
                makes resources/js/farmer-dashboard.js ask for this card again until the estimate is saved
       nodata   no estimate: the reason (no farm size, too few weather records, not validated, or a failed run that is
@@ -50,7 +50,7 @@
         <a class="ic-info-btn rd-yc-more" href="{{ route('analysis.yield') }}">{{ __('redesign.dashboard.learn_more') }}<span class="visually-hidden"> {{ __('redesign.dashboard.yc_title') }}</span></a>
     @endif
     <div class="rd-yc-rows">
-        <div @class(['rd-yc-row', 'is-empty' => ! $ycHasEstimate])><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong>{{ $ycHasEstimate ? number_format($ycYield, 2).' t/ha' : '—' }}</strong></p>
+        <div @class(['rd-yc-row', 'is-empty' => ! $ycHasEstimate])><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong @if ($ycHasEstimate) data-yield-range @endif>{{ $ycHasEstimate ? \App\Support\YieldRangeFormatter::format($ycYield, $ycH['low'] ?? null, $ycH['high'] ?? null, true, ($f['locale'] ?? app()->getLocale()) === 'fil' ? 'fil' : 'en') : '—' }}</strong>@if ($ycHasEstimate)<small data-yield-point>{{ number_format($ycYield, 2) }} t/ha</small>@endif</p>
             <i aria-hidden="true"><b style="width: {{ $ycHasEstimate ? round($ycYield / $ycMax * 100) : 0 }}%"></b>@if ($ycUsual !== null)<em style="left: {{ round($ycUsual / $ycMax * 100) }}%"></em>@endif</i></div>
         @if ($ycUsual !== null)
         <div class="rd-yc-row is-usual"><p><span>{{ __('redesign.dashboard.yc_usual') }}</span><strong>{{ number_format($ycUsual, 2) }} t/ha</strong></p>

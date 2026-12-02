@@ -142,6 +142,7 @@
                 @elseif ($latest->status === 'done')
                     @php
                         $perHa = (float) $latest->predicted_yield;
+                        [$rangeLow, $rangeHigh] = \App\Support\YieldRangeFormatter::bounds($perHa, data_get($latest->details, 'low'), data_get($latest->details, 'high'));
                         $perHaSacks = number_format((int) round($perHa * 20));
                         $wholeTons = $latest->total_tons !== null ? (int) round((float) $latest->total_tons) : null;
                         $wholeSacks = $latest->total_tons !== null ? number_format((int) round((float) $latest->total_tons * 20)) : null;
@@ -160,7 +161,7 @@
                     <div class="rd-yp-primary">
                         <p class="rd-yp-chip is-{{ \Illuminate\Support\Str::slug((string) $latest->impact_level) }}"><span></span>{{ __('redesign.yield.early') }}@if ($latest->impact_level) · {{ $levels[$latest->impact_level] ?? $latest->impact_level }}@endif</p>
                         <p class="rd-yp-label">{{ __('redesign.yield.per_ha_label') }}</p>
-                        <p class="rd-yp-big" aria-hidden="true"><strong>{{ $num($perHa) }}</strong><span>t/ha</span></p>
+                        <p class="rd-yp-big" aria-hidden="true" data-yield-range><strong>{{ number_format($rangeLow, 1) }}–{{ number_format($rangeHigh, 1) }}</strong><span>t/ha ({{ $isFil ? 'paunang tantiya' : 'preliminary' }})</span></p>
                         <div class="yp-metrics">
                             <div class="yp-metric">
                                 <p class="yp-metric-main">{{ $Y('about_per_ha', ['value' => $num($perHa)]) }}</p>

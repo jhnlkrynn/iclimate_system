@@ -74,6 +74,9 @@ class RiceYieldPredictionService
         $predictedYield = array_key_exists('predicted_yield', $yield) && $yield['predicted_yield'] !== null
             ? round((float) $yield['predicted_yield'], $decimals)
             : null;
+        [$yieldLow, $yieldHigh] = $predictedYield !== null
+            ? \App\Support\YieldRangeFormatter::bounds($predictedYield, $yield['low'] ?? null, $yield['high'] ?? null)
+            : [null, null];
         $area = is_numeric($modelInput['area'] ?? null) ? round((float) $modelInput['area'], 2) : null;
         $totalProduction = $predictedYield !== null && $area !== null
             ? round($predictedYield * $area, $decimals)
@@ -93,6 +96,9 @@ class RiceYieldPredictionService
             'yield_tons_per_hectare' => $predictedYield,
             'predicted_yield_raw' => $predictedYield,
             'predicted_yield' => $predictedYield,
+            'predicted_yield_low' => $yieldLow,
+            'predicted_yield_high' => $yieldHigh,
+            'predicted_yield_range' => $predictedYield !== null ? \App\Support\YieldRangeFormatter::format($predictedYield, $yieldLow, $yieldHigh) : null,
             'predicted_yield_tons_per_hectare' => $predictedYield,
             'unit' => $yield['unit'] ?? 'tons/hectare',
             'farm_area_hectares' => $area,
