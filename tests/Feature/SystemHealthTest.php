@@ -306,7 +306,7 @@ class SystemHealthTest extends TestCase
     public function test_the_real_configured_model_paths_are_used(): void
     {
         $this->assertSame('storage/models/weather_model.pkl', config('prediction.weather.model_path'));
-        $this->assertSame('storage/models/rice_yield_model_final.pkl', config('prediction.rice_yield.model_path'));
+        $this->assertSame('storage/models/rice_yield_model_v2.pkl', config('prediction.rice_yield.model_path'));
     }
 
     // -------------------------------------------------------------- scheduler
