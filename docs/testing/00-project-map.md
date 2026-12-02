@@ -125,7 +125,7 @@ Full list: `docs/testing/existing-coverage.csv`. **Fully** means one or more exi
 |---|---:|---:|---:|---:|
 | 3. Authentication and Account Management | 17 | 15 | 13 | 45 |
 | 4. Privacy Consent, Profile and Password | 15 | 8 | 20 | 43 |
-| 5. Farmer Dashboard | 10 | 16 | 3 | 29 |
+| 5. Farmer Dashboard | 9 | 17 | 3 | 29 |
 | 6. My Farm and Farm Boundary Map | 5 | 6 | 24 | 35 |
 | 7. Planting Schedule, Activities and Surveys | 13 | 6 | 21 | 40 |
 | 8. Yield Estimate and Predictions | 6 | 13 | 9 | 28 |
@@ -138,6 +138,6 @@ Full list: `docs/testing/existing-coverage.csv`. **Fully** means one or more exi
 | 15. Reports and Printing | 1 | 14 | 6 | 21 |
 | 16. Security and Authorization | 5 | 19 | 5 | 29 |
 | 17. Non-Functional Testing | 0 | 22 | 10 | 32 |
-| **Total** | **144** | **207** | **218** | **569** |
+| **Total** | **143** | **208** | **218** | **569** |
 
 "CONFLICT" in the note marks an existing test that expects something different from the document. Nothing is marked fully covered in Section 17: those cases need real measurements or a real run.

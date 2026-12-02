@@ -96,7 +96,7 @@ TC-FDB-006,tests/Feature/HeatMapPageTest.php::test_the_farmer_home_badge_is_the_
 TC-FDB-007,tests/Feature/FarmerHomeTest.php::test_typhoon_check_in_appears_only_during_an_active_typhoon,partly,Card checked; safety steps are not
 TC-FDB-008,tests/Feature/FarmerHomeTest.php::test_typhoon_check_in_appears_only_during_an_active_typhoon,fully,
 TC-FDB-009,tests/Feature/FarmerHomeKpisTest.php::test_farm_size_is_the_known_size_or_the_estimate_the_farmer_picked_never_a_made_up_number ; tests/Feature/FarmerHomeKpisTest.php::test_expected_harvest_is_the_expected_yield_times_the_known_farm_size,partly,By name
-TC-FDB-010,tests/Browser/farmer-kpi-modal.spec.mjs::farmer KPI detail opens,fully,
+TC-FDB-010,tests/Browser/farmer-kpi-modal.spec.mjs::farmer KPI detail opens,partly,Opens and closes; details not checked
 TC-FDB-011,tests/Feature/FarmerHomeKpisTest.php::test_days_to_harvest_comes_from_the_current_planting_plan_with_how_far_the_crop_is,partly,By name
 TC-FDB-012,,no,
 TC-FDB-013,tests/Feature/FarmerPlantingInfoTest.php::test_saving_starts_a_plan_and_stores_the_farm_size_for_the_signed_in_farmer,fully,
