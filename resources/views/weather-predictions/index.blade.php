@@ -221,7 +221,8 @@
             <h2 id="wpxYieldTitle">{{ __('farmer.predictions.yield_title') }}</h2>
             <p class="fad-support">{{ $y['season'] }}@if ($staff) · {{ $barangay ? $barangay.', Lian' : __('farmer.predictions.all_lian') }}@endif</p>
             @if ($y['state'] === 'ok')
-                <p class="wpx-big">{{ number_format($y['yield'], 2) }} <small>t/ha</small></p>
+                @php [$wpxLow, $wpxHigh] = \App\Support\YieldRangeFormatter::bounds((float) $y['yield']); @endphp
+                <p class="wpx-big" data-yield-range>{{ number_format($wpxLow, 1) }}–{{ number_format($wpxHigh, 1) }} <small>t/ha (preliminary)</small></p>
                 {{-- The "Unvalidated estimate" disclosure stays for everyone until the model has validation evidence. Farmers
                      do not get the Normal / Higher / Lower badge (owner decision 2026-11-20); staff keep it. --}}
                 <p class="fad-support">@include('components.unvalidated-estimate')</p>

@@ -136,7 +136,7 @@
             <a class="ic-info-btn rd-yc-more" href="{{ route('analysis.yield') }}">{{ __('redesign.dashboard.learn_more') }}<span class="visually-hidden"> {{ __('redesign.dashboard.yc_title') }}</span></a>
         @endif
         <div class="rd-yc-rows">
-            <div @class(['rd-yc-row', 'is-empty' => ! $ycHasEstimate])><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong>{{ $ycHasEstimate ? number_format($ycYield, 2).' t/ha' : '—' }}</strong></p>
+            <div @class(['rd-yc-row', 'is-empty' => ! $ycHasEstimate])><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong>{{ $ycHasEstimate ? \App\Support\YieldRangeFormatter::format((float) $ycYield, null, null, true, ($f['locale'] ?? app()->getLocale()) === 'fil' ? 'fil' : 'en') : '—' }}</strong></p>
                 <i aria-hidden="true"><b style="width: {{ $ycHasEstimate ? round($ycYield / $ycMax * 100) : 0 }}%"></b><em style="left: {{ round($ycUsual / $ycMax * 100) }}%"></em></i></div>
             <div class="rd-yc-row is-usual"><p><span>{{ __('redesign.dashboard.yc_usual') }}</span><strong>{{ number_format($ycUsual, 2) }} t/ha</strong></p>
                 <i aria-hidden="true"><b style="width: {{ round($ycUsual / $ycMax * 100) }}%"></b></i></div>

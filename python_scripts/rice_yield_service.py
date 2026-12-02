@@ -29,10 +29,12 @@ import pandas as pd
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_DIR = os.path.join(BASE_DIR, "storage", "models")
 WEATHER_MODEL_PATH = os.path.join(MODEL_DIR, "weather_model.pkl")
+FALLBACK_RICE_MODEL_PATH = os.path.join(MODEL_DIR, "rice_yield_model_final.pkl")
+V2_METADATA_PATH = os.path.join(MODEL_DIR, "rice_yield_model_v2_metadata.json")
 # Same override as Laravel's RICE_YIELD_MODEL_PATH; read once at process start.
 RICE_MODEL_PATH = os.path.join(
     BASE_DIR,
-    os.environ.get("RICE_YIELD_MODEL_PATH") or os.path.join("storage", "models", "rice_yield_model_final.pkl"),
+    os.environ.get("RICE_YIELD_MODEL_PATH") or os.path.join("storage", "models", "rice_yield_model_v2.pkl"),
 )
 
 _models: dict = {}
@@ -80,14 +82,24 @@ def _record_rice_state(path: str, sha256: str, version) -> None:
 
 
 def load_models(force: bool = False) -> dict:
+    global RICE_MODEL_PATH
     if _models and not force:
         return _models
 
     warnings.filterwarnings("ignore")
     install_sklearn_compatibility_shims()
     _models["weather"] = joblib.load(WEATHER_MODEL_PATH)
-    _models["rice"] = joblib.load(RICE_MODEL_PATH)
-    _record_rice_state(RICE_MODEL_PATH, _sha256(RICE_MODEL_PATH), os.environ.get("RICE_YIELD_MODEL_VERSION") or None)
+    loaded_path = RICE_MODEL_PATH
+    try:
+        _models["rice"] = joblib.load(loaded_path)
+    except Exception:
+        if os.path.isfile(FALLBACK_RICE_MODEL_PATH) and loaded_path != FALLBACK_RICE_MODEL_PATH:
+            loaded_path = FALLBACK_RICE_MODEL_PATH
+            RICE_MODEL_PATH = loaded_path
+            _models["rice"] = joblib.load(loaded_path)
+        else:
+            raise
+    _record_rice_state(loaded_path, _sha256(loaded_path), os.environ.get("RICE_YIELD_MODEL_VERSION") or None)
 
     return _models
 
@@ -175,8 +187,9 @@ PLAUSIBLE_RANGES = {
     "rainfall": (0.0, 3000.0), "previous_rainfall": (0.0, 3000.0),
     "rainfall_6m": (0.0, 20000.0), "seasonal_rainfall": (0.0, 20000.0),
     "temp_avg": (0.0, 45.0), "previous_temp": (0.0, 45.0), "temp_3m": (0.0, 45.0), "temp_6m": (0.0, 45.0), "seasonal_temp": (0.0, 45.0),
+    "tmax": (-5.0, 55.0), "tmin": (-5.0, 50.0),
     "temp_range": (0.0, 40.0),
-    "previous_humidity": (0.0, 100.0), "humidity": (0.0, 100.0),
+    "previous_humidity": (0.0, 100.0), "humidity": (0.0, 100.0), "rh": (0.0, 100.0),
     "previous_wind_speed": (0.0, 150.0), "wind_speed": (0.0, 150.0),
     "area": (0.0001, 100000.0),
     # month_num is checked by _month_feature (whole number 1-12, its own message).
@@ -219,10 +232,11 @@ def _season_feature(features: dict) -> str:
 
 
 def _month_feature(features: dict) -> int:
-    value = _numeric_feature(features, "month_num")
+    key = "month" if features.get("month") is not None else "month_num"
+    value = _numeric_feature(features, key)
     month = int(value)
     if value != month or not 1 <= month <= 12:
-        raise ValueError("Invalid month_num feature")
+        raise ValueError(f"Invalid {key} feature")
     return month
 
 
@@ -260,6 +274,55 @@ def rice_features(features: dict) -> pd.DataFrame:
         "Seasonal_Temp": _numeric_feature(features, "seasonal_temp"),
         "Season": _season_feature(features),
     }])
+
+
+def rice_features_v2(features: dict) -> pd.DataFrame:
+    tmax = features.get("tmax")
+    tmin = features.get("tmin")
+    if tmax is None and features.get("temp_avg") is not None and features.get("temp_range") is not None:
+        tmax = _numeric_feature(features, "temp_avg") + (_numeric_feature(features, "temp_range") / 2.0)
+    else:
+        tmax = _numeric_feature(features, "tmax")
+
+    if tmin is None and features.get("temp_avg") is not None and features.get("temp_range") is not None:
+        tmin = _numeric_feature(features, "temp_avg") - (_numeric_feature(features, "temp_range") / 2.0)
+    else:
+        tmin = _numeric_feature(features, "tmin")
+
+    rh_key = "rh" if features.get("rh") is not None else "humidity"
+    return pd.DataFrame([{
+        "Season": _season_feature(features),
+        "RAINFALL": _numeric_feature(features, "rainfall"),
+        "TMAX": float(tmax),
+        "TMIN": float(tmin),
+        "RH": _numeric_feature(features, rh_key),
+        "MONTH": _month_feature(features),
+    }])
+
+
+def _is_v2_model(model) -> bool:
+    try:
+        cols = set(model.named_steps["preprocessor"].feature_names_in_)
+        return cols == {"Season", "RAINFALL", "TMAX", "TMIN", "RH", "MONTH"}
+    except Exception:
+        return False
+
+
+def _v2_interval_bounds(predicted_yield: float) -> tuple[float, float, float, float]:
+    import json
+
+    q10, q90 = -0.8889, 0.3891
+    if os.path.isfile(V2_METADATA_PATH):
+        try:
+            with open(V2_METADATA_PATH, encoding="utf-8") as handle:
+                pi = json.load(handle).get("prediction_interval_80") or {}
+                q10 = float(pi.get("residual_q10_t_ha", q10))
+                q90 = float(pi.get("residual_q90_t_ha", q90))
+        except Exception:
+            pass
+    low = round(max(0.0, predicted_yield + q10), 2)
+    high = round(max(low, predicted_yield + q90), 2)
+    return low, high, q10, q90
 
 
 def weather_label(raw_value) -> str:
@@ -346,11 +409,17 @@ def warnings_for(features: dict, predicted_weather: str, predicted_yield) -> lis
 
 
 def recommendations(features: dict, predicted_weather: str, predicted_yield) -> dict:
-    # rainfall and temp_avg are required model features, so they are present here;
-    # humidity is optional and only used when it was supplied.
+    # rainfall and temp_avg (or tmax/tmin) are used here; humidity/rh is optional.
     rainfall = float(_feature(features, "rainfall", required=True))
-    temperature = float(_feature(features, "temp_avg", required=True))
-    humidity = _optional(features, "humidity")
+    temp_avg = _optional(features, "temp_avg")
+    if temp_avg is None:
+        tmax = _optional(features, "tmax")
+        tmin = _optional(features, "tmin")
+        temp_avg = (tmax + tmin) / 2.0 if tmax is not None and tmin is not None else 27.5
+    temperature = float(temp_avg)
+    humidity = _optional(features, "rh")
+    if humidity is None:
+        humidity = _optional(features, "humidity")
     farm_type = str(_feature(features, "farm_type", "Rainfed"))
 
     if rainfall < 80:
@@ -393,11 +462,19 @@ def predict(features: dict) -> dict:
     """
     models = load_models()
 
-    raw_weather = models["weather"].predict(weather_features(features))[0]
-    predicted_weather = weather_label(raw_weather)
+    if all(features.get(k) is not None for k in _REQUIRED_WEATHER_FEATURES):
+        raw_weather = models["weather"].predict(weather_features(features))[0]
+        predicted_weather = weather_label(raw_weather)
+        weather_explanation = "The weather model used previous rainfall, temperature, humidity, wind speed, month, and season."
+    else:
+        raw_weather = weather_label(features.get("rainfall"))
+        predicted_weather = raw_weather
+        weather_explanation = "Weather label derived from target-period rainfall."
 
-    rice_input = rice_features(features)
+    use_v2 = _is_v2_model(models["rice"])
+    rice_input = rice_features_v2(features) if use_v2 else rice_features(features)
     predicted_yield, yield_uncertainty = rice_prediction_with_uncertainty(models, rice_input)
+    low, high, q10, q90 = _v2_interval_bounds(predicted_yield)
     recs = recommendations(features, predicted_weather, predicted_yield)
     generated_warnings = warnings_for(features, predicted_weather, predicted_yield)
     confidence = confidence_for(predicted_weather, predicted_yield, yield_uncertainty)
@@ -407,16 +484,23 @@ def predict(features: dict) -> dict:
             "predicted_weather": predicted_weather,
             "raw_prediction": float(raw_weather) if str(raw_weather).replace(".", "", 1).isdigit() else str(raw_weather),
             "confidence": confidence,
-            "explanation": "The weather model used previous rainfall, temperature, humidity, wind speed, month, and season.",
+            "explanation": weather_explanation,
             "source_type": "Trained Model API",
             "source_name": "Farming AI API weather model",
             "source_credit": "Weather output generated by the Farming AI API trained weather model.",
         },
         "rice_yield_prediction": {
             "predicted_yield": round(predicted_yield, 2),
+            "low": low,
+            "high": high,
+            "interval_80": {"low": low, "high": high, "q10": q10, "q90": q90},
             "unit": "tons/hectare",
             "uncertainty": round(yield_uncertainty, 3) if yield_uncertainty is not None else None,
-            "explanation": "The rice yield model used rainfall, temperature, farm area, recent weather memory, seasonal weather, and season.",
+            "explanation": (
+                "The rice yield v2 model used rainfall, max/min temperature, relative humidity, month, and season."
+                if use_v2
+                else "The rice yield model used rainfall, temperature, farm area, recent weather memory, seasonal weather, and season."
+            ),
             "source_type": "Trained Model API",
             "source_name": "Farming AI API trained rice yield model",
             "source_credit": "Rice yield output generated by the Farming AI API using the trained iClimate Random Forest model.",

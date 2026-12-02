@@ -31,8 +31,14 @@ return [
             'seasonal_rainfall' => [280.4, 1863.7],
             'seasonal_temp' => [27.25, 29.0],
         ],
-        'model_path' => env('RICE_YIELD_MODEL_PATH', 'storage/models/rice_yield_model_final.pkl'),
-        'model_name' => env('RICE_YIELD_MODEL_NAME', 'rice_yield_model_final'),
+        'model_path' => env('RICE_YIELD_MODEL_PATH', 'storage/models/rice_yield_model_v2.pkl'),
+        'model_name' => env('RICE_YIELD_MODEL_NAME', 'rice_yield_model_v2'),
+        'fallback_model_path' => env('RICE_YIELD_FALLBACK_MODEL_PATH', 'storage/models/rice_yield_model_final.pkl'),
+        'interval_80' => [
+            'q10' => -0.8889,
+            'q90' => 0.3891,
+            'half_width' => 0.6073,
+        ],
         // When true, activating a registry model also switches the live Python
         // service and verifies it. Turn off only if no Python service is used.
         'sync_runtime' => env('RICE_YIELD_SYNC_RUNTIME', true),

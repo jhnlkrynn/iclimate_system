@@ -27,8 +27,9 @@
         <div class="d-flex flex-wrap align-items-baseline gap-3">
             <div>
                 <div class="small text-muted">{{ __('farmer.harvest_card.iclimate_estimate') }}</div>
-                <p class="fh-big mb-0">{{ number_format($h['yield'], 2) }} <small>t/ha</small></p>
-                <p class="small text-muted mb-0">{{ $fil ? 'tonelada bawat ektarya' : 'tons per hectare' }}</p>
+                @php [$hLow, $hHigh] = \App\Support\YieldRangeFormatter::bounds((float) $h['yield'], $h['low'] ?? null, $h['high'] ?? null); @endphp
+                <p class="fh-big mb-0" data-yield-range>{{ number_format($hLow, 1) }}–{{ number_format($hHigh, 1) }} <small>t/ha ({{ $fil ? 'paunang tantiya' : 'preliminary' }})</small></p>
+                <p class="small text-muted mb-0">{{ number_format($h['yield'], 2) }} t/ha · {{ $fil ? 'tonelada bawat ektarya' : 'tons per hectare' }}</p>
             </div>
         </div>
     @elseif ($h['state'] === 'loading')

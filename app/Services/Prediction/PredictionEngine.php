@@ -29,6 +29,10 @@ class PredictionEngine
      * weather_features()). If any is unavailable the model is not run: a missing
      * input is reported, never replaced with a guess or a zero.
      */
+    public const REQUIRED_MODEL_INPUTS_V2 = [
+        'rainfall', 'tmax', 'tmin', 'rh', 'season', 'month',
+    ];
+
     public const REQUIRED_MODEL_INPUTS = [
         'rainfall', 'temp_avg', 'temp_range', 'area', 'previous_rainfall', 'previous_temp',
         'previous_humidity', 'previous_wind_speed', 'rainfall_6m', 'temp_3m', 'temp_6m',
@@ -105,8 +109,10 @@ class PredictionEngine
     /** @return list<string> required model inputs that are null */
     private function missingInputs(array $modelInput): array
     {
+        $required = $this->usesV2Model() ? self::REQUIRED_MODEL_INPUTS_V2 : self::REQUIRED_MODEL_INPUTS;
+
         return array_values(array_filter(
-            self::REQUIRED_MODEL_INPUTS,
+            $required,
             function (string $key) use ($modelInput): bool {
                 $value = $modelInput[$key] ?? null;
                 if ($value === null || $value === '') {
@@ -119,6 +125,13 @@ class PredictionEngine
                 return ! is_numeric($value) || ! is_finite((float) $value) || (float) $value === -999.0;
             },
         ));
+    }
+
+    private function usesV2Model(): bool
+    {
+        $path = (string) config('prediction.rice_yield.model_path', 'storage/models/rice_yield_model_v2.pkl');
+
+        return str_contains($path, 'v2');
     }
 
     /**
@@ -157,8 +170,20 @@ class PredictionEngine
         $area = $num($area);
         $area = $area !== null && $area > 0 ? $area : null;
 
+        $tmax = $round($num($predictions['tmax'] ?? null));
+        $tmin = $round($num($predictions['tmin'] ?? null));
+        if ($tmax === null && $temperature !== null && is_numeric($climate['features']['temp_range'] ?? null)) {
+            $tmax = round($temperature + ((float) $climate['features']['temp_range'] / 2.0), 2);
+        }
+        if ($tmin === null && $temperature !== null && is_numeric($climate['features']['temp_range'] ?? null)) {
+            $tmin = round($temperature - ((float) $climate['features']['temp_range'] / 2.0), 2);
+        }
+
         $modelInput = [
             'rainfall' => $round($rainfall),
+            'tmax' => $tmax,
+            'tmin' => $tmin,
+            'rh' => $round($humidity),
             'temp_avg' => $round($temperature),
             'temp_range' => $climate['features']['temp_range'],
             'area' => $round($area),
@@ -175,6 +200,7 @@ class PredictionEngine
             'wind_speed' => $round($windSpeed),
             'season' => $season,
             'farm_type' => $farmType,
+            'month' => (int) $targetDate->format('n'),
             'month_num' => (int) $targetDate->format('n'),
         ];
 
@@ -245,16 +271,39 @@ class PredictionEngine
     public function requestYieldFromModel(array $modelInput): array
     {
         try {
+            $payloadFeatures = $this->usesV2Model()
+                ? [
+                    'rainfall' => $modelInput['rainfall'] ?? null,
+                    'tmax' => $modelInput['tmax'] ?? null,
+                    'tmin' => $modelInput['tmin'] ?? null,
+                    'rh' => $modelInput['rh'] ?? ($modelInput['humidity'] ?? null),
+                    'season' => $modelInput['season'] ?? null,
+                    'month' => $modelInput['month'] ?? ($modelInput['month_num'] ?? null),
+                ]
+                : $modelInput;
+
             $apiResult = $this->python->farmingAssistant([
                 'prediction_type' => PredictionType::RICE_YIELD->value,
-                'features' => $modelInput,
+                'features' => $payloadFeatures,
             ]);
             $yield = data_get($apiResult, 'rice_yield_prediction', $apiResult);
             $predicted = data_get($yield, 'predicted_yield');
 
             if (is_numeric($predicted) && is_finite((float) $predicted)) {
+                $predFloat = round((float) $predicted, 2);
+                $q10 = (float) config('prediction.rice_yield.interval_80.q10', -0.8889);
+                $q90 = (float) config('prediction.rice_yield.interval_80.q90', 0.3891);
+                $lowRaw = data_get($yield, 'low');
+                $highRaw = data_get($yield, 'high');
+                $low = is_numeric($lowRaw) ? round(max(0.0, (float) $lowRaw), 2) : round(max(0.0, $predFloat + $q10), 2);
+                $high = is_numeric($highRaw) ? round(max($low, (float) $highRaw), 2) : round(max($low, $predFloat + $q90), 2);
+
                 return [[
-                    'predicted_yield' => round((float) $predicted, 2),
+                    'predicted_yield' => $predFloat,
+                    'low' => $low,
+                    'high' => $high,
+                    'predicted_yield_low' => $low,
+                    'predicted_yield_high' => $high,
                     'unit' => data_get($yield, 'unit', 'tons/hectare'),
                     'uncertainty' => data_get($yield, 'uncertainty'),
                     'fallback' => false,
