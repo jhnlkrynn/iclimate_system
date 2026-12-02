@@ -30,6 +30,7 @@ jobs:
         # No secrets needed: the site runs on a throwaway SQLite database and every outside service is off or unroutable.
         run: |
           cp .env.example .env
+          sed -i 's/^APP_ENV=.*/APP_ENV=local/' .env
           composer install --no-interaction --no-progress --prefer-dist
           php artisan key:generate
           npm ci
