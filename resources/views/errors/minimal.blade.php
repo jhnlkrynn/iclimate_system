@@ -9,6 +9,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{{ $code }} | {{ config('app.name', 'iClimate') }}</title>
+  @include('partials.favicon')
   {{-- Same Light / Dark choice as the rest of iClimate (layouts/app.blade.php), applied before the first paint. --}}
   <script @nonce>(function(){var t='light';try{t=localStorage.getItem('iclimate-theme')==='dark'?'dark':'light';}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>

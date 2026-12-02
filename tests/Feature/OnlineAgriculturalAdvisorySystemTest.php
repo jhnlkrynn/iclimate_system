@@ -358,6 +358,7 @@ class OnlineAgriculturalAdvisorySystemTest extends TestCase
 
     public function test_advisory_times_are_shown_in_lian_time_and_sources_are_labelled(): void
     {
+        Http::fake(['api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // Open-Meteo is down; never a real request
         $farmer = User::factory()->farmer()->create(['barangay' => 'Prenza']);
         $until = now('UTC')->addDays(2)->setTime(8, 44);
         PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Timed advisory', 'valid_until' => $until, 'generated_automatically' => true]));
@@ -375,6 +376,7 @@ class OnlineAgriculturalAdvisorySystemTest extends TestCase
 
     public function test_view_opens_the_advisory_in_a_popup_and_the_full_page_still_works(): void
     {
+        Http::fake(['api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // Open-Meteo is down; never a real request
         $farmer = User::factory()->farmer()->create(['barangay' => 'Prenza']);
         $advisory = PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Popup advisory', 'recommended_action' => 'Check the paddy water level.', 'metadata' => ['actions_en' => ['Check the paddy water level.']]]));
 
@@ -398,6 +400,7 @@ class OnlineAgriculturalAdvisorySystemTest extends TestCase
 
     public function test_popup_opens_the_farmers_own_barangay_advisory_but_never_another_barangays_or_a_draft(): void
     {
+        Http::fake(['api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // Open-Meteo is down; never a real request
         $farmer = User::factory()->farmer()->create(['barangay' => 'Prenza']);
         $own = PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Own barangay', 'target_barangay' => 'Prenza', 'target_scope' => 'barangay']));
         $other = PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Other barangay', 'target_barangay' => 'Matabungkay', 'target_scope' => 'barangay']));
@@ -412,6 +415,7 @@ class OnlineAgriculturalAdvisorySystemTest extends TestCase
 
     public function test_popup_feedback_is_saved_through_the_existing_json_answer(): void
     {
+        Http::fake(['api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // Open-Meteo is down; never a real request
         $farmer = User::factory()->farmer()->create(['barangay' => 'Prenza']);
         $advisory = PlantingAdvisory::query()->create($this->advisoryPayload());
 

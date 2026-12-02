@@ -10,8 +10,7 @@
             @if ($p['irrigated'] > 0)<div class="mtd-tile"><span class="mtd-tile-label">Irrigated</span><strong>{{ number_format($p['irrigated'], 1) }}<small>ha</small></strong></div>@endif
             @if ($p['rainfed'] > 0)<div class="mtd-tile"><span class="mtd-tile-label">Rainfed</span><strong>{{ number_format($p['rainfed'], 1) }}<small>ha</small></strong></div>@endif
             @if ($p['expected_yield'] !== null)
-                @php [$maoLow, $maoHigh] = \App\Support\YieldRangeFormatter::bounds((float) $p['expected_yield']); @endphp
-                <div class="mtd-tile"><span class="mtd-tile-label">Expected Yield <em>(estimate)</em></span><strong>{{ number_format($maoLow, 1) }}–{{ number_format($maoHigh, 1) }}<small>t/ha (preliminary)</small></strong><small>@include('components.unvalidated-estimate', ['compact' => true])</small></div>
+                <div class="mtd-tile"><span class="mtd-tile-label">Expected Yield <em>(estimate)</em></span><strong>{{ number_format($p['expected_yield'], 2) }}<small>t/ha</small></strong><small data-yield-range>{{ \App\Support\YieldRangeFormatter::range((float) $p['expected_yield']) }}</small><small>@include('components.unvalidated-estimate', ['compact' => true])</small></div>
             @endif
             @if ($p['recorded_yield'] !== null)<div class="mtd-tile"><span class="mtd-tile-label">Recorded Yield <em>(harvest records)</em></span><strong>{{ number_format($p['recorded_yield'], 2) }}<small>t/ha</small></strong></div>@endif
         </div>

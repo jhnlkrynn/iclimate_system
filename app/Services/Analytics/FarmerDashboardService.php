@@ -159,12 +159,7 @@ final class FarmerDashboardService
         $prediction = ($farm !== null && ! $farm->isApproved())
             ? ['state' => 'nodata']
             : $this->prediction($user, $farm, in_array('harvest', $refresh, true));
-        $harvest = $this->harvest($prediction, $farm, fn () => $profile, $now);
-        // Farmer – Naicel (2026-10-09): without an estimate of their own (no farm size yet), the third card of the row
-        // shows Lian's usual yield for this month from past records, so the row always has its three cards.
-        if ($harvest['state'] !== 'ok' && ! isset($harvest['usual'])) {
-            $harvest['usual'] = rescue(fn (): ?float => ($usual = $this->seasonYield->usual((int) $now->month)) !== null ? round($usual, 2) : null, null, false);
-        }
+        $harvest = $this->withUsualYield($this->harvest($prediction, $farm, fn () => $profile, $now), $now);
         $typhoon = $this->typhoonCheckIn($user);
         $advisory = $this->latestPlantingAdvisory($barangay);
         // The mobile shell's badge is part of the same prepared farmer snapshot; it must not issue a second query
@@ -788,6 +783,8 @@ final class FarmerDashboardService
         return ['state' => 'ok', 'season' => $seasonLabel]
             + $described
             + [
+                'low' => $result['predicted_yield_low'] ?? null,     // the model's 80% range (YieldRangeFormatter falls back to config)
+                'high' => $result['predicted_yield_high'] ?? null,
                 'farm_type_split' => $farmTypeSplit,
                 'ran_at' => ! empty($result['ran_at']) ? CarbonImmutable::parse($result['ran_at'])->timezone(self::TIMEZONE) : null,
                 // An estimate made from an estimated farm size says so, with the range the farmer picked.
@@ -814,7 +811,26 @@ final class FarmerDashboardService
             ? ['state' => 'nodata']
             : $this->prediction($user, $farm, false);
 
-        return $this->harvest($prediction, $farm, fn () => $user->farmerProfile, CarbonImmutable::now(self::TIMEZONE));
+        $now = CarbonImmutable::now(self::TIMEZONE);
+
+        return $this->withUsualYield($this->harvest($prediction, $farm, fn () => $user->farmerProfile, $now), $now);
+    }
+
+    /**
+     * Farmer – Naicel (2026-10-09): without an estimate of their own the Yield comparison card still shows Lian's usual
+     * yield for this month from past records (an estimate already carries its own). Shared by Home and the card's own
+     * refresh (?retry=harvest-check), so both render the same card.
+     *
+     * @param  array<string, mixed>  $harvest
+     * @return array<string, mixed>
+     */
+    private function withUsualYield(array $harvest, CarbonImmutable $now): array
+    {
+        if ($harvest['state'] !== 'ok' && ! isset($harvest['usual'])) {
+            $harvest['usual'] = rescue(fn (): ?float => ($usual = $this->seasonYield->usual((int) $now->month)) !== null ? round($usual, 2) : null, null, false);
+        }
+
+        return $harvest;
     }
 
     /**

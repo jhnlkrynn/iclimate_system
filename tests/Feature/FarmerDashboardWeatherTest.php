@@ -17,6 +17,7 @@ class FarmerDashboardWeatherTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
 
         Cache::flush();
         config([
@@ -294,6 +295,7 @@ class FarmerDashboardWeatherTest extends TestCase
 
         Http::fake([
             'api.weatherapi.com/*' => Http::response($this->weatherApiPayload(), 200),
+            'api.open-meteo.com/*' => Http::response(['error' => true], 503),   // the barangay readings: Open-Meteo is down
         ]);
         // Pages never call the provider; the scheduled refresh stores the reading they show.
         $this->artisan('iclimate:refresh-weather-cache');

@@ -135,13 +135,31 @@ them (a copy of each removed job is kept under `storage/app/backups/queue`).
 `.env`:
 
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=` the real address (https if you have a certificate).
-- `LOG_LEVEL=warning` and `LOG_CHANNEL=daily` (one log file per day, old ones removed; the single-file default
-  grows without limit).
+- `LOG_LEVEL=warning` (or `error` for less) and `LOG_CHANNEL=daily` (one log file per day, old ones removed; the
+  single-file default grows without limit). Never `debug`: it also writes outgoing mail, including temporary
+  passwords, to the log.
 - `SESSION_SECURE_COOKIE=true` once the site is served over https.
 - Real mail settings (`MAIL_MAILER=smtp`, host, user, password). With `MAIL_MAILER=log` no email is sent and the
   forgot-password page tells people to ask MAO/IT for a new password.
-- A database user with its own password (not `root` with an empty password).
+- A database user with its own password (not `root` with an empty password), with rights on the iClimate database
+  only, in `DB_USERNAME` / `DB_PASSWORD`. As MySQL/MariaDB `root` (pick a long random password):
+
+  ```sql
+  CREATE USER 'iclimate_app'@'localhost' IDENTIFIED BY 'a-long-random-password';
+  CREATE USER 'iclimate_app'@'127.0.0.1' IDENTIFIED BY 'a-long-random-password';
+  GRANT ALL PRIVILEGES ON iclimate.* TO 'iclimate_app'@'localhost';
+  GRANT ALL PRIVILEGES ON iclimate.* TO 'iclimate_app'@'127.0.0.1';
+  ```
+
+  Then give `root` a password too (XAMPP leaves it empty).
 - `WEATHER_PROVIDER=open_meteo` unless you have a WeatherAPI key.
+
+Running:
+
+- The scheduler and the queue worker (see "What must be running"): `start-services.bat status` shows
+  `scheduler  running` and `queue  running`. Since 2026-12-01 the barangay weather refresh is a queued job
+  (`App\Jobs\RefreshLianBarangayWeather`) that the scheduler dispatches every 10 minutes: without a queue worker the
+  Heat Map, Advisories and Climora keep the last saved reading.
 
 Commands, after every update of the code:
 

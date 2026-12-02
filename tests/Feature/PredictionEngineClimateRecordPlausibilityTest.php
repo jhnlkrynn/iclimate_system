@@ -27,6 +27,7 @@ class PredictionEngineClimateRecordPlausibilityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::fake(['farming-ai.test/forecast/monthly-weather' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // no monthly-weather service: the PHP forecast is used; never a real request
         // The climate inputs follow the target month (verification 2026-11-18): run inside the observed station
         // record (2015-01 .. 2025-12) so the months before the default target (next month) are observed.
         $this->travelTo('2025-02-10 09:00:00');

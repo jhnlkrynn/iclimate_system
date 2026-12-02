@@ -294,15 +294,16 @@ class FarmerHomeKpisTest extends TestCase
 
     public function test_a_farmer_with_nothing_saved_still_gets_real_figures_about_their_place_and_no_empty_tiles(): void
     {
-        $farmer = $this->farmer();
-        $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
+        $html = $this->actingAs($this->farmer())->get(route('farmer.dashboard'))->assertOk()->getContent();
 
         // Nothing of their own is saved (no farm size, plan, estimate) and no forecast is stored: only the figures that
         // exist are shown. Zero advisories is a real count. Lian's usual yield (4.00 t/ha in this test's records) is on
         // the yield card, so it is not repeated as a tile.
         preg_match_all('#data-fh-kpi="([a-z]+)"#', $html, $keys);
         $this->assertSame(['advisories', 'season'], $keys[1]);
-        $this->assertSame(4.0, (float) (app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer)['harvest']['usual'] ?? 0));
+        // Since 2026-11-30 Lian's usual yield is the Yield comparison card's "Usual" row (it was its own card before).
+        $this->assertSame(1, preg_match('#<div class="rd-yc-row is-usual">(.*?)</div>#s', $html, $usual));
+        $this->assertStringContainsString('4.00 t/ha', strip_tags($usual[1]));
         $this->assertStringContainsString('Days left in the wet season 25 days Ends Oct 31', (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
         $this->assertSame(1, preg_match('#<section class="fh-kpis"[^>]*data-fh-kpis>(.*?)</section>#s', $html, $m));
         $text = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1])));
@@ -343,11 +344,15 @@ class FarmerHomeKpisTest extends TestCase
         $this->farm($farmer, ['farm_size_hectares' => null, 'farm_size_method' => \App\Models\Farm::SIZE_UNKNOWN]);
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
-        $data = app(\App\Services\Analytics\FarmerDashboardService::class)->payload($farmer);
 
-        $this->assertTrue((bool) ($data['harvest']['needs_area'] ?? false));
-        $this->assertSame(4.0, (float) ($data['harvest']['usual'] ?? 0));
-        $this->assertStringNotContainsString('data-fh-harvest', $html);         // it is not presented as the farmer's own estimate
+        // Since 2026-11-30 the third card is the Yield comparison card: Lian's usual yield is its "Usual" row, the farmer's
+        // own "Expected this season" row stays empty, and the card asks for the farm size (UAT item 16).
+        $this->assertSame(1, preg_match('#<section class="fh-card rd-yc"[^>]*data-fh-yield-compare[^>]*>(.*?)</section>#s', $html, $m));
+        $text = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1]))));
+        $this->assertMatchesRegularExpression('/Usual in Lian\s*4\.00 t\/ha/', $text);
+        $this->assertMatchesRegularExpression('/Expected this season\s*—/', $text);   // it is not presented as the farmer's own estimate
+        $this->assertStringContainsString('data-size-reminder', $m[1]);
+        $this->assertDoesNotMatchRegularExpression('/data-slot="harvest"\s+hidden/', $html);
         $this->assertStringNotContainsString('data-fh-kpi="usual"', $html);
     }
 

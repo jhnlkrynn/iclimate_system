@@ -18,19 +18,17 @@ final class YieldRangeFormatter
         return [round($resolvedLow, 2), round($resolvedHigh, 2)];
     }
 
-    public static function format(float $predictedYield, mixed $low = null, mixed $high = null, bool $withPreliminary = true, ?string $locale = null): string
+    /** "4.50 t/ha (80% range 3.61–4.89)": the estimate with its range (owner decision 2026-12-02: never "preliminary"). */
+    public static function format(float $predictedYield, mixed $low = null, mixed $high = null, ?string $locale = null): string
+    {
+        return number_format($predictedYield, 2).' t/ha ('.self::range($predictedYield, $low, $high, $locale).')';
+    }
+
+    /** "80% range 3.61–4.89" ("80% saklaw …" in Filipino). */
+    public static function range(float $predictedYield, mixed $low = null, mixed $high = null, ?string $locale = null): string
     {
         [$resolvedLow, $resolvedHigh] = self::bounds($predictedYield, $low, $high);
-        $range = number_format($resolvedLow, 1).'–'.number_format($resolvedHigh, 1).' t/ha';
 
-        if (! $withPreliminary) {
-            return $range;
-        }
-
-        $loc = $locale ?? app()->getLocale();
-
-        return $loc === 'fil'
-            ? $range.' (paunang tantiya)'
-            : $range.' (preliminary)';
+        return __('farmer.predictions.range_80', [], $locale ?? app()->getLocale()).' '.number_format($resolvedLow, 2).'–'.number_format($resolvedHigh, 2);
     }
 }

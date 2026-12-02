@@ -48,10 +48,10 @@ class BarangayAdvisoryExperienceTest extends TestCase
         $stored = PlantingAdvisory::query()->where('generation_key', 'local-current:San Diego')->firstOrFail();
         // Advisories list (2026-10): the barangay's own guidance is an item of the list, named by its barangay and
         // source. The weather numbers themselves are read on the Forecast page, not here.
-        $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
+        $page = $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
             ->assertSee('data-adv-item="'.$stored->id.'"', false)
-            ->assertSee('<span>San Diego</span>', false)
             ->assertSee('Open-Meteo + iClimate Local Guidance');
+        $this->assertMatchesRegularExpression(self::areaChip('San Diego'), $page->getContent());
 
         $this->assertStringContainsString('29.4 °C', $stored->summary);
         $this->assertStringContainsString('9.2 mm', $stored->summary);
@@ -93,11 +93,14 @@ class BarangayAdvisoryExperienceTest extends TestCase
         // Advisories list (2026-10): an official bulletin keeps its own scope as its place (never the farmer's
         // barangay), and the national outlook comes after the provincial bulletin.
         $page->assertSeeInOrder([
-            '<span>Batangas Province</span>',
+            '<span class="adv-area rd-meta-chip">', '<span>Batangas Province</span>',
             'Batangas Provincial Weather Forecast',
-            '<span>National Outlook</span>',
+            '<span class="adv-area rd-meta-chip">', '<span>National Outlook</span>',
             'PAGASA Weekly Weather Outlook',
-        ], false)->assertDontSee('<span>San Diego</span>', false);
+        ], false);
+        $this->assertMatchesRegularExpression(self::areaChip('Batangas Province'), $page->getContent());
+        $this->assertMatchesRegularExpression(self::areaChip('National Outlook'), $page->getContent());
+        $this->assertDoesNotMatchRegularExpression(self::areaChip('San Diego'), $page->getContent());
     }
 
     public function test_failed_refresh_returns_stale_barangay_weather_without_claiming_it_is_current(): void
@@ -127,12 +130,19 @@ class BarangayAdvisoryExperienceTest extends TestCase
         $mao = User::factory()->maoPersonnel()->create();
         $requests = count(Http::recorded());
 
-        $this->actingAs($mao)->get(route('planting-advisories.index', ['target_barangay' => 'Malaruhatan']))
+        $page = $this->actingAs($mao)->get(route('planting-advisories.index', ['target_barangay' => 'Malaruhatan']))
             // Advisories list (2026-10): the picked barangay's guidance is an item of the list; no weather card.
-            ->assertOk()->assertSee('<span>Malaruhatan</span>', false)
+            ->assertOk()
             ->assertSee('Open-Meteo + iClimate Local Guidance')
             ->assertSee('<option value="Malaruhatan" selected>', false);
+        $this->assertMatchesRegularExpression(self::areaChip('Malaruhatan'), $page->getContent());
         $this->assertSame($requests, count(Http::recorded()));                   // the page only read what was prepared
+    }
+
+    /** An advisory's place chip since the 2026-11-29 card redesign (6454c4c2): <span class="adv-area rd-meta-chip"><svg/><span>…</span>. */
+    private static function areaChip(string $place): string
+    {
+        return '#<span class="adv-area[^"]*">\s*<svg\b.*?</svg>\s*<span>'.preg_quote($place, '#').'</span>#s';
     }
 
     private function officialAdvisory(User $author, string $title, string $scopeType, string $scopeName): PlantingAdvisory

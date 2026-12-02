@@ -82,7 +82,7 @@ class FarmerDashboardSetupController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
             'contact_number' => ['nullable', 'string', 'max:50', 'regex:/^\+?[0-9][0-9\s\-()]{6,19}$/'],
             'address' => ['nullable', 'string', 'max:500'],
-            'barangay' => ['nullable', 'string', Rule::in(LianBarangays::all())],
+            'barangay' => ['nullable', 'string', new \App\Rules\OfficialBarangay($t('barangay_invalid'))],
             'farm_type' => ['nullable', 'string', Rule::in(FarmerPlantingSchedule::FARM_TYPES)],
         ], [
             'name.*' => $t('name_required'),
@@ -90,7 +90,8 @@ class FarmerDashboardSetupController extends Controller
             'email.*' => $t('email_invalid'),
             'contact_number.*' => $t('contact_invalid'),
             'address.*' => $t('address_long'),
-            'barangay.*' => $t('barangay_invalid'),
+            // Not "barangay.*": that would also replace OfficialBarangay's "which Poblacion?" message.
+            'barangay.string' => $t('barangay_invalid'),
             'farm_type.*' => $t('farm_type_invalid'),
         ]);
 

@@ -306,14 +306,17 @@ class RiceYieldPredictionService
     {
         $required = [
             'yield_tons_per_hectare',
-            'farm_area_hectares',
-            'estimated_total_production_tons',
             'weather_assessment',
             'planting_advisory',
             'irrigation_recommendation',
             'risk_level',
             'condition_score',
         ];
+
+        // RF v2 predicts t/ha without a farm area; the total (t/ha × area) exists only when the area does.
+        if (! PredictionEngine::usesV2Model() || is_numeric(data_get($result, 'model_input.area'))) {
+            $required = [...$required, 'farm_area_hectares', 'estimated_total_production_tons'];
+        }
 
         foreach ($required as $field) {
             if (! array_key_exists($field, $result) || $result[$field] === null || $result[$field] === '') {

@@ -33,6 +33,7 @@ class BarangayRiskMapTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
         // set_time_limit() in the console applies to the whole PHPUnit process, so it is restored
         // after each test; otherwise every later test shares a 30-second budget.
         $this->previousTimeLimit = ini_get('max_execution_time');
@@ -621,8 +622,9 @@ class BarangayRiskMapTest extends TestCase
         foreach ([[], ['tab' => 'overview'], ['tab' => 'heatmap']] as $query) {
             $this->actingAs($user)->get(route('farmer.dashboard', $query))
                 ->assertOk()
-                // Farmer Home's reading order (2026-10): message, weather, barangay risk, yield, the week.
-                ->assertSeeInOrder(['data-slot="message"', 'data-slot="weather"', 'data-slot="risk"', 'data-slot="kpis"', 'data-slot="week"'], false)
+                // Farmer Home's reading order: message, weather, barangay risk, the week, then the Yield comparison card
+                // in "Season insights" (2026-11-30, 1b9e6843; FarmerHomeTest checks the full order).
+                ->assertSeeInOrder(['data-slot="message"', 'data-slot="weather"', 'data-slot="risk"', 'data-slot="week"', 'data-slot="harvest"'], false)
                 ->assertDontSee('id="barangayRiskMap"', false)
                 ->assertDontSee('mfd-tabs', false)
                 ->assertDontSee('mfd-tab', false)

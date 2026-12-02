@@ -97,9 +97,16 @@ class VerifyYieldModel extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * An absolute path is used as given; anything else is relative to the project. Absolute on every OS: "/…"
+     * (Linux, macOS), "C:\…" or "C:/…" (Windows drive) and "\\server\…" (Windows network share). Before 2026-12-02 only
+     * "/…" counted, so on Windows "C:\…" became "<project>\C:\…" and the command failed.
+     */
     private function resolvePath(string $path): string
     {
-        return str_starts_with($path, '/') ? $path : base_path($path);
+        $absolute = preg_match('#^(?:[A-Za-z]:[\\\\/]|[\\\\/])#', $path) === 1;
+
+        return $absolute ? $path : base_path($path);
     }
 
     /**

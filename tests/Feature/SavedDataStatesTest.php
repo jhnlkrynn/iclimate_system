@@ -16,6 +16,12 @@ class SavedDataStatesTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
+    }
+
     private function visible(string $html): string
     {
         $html = (string) preg_replace('#<(script|style)[^>]*>.*?</\1>#s', '', $html);
@@ -73,9 +79,12 @@ class SavedDataStatesTest extends TestCase
         $this->artisan('iclimate:refresh-weather-cache');
         Http::fake(['*' => Http::response([], 500)]);                                    // the provider goes down afterwards
 
-        $maoHtml = $this->actingAs($mao)->get('/mao/dashboard')->assertOk()->getContent();
-        $this->assertStringContainsString('Updated', $maoHtml);
-        $weatherHtml = $this->actingAs($mao)->get('/weather-predictions')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/class="[^"]*ic-updated[^"]*"[^>]*>Updated: /', $weatherHtml, '/weather-predictions');
+        $html = $this->actingAs($mao)->get('/weather-predictions')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/class="[^"]*ic-updated[^"]*"[^>]*>Updated: /', $html, '/weather-predictions');
+
+        // Since the 2026-11-29 prototype hero (5e093ee2) the MAO dashboard says when its saved data was prepared in the
+        // hero's status ("Updated today · 4:20 PM") instead of the <x-updated-at> label.
+        $html = $this->actingAs($mao)->get('/mao/dashboard')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#<div class="rd-mhd-status"[^>]*>.*?<p>Updated (today|[A-Z][a-z]{2} \d{1,2}) · \d{1,2}:\d{2} [AP]M</p>#s', $html, '/mao/dashboard');
     }
 }

@@ -284,19 +284,25 @@ class AiPredictionReadOnlyTest extends TestCase
         $this->assertGreaterThan(0, $this->pythonRequests(), 'the yield engine was run on the prepared forecasts');
     }
 
-    public function test_warming_without_recorded_farm_areas_reports_no_yield_results_instead_of_counting_them(): void
+    public function test_warming_without_recorded_farm_areas_still_gives_v2_yield_results_because_area_is_not_an_input(): void
     {
         Queue::fake();
         $this->fakePython();
         $this->mockForest(fn (MockInterface $mock) => $mock->shouldReceive('predict')->andReturn($this->readyForest()));
 
         $this->artisan('iclimate:warm-prediction-cache', ['--wait' => 0, '--months' => 6])
-            // One reason per warmed month (joined on one line); the month after next also lacks observed lag months.
-            ->expectsOutputToContain('Yield results not produced: Not enough verified input data to run the rice-yield model (missing: area).')
+            // RF v2 (owner decision 2026-12-02): t/ha without the farm area, so no area is asked for.
+            ->doesntExpectOutputToContain('missing: area')
             ->assertExitCode(0);
 
-        $this->assertSame(0, Cache::get('predictions:cache_state')['yield_results']);
-        $this->assertSame(1, $this->pythonRequests(), 'only the municipality pass uses its legitimate workbook area');
+        $this->assertSame(0, RiceProduction::query()->whereNotNull('area_hectares')->count(), 'no farm area is recorded');
+        $this->assertGreaterThan(0, Cache::get('predictions:cache_state')['yield_results']);
+        $this->assertGreaterThan(0, $this->pythonRequests());
+        Http::recorded(fn (Request $request): bool => str_contains($request->url(), 'python.test'))->each(function (array $pair): void {
+            $features = data_get($pair[0]->data(), 'features');
+            $this->assertEqualsCanonicalizing(['rainfall', 'tmax', 'tmin', 'rh', 'season', 'month'], array_keys((array) $features), 'RF v2 gets its six inputs and no farm area');
+            $this->assertNotContains(null, $features, 'every sent input has a value');
+        });
     }
 
     public function test_after_warming_a_chat_yield_question_is_answered_without_any_training(): void

@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title }}</title>
+        @include('partials.favicon')
         @vite(['resources/css/app.css'])
         <style>
             body { color: var(--palette-ink); }

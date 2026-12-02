@@ -194,6 +194,46 @@ class FarmAssociationTest extends TestCase
         $this->assertSame([], $this->memberships($farmer));
     }
 
+    /**
+     * The path of Playwright F2 (tests/Browser/farm-associations.spec.mjs) on the server: a farm saved with an
+     * association is "Pending MAO review", and its My Farm card says "Samahan: …" straight away; the edit page opens on
+     * that answer, and a farm-type change keeps it. (2026-12-01: F2 failed only because the Windows test server dropped
+     * the page's parallel requests; the answer is saved, loaded and shown.)
+     */
+    public function test_a_new_pending_farm_shows_its_association_on_my_farm_and_the_edit_page_keeps_it(): void
+    {
+        $farmer = $this->farmer();
+
+        $this->addFarm($farmer, 'Kapito', ['farm_name' => 'Member Farm', 'association_status' => 'member', 'farmer_organization_id' => $this->kapito->id])
+            ->assertSessionHasNoErrors()->assertRedirect(route('farmer.my-farm'));
+
+        // Saved: the answer is on the farm row.
+        $farm = Farm::query()->ownedBy($farmer)->where('farm_name', 'Member Farm')->sole();
+        $this->assertSame(Farm::VERIFICATION_PENDING, $farm->verification_status);
+        $this->assertSame('member', $farm->association_status);
+        $this->assertSame($this->kapito->id, (int) $farm->farmer_organization_id);
+
+        // Loaded and shown: the pending farm's card carries the association line.
+        $html = $this->actingAs($farmer)->get(route('farmer.my-farm'))->assertOk()->getContent();
+        $start = strpos($html, 'data-farm-card="'.$farm->id.'"');
+        $this->assertNotFalse($start, 'the new farm has a card');
+        $card = substr($html, $start, strpos($html, '</li>', $start) - $start);
+        $this->assertStringContainsString('data-farm-verification-badge="pending"', $card);
+        $this->assertMatchesRegularExpression('#<dd class="ffm-card-assoc" data-farm-association="member">Samahan: Saluysoy Farmers Association#', $card);
+
+        // The edit page opens on the saved answer, with the barangay's associations listed.
+        $edit = $this->actingAs($farmer)->get(route('farmer.farms.edit', $farm->id))->assertOk()->getContent();
+        $this->assertStringContainsString('name="association_status" value="member"', $edit);
+        $this->assertMatchesRegularExpression('#<option value="'.$this->kapito->id.'"[^>]*selected#', $edit);
+
+        // A farm-type change in the same barangay keeps the answer, and the card still shows it.
+        $this->actingAs($farmer)->put(route('farmer.farms.update', $farm->id), [
+            'farm_name' => 'Member Farm', 'barangay' => 'Kapito', 'farm_type' => 'Rainfed', 'farm_size_value' => '1.5', 'farm_size_unit' => Farm::UNIT_HECTARES,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame($this->kapito->id, (int) $farm->fresh()->farmer_organization_id);
+        $this->actingAs($farmer)->get(route('farmer.my-farm'))->assertOk()->assertSee('Samahan: Saluysoy Farmers Association');
+    }
+
     public function test_an_unlisted_association_goes_to_the_mao_queue_and_can_be_linked_added_or_rejected(): void
     {
         $farmer = $this->farmer();

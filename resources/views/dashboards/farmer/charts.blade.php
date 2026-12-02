@@ -104,65 +104,11 @@
         @endif
     </section>
 
-    @php
-        // 2026-11 Figma "Dashboard Redesign": the Yield comparison card — this season's estimate against Lian's usual
-        // yield, two bars and one line about the difference. Only when both figures exist.
-        $ycH = $f['harvest'] ?? [];
-        // 2026-11-30 (owner: "make sure to implement this"): the card is always shown when Lian's usual yield is known;
-        // with no estimate for this season the Expected row shows "—" and the note says how to get one.
-        $ycOk = is_numeric($ycH['usual'] ?? null) && (float) $ycH['usual'] > 0;
-        $ycHasEstimate = $ycOk && ($ycH['state'] ?? null) === 'ok' && is_numeric($ycH['yield'] ?? null);
-        if ($ycOk) {
-            $ycUsual = (float) $ycH['usual'];
-            // UAT Form A items 2 and 8: the farmer's last recorded harvest as a third row.
-            $ycLast = $f['expected_yield']['last_harvest'] ?? null;
-            $ycLastYield = is_numeric($ycLast['yield'] ?? null) ? (float) $ycLast['yield'] : null;
-            $ycYield = $ycHasEstimate ? (float) $ycH['yield'] : null;
-            $ycMax = max($ycYield ?? 0, $ycUsual, $ycLastYield ?? 0) * 1.1;
-            $ycDiff = $ycHasEstimate ? $ycYield - $ycUsual : null;
-            // UAT Form A item 16: with no farm size the card says so and links to the farm, instead of "no estimate yet".
-            $ycNeedsSize = ! $ycHasEstimate && ! empty($ycH['needs_area']);
-            $ycLine = $ycNeedsSize ? (string) ($ycH['reason'] ?? __('farms.yield.needs_size'))
-                : (! $ycHasEstimate ? __('redesign.dashboard.yc_none')
-                : (abs($ycDiff) < 0.05 ? __('redesign.dashboard.yc_same')
-                : __($ycDiff < 0 ? 'redesign.dashboard.yc_below' : 'redesign.dashboard.yc_above', ['diff' => number_format(abs($ycDiff), 2)])));
-        }
-    @endphp
-    @if ($ycOk)
-    <section class="fh-card rd-yc" aria-labelledby="fhYieldCompareTitle" data-fh-yield-compare>
-        <h2 id="fhYieldCompareTitle" class="fh-kicker">{{ __('redesign.dashboard.yc_title') }}</h2>
-        <p class="fh-muted">{{ __('redesign.dashboard.yc_sub') }}</p>
-        @if (\Illuminate\Support\Facades\Route::has('analysis.yield'))
-            <a class="ic-info-btn rd-yc-more" href="{{ route('analysis.yield') }}">{{ __('redesign.dashboard.learn_more') }}<span class="visually-hidden"> {{ __('redesign.dashboard.yc_title') }}</span></a>
-        @endif
-        <div class="rd-yc-rows">
-            <div @class(['rd-yc-row', 'is-empty' => ! $ycHasEstimate])><p><span>{{ __('redesign.dashboard.yc_expected') }}</span><strong>{{ $ycHasEstimate ? \App\Support\YieldRangeFormatter::format((float) $ycYield, null, null, true, ($f['locale'] ?? app()->getLocale()) === 'fil' ? 'fil' : 'en') : '—' }}</strong></p>
-                <i aria-hidden="true"><b style="width: {{ $ycHasEstimate ? round($ycYield / $ycMax * 100) : 0 }}%"></b><em style="left: {{ round($ycUsual / $ycMax * 100) }}%"></em></i></div>
-            <div class="rd-yc-row is-usual"><p><span>{{ __('redesign.dashboard.yc_usual') }}</span><strong>{{ number_format($ycUsual, 2) }} t/ha</strong></p>
-                <i aria-hidden="true"><b style="width: {{ round($ycUsual / $ycMax * 100) }}%"></b></i></div>
-            <div @class(['rd-yc-row', 'is-last', 'is-empty' => $ycLastYield === null]) data-fh-last-harvest-row>
-                <p><span>{{ __('redesign.dashboard.yc_last') }}@if (! empty($ycLast['harvested_on'])) <small>· {{ \Carbon\CarbonImmutable::parse($ycLast['harvested_on'])->locale(app()->getLocale())->translatedFormat('M Y') }}</small>@endif</span>
-                    <strong>
-                        @if ($ycLastYield !== null)
-                            {{ number_format($ycLastYield, 2) }} t/ha
-                            @if (is_numeric($ycLast['tons'] ?? null))
-                                <small>({{ number_format((float) $ycLast['tons'], 2) }} {{ __('redesign.dashboard.tons') }})</small>
-                            @endif
-                        @else
-                            <a href="{{ route('farmer.my-farm') }}#harvests">{{ __('redesign.dashboard.yc_last_none') }}</a>
-                        @endif
-                    </strong></p>
-                <i aria-hidden="true"><b style="width: {{ $ycLastYield !== null ? round($ycLastYield / $ycMax * 100) : 0 }}%"></b></i></div>
-        </div>
-        <div @class(['rd-yc-note', 'is-needs-size' => $ycNeedsSize]) @if ($ycNeedsSize) data-size-reminder @endif><strong>{{ $ycLine }}</strong>
-            @if ($ycNeedsSize)
-                <a class="rd-yc-size-link" href="{{ ! empty($ycH['farm_id']) && \Illuminate\Support\Facades\Route::has('farmer.farms.edit') ? route('farmer.farms.edit', $ycH['farm_id']) : route('farmer.my-farm') }}">{{ __('redesign.dashboard.add_size') }}</a>
-            @else
-                <span>{{ $ycHasEstimate ? __('redesign.dashboard.yc_note') : __('redesign.dashboard.yc_none_note') }}</span>
-            @endif
-        </div>
-    </section>
-    @elseif ($compareData)
+    {{-- The Yield comparison card is its own live slot (dashboards/farmer/harvest.blade.php): the timed refresh and the
+         card's own check fill it in when the background estimate is saved. Without it, the comparison chart below. --}}
+    @php($ycHtml = view('dashboards.farmer.harvest', ['f' => $f])->render())
+    <div class="mfd-slot" data-slot="harvest" @if (trim($ycHtml) === '') hidden @endif>{!! $ycHtml !!}</div>
+    @if (trim($ycHtml) === '' && $compareData)
     <section class="fh-card" aria-labelledby="fhCompareChartTitle" data-fh-chart="compare">
         <h2 id="fhCompareChartTitle" class="fh-kicker">{{ __('farmer.kpis.compare.title') }}</h2>
         <p class="fh-muted">{{ __('farmer.kpis.compare.sub') }}</p>

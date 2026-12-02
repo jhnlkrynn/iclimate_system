@@ -41,6 +41,7 @@ class BarangayRiskSyncTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
 
         $this->travelTo(Carbon::parse('2026-10-05 19:30', 'Asia/Manila'));
         Cache::flush();

@@ -6,6 +6,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title }} – Municipal Agricultural Office, Lian, Batangas</title>
+        @include('partials.favicon')
         <style>
             * { box-sizing: border-box; }
             body { margin: 0; padding: 24px; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; color: #000; background: #fff; }

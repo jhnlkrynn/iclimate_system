@@ -3800,4 +3800,11 @@ html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:focus-visible { out
 /* UAT Form A item 16: the farm-size reminder (dashboard Yield comparison, Yield prediction form). */
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note.is-needs-size { background: #f8f3e6; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-size-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 14px; border: 1px solid #b98a3e; border-radius: 8px; background: #fff; color: #6b5420; font-weight: 600; text-decoration: none; }
+/* 2026-12-01: the season comparison (the farmer's own same-season harvests) under the Yield comparison note. */
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e3e7e0; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-line { margin: 0 0 4px; color: #1e2922; font-size: 15px; font-weight: 600; line-height: 1.5; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #eef1ec; color: #3c4a40; font-size: 13px; font-weight: 600; vertical-align: 1px; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-higher { background: #e4f1e4; color: #2f5a34; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-lower { background: #f8ecd9; color: #6b5420; }
+html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-updated { display: block; margin-top: 10px; color: #4f5b53; font-size: 13px; }
 html body[data-ui="rd"] .yp-size-reminder { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: #f8f3e6; color: #6b5420; font-weight: 600; }

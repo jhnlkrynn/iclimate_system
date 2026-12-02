@@ -26,8 +26,9 @@ use Throwable;
  *   recent  ≤ RECENT_MINUTES  ("Recent")
  *   stale   older             ("Weather update is temporarily delayed", last values + their time)
  *   unavailable               no valid record at all
- * Pages read the records without calling the provider (snapshot()); a refresh that is due runs after the
- * response has been sent (refreshIfDue()), and the scheduler refreshes all 19 every REFRESH_MINUTES.
+ * Pages read the records without calling the provider (snapshot()); a refresh that is due is queued
+ * (refreshIfDue() dispatches App\Jobs\RefreshLianBarangayWeather), and the scheduler queues the same job every
+ * REFRESH_MINUTES. Only the explicit Refresh weather buttons (refreshUnlessJustChecked()) fetch while the user waits.
  */
 class LianBarangayWeatherService
 {
@@ -225,8 +226,9 @@ class LianBarangayWeatherService
     }
 
     /**
-     * Refresh all 19 after the current response has been sent, when a record is due. The page that asked
-     * gets the cached records immediately; the next read gets the new ones.
+     * Queue a refresh of all 19 (and their risk ratings) when a record is due. The caller gets the cached records
+     * immediately and never waits for the provider, not even after its response: on `artisan serve` and Apache with
+     * php-cgi an after-response callback still holds the request open. A queue worker runs the job.
      */
     public function refreshIfDue(?string $priorityBarangay = null): bool
     {
@@ -239,17 +241,7 @@ class LianBarangayWeatherService
         }
 
         $this->refreshScheduled = true;
-        app()->terminating(function () use ($priorityBarangay): void {
-            // Once only: an application that serves several requests calls every terminating callback again.
-            if (! $this->refreshScheduled) {
-                return;
-            }
-            rescue(fn () => $this->refreshAll($priorityBarangay), report: false);
-            // Rate the barangays from the new readings too (skipped if already rated), so the risk follows the
-            // weather even when no queue worker or scheduler is running.
-            rescue(fn () => app(\App\Services\Risk\BarangayRiskMapService::class)->refreshForCurrentWeather(), report: false);
-            $this->refreshScheduled = false;
-        });
+        rescue(fn () => \App\Jobs\RefreshLianBarangayWeather::dispatch($priorityBarangay), report: false);
 
         return true;
     }

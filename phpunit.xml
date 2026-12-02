@@ -42,6 +42,8 @@
         <!-- Tests compile Blade views into their own folder. Sharing storage/framework/views with the running site made a
              test fail with "rename(...): Access is denied" when both compiled the same template at once (Windows file lock). -->
         <env name="VIEW_COMPILED_PATH" value="storage/framework/testing/views"/>
+        <!-- A developer's .env may hold a real Groq key; tests that need Groq set their own fake one (as serve.mjs does). -->
+        <env name="GROQ_ENABLED" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="ICLIMATE_PASSWORD_LOCKDOWN" value="true"/>
         <!-- Tests use the code default (withhold) whatever a developer's .env sets; label/off are tested explicitly. -->

@@ -95,7 +95,11 @@
                                     <span>{{ $media->original_name }}</span>
                                 </a>
                             @elseif (! $isFarmerUser)
+                                {{-- Staff see the file name, so they know what to upload again. --}}
                                 <span class="fad-support" role="status">Attachment unavailable: {{ $media->original_name }}</span>
+                            @else
+                                {{-- Farmers get a short notice in their language, never a broken image or a file name. --}}
+                                <span class="fad-support" role="status" data-attachment-unavailable>{{ __('farmer.announcements.attachment_unavailable.'.(in_array($media->media_type, ['image', 'video'], true) ? $media->media_type : 'file'), [], $lang) }}</span>
                             @endif
                         @endforeach
                     </div>

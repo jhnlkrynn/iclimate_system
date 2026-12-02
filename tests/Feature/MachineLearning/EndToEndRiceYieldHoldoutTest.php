@@ -7,11 +7,18 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Concerns\RunsProjectPython;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class EndToEndRiceYieldHoldoutTest extends TestCase
 {
     use RunsProjectPython;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off: the PHP forest is what is tested; never a real request
+    }
 
     public function test_2025_end_to_end_weather_to_rice_yield_holdout(): void
     {

@@ -5,6 +5,7 @@ namespace Tests\Feature\MachineLearning;
 use App\Models\ClimateRecord;
 use App\Services\Climate\AmbulongHistoricalClimateDataset;
 use App\Services\MachineLearning\MonthlyWeatherRandomForest;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -12,6 +13,12 @@ use Tests\TestCase;
 class MonthlyWeatherRandomForestTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off: the PHP forest is what is tested; never a real request
+    }
 
     public function test_it_is_ready_and_trains_from_the_real_historical_dataset(): void
     {

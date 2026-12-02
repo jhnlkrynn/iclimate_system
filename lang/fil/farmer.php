@@ -893,6 +893,11 @@ return [
         'none' => 'Wala pang anunsiyo.',
         'by' => 'Municipal Agriculture Office',
         'event' => 'Petsa: :date',
+        'attachment_unavailable' => [
+            'image' => 'Hindi na makikita ang nakalakip na larawan.',
+            'video' => 'Hindi na makikita ang nakalakip na video.',
+            'file' => 'Hindi na makikita ang nakalakip na file.',
+        ],
     ],
 
     'profile_setup' => [
@@ -931,7 +936,12 @@ return [
         'yield_none_staff' => 'Wala pang naka-save na tantiya ng magsasaka para sa lugar na ito.',
         'yield_model_source' => 'Municipality-wide na forecast mula sa trained rice-yield model; hiwalay ito sa naka-save na tantiya ng magsasaka.',
         'yield_model_preparing' => 'Inihahanda ang pinakabagong forecast ng ani...',
+        'range_80' => '80% saklaw',
         'yield_unavailable' => 'Pansamantalang hindi available ang forecast ng munisipyo; walang hindi beripikadong numero ang ipinapakita.',
+        'yield_needs_climate' => 'Kulang ang datos ng klima para sa forecast ng munisipyo, kaya walang tantiyang ipinapakita.',
+        'yield_needs_observed' => 'Kulang: ang naitalang buwanang ulan at temperatura para sa :months.',
+        'yield_needs_forecast' => 'Hindi pa handa ang buwanang weather forecast para sa :months.',
+        'yield_needs_climate_add' => 'Idagdag sa Climate Records',
         'yield_model_stale' => 'Huling matagumpay na model run ang ipinapakita habang naghahanda ng bagong forecast.',
         'edit_profile' => 'Baguhin sa Profile',
         'tech_toggle' => 'Ipakita ang teknikal na detalye',

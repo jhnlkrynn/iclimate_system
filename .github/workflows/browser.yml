@@ -1,0 +1,51 @@
+name: Browser tests
+
+# The Playwright suite (tests/Browser, desktop 1280 px and mobile 375 px) on Linux. tests/Browser/serve.mjs starts the
+# site on its own throwaway SQLite database with `php -S` and four workers, so pages load their assets in parallel.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, intl, gd, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        # No secrets needed: the site runs on a throwaway SQLite database and every outside service is off or unroutable.
+        run: |
+          cp .env.example .env
+          sed -i 's/^APP_ENV=.*/APP_ENV=local/' .env
+          composer install --no-interaction --no-progress --prefer-dist
+          php artisan key:generate
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+
+      - name: Playwright
+        env:
+          CI: 'true'
+        run: npx playwright test
+
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

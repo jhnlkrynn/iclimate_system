@@ -106,13 +106,14 @@ Schedule::command('iclimate:automation-run --force-weather')
     ->appendOutputTo($automationLog('iclimate:automation-run --force-weather'));
 
 // Shared current weather for all 19 barangays (Heat Map, Advisories, Climora): one batched Open-Meteo request
-// every 10 minutes, then the 19 risk ratings are made from that same weather (skipped when already rated), so the
-// risk follows the weather without a queue worker. Offset from the quarter hour (see the PAGASA note below).
-// After a deployment run `php artisan iclimate:refresh-barangay-weather --force` to warm weather and risk.
-Schedule::command('iclimate:refresh-barangay-weather')
+// every 10 minutes, then the 19 risk ratings are made from that same weather (skipped when already rated). Queued
+// (App\Jobs\RefreshLianBarangayWeather runs iclimate:refresh-barangay-weather on `php artisan queue:work`), the same
+// job Climora queues when a reading is due, so no web request ever waits for the provider. Offset from the quarter
+// hour (see the PAGASA note below). After a deployment run `php artisan iclimate:refresh-barangay-weather --force`.
+Schedule::job(new \App\Jobs\RefreshLianBarangayWeather)
+    ->name('iclimate:refresh-barangay-weather')
     ->cron('1,11,21,31,41,51 * * * *')
-    ->withoutOverlapping(5)
-    ->appendOutputTo($automationLog('iclimate:refresh-barangay-weather'));
+    ->withoutOverlapping(5);
 
 // Prepares the expensive shared pages (MAO dashboard, IT overview, MAO Operations; ~25-100 Supabase round trips each)
 // before anyone opens them. Each is rebuilt only when the data it reads changed (CacheScope) or it is about to expire,

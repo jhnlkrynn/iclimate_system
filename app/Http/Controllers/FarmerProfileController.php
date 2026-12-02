@@ -84,7 +84,7 @@ class FarmerProfileController extends CrudController
             'farmer_organization_ids.*' => ['integer', 'exists:farmer_organizations,id'],
             'full_name' => ['required', 'string', 'max:255'],
             'contact_number' => ['nullable', 'string', 'max:50'],
-            'barangay' => ['required', Rule::in(LianBarangays::all())],
+            'barangay' => ['required', new \App\Rules\OfficialBarangay],
             // A new profile needs the farm size (barangay risk, the yield forecast and reports all use it). An older
             // profile without one can still be corrected (e.g. its barangay) before the size is known.
             'farm_area' => [$id ? 'nullable' : 'required', 'numeric', 'gt:0', 'max:'.config('farms.max_hectares', 10000)],

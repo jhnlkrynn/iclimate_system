@@ -221,8 +221,7 @@
             <h2 id="wpxYieldTitle">{{ __('farmer.predictions.yield_title') }}</h2>
             <p class="fad-support">{{ $y['season'] }}@if ($staff) · {{ $barangay ? $barangay.', Lian' : __('farmer.predictions.all_lian') }}@endif</p>
             @if ($y['state'] === 'ok')
-                @php [$wpxLow, $wpxHigh] = \App\Support\YieldRangeFormatter::bounds((float) $y['yield']); @endphp
-                <p class="wpx-big" data-yield-range>{{ number_format($wpxLow, 1) }}–{{ number_format($wpxHigh, 1) }} <small>t/ha (preliminary)</small></p>
+                <p class="wpx-big">{{ number_format($y['yield'], 2) }} <small>t/ha</small> <small data-yield-range>({{ \App\Support\YieldRangeFormatter::range((float) $y['yield'], $y['low'] ?? null, $y['high'] ?? null) }})</small></p>
                 {{-- The "Unvalidated estimate" disclosure stays for everyone until the model has validation evidence. Farmers
                      do not get the Normal / Higher / Lower badge (owner decision 2026-11-20); staff keep it. --}}
                 <p class="fad-support">@include('components.unvalidated-estimate')</p>
@@ -248,7 +247,13 @@
                 <div class="ic-skel-lines" role="status"><span></span><span></span><span class="visually-hidden">{{ __('farmer.home.harvest.preparing') }}</span></div>
                 <p class="fad-support" data-municipal-yield-message>{{ ($municipal ? __('farmer.predictions.yield_model_preparing') : ($y['reason'] ?? __('farmer.home.harvest.preparing'))) }}</p>
             @else
-                <x-no-data :label="$noData" :note="$municipal ? null : ($y['reason'] ?? null)" />
+                <div @if ($municipal && ($y['needs_climate'] ?? false)) data-municipal-yield-needs-climate="{{ implode(',', $y['missing_climate_months'] ?? []) }}" @endif>
+                    <x-no-data :label="$noData" :note="$municipal ? null : ($y['reason'] ?? null)" />
+                </div>
+                {{-- Climate Records is an MAO page (routes/web.php, role:mao group), the staff who see this card. --}}
+                @if ($municipal && ($y['needs_climate'] ?? false) && $staff && \Illuminate\Support\Facades\Route::has('climate-records.create'))
+                    <a class="fad-btn is-quiet" href="{{ route('climate-records.create') }}">{{ __('farmer.predictions.yield_needs_climate_add') }}</a>
+                @endif
                 @if ($isFarmer && ($y['needs_area'] ?? false))<a class="fad-btn is-quiet" href="{{ route('profile.edit') }}">{{ __('farmer.home.harvest.add_area') }}</a>@endif
             @endif
         </section>

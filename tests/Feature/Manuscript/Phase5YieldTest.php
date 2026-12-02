@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\YieldPredictionRequest;
 use App\Services\Prediction\RiceYieldPredictionService;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
@@ -15,6 +16,12 @@ use Tests\TestCase;
 class Phase5YieldTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['archive-api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // the Open-Meteo archive is down; never a real request
+    }
 
     private function modelReturns(?float $yield, array $missing = []): void
     {

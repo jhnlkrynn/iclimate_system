@@ -38,6 +38,7 @@ return [
         'trend_help' => 'Tsansa ng ulan sa dulo ng linggo kumpara sa simula',
         'week_summary' => 'Ngayong linggo',
         'yc_last' => 'Huling ani',
+        'yc_from_area' => 'mula sa :area ha',
         'yc_last_none' => 'Wala pang naitalang ani',
         'tons' => 'tonelada',
         'add_size' => 'Ilagay ang sukat ng bukid',
