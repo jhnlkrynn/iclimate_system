@@ -37,8 +37,8 @@ Testing runs on a staging copy of iClimate seeded with Lian barangays, sample fa
 |---|---|---|
 | Farmer | Registered rice farmer; must be approved by MAO before using the system | farmer@test.local |
 | Association Chairman | Farmer assigned as chairman of a farm association; submits association yield reports | chairman@test.local |
-| MAO Staff | Municipal Agriculture Office personnel; manages users, data, advisories, predictions | mao@test.local |
-| MAO Head | MAO Staff with head privileges (approvals, personnel, settings) | maohead@test.local |
+| MAO Staff | Municipal Agriculture Office personnel; approves farmer accounts and manages records, advisories and predictions, within assigned barangays if any | mao@test.local |
+| MAO Head | MAO Staff with user management, personnel, password resets, account deletion/restore and all activity logs | maohead@test.local |
 | Guest | Visitor who is not logged in | none |
 
 Test accounts above are placeholders; replace them with the actual staging accounts before execution.
@@ -88,6 +88,8 @@ Covers farmer registration, login, lockout, password reset, logout, and account 
 | TC-AUTH-015 | Logout | Click Logout | Session ended; redirected to landing/login; Back button does not show protected pages |  |  |
 | TC-AUTH-016 | Access protected page while logged out | Open /dashboard without logging in | Redirected to the login page |  |  |
 | TC-AUTH-017 | Email is case-insensitive | Log in with JUAN@TEST.LOCAL | Login succeeds |  |  |
+| TC-AUTH-018 | Chairman logs in | chairman@test.local and correct password | Farmer dashboard opens; chairman page is available |  |  |
+| TC-AUTH-019 | MAO Head logs in | maohead@test.local and correct password | MAO dashboard opens; User Management shown in the menu |  |  |
 
 #### 3.3 Password Reset and Account Recovery
 
@@ -172,8 +174,10 @@ Covers the Data Privacy consent gate, first-login password change, profile compl
 | TC-DEL-001 | Delete own account with correct password | Enter current password, confirm | Account marked Deleted; logged out; cannot log in again |  |  |
 | TC-DEL-002 | Delete with wrong password | Wrong password | Error; account not deleted |  |  |
 | TC-DEL-003 | Delete with blank password | Empty | Required error |  |  |
-| TC-DEL-004 | MAO deletes a user with a reason | MAO selects user, reason "Other" with explanation | User deleted; reason stored; action logged |  |  |
-| TC-DEL-005 | MAO restores a deleted user | MAO restores account | Account active again; user can log in |  |  |
+| TC-DEL-004 | MAO Head deletes a user with a reason | As MAO Head: select user, reason "Other" with explanation | User deleted; reason stored; action logged |  |  |
+| TC-DEL-005 | MAO Head restores a deleted user | As MAO Head: restore the account | Account active again; user can log in |  |  |
+| TC-DEL-006 | MAO Staff tries to delete a user | As MAO Staff: send the delete request | 403; user not deleted |  |  |
+| TC-DEL-007 | MAO Staff tries to restore a user | As MAO Staff: send the restore request | 403; user still deleted |  |  |
 
 ### 5. Farmer Dashboard
 
@@ -263,6 +267,7 @@ Covers adding, editing, selecting, removing and restoring farms, setting expecte
 | TC-FVR-002 | Approve a farm | Click Approve | Farm marked verified; farmer notified |  |  |
 | TC-FVR-003 | Reject a farm with reason | Click Reject, enter reason | Farm marked rejected; farmer notified with reason |  |  |
 | TC-FVR-004 | Farmer tries to verify farm | Farmer opens verification URL | Access denied |  |  |
+| TC-FVR-005 | MAO Staff verifies a farm outside assigned barangays | As MAO Staff with assigned barangays: approve the farm | 403 |  |  |
 
 ### 7. Planting Schedule, Activities and Surveys
 
@@ -370,7 +375,7 @@ Covers farmer yield estimate requests, season comparison, MAO barangay and munic
 |---|---|---|---|---|---|
 | TC-WPR-001 | Monthly weather outlook | MAO opens Forecasts | Monthly rainfall and temperature outlook shown with "Prediction" label |  |  |
 | TC-WPR-002 | Short-term forecast | View daily forecast | Next days shown with icons and values |  |  |
-| TC-WPR-003 | Municipal yield status endpoint for farmer | Farmer calls the status URL | 403 |  |  |
+| TC-WPR-003 | Municipal yield status endpoint for farmer | Farmer calls the status URL | Redirected to the Farmer dashboard |  |  |
 | TC-WPR-004 | View model evaluation | MAO opens Model Evaluation | MAE, RMSE, R² and model comparison table displayed |  |  |
 | TC-WPR-005 | Analytics run status privacy | User requests another user's run status | Access denied |  |  |
 | TC-WPR-006 | Climate record plausibility | Import record with impossible value (rain -10 mm) | Record flagged/excluded from model input |  |  |
@@ -525,10 +530,12 @@ Covers MAO reporting periods, chairman invitations and assignment, association y
 | TC-ASC-004 | Reporting year out of range | 1999 or 2201 | Min 2000 / max 2200 error |  |  |
 | TC-ASC-005 | Invite a chairman | Name; new email | Invitation email sent with a link |  |  |
 | TC-ASC-006 | Invite with email already registered | Existing user's email | Unique email error |  |  |
-| TC-ASC-007 | Accept invitation | Open link, password 12+ chars, confirmed | Chairman account activated and linked to the association |  |  |
+| TC-ASC-007 | Accept invitation | Open link, password 12+ chars, confirmed | Password set; told that MAO must approve the account and activate the assignment |  |  |
 | TC-ASC-008 | Accept with short password | 11 characters | Min 12 error |  |  |
 | TC-ASC-009 | Invalid or expired invitation link | Tampered token | Invalid invitation message |  |  |
-| TC-ASC-010 | Assign existing farmer as chairman | Select farmer | Farmer becomes chairman; gets chairman dashboard |  |  |
+| TC-ASC-010 | Assign existing farmer as chairman | Select an approved farmer from the same barangay as the association | Farmer becomes chairman; gets chairman dashboard; a farmer from another barangay is refused |  |  |
+| TC-ASC-011 | Farmer or Chairman creates a reporting period | As Farmer, then as Chairman: post to the MAO URL | 403 |  |  |
+| TC-ASC-012 | MAO Staff assigns a chairman outside assigned barangays | As MAO Staff with assigned barangays: assign | 403 |  |  |
 
 #### 12.2 Association Yield Report (Chairman)
 
@@ -547,6 +554,10 @@ Covers MAO reporting periods, chairman invitations and assignment, association y
 | TC-AYR-011 | Remarks over 5000 characters | 5001 chars | Max length error |  |  |
 | TC-AYR-012 | Download another association's document | Tamper report id | Access denied |  |  |
 | TC-AYR-013 | Resubmit after "needs revision" | Edit and submit again | New submission saved; history kept |  |  |
+| TC-AYR-014 | Regular farmer opens the chairman page | As Farmer (not a chairman): open /association-chairman | 403 |  |  |
+| TC-AYR-015 | Regular farmer submits an association report | As Farmer (not a chairman): post a report | 403; nothing saved |  |  |
+| TC-AYR-016 | MAO opens the chairman page | As MAO Staff: open /association-chairman | 403 |  |  |
+| TC-AYR-017 | Chairman edits a submitted report | As Chairman: open or post the submitted report again | 403; report unchanged |  |  |
 
 #### 12.3 MAO Report Review
 
@@ -558,6 +569,7 @@ Covers MAO reporting periods, chairman invitations and assignment, association y
 | TC-ARV-004 | Invalid review action | "delete" | Invalid selection |  |  |
 | TC-ARV-005 | Send reminder | Click Remind on overdue report | Reminder sent; logged |  |  |
 | TC-ARV-006 | Farmer opens MAO review page | Farmer visits URL | Access denied |  |  |
+| TC-ARV-007 | MAO Staff reviews a report outside assigned barangays | As MAO Staff with assigned barangays: accept | 403 |  |  |
 
 #### 12.4 Farm–Association Linking and Farm Type
 
@@ -583,7 +595,7 @@ Covers MAO announcements on the community feed, comments and reactions, direct m
 
 | ID | Test Scenario | Steps / Test Data | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|
-| TC-FED-001 | MAO creates a post | Title; body; category Training; visibility All Farmers | Post appears at top of feed for farmers |  |  |
+| TC-FED-001 | MAO creates a post | Title; body; category Training; visibility All Farmers | Post appears at top of feed for MAO; farmers see it under Announcements |  |  |
 | TC-FED-002 | Post with event date on calendar | Event date; Show on calendar ticked | Post also appears on the farming calendar |  |  |
 | TC-FED-003 | Post with attachments | 2 JPG + 1 PDF | Attachments shown and downloadable |  |  |
 | TC-FED-004 | More than 6 attachments | 7 files | Max 6 error |  |  |
@@ -591,7 +603,7 @@ Covers MAO announcements on the community feed, comments and reactions, direct m
 | TC-FED-006 | Unsupported attachment | setup.exe | File type error |  |  |
 | TC-FED-007 | Post without title or body | Blank | Required errors |  |  |
 | TC-FED-008 | Invalid category | "Sale" | Invalid selection |  |  |
-| TC-FED-009 | Farmer tries to create a post | Farmer posts to feed URL | 403 |  |  |
+| TC-FED-009 | Farmer tries to create a post | Farmer posts to feed URL | Not created; redirected to Announcements |  |  |
 | TC-FED-010 | Edit own post | Change title | Updated |  |  |
 | TC-FED-011 | Archive post | Click Archive | Hidden from feed; comments/reactions disabled |  |  |
 | TC-FED-012 | Delete post | Delete and confirm | Post removed |  |  |
@@ -662,7 +674,8 @@ Covers the MAO dashboard, farmer account approval, user and personnel management
 | TC-MDB-003 | Action items | Pending approvals and reports exist | Action items list them with links |  |  |
 | TC-MDB-004 | Missing data notice | No climate data for the month | Notice tells MAO which data is missing |  |  |
 | TC-MDB-005 | Optional service fails | Stop Python service | Dashboard still loads; affected card shows placeholder |  |  |
-| TC-MDB-006 | Switch assigned / municipal view | MAO with assigned barangays switches view | Data filtered to assigned barangays or whole municipality |  |  |
+| TC-MDB-006 | Switch assigned / municipal view | MAO Staff with assigned barangays switches view | Data filtered to assigned barangays or whole municipality |  |  |
+| TC-MDB-007 | MAO Head switches view | As MAO Head: send the view request | 403; MAO Head always sees the whole municipality |  |  |
 
 #### 14.2 Farmer Account Approval
 
@@ -678,22 +691,32 @@ Covers the MAO dashboard, farmer account approval, user and personnel management
 | TC-APR-008 | MAO outside assigned barangay | Approve farmer from unassigned barangay | 403 |  |  |
 | TC-APR-009 | Reconsider rejected farmer | Note of 10+ characters | Account back to Pending |  |  |
 | TC-APR-010 | Generate recovery code | Choose verification method; note | Code generated for the farmer |  |  |
+| TC-APR-011 | MAO Staff approves a farmer in own barangay | As MAO Staff: approve a pending farmer from an assigned barangay | Status Approved |  |  |
+| TC-APR-012 | MAO Head approves a farmer in any barangay | As MAO Head: approve a pending farmer | Status Approved |  |  |
+| TC-APR-013 | Farmer opens account requests | As Farmer: open the MAO account requests URL | 403 |  |  |
 
 #### 14.3 User and Personnel Management
 
 | ID | Test Scenario | Steps / Test Data | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|
-| TC-USR-001 | List users with filters and sorting | Filter by role, status, barangay; sort by name | Correct filtered and sorted list |  |  |
-| TC-USR-002 | Edit user | Change barangay | Saved |  |  |
-| TC-USR-003 | Delete user without typing name | Confirm name wrong | Error; not deleted |  |  |
-| TC-USR-004 | Delete user with reason and correct name | Reason; matching name | User deleted; logged |  |  |
-| TC-USR-005 | Non-head MAO opens user management | Regular MAO staff | Access limited / denied |  |  |
-| TC-MPS-001 | MAO Head adds personnel | Name; position; station Municipal; email | Account created |  |  |
-| TC-MPS-002 | Duplicate email | Existing email | Unique error |  |  |
-| TC-MPS-003 | Invalid station type | "Barangay" | Invalid selection |  |  |
-| TC-MPS-004 | Deactivate personnel | Status Inactive | Staff cannot log in |  |  |
-| TC-MPS-005 | Reset personnel password | Click Reset | New temporary password; must change at next login |  |  |
-| TC-MPS-006 | Regular staff manages personnel | Non-head MAO | Manage buttons hidden; action denied |  |  |
+| TC-USR-001 | List users with filters and sorting | As MAO Head: Filter by role, status, barangay; sort by name | Correct filtered and sorted list |  |  |
+| TC-USR-002 | Edit user | As MAO Head: Change barangay | Saved |  |  |
+| TC-USR-003 | Delete user without typing name | As MAO Head: Confirm name wrong | Error; not deleted |  |  |
+| TC-USR-004 | Delete user with reason and correct name | As MAO Head: Reason; matching name | User deleted; logged |  |  |
+| TC-USR-005 | Non-head MAO opens user management | As MAO Staff: open user management | 403 |  |  |
+| TC-USR-006 | MAO Staff creates or edits a user | As MAO Staff: send the create and edit requests | 403 |  |  |
+| TC-USR-007 | MAO Head deletes own or last MAO Head account | As MAO Head: delete | Refused with a message |  |  |
+| TC-USR-008 | MAO Head makes another MAO user the Head | As MAO Head: edit a MAO user, tick MAO Head | New Head set; previous Head loses Head access |  |  |
+| TC-USR-009 | MAO Head resets a user's password | As MAO Head: reset another user's password | Temporary password shown once |  |  |
+| TC-USR-010 | MAO Staff resets a user's password | As MAO Staff: send the reset request | 403; password unchanged |  |  |
+| TC-MPS-001 | MAO Head adds personnel | As MAO Head: Name; position; station Municipal; email | Account created; must change password at first sign-in |  |  |
+| TC-MPS-002 | Duplicate email | As MAO Head: Existing email | Unique error |  |  |
+| TC-MPS-003 | Invalid station type | As MAO Head: "Barangay" | Invalid selection |  |  |
+| TC-MPS-004 | Deactivate personnel | As MAO Head: Status Inactive | Staff cannot log in |  |  |
+| TC-MPS-005 | Reset personnel password | As MAO Head: Click Reset | New temporary password; must change at next login |  |  |
+| TC-MPS-006 | Regular MAO Staff manages personnel | As MAO Staff: open Personnel, then send the add request | List visible, buttons hidden, request returns 403 |  |  |
+| TC-MPS-007 | MAO Staff views personnel | As MAO Staff: open Personnel | List shown, read-only |  |  |
+| TC-MPS-008 | Farmer opens personnel | As Farmer: open /mao/personnel | 403 |  |  |
 
 #### 14.4 Climate and Production Records
 
@@ -753,6 +776,7 @@ Covers the MAO dashboard, farmer account approval, user and personnel management
 | TC-LOG-001 | View own activity log | Regular MAO staff | Only own actions listed |  |  |
 | TC-LOG-002 | MAO Head views all logs | Filter by user, action, barangay, dates | All staff actions, filtered correctly |  |  |
 | TC-LOG-003 | "To" date before "From" | Invalid range | Date order error |  |  |
+| TC-LOG-004 | Farmer opens the activity log | As Farmer: open /mao/activity-log | 403 |  |  |
 
 ### 15. Reports and Printing
 
@@ -775,11 +799,12 @@ Covers MAO report generation (climate records, rice production, farmer registrat
 | TC-RPT-013 | Export CSV | Click CSV | CSV downloads with correct columns |  |  |
 | TC-RPT-014 | Very large PDF | Report with thousands of rows | PDF limited or split safely; no timeout |  |  |
 | TC-RPT-015 | Publish report | Click Publish | Report visible to intended users |  |  |
-| TC-RPT-016 | Farmer registration export privacy | Export farmer registration | Only permitted fields; no passwords or sensitive data |  |  |
+| TC-RPT-016 | Farmer registration export privacy | As MAO Staff: export farmer registration | Contact and RSBSA numbers masked; no passwords |  |  |
 | TC-RPT-017 | Farmer downloads own report PDF | Farmer clicks Download report | PDF with own farms, plantings and yields only |  |  |
 | TC-RPT-018 | Farmer opens MAO reports | Farmer visits /reports | Access denied |  |  |
 | TC-RPT-019 | Print lists | Print user list / records list | Printable list matches current filters |  |  |
 | TC-RPT-020 | Export harvest training data | MAO clicks Export on Harvest Training | CSV of harvest data downloads |  |  |
+| TC-RPT-021 | MAO Head exports farmer registration | As MAO Head: export farmer registration | Contact and RSBSA numbers not masked; no passwords |  |  |
 
 ### 16. Security and Authorization
 
@@ -788,7 +813,7 @@ Covers role-based access, data ownership, common web attacks, sessions, security
 | ID | Test Scenario | Steps / Test Data | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|
 | TC-SEC-001 | Farmer opens MAO pages | Farmer visits each /mao/* URL | 403 or redirect for every page |  |  |
-| TC-SEC-002 | MAO opens farmer-only pages | MAO visits /farmer/my-farm | Redirected to MAO dashboard or 403 |  |  |
+| TC-SEC-002 | MAO opens farmer-only pages | MAO visits /farmer/my-farm | 403 |  |  |
 | TC-SEC-003 | Guest opens any protected page | Logged out | Redirected to login |  |  |
 | TC-SEC-004 | Change record id in URL (IDOR) | Farmer A edits Farmer B's farm, schedule, message, report | 403 / 404 for each |  |  |
 | TC-SEC-005 | Hidden form values tampered | Change barangay, role or farm_id in browser dev tools | Server rejects; values not trusted |  |  |
@@ -813,6 +838,9 @@ Covers role-based access, data ownership, common web attacks, sessions, security
 | TC-SEC-024 | Rate limits on sensitive endpoints | Exceed limits on login, register, reset, chat | HTTP 429 returned |  |  |
 | TC-SEC-025 | Deleted user's data access | Deleted user's old session cookie | Session rejected; logged out |  |  |
 | TC-SEC-026 | Personal data in exports | Export lists as MAO | No passwords or tokens in output |  |  |
+| TC-SEC-027 | MAO Staff opens MAO Head-only actions | As MAO Staff: user management, personnel changes, password resets | 403 for each |  |  |
+| TC-SEC-028 | Chairman opens MAO pages | As Chairman: visit each /mao/* URL | 403 or redirect for every page |  |  |
+| TC-SEC-029 | Guest sends requests directly | Logged out: POST to a protected URL, and a JSON request | Redirected to login / 401 for JSON; nothing saved |  |  |
 
 ### 17. Non-Functional Testing
 
@@ -882,26 +910,26 @@ Covers performance, usability, compatibility and responsiveness, localization, m
 
 ### 18. Test Summary and Sign-off
 
-The plan contains 540 test cases across 15 areas; fill in Passed and Failed after execution, retest every failed case after its fix, and record the retest result.
+The plan contains 568 test cases across 15 areas; fill in Passed and Failed after execution, retest every failed case after its fix, and record the retest result.
 
 | Section | Module | Test Cases | Passed | Failed | Pass Rate (%) |
 |---|---|---|---|---|---|
-| 3 | Authentication and Account Management | 43 |  |  |  |
-| 4 | Privacy Consent, Profile and Password | 41 |  |  |  |
+| 3 | Authentication and Account Management | 45 |  |  |  |
+| 4 | Privacy Consent, Profile and Password | 43 |  |  |  |
 | 5 | Farmer Dashboard | 29 |  |  |  |
-| 6 | My Farm and Farm Boundary Map | 34 |  |  |  |
+| 6 | My Farm and Farm Boundary Map | 35 |  |  |  |
 | 7 | Planting Schedule, Activities and Surveys | 40 |  |  |  |
 | 8 | Yield Estimate and Predictions | 28 |  |  |  |
 | 9 | Weather, Forecasts and Heat Map | 24 |  |  |  |
 | 10 | Advisory Alerts and Planting Advisories | 43 |  |  |  |
 | 11 | Climora AI Farming Assistant | 24 |  |  |  |
-| 12 | Farm Associations and Yield Reporting | 40 |  |  |  |
+| 12 | Farm Associations and Yield Reporting | 47 |  |  |  |
 | 13 | Community Feed, Messaging and Notifications | 50 |  |  |  |
-| 14 | MAO Administration | 66 |  |  |  |
-| 15 | Reports and Printing | 20 |  |  |  |
-| 16 | Security and Authorization | 26 |  |  |  |
+| 14 | MAO Administration | 78 |  |  |  |
+| 15 | Reports and Printing | 21 |  |  |  |
+| 16 | Security and Authorization | 29 |  |  |  |
 | 17 | Non-Functional Testing | 32 |  |  |  |
-|  | Total | 540 |  |  |  |
+|  | Total | 568 |  |  |  |
 
 Defect log. Record each failed case here with its fix and retest result.
 
