@@ -940,9 +940,13 @@
             const weather = chat.weather_prediction?.predicted_weather || 'Not available yet';
             const yp = chat.rice_yield_prediction;
             const yieldValue = yp?.predicted_yield !== null && yp?.predicted_yield !== undefined
-                ? (yp.low !== undefined && yp.high !== undefined
-                    ? `${Number(yp.low).toFixed(1)}–${Number(yp.high).toFixed(1)} t/ha (preliminary)`
-                    : `${Math.max(0, Number(yp.predicted_yield) - 0.89).toFixed(1)}–${(Number(yp.predicted_yield) + 0.39).toFixed(1)} t/ha (preliminary)`)
+                ? (() => {
+                    // Same numbers and words as App\Support\YieldRangeFormatter.
+                    const value = Number(yp.predicted_yield);
+                    const low = yp.low ?? Math.max(0, value + {{ (float) config('prediction.rice_yield.interval_80.q10', -0.8889) }});
+                    const high = yp.high ?? Math.max(Number(low), value + {{ (float) config('prediction.rice_yield.interval_80.q90', 0.3891) }});
+                    return `${value.toFixed(2)} t/ha (${@json(__('farmer.predictions.range_80'))} ${Number(low).toFixed(2)}–${Number(high).toFixed(2)})`;
+                })()
                 : 'Not available yet';
             const planting = chat.planting_recommendation?.recommendation || chat.planting_recommendation?.action || 'Not available yet';
             const irrigation = chat.irrigation_recommendation?.recommendation || 'Not available yet';

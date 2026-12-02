@@ -783,6 +783,8 @@ final class FarmerDashboardService
         return ['state' => 'ok', 'season' => $seasonLabel]
             + $described
             + [
+                'low' => $result['predicted_yield_low'] ?? null,     // the model's 80% range (YieldRangeFormatter falls back to config)
+                'high' => $result['predicted_yield_high'] ?? null,
                 'farm_type_split' => $farmTypeSplit,
                 'ran_at' => ! empty($result['ran_at']) ? CarbonImmutable::parse($result['ran_at'])->timezone(self::TIMEZONE) : null,
                 // An estimate made from an estimated farm size says so, with the range the farmer picked.
