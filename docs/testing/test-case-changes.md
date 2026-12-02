@@ -2,7 +2,7 @@
 
 Changes to `docs/iClimate-Test-Cases.md` so it matches the Association Chairman and MAO Head roles. Text is Scenario / Steps / Expected.
 
-Not changed: TC-ASC-005 and TC-FED-013 to TC-FED-018 (waiting for a decision); TC-ALR-001, TC-NTF-002 and TC-ARV-005; TC-SRV-009, TC-SRV-010 and TC-RPT-020 (no matching page now; BLOCKED in Phase 2).
+Not changed: TC-USR-001 barangay filter; TC-DEL-005 restore limit; TC-ALR-001, TC-NTF-002 and TC-ARV-005; TC-SRV-009, TC-SRV-010 and TC-RPT-020 (no matching page now; BLOCKED in Phase 2).
 
 | TC ID | Change type | Old | New |
 |---|---|---|---|
@@ -29,6 +29,13 @@ Not changed: TC-ASC-005 and TC-FED-013 to TC-FED-018 (waiting for a decision); T
 | TC-RPT-016 | expected | Farmer registration export privacy / Export farmer registration / Only permitted fields; no passwords or sensitive data | Farmer registration export privacy / As MAO Staff: export farmer registration / Contact and RSBSA numbers masked; no passwords |
 | TC-ASC-007 | expected | Accept invitation / Open link, password 12+ chars, confirmed / Chairman account activated and linked to the association | Accept invitation / Open link, password 12+ chars, confirmed / Password set; told that MAO must approve the account and activate the assignment |
 | TC-ASC-010 | expected | Assign existing farmer as chairman / Select farmer / Farmer becomes chairman; gets chairman dashboard | Assign existing farmer as chairman / Select an approved farmer from the same barangay as the association / Farmer becomes chairman; gets chairman dashboard; a farmer from another barangay is refused |
+| TC-ASC-005 | expected | Invite a chairman / Name; new email / Invitation email sent with a link | Invite a chairman / Name; new email / One-time link shown for MAO to share |
+| TC-FED-013 | expected | Comment on a post / Farmer comments "Salamat po" / Comment shown under post | Comment on a post / MAO Staff comments 'Salamat po' / Comment shown |
+| TC-FED-014 | role | Blank comment / Empty / Required error | Blank comment / As MAO Staff: Empty / Required error |
+| TC-FED-015 | role | Comment over 2000 characters / 2001 chars / Max length error | Comment over 2000 characters / As MAO Staff: 2001 chars / Max length error |
+| TC-FED-016 | role | Comment on archived post / Archived post / 403 | Comment on archived post / As MAO Staff: Archived post / 403 |
+| TC-FED-017 | role | React to post / Choose Helpful / Reaction count increases; one reaction per user | React to post / As MAO Staff: Choose Helpful / Reaction count increases; one reaction per user |
+| TC-FED-018 | role | Invalid reaction / "Angry" / Invalid selection | Invalid reaction / As MAO Staff: "Angry" / Invalid selection |
 | TC-AUTH-018 | new | – | Chairman logs in / chairman@test.local and correct password / Farmer dashboard opens; chairman page is available |
 | TC-AUTH-019 | new | – | MAO Head logs in / maohead@test.local and correct password / MAO dashboard opens; User Management shown in the menu |
 | TC-DEL-006 | new | – | MAO Staff tries to delete a user / As MAO Staff: send the delete request / 403; user not deleted |
@@ -57,6 +64,7 @@ Not changed: TC-ASC-005 and TC-FED-013 to TC-FED-018 (waiting for a decision); T
 | TC-SEC-027 | new | – | MAO Staff opens MAO Head-only actions / As MAO Staff: user management, personnel changes, password resets / 403 for each |
 | TC-SEC-028 | new | – | Chairman opens MAO pages / As Chairman: visit each /mao/* URL / 403 or redirect for every page |
 | TC-SEC-029 | new | – | Guest sends requests directly / Logged out: POST to a protected URL, and a JSON request / Redirected to login / 401 for JSON; nothing saved |
+| TC-FED-020 | new | – | Farmer tries to comment on an MAO post / As Farmer: post a comment to the comment URL / Not saved; redirected to Announcements |
 | Section 18, row 3 | total | 43 | 45 |
 | Section 18, row 4 | total | 41 | 43 |
 | Section 18, row 6 | total | 34 | 35 |
@@ -64,5 +72,6 @@ Not changed: TC-ASC-005 and TC-FED-013 to TC-FED-018 (waiting for a decision); T
 | Section 18, row 14 | total | 66 | 78 |
 | Section 18, row 15 | total | 20 | 21 |
 | Section 18, row 16 | total | 26 | 29 |
-| Section 18, Total row | total | 540 | 568 |
-| Section 18, sentence | total | 540 test cases | 568 test cases |
+| Section 18, row 13 | total | 50 | 51 |
+| Section 18, Total row | total | 540 | 569 |
+| Section 18, sentence | total | 540 test cases | 569 test cases |

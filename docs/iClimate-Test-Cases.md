@@ -528,7 +528,7 @@ Covers MAO reporting periods, chairman invitations and assignment, association y
 | TC-ASC-002 | Duplicate period key | Reuse "2026-wet" | Unique key error |  |  |
 | TC-ASC-003 | Period without due date | Blank due date | Required error |  |  |
 | TC-ASC-004 | Reporting year out of range | 1999 or 2201 | Min 2000 / max 2200 error |  |  |
-| TC-ASC-005 | Invite a chairman | Name; new email | Invitation email sent with a link |  |  |
+| TC-ASC-005 | Invite a chairman | Name; new email | One-time link shown for MAO to share |  |  |
 | TC-ASC-006 | Invite with email already registered | Existing user's email | Unique email error |  |  |
 | TC-ASC-007 | Accept invitation | Open link, password 12+ chars, confirmed | Password set; told that MAO must approve the account and activate the assignment |  |  |
 | TC-ASC-008 | Accept with short password | 11 characters | Min 12 error |  |  |
@@ -607,13 +607,14 @@ Covers MAO announcements on the community feed, comments and reactions, direct m
 | TC-FED-010 | Edit own post | Change title | Updated |  |  |
 | TC-FED-011 | Archive post | Click Archive | Hidden from feed; comments/reactions disabled |  |  |
 | TC-FED-012 | Delete post | Delete and confirm | Post removed |  |  |
-| TC-FED-013 | Comment on a post | Farmer comments "Salamat po" | Comment shown under post |  |  |
-| TC-FED-014 | Blank comment | Empty | Required error |  |  |
-| TC-FED-015 | Comment over 2000 characters | 2001 chars | Max length error |  |  |
-| TC-FED-016 | Comment on archived post | Archived post | 403 |  |  |
-| TC-FED-017 | React to post | Choose Helpful | Reaction count increases; one reaction per user |  |  |
-| TC-FED-018 | Invalid reaction | "Angry" | Invalid selection |  |  |
+| TC-FED-013 | Comment on a post | MAO Staff comments 'Salamat po' | Comment shown |  |  |
+| TC-FED-014 | Blank comment | As MAO Staff: Empty | Required error |  |  |
+| TC-FED-015 | Comment over 2000 characters | As MAO Staff: 2001 chars | Max length error |  |  |
+| TC-FED-016 | Comment on archived post | As MAO Staff: Archived post | 403 |  |  |
+| TC-FED-017 | React to post | As MAO Staff: Choose Helpful | Reaction count increases; one reaction per user |  |  |
+| TC-FED-018 | Invalid reaction | As MAO Staff: "Angry" | Invalid selection |  |  |
 | TC-FED-019 | Visibility All Farmers | MAO user views | Post visibility rules respected per role |  |  |
+| TC-FED-020 | Farmer tries to comment on an MAO post | As Farmer: post a comment to the comment URL | Not saved; redirected to Announcements |  |  |
 
 #### 13.2 Messaging
 
@@ -910,7 +911,7 @@ Covers performance, usability, compatibility and responsiveness, localization, m
 
 ### 18. Test Summary and Sign-off
 
-The plan contains 568 test cases across 15 areas; fill in Passed and Failed after execution, retest every failed case after its fix, and record the retest result.
+The plan contains 569 test cases across 15 areas; fill in Passed and Failed after execution, retest every failed case after its fix, and record the retest result.
 
 | Section | Module | Test Cases | Passed | Failed | Pass Rate (%) |
 |---|---|---|---|---|---|
@@ -924,12 +925,12 @@ The plan contains 568 test cases across 15 areas; fill in Passed and Failed afte
 | 10 | Advisory Alerts and Planting Advisories | 43 |  |  |  |
 | 11 | Climora AI Farming Assistant | 24 |  |  |  |
 | 12 | Farm Associations and Yield Reporting | 47 |  |  |  |
-| 13 | Community Feed, Messaging and Notifications | 50 |  |  |  |
+| 13 | Community Feed, Messaging and Notifications | 51 |  |  |  |
 | 14 | MAO Administration | 78 |  |  |  |
 | 15 | Reports and Printing | 21 |  |  |  |
 | 16 | Security and Authorization | 29 |  |  |  |
 | 17 | Non-Functional Testing | 32 |  |  |  |
-|  | Total | 568 |  |  |  |
+|  | Total | 569 |  |  |  |
 
 Defect log. Record each failed case here with its fix and retest result.
 
