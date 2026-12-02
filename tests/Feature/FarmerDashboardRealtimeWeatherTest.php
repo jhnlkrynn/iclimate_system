@@ -13,6 +13,12 @@ class FarmerDashboardRealtimeWeatherTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
+    }
+
     public function test_farmer_dashboard_shows_live_open_meteo_current_weather_cards(): void
     {
         $farmer = User::factory()->farmer()->create();

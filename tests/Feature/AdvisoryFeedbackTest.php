@@ -6,6 +6,7 @@ use App\Models\AdvisoryFeedback;
 use App\Models\PlantingAdvisory;
 use App\Models\User;
 use App\Services\Advisory\AdvisoryVerificationService;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -13,6 +14,12 @@ use Tests\TestCase;
 class AdvisoryFeedbackTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // Open-Meteo is down; never a real request
+    }
 
     public function test_farmer_can_submit_and_update_feedback_on_an_advisory(): void
     {

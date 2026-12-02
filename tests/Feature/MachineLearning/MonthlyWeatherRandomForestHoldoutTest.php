@@ -5,10 +5,17 @@ namespace Tests\Feature\MachineLearning;
 use App\Services\Climate\AmbulongHistoricalClimateDataset;
 use App\Services\MachineLearning\MonthlyWeatherRandomForest;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class MonthlyWeatherRandomForestHoldoutTest extends TestCase
 {
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off: the PHP forest is what is tested; never a real request
+    }
     public function test_2025_is_a_true_unseen_holdout(): void
     {
         /*

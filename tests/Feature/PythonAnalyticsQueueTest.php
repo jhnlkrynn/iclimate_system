@@ -21,6 +21,12 @@ class PythonAnalyticsQueueTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['python.test/forecast/monthly-weather' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // no monthly-weather service: the PHP forecast is used; never a real request
+    }
+
     public function test_report_request_is_queued_and_python_result_is_saved(): void
     {
         Queue::fake();

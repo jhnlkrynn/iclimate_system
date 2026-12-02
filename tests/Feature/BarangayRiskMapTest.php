@@ -33,6 +33,7 @@ class BarangayRiskMapTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
         // set_time_limit() in the console applies to the whole PHPUnit process, so it is restored
         // after each test; otherwise every later test shares a 30-second budget.
         $this->previousTimeLimit = ini_get('max_execution_time');

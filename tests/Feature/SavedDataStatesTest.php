@@ -16,6 +16,12 @@ class SavedDataStatesTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
+    }
+
     private function visible(string $html): string
     {
         $html = (string) preg_replace('#<(script|style)[^>]*>.*?</\1>#s', '', $html);

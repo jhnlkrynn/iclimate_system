@@ -22,6 +22,12 @@ class HeatmapAreaUniquenessTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::fake(['127.0.0.1:19999/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('off')]);   // the ML service is off; never a real request
+    }
+
     public function test_barangay_column_has_a_unique_database_constraint(): void
     {
         // An earlier migration (2026_06_30_000002_seed_lian_barangay_heatmap_defaults)
