@@ -356,6 +356,8 @@ class PredictionsPageTest extends TestCase
      */
     public function test_missing_climate_months_are_named_instead_of_failing_quietly(): void
     {
+        // The earlier model reads months of history; RF v2's message is the next test.
+        config(['prediction.rice_yield.model_path' => 'storage/models/rice_yield_model_final.pkl']);
         $this->travelTo(CarbonImmutable::parse('2026-12-01 09:00', 'Asia/Manila'));   // harvest target: March 2027 (Dry season)
         \App\Support\YieldModelClimateWindow::forget();
         // The months not over yet have their prepared monthly forecast; of the months that are over (the station file
@@ -391,6 +393,49 @@ class PredictionsPageTest extends TestCase
             ->assertJsonPath('status', 'unavailable')
             ->assertJsonPath('needs_climate', true)
             ->assertJsonPath('missing_climate_months', ['2026-10', '2026-11']);
+    }
+
+    /** RF v2 requires only the target month's rainfall, tmax, tmin and rh (PredictionEngine::REQUIRED_MODEL_INPUTS_V2). */
+    public function test_rf_v2_names_the_target_month_when_one_of_its_required_weather_inputs_is_missing(): void
+    {
+        $this->assertTrue(\App\Services\Prediction\PredictionEngine::usesV2Model());
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 09:00', 'Asia/Manila'));   // harvest target: March 2027
+        $mao = User::factory()->create(['role' => User::ROLE_MAO]);
+
+        foreach (['rainfall', 'tmax', 'tmin', 'rh'] as $input) {
+            Cache::flush();
+            $this->municipalModelMisses([$input]);
+            $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk();
+            $html = $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk()->getContent();
+            $text = $this->text($html);
+
+            $this->assertStringContainsString('Not enough climate data for the municipality forecast, so no estimate is shown.', $text, $input);
+            $this->assertStringContainsString(__('farmer.predictions.yield_needs_forecast', ['months' => 'March 2027']), $text, $input);
+            $this->assertStringNotContainsString('October 2026', $text, 'v2 reads no earlier months');
+        }
+    }
+
+    public function test_rf_v2_does_not_ask_for_climate_months_only_the_earlier_model_needed(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 09:00', 'Asia/Manila'));
+        $mao = User::factory()->create(['role' => User::ROLE_MAO]);
+        $this->municipalModelMisses(['rainfall_6m', 'temp_6m', 'seasonal_rainfall', 'area']);
+
+        $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk();
+        $html = $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('Not enough climate data for the municipality forecast', $this->text($html));
+        $this->assertStringContainsString(__('farmer.predictions.yield_unavailable'), html_entity_decode($this->text($html), ENT_QUOTES));
+    }
+
+    /** @param  list<string>  $inputs */
+    private function municipalModelMisses(array $inputs): void
+    {
+        $this->mock(RiceYieldPredictionService::class, function ($mock) use ($inputs): void {
+            $mock->shouldReceive('municipalityArea')->andReturn(2.5);
+            $mock->shouldReceive('predictForUser')->once()->andReturn(['success' => false, 'missing_inputs' => $inputs,
+                'api_error' => 'Not enough verified input data to run the rice-yield model.']);
+        });
     }
 
     public function test_municipality_failure_cooldown_returns_unavailable_without_restarting_inference(): void

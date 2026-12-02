@@ -238,7 +238,7 @@ final class MunicipalYieldForecastService
     {
         // Missing climate inputs are named by the months they need (observed months that are over; none is made up),
         // so the Forecast page can say which months to add instead of "temporarily unavailable".
-        $climateMonths = array_intersect($missing, self::CLIMATE_INPUTS) === [] ? [] : self::missingClimateMonths($target);
+        $climateMonths = array_intersect($missing, self::climateInputs()) === [] ? [] : self::missingClimateMonths($target);
         Log::warning('Municipal rice-yield forecast was not produced.', [
             'target_month' => $target->format('Y-m'),
             'reason' => $error,
@@ -250,18 +250,31 @@ final class MunicipalYieldForecastService
             'missing_climate_months' => $climateMonths], now()->addMinutes(30));
     }
 
-    /** The model's inputs that come from the monthly climate history (YieldModelClimateWindow). */
+    /** RF v2's required weather inputs: all from the target month's own stored weather forecast (PredictionEngine). */
+    private const CLIMATE_INPUTS_V2 = ['rainfall', 'tmax', 'tmin', 'rh'];
+
+    /** @return list<string> the configured model's required inputs that depend on climate data */
+    private static function climateInputs(): array
+    {
+        return PredictionEngine::usesV2Model() ? self::CLIMATE_INPUTS_V2 : self::CLIMATE_INPUTS;
+    }
+
+    /** The earlier model's inputs that come from the monthly climate history (YieldModelClimateWindow). */
     private const CLIMATE_INPUTS = ['previous_rainfall', 'previous_temp', 'previous_humidity', 'previous_wind_speed',
         'rainfall_6m', 'temp_3m', 'temp_6m', 'seasonal_rainfall', 'seasonal_temp'];
 
     /**
-     * Months (Y-m) before the target that have no usable climate record: no entered Climate Record, no station month,
+     * RF v2: the target month itself. Earlier model: months (Y-m) before the target that have no usable climate record: no entered Climate Record, no station month,
      * no archive month, and over already (so a forecast may not stand in).
      *
      * @return list<string>
      */
     private static function missingClimateMonths(CarbonImmutable $target): array
     {
+        if (PredictionEngine::usesV2Model()) {
+            return [$target->format('Y-m')];          // v2 reads no earlier months: only the target month's weather is missing
+        }
+
         return rescue(function () use ($target): array {
             $window = \App\Support\YieldModelClimateWindow::features($target, []);
             $months = array_merge($window['missing_months'], $window['seasonal_missing_months']);

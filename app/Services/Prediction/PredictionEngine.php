@@ -109,7 +109,7 @@ class PredictionEngine
     /** @return list<string> required model inputs that are null */
     private function missingInputs(array $modelInput): array
     {
-        $required = $this->usesV2Model() ? self::REQUIRED_MODEL_INPUTS_V2 : self::REQUIRED_MODEL_INPUTS;
+        $required = self::usesV2Model() ? self::REQUIRED_MODEL_INPUTS_V2 : self::REQUIRED_MODEL_INPUTS;
 
         return array_values(array_filter(
             $required,
@@ -127,7 +127,7 @@ class PredictionEngine
         ));
     }
 
-    private function usesV2Model(): bool
+    public static function usesV2Model(): bool
     {
         $path = (string) config('prediction.rice_yield.model_path', 'storage/models/rice_yield_model_v2.pkl');
 
@@ -271,7 +271,7 @@ class PredictionEngine
     public function requestYieldFromModel(array $modelInput): array
     {
         try {
-            $payloadFeatures = $this->usesV2Model()
+            $payloadFeatures = self::usesV2Model()
                 ? [
                     'rainfall' => $modelInput['rainfall'] ?? null,
                     'tmax' => $modelInput['tmax'] ?? null,
