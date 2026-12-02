@@ -947,6 +947,7 @@ return [
         'yield_none_staff' => 'No saved farmer estimates yet for this area.',
         'yield_model_source' => 'Municipality-wide forecast from the trained rice-yield model; it is separate from farmer saved estimates.',
         'yield_model_preparing' => 'Preparing the latest yield forecast...',
+        'range_80' => '80% range',
         'yield_unavailable' => 'The municipality forecast is temporarily unavailable; no unverified number is shown.',
         // The model needs observed monthly rainfall and temperature for months that are over, and the monthly weather
         // forecast for months that are not; nothing is ever made up in their place.

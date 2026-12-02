@@ -936,6 +936,7 @@ return [
         'yield_none_staff' => 'Wala pang naka-save na tantiya ng magsasaka para sa lugar na ito.',
         'yield_model_source' => 'Municipality-wide na forecast mula sa trained rice-yield model; hiwalay ito sa naka-save na tantiya ng magsasaka.',
         'yield_model_preparing' => 'Inihahanda ang pinakabagong forecast ng ani...',
+        'range_80' => '80% saklaw',
         'yield_unavailable' => 'Pansamantalang hindi available ang forecast ng munisipyo; walang hindi beripikadong numero ang ipinapakita.',
         'yield_needs_climate' => 'Kulang ang datos ng klima para sa forecast ng munisipyo, kaya walang tantiyang ipinapakita.',
         'yield_needs_observed' => 'Kulang: ang naitalang buwanang ulan at temperatura para sa :months.',
