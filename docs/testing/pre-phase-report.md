@@ -79,19 +79,20 @@ All 33 were skipped before this work: the skip lines were added between 4 Octobe
 
 ## 5. Database changes
 
-None. All six account decisions are "skip for now", so no backup was needed. The only write was the approved queue test row, which was removed when the job ran.
+No account or record was changed by hand. All six account decisions are "skip for now". The approved queue test row was removed when the job ran; after the backup, the 6 waiting jobs and the scheduler updated weather, forecast and risk data as designed.
 
 ## 6. Environment check (3 December 2026)
 
 | Check | Result |
 |---|---|
 | Open-Meteo from PHP, SSL verification on | HTTP 200, certificate verified |
-| FastAPI on 8010 with the project `.venv` | RF v2 loaded; test request 4.21 t/ha (80% range 3.32–4.60); stopped again |
+| FastAPI on 8010 with the project `.venv` | RF v2 loaded; test request 4.21 t/ha (80% range 3.32–4.60) |
 | Queue | Test job ran and its row was removed; `analytics` queue stayed at 6, failed jobs at 6 |
-| Scheduler | `schedule:list` shows 26 tasks; not started yet |
+| Scheduler | 26 tasks; `schedule:work` running |
+| Services | FastAPI 8010, website 8001, Reverb 8080, queue worker and scheduler all running from this project |
 | Deleted files | None |
 | Windows Defender and Firewall | On; no detections found. The project folder is an exclusion, so Defender does not scan it |
-| Ports 8000 and 8010 | Free |
+| Downloads copy | Nothing running; ports 8000 and 8010 were free before the services started |
 
 ### Antivirus problem and fix
 
@@ -110,7 +111,7 @@ The copy in the Downloads folder was using ports 8000 and 8010. Its "iClimate Se
 | Failed 4, 5 | `PrepareFarmerYieldEstimate` (7 October) | `PageCache::userVersion()` did not exist then; it does now |
 | Failed 6, 7, 8, 9 | `RunPythonAnalytics` (15 October) | FastAPI on 8010 could not be reached. The errors name the Downloads copy |
 
-The waiting jobs run as soon as a queue worker for `analytics` starts.
+The table shows the state before the queue worker started. Result on 3 December (00:34 to 00:35): all 6 waiting jobs ran, the queue is empty and there is no new failed job. The March 2027 forecast is ready and barangay risk was refreshed.
 
 ## 7. Still open
 
@@ -120,9 +121,12 @@ The waiting jobs run as soon as a queue worker for `analytics` starts.
 - The farmer dashboard card still asks for a farm size even though RF v2 does not need one.
 - `iclimate:verify-yield-model` result is PENDING (no independent harvest records yet).
 - The six account decisions (accounts 6, 11, 12; barangay of user 10, staff 24 and 25) are skipped for now.
-- Decide whether the 6 waiting jobs should run, and whether to clear the 6 failed ones.
+- Decide whether to clear the 6 old failed jobs. The 6 waiting jobs ran with no new failure (section 6).
+- `iclimate:backup-database` fails with "Access denied" for the `iclimate_backup` MySQL account on this PC. TC-REL-001 (and possibly TC-REL-002 and TC-REL-004) and the nightly scheduled backup will fail here until that account is set up. Manual backup made with mysqldump: `iclimate_laravel_2026-12-03_002326.sql` (203,355,903 bytes, SHA-256 `ca2f653e733ad3fcb2110fd5535bf6e89be8536b24fef2fce68fb95bbaf19fae`), copied to the owner's OneDrive folder `iclimate-backups`; size and SHA-256 match.
+- `iclimate:health` reports FAIL for backup (above) and, right after start, for the scheduler (last weather fetch was about 47 days ago). It also warns that off-site backup is not set up, the shared-password lockdown is off and 8 of 18 forecast months are missing (first 2027-10).
+- The log shows "Dashboard preparation failed" for `mao-operations` ("Array to string conversion") and "weather model failed" in the drought risk refresh, which then used the stored forecast. Not investigated yet.
 - October's failed jobs name the Downloads copy, so it has used the `iclimate_laravel` database. Keep it stopped during testing.
-- `ApprovedFarmerNotificationsTest` (4 tests) is new, passes, and is not committed yet. It found no bug: approved farmers get advisory alerts, farmer notifications and chairman reminders.
+- `ApprovedFarmerNotificationsTest` (4 tests) is new and passes (`052bda5e`). It found no bug: approved farmers get advisory alerts, farmer notifications and chairman reminders.
 - TC-PAD-008 expects the status "Approved", but approving an advisory publishes it at once. Expect this gap in testing.
 - GitHub warns that its actions target Node.js 20.
 - Why GitHub checks failed from 31 October to 18 November is unknown.
