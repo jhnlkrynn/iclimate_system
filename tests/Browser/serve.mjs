@@ -115,7 +115,7 @@ artisan(['artisan', 'migrate:fresh', '--force']);
 artisan(['tests/Browser/seed-landing.php']);
 // Compile every Blade view once, before several PHP workers start: on Windows two workers compiling the same view at
 // the same moment collide on the rename into storage/framework/views ("Access is denied"), which failed the first page.
-artisan(['artisan', 'view:cache']);
+artisan(['tests/Browser/compile-views.php']);
 
 const apacheDir = process.env.PLAYWRIGHT_APACHE || 'C:\\xampp\\apache';
 const phpCgi = path.join(path.dirname(phpPath()), 'php-cgi.exe');
