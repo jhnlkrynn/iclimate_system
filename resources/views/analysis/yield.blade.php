@@ -3,6 +3,7 @@
     @vite('resources/css/pages/weather-predictions.css')
     @php
         $Y = fn (string $key, array $replace = []) => __('yield_request.'.$key, $replace);
+        $isFil = app()->getLocale() === 'fil';
         $friendlyError = function (?string $raw) use ($Y): string {
             $msg = (string) ($raw ?? '');
             if ($msg === '' || str_contains($msg, 'missing:') || preg_match('/\b(rainfall_6m|temp_6m|seasonal_rainfall|seasonal_temp|temp_range|temp_3m|previous_)\b/', $msg) === 1) {
