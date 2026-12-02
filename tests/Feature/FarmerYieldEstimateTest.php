@@ -243,9 +243,25 @@ class FarmerYieldEstimateTest extends TestCase
         $html = $this->home($farmer);
 
         // 2026-10 (Naicel, farmer Task 3): asked at once in the notification bell, not with a card on Home; never "being prepared".
-        $this->assertStringNotContainsString('data-fh-harvest', $html);
+        $this->assertYieldCard($html, null, null);
         $this->assertStringNotContainsString('being prepared', $html);
         $this->assertDatabaseHas('notifications', ['user_id' => $farmer->id, 'category' => 'setup:farm_area', 'title' => 'Add your farm size']);
+
+        // With a size and an estimate, the same card shows the value and the 80% range.
+        $sized = $this->farmer(email: 'sized@example.test');
+        Cache::put(FarmerDashboardService::predictionCacheKey($sized->id), ['success' => true, 'yield_tons_per_hectare' => 4.5, 'target_month' => \App\Support\RiceSeason::harvestMonth(now('Asia/Manila'))->format('Y-m')], now()->addHour());
+        $this->assertYieldCard($this->home($sized), '4.50 t/ha', '80% range 3.61–4.89');
+    }
+
+    /** The Yield comparison card: the "Expected" row must really be there, with $value and the 80% range (or "—" and no range). */
+    private function assertYieldCard(string $html, ?string $value, ?string $range): void
+    {
+        $this->assertSame(1, preg_match('#<section[^>]*data-fh-yield-compare.*?</section>#s', $html, $m), 'the yield card is on the page');
+        $this->assertSame(1, preg_match('#<div class="rd-yc-row[^"]*">\s*<p><span>.*?</span><strong>(.*?)</strong></p>#s', $m[0], $row), 'the card has its Expected row');
+        $shown = trim((string) preg_replace('/\s+/', ' ', strip_tags($row[1])));
+        $this->assertSame($value === null ? '—' : $value.' ('.$range.')', $shown);
+        $this->assertSame($value === null ? 0 : 1, substr_count($m[0], 'data-yield-range'));
+        $this->assertSame($value === null ? 1 : 0, substr_count($m[0], 'data-size-reminder'), 'a farm without a size is asked for it on the card');
     }
 
     // ------------------------------------------------------------ failures

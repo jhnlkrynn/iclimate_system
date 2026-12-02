@@ -13,6 +13,7 @@ use App\Models\RiceProduction;
 use App\Models\User;
 use App\Models\WeatherForecastFeedback;
 use App\Models\YieldPredictionFeedback;
+use App\Services\Analytics\FarmerDashboardService;
 use App\Services\Farmer\FarmerHomeCharts;
 use App\Services\Farmer\FarmerMissingInfoNotifier;
 use App\Services\PlantingSchedulePredictionService;
@@ -229,8 +230,26 @@ class FarmerNaicelFeaturesTest extends TestCase
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('Add your farm size', $this->text($html));
-        $this->assertStringNotContainsString('data-fh-harvest', $html);
+        $this->assertYieldCard($html, null, null);
         $this->assertDatabaseHas('notifications', ['user_id' => $farmer->id, 'category' => 'setup:farm_area']);
+
+        // With a size and an estimate, the same card shows the value and the 80% range.
+        config(['prediction.rice_yield.gate' => 'off']);   // display formatting; the gate itself: YieldModelGateTest
+        $sized = $this->farmer(attributes: ['email' => 'sized@example.test']);
+        Farm::query()->where('user_id', $sized->id)->update(['verification_status' => Farm::VERIFICATION_APPROVED, 'verified_at' => now()]);
+        Cache::put(FarmerDashboardService::predictionCacheKey($sized->id), ['success' => true, 'yield_tons_per_hectare' => 4.5, 'target_month' => \App\Support\RiceSeason::harvestMonth(now('Asia/Manila'))->format('Y-m')], now()->addHour());
+        $this->assertYieldCard($this->actingAs($sized)->get(route('farmer.dashboard'))->assertOk()->getContent(), '4.50 t/ha', '80% range 3.61–4.89');
+    }
+
+    /** The Yield comparison card: the "Expected" row must really be there, with $value and the 80% range (or "—" and no range). */
+    private function assertYieldCard(string $html, ?string $value, ?string $range): void
+    {
+        $this->assertSame(1, preg_match('#<section[^>]*data-fh-yield-compare.*?</section>#s', $html, $m), 'the yield card is on the page');
+        $this->assertSame(1, preg_match('#<div class="rd-yc-row[^"]*">\s*<p><span>.*?</span><strong>(.*?)</strong></p>#s', $m[0], $row), 'the card has its Expected row');
+        $shown = trim((string) preg_replace('/\s+/', ' ', strip_tags($row[1])));
+        $this->assertSame($value === null ? '—' : $value.' ('.$range.')', $shown);
+        $this->assertSame($value === null ? 0 : 1, substr_count($m[0], 'data-yield-range'));
+        $this->assertSame($value === null ? 1 : 0, substr_count($m[0], 'data-size-reminder'), 'a farm without a size is asked for it on the card');
     }
 
     // ------------------------------------------------------------ 5. with John Luke's farms (App\Models\Farm)

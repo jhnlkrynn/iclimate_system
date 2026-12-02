@@ -238,11 +238,19 @@ class FarmerHomeTest extends TestCase
         $this->assertStringContainsString('<span class="visually-hidden">Now:</span>', $weather);
         $this->assertStringContainsString('<b>16</b> km/h', $weather);
         $this->assertStringNotContainsString('All day', $weather, 'the day\'s rain is not mixed into the current reading');
-        $this->assertStringContainsString('Moderate rain', strip_tags($this->section($html, 'data-fh-week')));
+        $this->assertStringContainsString('Moderate rain', $this->todayCard($html));
 
         $filHtml = $this->home($this->farmer(attributes: ['email' => 'fil@example.test', 'preferred_language' => 'fil']))->getContent();
         $this->assertStringContainsString('<span class="visually-hidden">Ngayon:</span>', $this->section($filHtml, 'data-fh-weather'));
-        $this->assertStringContainsString('Katamtamang ulan', strip_tags($this->section($filHtml, 'data-fh-week')));
+        $this->assertStringContainsString('Katamtamang ulan', $this->todayCard($filHtml));
+    }
+
+    /** Only Today's card of the 7-day forecast, as text. */
+    private function todayCard(string $html): string
+    {
+        $this->assertSame(1, preg_match_all('#<li class="fh-day is-today"[^>]*aria-current="date"[^>]*>(.*?)</li>#s', $this->section($html, 'data-fh-week'), $m), 'one Today card');
+
+        return strip_tags($m[1][0]);
     }
 
     public function test_a_forecast_day_never_names_two_different_rains(): void
@@ -387,8 +395,27 @@ class FarmerHomeTest extends TestCase
         $html = $this->home($farmer)->getContent();
 
         $this->assertStringNotContainsString('Add your farm size to see your estimate.', $this->text($html));
-        $this->assertStringNotContainsString('data-fh-harvest', $html);
+        $this->assertYieldCard($html, null, null);
         $this->assertDatabaseHas('notifications', ['user_id' => $farmer->id, 'category' => 'setup:farm_area', 'title' => 'Add your farm size']);
+
+        // With a size and an estimate, the same card shows the value and the 80% range, in both languages.
+        config(['prediction.rice_yield.gate' => 'off']);   // display formatting; the gate itself: YieldModelGateTest
+        foreach (['en' => '80% range 3.61–4.89', 'fil' => '80% saklaw 3.61–4.89'] as $language => $range) {
+            $sized = $this->farmer(attributes: ['email' => $language.'-sized@example.test', 'preferred_language' => $language]);
+            $this->mockPrediction(4.5);
+            $this->assertYieldCard($this->home($sized, estimate: true)->getContent(), '4.50 t/ha', $range);
+        }
+    }
+
+    /** The Yield comparison card: the "Expected" row must really be there, with $value and the 80% range (or "—" and no range). */
+    private function assertYieldCard(string $html, ?string $value, ?string $range): void
+    {
+        $this->assertSame(1, preg_match('#<section[^>]*data-fh-yield-compare.*?</section>#s', $html, $m), 'the yield card is on the page');
+        $this->assertSame(1, preg_match('#<div class="rd-yc-row[^"]*">\s*<p><span>.*?</span><strong>(.*?)</strong></p>#s', $m[0], $row), 'the card has its Expected row');
+        $shown = trim((string) preg_replace('/\s+/', ' ', strip_tags($row[1])));
+        $this->assertSame($value === null ? '—' : $value.' ('.$range.')', $shown);
+        $this->assertSame($value === null ? 0 : 1, substr_count($m[0], 'data-yield-range'));
+        $this->assertSame($value === null ? 1 : 0, substr_count($m[0], 'data-size-reminder'), 'a farm without a size is asked for it on the card');
     }
 
     public function test_the_harvest_check_only_reads_and_answers_once_the_estimate_is_saved(): void
