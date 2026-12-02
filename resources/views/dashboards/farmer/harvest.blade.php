@@ -25,7 +25,7 @@
         // UAT Form A items 2 and 8: the farmer's last recorded harvest as a third row.
         $ycLast = $f['expected_yield']['last_harvest'] ?? null;
         $ycLastYield = is_numeric($ycLast['yield'] ?? null) ? (float) $ycLast['yield'] : null;
-        // A harvest saved without a farm area has tons but no t/ha: show the tons, never "No harvest recorded yet".
+        // A harvest saved without its area has t/ha and no total (today's farm size may not be the harvested area).
         $ycLastTons = is_numeric($ycLast['tons'] ?? null) && (float) $ycLast['tons'] > 0 ? (float) $ycLast['tons'] : null;
         $ycYield = $ycHasEstimate ? (float) $ycH['yield'] : null;
         $ycMax = max($ycYield ?? 0, $ycUsual ?? 0, $ycLastYield ?? 0, 0.01) * 1.1;
@@ -62,10 +62,8 @@
                     @if ($ycLastYield !== null)
                         {{ number_format($ycLastYield, 2) }} t/ha
                         @if ($ycLastTons !== null)
-                            <small>({{ number_format($ycLastTons, 2) }} {{ __('redesign.dashboard.tons') }})</small>
+                            <small>({{ number_format($ycLastTons, 2) }} {{ __('redesign.dashboard.tons') }}{{ is_numeric($ycLast['area'] ?? null) ? ' '.__('redesign.dashboard.yc_from_area', ['area' => rtrim(rtrim(number_format((float) $ycLast['area'], 2), '0'), '.')]) : '' }})</small>
                         @endif
-                    @elseif ($ycLastTons !== null)
-                        {{ number_format($ycLastTons, 2) }} {{ __('redesign.dashboard.tons') }}
                     @else
                         <a href="{{ route('farmer.my-farm') }}#harvests">{{ __('redesign.dashboard.yc_last_none') }}</a>
                     @endif

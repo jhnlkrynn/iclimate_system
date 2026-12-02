@@ -187,9 +187,17 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         $response = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $response->assertOk();
         // Since 2026-11-30 (UAT items 2 and 8) the last harvest is the Yield comparison card's third row: t/ha with tons.
-        $response->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '5.50 t/ha', '(16.50 tons)'], false);
+        $response->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '5.50 t/ha', '(16.50 tons from 3 ha)'], false);
+        // The area saved with that harvest, also after the farm's size changes; and in Filipino.
+        $farm->update(['farm_size_method' => Farm::SIZE_EXACT, 'farm_size_hectares' => 9.0]);
+        $this->assertEquals(9.0, $farm->fresh()->knownHectares());
+        \Illuminate\Support\Facades\Cache::flush();
+        $farmer->forceFill(['preferred_language' => 'fil'])->save();
+        $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->assertOk()
+            ->assertSeeInOrder(['data-fh-last-harvest-row', 'Huling ani', '5.50 t/ha', '(16.50 tonelada mula sa 3 ha)'], false);
+        $farmer->forceFill(['preferred_language' => 'en'])->save();
 
-        // Without farm area, show tons only and omit "(from ... ha)".
+        // Without a saved area: t/ha only (actual_yield is saved as t/ha), no total and no "from ... ha".
         $farmerNoArea = $this->farmer('Prenza');
         $farmNoArea = Farm::create([
             'user_id' => $farmerNoArea->id,
@@ -214,15 +222,35 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         ]);
 
         $noAreaPayload = app(FarmerDashboardService::class)->payload($farmerNoArea);
-        $this->assertEquals(12.0, $noAreaPayload['expected_yield']['last_harvest']['tons']);
+        $this->assertEquals(12.0, $noAreaPayload['expected_yield']['last_harvest']['yield']);
+        $this->assertNull($noAreaPayload['expected_yield']['last_harvest']['tons']);
         $this->assertFalse($noAreaPayload['expected_yield']['last_harvest']['has_area']);
 
         $noAreaResponse = $this->actingAs($farmerNoArea)->get(route('farmer.dashboard'));
         $noAreaResponse->assertOk();
-        // Tons only, never "No harvest recorded yet" (the row said that for a harvest saved without an area until 2026-12-01).
-        $noAreaResponse->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '12.00 tons'], false);
+        // Never "No harvest recorded yet" (the row said that for a harvest saved without an area until 2026-12-01).
+        $row = $this->lastHarvestRow($noAreaResponse->getContent());
+        $this->assertStringContainsString('12.00 t/ha', $row);
+        $this->assertStringNotContainsString('tons', $row);
+        $this->assertStringNotContainsString('(', $row);
         $noAreaResponse->assertDontSee('No harvest recorded yet');
         $noAreaResponse->assertDontSee('(from');
+
+        // The farm has a size today: still no total, because it may not be the harvested area.
+        $farmNoArea->update(['farm_size_method' => Farm::SIZE_EXACT, 'farm_size_hectares' => 2.0]);
+        $this->assertEquals(2.0, $farmNoArea->fresh()->knownHectares(), 'the farm size is known now');
+        \Illuminate\Support\Facades\Cache::flush();
+        $row = $this->lastHarvestRow($this->actingAs($farmerNoArea->fresh())->get(route('farmer.dashboard'))->assertOk()->getContent());
+        $this->assertStringContainsString('12.00 t/ha', $row);
+        $this->assertStringNotContainsString('tons', $row);
+        $this->assertStringNotContainsString('24', $row);
+    }
+
+    private function lastHarvestRow(string $html): string
+    {
+        $this->assertSame(1, preg_match('#data-fh-last-harvest-row>(.*?)</div>#s', $html, $m), 'the last harvest row is on the page');
+
+        return (string) preg_replace('/\s+/', ' ', strip_tags($m[1]));
     }
 
     public function test_explore_farm_results_shows_1_farm_excludes_demo_and_unapproved_and_handles_no_harvest_and_empty_state(): void

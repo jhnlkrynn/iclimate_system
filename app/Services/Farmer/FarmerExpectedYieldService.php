@@ -28,7 +28,7 @@ class FarmerExpectedYieldService
      *     diff_t_ha: ?float,
      *     diff_pct: ?int,
      *     insights: list<string>,
-     *     last_harvest: ?array{tons: float, yield: ?float, area: ?float, has_area: bool, harvested_on: ?string}
+     *     last_harvest: ?array{tons: ?float, yield: float, area: ?float, has_area: bool, harvested_on: ?string}
      * }
      */
     public function resolve(
@@ -126,11 +126,11 @@ class FarmerExpectedYieldService
      * The farmer's last recorded harvest on this farm (the Yield comparison card's third row), on its own: the card's
      * refresh (?retry=harvest-check) needs only this, not the whole resolve().
      *
-     * @return ?array{tons: float, yield: ?float, area: ?float, has_area: bool, harvested_on: ?string}
+     * @return ?array{tons: ?float, yield: float, area: ?float, has_area: bool, harvested_on: ?string}
      */
     public function lastHarvest(User $user, ?Farm $farm): ?array
     {
-        return $this->formatLastHarvest($this->lastHarvestPlan($user, $farm), $farm);
+        return $this->formatLastHarvest($this->lastHarvestPlan($user, $farm));
     }
 
     private function lastHarvestPlan(User $user, ?Farm $farm): ?FarmerPlantingSchedule
@@ -170,27 +170,25 @@ class FarmerExpectedYieldService
     }
 
     /**
-     * @return ?array{tons: float, yield: ?float, area: ?float, has_area: bool, harvested_on: ?string}
+     * @return ?array{tons: ?float, yield: float, area: ?float, has_area: bool, harvested_on: ?string}
      */
-    private function formatLastHarvest(?FarmerPlantingSchedule $plan, ?Farm $farm): ?array
+    private function formatLastHarvest(?FarmerPlantingSchedule $plan): ?array
     {
         if ($plan === null || ! is_numeric($plan->actual_yield) || (float) $plan->actual_yield <= 0) {
             return null;
         }
 
         $yield = round((float) $plan->actual_yield, 2);
+        // Only the area saved with this harvest: today's farm size may not be the harvested area, so without one there is no total.
         $area = (is_numeric($plan->farm_area_hectares) && (float) $plan->farm_area_hectares > 0)
             ? (float) $plan->farm_area_hectares
-            : $farm?->knownHectares();
-
-        $hasArea = $area !== null && $area > 0;
-        $tons = $hasArea ? round($yield * $area, 2) : $yield;
+            : null;
 
         return [
-            'tons' => $tons,
-            'yield' => $hasArea ? $yield : null,
-            'area' => $hasArea ? round($area, 2) : null,
-            'has_area' => $hasArea,
+            'tons' => $area !== null ? round($yield * $area, 2) : null,
+            'yield' => $yield,                      // actual_yield is always saved as t/ha
+            'area' => $area !== null ? round($area, 2) : null,
+            'has_area' => $area !== null,
             'harvested_on' => $plan->harvested_on?->format('M j, Y'),
         ];
     }

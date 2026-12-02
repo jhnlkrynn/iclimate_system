@@ -39,6 +39,7 @@ return [
         'trend_help' => 'Chance of rain at the end of the week compared with the start',
         'week_summary' => 'This week',
         'yc_last' => 'Last harvest',
+        'yc_from_area' => 'from :area ha',
         'yc_last_none' => 'No harvest recorded yet',
         'tons' => 'tons',
         'add_size' => 'Add farm size',
