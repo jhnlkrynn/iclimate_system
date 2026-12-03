@@ -6,9 +6,12 @@ use App\Models\AIChat;
 use App\Models\User;
 use App\Services\AI\AIOrchestratorService;
 use App\Services\AI\AiTimings;
+use App\Services\PredictionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class AIChatController extends Controller
 {
@@ -47,7 +50,23 @@ class AIChatController extends Controller
         $timings = app(AiTimings::class);
         $timings->begin();
 
-        $result = $orchestrator->answer($request->user(), $validated['question']);
+        try {
+            $result = $orchestrator->answer($request->user(), $validated['question']);
+        } catch (Throwable $exception) {
+            Log::warning('Climora AI chat endpoint failed.', [
+                'user_id' => $request->user()?->id,
+                'exception_class' => $exception::class,
+                'message' => $exception->getMessage(),
+                'question' => $validated['question'],
+            ]);
+
+            $fallback = app(PredictionService::class)->safeFarmingFallback($request->user(), $validated['question']);
+            if ($fallback === null) {
+                throw $exception;
+            }
+
+            $result = $fallback;
+        }
 
         // A message the language filter blocked is never stored or sent back;
         // a neutral placeholder takes its place in the history.

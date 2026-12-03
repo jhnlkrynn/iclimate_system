@@ -63,7 +63,7 @@ final class YieldPredictionStore
         $input = is_array($estimate['model_input'] ?? null) ? $estimate['model_input'] : null;
         $area = $input['area'] ?? $farm->modelArea();
 
-        $this->save('farm:'.$farm->getKey(), [
+        $values = [
             'scope' => YieldPrediction::SCOPE_FARM,
             'farm_id' => $farm->getKey(),
             'user_id' => $farm->user_id,
@@ -77,7 +77,15 @@ final class YieldPredictionStore
             'model_version' => $estimate['model_version'] ?? null,
             'model_input' => $input,
             'generated_at' => $estimate['ran_at'] ?? null,
-        ], $period);
+        ];
+        if (SchemaCache::hasColumn('yield_predictions', 'reasons')) {
+            $values['reasons'] = is_array($estimate['reasons'] ?? null) ? $estimate['reasons'] : [];
+        }
+
+        $row = $this->save('farm:'.$farm->getKey(), $values, $period);
+        if (($row->wasRecentlyCreated || $row->wasChanged()) && $row->user_id) {
+            \App\Events\PredictionChanged::forYieldPrediction($row, $estimate);
+        }
     }
 
     /** @param  array<string, mixed>  $values */
@@ -113,7 +121,7 @@ final class YieldPredictionStore
     }
 
     /** @param  array<string, mixed>  $values */
-    private function save(string $subject, array $values, string $period): void
+    private function save(string $subject, array $values, string $period): YieldPrediction
     {
         $start = $this->seasonStart();
         $key = ['subject_key' => $subject, 'season_start' => $start->toDateString()];
@@ -130,6 +138,8 @@ final class YieldPredictionStore
         if ($row->wasRecentlyCreated || $row->wasChanged()) {
             self::$changedRows++;
         }
+
+        return $row;
     }
 
     /** Saved estimates that were new or different since the last call (bulk runs signal open pages once, at the end). */

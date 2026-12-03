@@ -151,12 +151,15 @@ class IntentClassifierService
         // substring matching — "ano ka" is otherwise a false-positive
         // substring of unrelated text like "paano kaba" ("p-AANO KA-ba"),
         // which would misfire this identity-question shortcut.
-        if (preg_match('/\b(sino|ano)\s+ka\b/u', $text) === 1 || str($text)->contains([
+        $isLanguageCapabilityAsk = str($text)->contains([
             'tagalog',
             'filipino',
             'pilipino',
             'english',
             'ingles',
+        ]) && ! $this->looksLikeFarmingTopic($text) && ! $this->looksLikeAdvisory($text);
+
+        if (preg_match('/\b(sino|ano)\s+ka\b/u', $text) === 1 || $isLanguageCapabilityAsk || str($text)->contains([
             'who are you',
             'what are you',
         ])) {
@@ -182,6 +185,12 @@ class IntentClassifierService
         $detected = $this->fallbackDetector->detect($question, $memory);
         $intent = $this->mapLegacyIntent((string) $detected['intent'], $text);
 
+        // Variety questions ("ano magandang itanim na variety sa farm ko") must
+        // route to the LLM + DB variety catalog even when they also say itanim/plant.
+        if ($this->looksLikeVarietyQuestion($text)) {
+            $intent = self::GENERAL_CHAT;
+        }
+
         // The keyword cascade below exists to catch cases the legacy
         // detector handles poorly (e.g. distinguishing "current weather"
         // from "forecast"). It must not run once the legacy detector has
@@ -203,11 +212,15 @@ class IntentClassifierService
             self::REPORTS,
         ];
 
-        if (! in_array($intent, $protectedFromCascade, true)) {
+        if (! $this->looksLikeVarietyQuestion($text) && ! in_array($intent, $protectedFromCascade, true)) {
             if ($this->looksLikePlantingAction($text)) {
                 $intent = self::PLANTING_RECOMMENDATION;
             } elseif ($this->looksLikeIrrigationAction($text)) {
                 $intent = self::IRRIGATION_RECOMMENDATION;
+            } elseif ($this->looksLikeAdvisory($text)) {
+                $intent = self::WEATHER_ADVISORY;
+            } elseif ($this->looksLikeFarmingTopic($text) && ! $this->containsPredictionWord($text)) {
+                $intent = self::GENERAL_CHAT;
             } elseif ($this->looksLikeFieldSafety($text)) {
                 // "Is it safe to work on my farm today?" is answered from today's real weather, not a model.
                 $intent = self::CURRENT_WEATHER;
@@ -427,6 +440,27 @@ class IntentClassifierService
     private function looksLikeAdvisory(string $text): bool
     {
         return str($text)->contains(['advisory', 'advisories', 'warning', 'alert', 'babala', 'pagasa', 'typhoon', 'bagyo', 'storm', 'signal']);
+    }
+
+    public function looksLikeVarietyQuestion(string $text): bool
+    {
+        return str($text)->contains([
+            'variety', 'varieties', 'binhi', 'klase ng palay', 'anong palay', 'nsic',
+        ]) || preg_match('/\brc\s*\d*\b/u', $text) === 1;
+    }
+
+    public function looksLikeFarmingTopic(string $text): bool
+    {
+        return $this->looksLikeVarietyQuestion($text) || str($text)->contains([
+            'seedling', 'punla', 'seed',
+            'land prep', 'paghahanda ng lupa', 'puddling', 'araro', 'suyod',
+            'water management', 'fertilizer', 'abono', 'pataba', 'urea',
+            'pest', 'pests', 'disease', 'diseases', 'peste', 'sakit', 'kuhol',
+            'tungro', 'blb', 'blast', 'stem borer', 'bph', 'glh', 'insekto', 'damo', 'weeds',
+            'drying', 'storage', 'pagpapatuyo', 'pag-iimbak', 'bodega',
+            'rice farming', 'pagpapalayan', 'pagsasaka', 'palay',
+            'how to harvest', 'paano mag-ani', 'kailan mag-ani', 'harvesting',
+        ]);
     }
 
     private function validIntent(string $intent): bool

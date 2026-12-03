@@ -38,6 +38,8 @@ RICE_MODEL_PATH = os.path.join(
 )
 
 _models: dict = {}
+_explainers: dict = {}
+_usual_weather_cache: dict | None = None
 _swap_lock = threading.Lock()
 
 # What the rice model currently in memory is. Filled by load_models() and
@@ -100,6 +102,7 @@ def load_models(force: bool = False) -> dict:
         else:
             raise
     _record_rice_state(loaded_path, _sha256(loaded_path), os.environ.get("RICE_YIELD_MODEL_VERSION") or None)
+    _explainers.clear()
 
     return _models
 
@@ -161,6 +164,7 @@ def switch_rice_model(requested_path: str, version=None, expected_sha256=None) -
         _models["rice"] = new_model
         RICE_MODEL_PATH = resolved
         _record_rice_state(resolved, actual_sha, version)
+        _explainers.clear()
 
     return model_info()
 
@@ -325,6 +329,127 @@ def _v2_interval_bounds(predicted_yield: float) -> tuple[float, float, float, fl
     return low, high, q10, q90
 
 
+_SHAP_WEATHER_FEATURES = {
+    "num__RAINFALL": ("rainfall", "RAINFALL"),
+    "num__TMAX": ("tmax", "TMAX"),
+    "num__TMIN": ("tmin", "TMIN"),
+    "num__RH": ("rh", "RH"),
+}
+
+
+def _load_usual_weather() -> dict:
+    """Mean RAINFALL, TMAX, TMIN, RH per (Season, MONTH) from original_training_dataset.csv."""
+    global _usual_weather_cache
+    if _usual_weather_cache is not None:
+        return _usual_weather_cache
+
+    dataset_path = os.path.join(BASE_DIR, "research", "original_training_dataset.csv")
+    climate_path = os.path.join(BASE_DIR, "database", "data", "Ambulong Monthly Data.csv")
+    cache: dict = {"by_season_month": {}, "by_season": {}, "overall": {}}
+
+    if os.path.isfile(dataset_path) and os.path.isfile(climate_path):
+        try:
+            df = pd.read_csv(dataset_path)
+            climate = pd.read_csv(climate_path)[["YEAR", "MONTH", "TMAX", "TMIN", "RH"]]
+            merged = df.merge(climate, on=["YEAR", "MONTH"], how="left")
+            cols = ["RAINFALL", "TMAX", "TMIN", "RH"]
+
+            for (season, month), grp in merged.groupby(["Season", "MONTH"]):
+                means = grp[cols].mean(numeric_only=True)
+                cache["by_season_month"][(str(season).title(), int(month))] = {
+                    k.lower(): round(float(means[k]), 2) for k in cols if pd.notna(means[k])
+                }
+            for season, grp in merged.groupby("Season"):
+                means = grp[cols].mean(numeric_only=True)
+                cache["by_season"][str(season).title()] = {
+                    k.lower(): round(float(means[k]), 2) for k in cols if pd.notna(means[k])
+                }
+            overall = merged[cols].mean(numeric_only=True)
+            cache["overall"] = {k.lower(): round(float(overall[k]), 2) for k in cols if pd.notna(overall[k])}
+        except Exception:
+            pass
+
+    _usual_weather_cache = cache
+    return cache
+
+
+def _usual_weather_for(season: str, month: int) -> dict[str, float]:
+    cache = _load_usual_weather()
+    return (
+        cache["by_season_month"].get((season, month))
+        or cache["by_season"].get(season)
+        or cache["overall"]
+        or {}
+    )
+
+
+def explain_v2_prediction(model, rice_input: pd.DataFrame, predicted_yield: float) -> dict:
+    """Compute per-prediction SHAP TreeExplainer contributions for weather features only."""
+    empty = {"reasons": [], "shap_contributions": {}, "expected_value": None}
+    if not _is_v2_model(model):
+        return empty
+
+    regressor = getattr(model, "named_steps", {}).get("model") if hasattr(model, "named_steps") else None
+    preprocessor = getattr(model, "named_steps", {}).get("preprocessor") if hasattr(model, "named_steps") else None
+    if regressor is None or preprocessor is None:
+        return empty
+
+    try:
+        import numpy as np
+        import shap
+    except Exception:
+        return empty
+
+    try:
+        key = id(regressor)
+        explainer = _explainers.get(key)
+        if explainer is None:
+            explainer = shap.TreeExplainer(regressor)
+            _explainers[key] = explainer
+
+        transformed = preprocessor.transform(rice_input)
+        feature_names = list(preprocessor.get_feature_names_out())
+        raw_shap = np.asarray(explainer.shap_values(transformed)).reshape(-1)
+        expected_value = float(np.asarray(explainer.expected_value).reshape(-1)[0])
+    except Exception:
+        return empty
+
+    season = str(rice_input.iloc[0]["Season"]).title()
+    month = int(rice_input.iloc[0]["MONTH"])
+    usual = _usual_weather_for(season, month)
+
+    contributions: dict[str, dict] = {}
+    for idx, fname in enumerate(feature_names):
+        if fname not in _SHAP_WEATHER_FEATURES:
+            continue
+        weather_key, col_name = _SHAP_WEATHER_FEATURES[fname]
+        input_val = float(rice_input.iloc[0][col_name])
+        usual_val = usual.get(weather_key)
+        diff_val = round(input_val - usual_val, 2) if usual_val is not None else None
+        shap_val = float(raw_shap[idx])
+        contributions[weather_key] = {
+            "feature": weather_key,
+            "shap": round(shap_val, 4),
+            "input": round(input_val, 2),
+            "usual": round(usual_val, 2) if usual_val is not None else None,
+            "diff": diff_val,
+            "direction": ("higher" if diff_val >= 0 else "lower") if diff_val is not None else ("higher" if shap_val >= 0 else "lower"),
+        }
+
+    target_sign = -1.0 if predicted_yield < expected_value else 1.0
+    reasons = sorted(
+        [c for c in contributions.values() if c["shap"] * target_sign > 0.05],
+        key=lambda c: abs(c["shap"]),
+        reverse=True,
+    )[:2]
+
+    return {
+        "reasons": reasons,
+        "shap_contributions": contributions,
+        "expected_value": round(expected_value, 4),
+    }
+
+
 def weather_label(raw_value) -> str:
     """Keep these thresholds identical to WeatherLabeler::fromRainfall() in
     app/Services/Prediction/WeatherLabeler.php — see tests/Unit/WeatherLabelerTest.php."""
@@ -475,6 +600,7 @@ def predict(features: dict) -> dict:
     rice_input = rice_features_v2(features) if use_v2 else rice_features(features)
     predicted_yield, yield_uncertainty = rice_prediction_with_uncertainty(models, rice_input)
     low, high, q10, q90 = _v2_interval_bounds(predicted_yield)
+    shap_info = explain_v2_prediction(models["rice"], rice_input, predicted_yield) if use_v2 else {"reasons": [], "shap_contributions": {}, "expected_value": None}
     recs = recommendations(features, predicted_weather, predicted_yield)
     generated_warnings = warnings_for(features, predicted_weather, predicted_yield)
     confidence = confidence_for(predicted_weather, predicted_yield, yield_uncertainty)
@@ -494,6 +620,9 @@ def predict(features: dict) -> dict:
             "low": low,
             "high": high,
             "interval_80": {"low": low, "high": high, "q10": q10, "q90": q90},
+            "reasons": shap_info["reasons"],
+            "shap_contributions": shap_info["shap_contributions"],
+            "expected_value": shap_info["expected_value"],
             "unit": "tons/hectare",
             "uncertainty": round(yield_uncertainty, 3) if yield_uncertainty is not None else None,
             "explanation": (

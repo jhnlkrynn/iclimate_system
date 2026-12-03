@@ -19,7 +19,7 @@ class YieldPrediction extends Model
     protected $fillable = [
         'scope', 'subject_key', 'farm_id', 'user_id', 'barangay', 'predicted_yield', 'classification', 'basis',
         'period', 'farms_used', 'area_hectares', 'season_start', 'season', 'season_label', 'target_month', 'model_version',
-        'model_input', 'generated_at',
+        'model_input', 'reasons', 'generated_at',
     ];
 
     /** season_start stays a plain Y-m-d string, so the (subject_key, season_start) lookup matches on every database. */
@@ -30,6 +30,7 @@ class YieldPrediction extends Model
             'area_hectares' => 'float',
             'farms_used' => 'integer',
             'model_input' => 'array',
+            'reasons' => 'array',
             'generated_at' => 'datetime',
         ];
     }

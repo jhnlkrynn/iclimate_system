@@ -38,9 +38,6 @@
             @endif
         </header>
 
-        @if (\App\Support\FarmerProfileCompletion::shouldShowBanner(auth()->user()))
-            @include('partials.complete-profile-banner')
-        @endif
         @php
             $activeDashFarm = \App\Support\ActiveFarm::available() ? \App\Support\ActiveFarm::current(auth()->user()) : null;
         @endphp

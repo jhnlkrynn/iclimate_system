@@ -131,84 +131,162 @@
             {{-- 2026-11 redesign: the latest estimate as the deep green result hero. Left: status, big t/ha, the plain
                  sentence and a scale against Lian's usual yield. Right: the whole farm, how it compares, what it is
                  based on. Footer: "Was this useful?". The scale's widths are only drawing (the numbers are the stored ones). --}}
-            <section @class(['fad-card mb-3 yp-result-card', 'rd-yp-result' => $latest->status === 'done' && $showsEstimate]) aria-labelledby="ypLatest" data-yield-latest data-request-status="{{ $latest->status }}" data-prediction-reference="{{ $latest->id }}" data-prediction-status="{{ $latest->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $latest->id) }}">
+            @php
+                $yieldUiLabels = [
+                    'verdict_lower' => $Y('verdict_lower'),
+                    'verdict_normal' => $Y('verdict_normal'),
+                    'verdict_higher' => $Y('verdict_higher'),
+                    'why_lower' => $Y('why_lower'),
+                    'why_higher' => $Y('why_higher'),
+                    'why_close_to_usual' => $Y('why_close_to_usual'),
+                    'big_sacks_per_ha' => $Y('big_sacks_per_ha'),
+                    'usual_diff_lower' => $Y('usual_diff_lower'),
+                    'usual_diff_higher' => $Y('usual_diff_higher'),
+                    'usual_diff_normal' => $Y('usual_diff_normal'),
+                    'whole_farm_sacks' => $Y('whole_farm_sacks'),
+                    'footnote_sacks_range' => $Y('footnote_sacks_range'),
+                    'updated_label' => $Y('updated_label'),
+                ];
+                $latestUpdatedText = $latest->status === 'done'
+                    ? $Y('updated_label', ['time' => \App\Support\YieldExplanation::formatTimestamp($latest->completed_at ?? $latest->updated_at) ?? ''])
+                    : null;
+            @endphp
+            <section @class(['fad-card mb-3 yp-result-card', 'rd-yp-result' => $latest->status === 'done' && $showsEstimate]) aria-labelledby="ypLatest" data-yield-latest data-yield-farm-id="{{ $latest->farm_id }}" data-yield-ui-labels='@json($yieldUiLabels)' data-request-status="{{ $latest->status }}" data-prediction-reference="{{ $latest->id }}" data-prediction-status="{{ $latest->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $latest->id) }}">
                 <div class="rd-yp-result-head">
                     <h2 class="h5 fw-bold mb-0" id="ypLatest">{{ $seasonHeading($latest) }}</h2>
-                    <span class="badge text-bg-secondary" data-prediction-live-status>{{ $latest->status === 'done' ? 'Completed' : ($latest->status === 'failed' ? $Y('failed') : $Y('preparing')) }}</span>
+                    @if ($latest->status === 'done' && $latestUpdatedText)
+                        <span class="rd-yp-updated-time" data-yield-updated>{{ $latestUpdatedText }}</span>
+                    @elseif ($latest->status !== 'done')
+                        <span class="badge text-bg-secondary" data-prediction-live-status>{{ $latest->status === 'failed' ? $Y('failed') : $Y('preparing') }}</span>
+                    @endif
                 </div>
 
                 @if ($latest->status === 'done' && ! $showsEstimate)
                     <p class="mb-1" data-ml-status="withheld">{{ __('farmer.home.harvest.unvalidated') }}</p>
-                    <p class="small text-muted mb-0">{{ $Y('early_note') }}</p>
+                    <p class="small text-muted mb-0">{{ $Y('preliminary_weather_note') }}</p>
                 @elseif ($latest->status === 'done')
                     @php
                         $perHa = (float) $latest->predicted_yield;
                         $yieldRange = \App\Support\YieldRangeFormatter::range($perHa, data_get($latest->details, 'low'), data_get($latest->details, 'high'), $isFil ? 'fil' : 'en');
-                        $perHaSacks = number_format((int) round($perHa * 20));
+                        [$rangeLow, $rangeHigh] = \App\Support\YieldRangeFormatter::bounds($perHa, data_get($latest->details, 'low'), data_get($latest->details, 'high'));
+                        $usualHa = is_numeric($comparison['usual'] ?? null)
+                            ? (float) $comparison['usual']
+                            : ($latest->historical_average !== null ? (float) $latest->historical_average : null);
+                        $perHa1d = round($perHa, 1);
+                        $usual1d = $usualHa !== null ? round($usualHa, 1) : null;
+                        $perHaSacksNum = (int) round($perHa1d * 20);
+                        $usualSacksNum = $usual1d !== null ? (int) round($usual1d * 20) : null;
+                        $perHaSacks = number_format($perHaSacksNum);
+                        $usualSacks = $usualSacksNum !== null ? number_format($usualSacksNum) : null;
+                        $lowSacks = number_format((int) round($rangeLow * 20));
+                        $highSacks = number_format((int) round($rangeHigh * 20));
                         $wholeTons = $latest->total_tons !== null ? (int) round((float) $latest->total_tons) : null;
                         $wholeSacks = $latest->total_tons !== null ? number_format((int) round((float) $latest->total_tons * 20)) : null;
-                        $compareKey = match ($latest->impact_level) {
-                            'Favorable' => 'compare_above',
-                            'At Risk' => 'compare_below',
-                            default => 'compare_close',
+
+                        $diffPct = ($usualHa !== null && $usualHa > 0) ? (($perHa - $usualHa) / $usualHa) * 100.0 : null;
+                        $verdict = match (true) {
+                            $diffPct !== null && $diffPct < -10.0 => 'lower',
+                            $diffPct !== null && $diffPct > 10.0 => 'higher',
+                            default => 'normal',
                         };
-                        $usualHa = $latest->historical_average !== null ? (float) $latest->historical_average : null;
-                        $scaleMax = max($perHa, $usualHa ?? 0.0) ?: 1.0;
-                        $isFallback = (bool) data_get($latest->details, 'fallback', false);
-                        $factor = (float) data_get($latest->details, 'factor', 1.0);
-                        $isAdjusted = abs($factor - 1.0) >= \App\Services\Prediction\YieldLocalAdjustment::MIN_EFFECT;
-                        $modelValue = data_get($latest->details, 'model_value');
+                        $verdictIcon = match ($verdict) {
+                            'lower' => '↓',
+                            'higher' => '↑',
+                            default => '✓',
+                        };
+                        $verdictLabel = $Y('verdict_'.$verdict);
+                        $diffSacks = $usualSacksNum !== null ? number_format(abs($perHaSacksNum - $usualSacksNum)) : null;
+                        $diffPctAbs = $diffPct !== null ? (int) round(abs($diffPct)) : null;
+                        $smallCompareLine = match (true) {
+                            $usualSacks === null => null,
+                            $verdict === 'lower' => $Y('usual_diff_lower', ['usual' => $usualSacks, 'diff' => $diffSacks, 'pct' => $diffPctAbs]),
+                            $verdict === 'higher' => $Y('usual_diff_higher', ['usual' => $usualSacks, 'diff' => $diffSacks, 'pct' => $diffPctAbs]),
+                            default => $Y('usual_diff_normal', ['usual' => $usualSacks]),
+                        };
+
+                        $barMax = max($perHaSacksNum, $usualSacksNum ?? 0, 1);
+                        $thisSeasonBarPct = round(($perHaSacksNum / $barMax) * 100, 1);
+                        $usualBarPct = $usualSacksNum !== null ? round(($usualSacksNum / $barMax) * 100, 1) : 0;
+
+                        $locale = app()->getLocale() === 'fil' ? 'fil' : 'en';
+                        $ruleInput = match ($verdict) {
+                            'lower' => [($latest->season === 'Wet' ? 'heavy rain flood' : 'dry spell water shortage'), 'high'],
+                            default => ['fair weather favorable', 'low'],
+                        };
+                        $actions = app(\App\Services\Advisories\AdvisoryActionRules::class)->forAttributes($ruleInput[0], $ruleInput[1], $locale);
+                        $whatToDo = $actions[0] ?? '';
+                        $displayReasons = \App\Support\YieldExplanation::displayReasons(
+                            data_get($latest->details, 'reasons'),
+                            data_get($latest->details, 'shap_contributions'),
+                            $verdict,
+                        );
                     @endphp
                     <div class="rd-yp-primary">
-                        <p class="rd-yp-chip is-{{ \Illuminate\Support\Str::slug((string) $latest->impact_level) }}"><span></span>{{ __('redesign.yield.early') }}@if ($latest->impact_level) · {{ $levels[$latest->impact_level] ?? $latest->impact_level }}@endif</p>
-                        <p class="rd-yp-label">{{ __('redesign.yield.per_ha_label') }}</p>
-                        <p class="rd-yp-big" aria-hidden="true"><strong>{{ $num($perHa) }}</strong><span>t/ha</span></p>
-                        <p class="small mb-1" data-yield-range>{{ $yieldRange }} t/ha</p>
-                        <div class="yp-metrics">
-                            <div class="yp-metric">
-                                <p class="yp-metric-main">{{ $Y('about_per_ha', ['value' => $num($perHa)]) }}</p>
-                                <p class="yp-metric-sacks">{{ $Y('sacks_note', ['sacks' => $perHaSacks]) }}</p>
-                            </div>
+                        <div class="rd-yp-verdict-badge is-{{ $verdict }}" data-yield-verdict="{{ $verdict }}">
+                            <span class="rd-yp-verdict-icon" aria-hidden="true" data-yield-verdict-icon>{{ $verdictIcon }}</span>
+                            <span data-yield-verdict-label>{{ $verdictLabel }}</span>
                         </div>
-                        @if ($usualHa)
-                            <div class="rd-yp-scale" aria-hidden="true">
-                                <div class="rd-yp-scale-row"><span>{{ __('redesign.yield.your_estimate') }}</span><strong>{{ $num($perHa) }}</strong></div>
-                                <div class="rd-yp-scale-bar"><span style="width: {{ round($perHa / $scaleMax * 100, 1) }}%"></span><i style="left: {{ round($usualHa / $scaleMax * 100, 1) }}%"></i></div>
-                                <div class="rd-yp-scale-row"><span>{{ __('redesign.yield.usual') }}</span><strong>{{ number_format($usualHa, 2) }}</strong></div>
-                            </div>
+
+                        <div class="rd-yp-why" data-yield-why @if ($verdict === 'normal') hidden @endif>
+                            <p class="rd-yp-why-title" data-yield-why-title>{{ $verdict === 'lower' ? $Y('why_lower') : $Y('why_higher') }}</p>
+                            <ul class="rd-yp-why-list" data-yield-why-list>
+                                @foreach ($displayReasons as $reason)
+                                    <li class="rd-yp-why-item" data-reason-feature="{{ $reason['feature'] }}">
+                                        <span class="rd-yp-why-icon" aria-hidden="true">
+                                            @if ($reason['icon'] === 'heat')
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0Z"/></svg>
+                                            @elseif ($reason['icon'] === 'rain')
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/></svg>
+                                            @elseif ($reason['icon'] === 'humidity')
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                                            @else
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                                            @endif
+                                        </span>
+                                        <span>{{ $reason['text'] }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+
+                        <p class="rd-yp-big-sacks">
+                            <strong data-yield-big-sacks>{{ $Y('big_sacks_per_ha', ['sacks' => $perHaSacks]) }}</strong>
+                            <span class="rd-yp-tons-muted" data-yield-tons>({{ number_format($perHa1d, 1) }} t/ha)</span>
+                        </p>
+
+                        @if ($smallCompareLine !== null)
+                            <p class="rd-yp-verdict-line" data-yield-usual-diff>{{ $smallCompareLine }}</p>
                         @endif
-                    </div>
-                    <div class="rd-yp-secondary">
-                        @if ($wholeTons !== null)
-                            <div class="rd-yp-whole">
-                                <p class="rd-eyebrow">{{ __('redesign.yield.whole_farm') }} · {{ $areaFmt($latest->area_hectares) }} ha</p>
-                                <p class="rd-yp-whole-big" aria-hidden="true">{{ number_format($wholeTons) }} <small>t</small></p>
-                                <div class="yp-metric">
-                                    <p class="yp-metric-main">{{ $Y('about_whole_farm', ['value' => number_format($wholeTons)]) }}</p>
-                                    <p class="yp-metric-sacks">{{ $Y('sacks_note', ['sacks' => $wholeSacks]) }}</p>
+
+                        @if ($usualSacksNum !== null)
+                            <div class="rd-yp-bars" aria-label="{{ $Y('bar_this_season') }} vs {{ $Y('bar_usual') }}">
+                                <div class="rd-yp-bar-row">
+                                    <span class="rd-yp-bar-label">{{ $Y('bar_this_season') }}</span>
+                                    <div class="rd-yp-bar-track"><span class="rd-yp-bar-fill is-{{ $verdict }}" data-yield-bar-this style="width: {{ $thisSeasonBarPct }}%"></span></div>
+                                    <strong class="rd-yp-bar-val" data-yield-bar-this-val>{{ $perHaSacks }}</strong>
+                                </div>
+                                <div class="rd-yp-bar-row">
+                                    <span class="rd-yp-bar-label">{{ $Y('bar_usual') }}</span>
+                                    <div class="rd-yp-bar-track"><span class="rd-yp-bar-fill is-usual" data-yield-bar-usual style="width: {{ $usualBarPct }}%"></span></div>
+                                    <strong class="rd-yp-bar-val" data-yield-bar-usual-val>{{ $usualSacks }}</strong>
                                 </div>
                             </div>
                         @endif
-                        <div class="rd-yp-gap">
-                            @if ($latest->historical_average !== null)
-                                <span class="fw-semibold">{{ $Y($compareKey, ['value' => number_format((float) $latest->historical_average, 2)]) }}</span>
-                            @endif
-                            @if ($latest->impact_level)
-                                <span @class(['badge', 'text-bg-success' => $latest->impact_level === 'Favorable', 'text-bg-secondary' => $latest->impact_level === 'Normal', 'text-bg-danger' => $latest->impact_level === 'At Risk'])>{{ $levels[$latest->impact_level] ?? $latest->impact_level }}</span>
-                            @endif
-                        </div>
-                        <div class="rd-yp-basis">
-                            <p class="small mb-1">{{ $Y('early_note') }}</p>
-                            <p class="small mb-1" data-yield-basis>{{ $Y($isFallback ? 'basis_fallback' : 'basis_forecast') }}</p>
-                            @if ($isAdjusted && $latest->barangay)
-                                <p class="small fw-semibold mb-1" data-yield-adjusted>{{ $Y('adjusted_for_farm', ['barangay' => $latest->barangay, 'farm_type' => strtolower($Y(strtolower($latest->farm_type))), 'value' => $num($perHa)]) }}</p>
-                                @if ($modelValue !== null)
-                                    <p class="small mb-0" data-yield-model-value>{{ $Y('model_value_note', ['value' => $num($modelValue)]) }}</p>
-                                @endif
-                            @else
-                                <p class="small mb-0" data-yield-lian-wide>{{ $Y('lian_wide_note') }}</p>
-                            @endif
-                        </div>
+
+                        <p class="rd-yp-range-small" data-yield-range>{{ $Y('footnote_sacks_range', ['low' => $lowSacks, 'high' => $highSacks]) }} · {{ $yieldRange }} t/ha (80% range, preliminary)</p>
+                    </div>
+
+                    <div class="rd-yp-secondary">
+                        @if ($wholeTons !== null)
+                            <p class="rd-yp-whole-sacks" data-yield-whole-sacks>
+                                {{ $Y('whole_farm_sacks', ['area' => $areaFmt($latest->area_hectares), 'sacks' => $wholeSacks]) }}
+                                <span class="rd-yp-tons-muted">({{ number_format($wholeTons) }} t)</span>
+                            </p>
+                        @endif
+
+                        @if ($whatToDo !== '')
+                            <p class="rd-yp-what-to-do"><strong>{{ $Y('what_to_do') }}:</strong> {{ $whatToDo }}</p>
+                        @endif
                     </div>
 
                     <div class="yp-useful rd-yp-footer">

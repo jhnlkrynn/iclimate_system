@@ -10,6 +10,7 @@ use App\Models\FarmerProfile;
 use App\Models\Notification;
 use App\Models\PlantingAdvisory;
 use App\Models\RiceProduction;
+use App\Models\RiceVariety;
 use App\Models\User;
 use App\Services\AI\FarmerAnswerStyle;
 use App\Services\AI\FarmerChatContext;
@@ -20,7 +21,10 @@ use App\Services\AI\RoleAssistantService;
 use App\Services\Prediction\PredictionDateValidator;
 use App\Services\Prediction\RiceYieldPredictionService;
 use App\Support\ActiveFarm;
+use App\Support\BusinessClock;
 use App\Support\FarmSize;
+use App\Support\RiceSeason;
+use App\Support\SchemaCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
 
@@ -59,7 +63,11 @@ class PredictionService
         $intent = $intentResult['intent'];
         $farmContext ??= FarmerChatContext::for($user, $question);
 
-        if (! $intentResult['requires_prediction']) {
+        if ($this->isGeneralRiceFarmingQuestion($question) || ! $intentResult['requires_prediction']) {
+            if ($this->isVarietyQuestion($question)) {
+                $intent = IntentDetectionService::GENERAL_AGRICULTURE;
+            }
+
             return $this->answerWithoutPrediction($user, $question, $intent, $language, $memory, $intentResult, $startedAt, $farmContext);
         }
 
@@ -344,7 +352,19 @@ class PredictionService
             ]);
         }
 
-        if ($domainAnswer = $this->domainRecordAnswer($user, $question, $intent, $language)) {
+        if (! $this->isSupportedNonPredictionQuestion($intent, $question)) {
+            return $this->textResponse($this->unsupportedAnswer($language), $intent, $language, $memory, $startedAt, [
+                'source_type' => 'System Scope',
+                'source_name' => 'Climora AI',
+                'source_url' => null,
+                'confidence_score' => 80,
+                'intent_detection' => $intentResult,
+            ]);
+        }
+
+        $isFarmingTopic = $this->isGeneralRiceFarmingQuestion($question);
+
+        if (! $isFarmingTopic && ($domainAnswer = $this->domainRecordAnswer($user, $question, $intent, $language))) {
             return $this->textResponse($domainAnswer['answer'], $intent, $language, $memory, $startedAt, [
                 'source_type' => 'Knowledge Base',
                 'source_name' => $domainAnswer['source_name'],
@@ -354,7 +374,7 @@ class PredictionService
             ]);
         }
 
-        if ($record = $this->knowledgeBase->search($question, $intent)) {
+        if (! $isFarmingTopic && ($record = $this->knowledgeBase->search($question, $intent))) {
             return $this->textResponse((string) $record->answer, $intent, $language, $memory, $startedAt, [
                 'source_type' => 'Knowledge Base',
                 'source_name' => $record->source_name ?: 'iClimate Knowledge Base',
@@ -366,7 +386,9 @@ class PredictionService
         }
 
         if ($groqAnswer = $this->groqChat->answer($user, $question, $intent, $language, $memory, $this->assistantContextForGroq($user, $farmContext))) {
-            return $this->textResponse($groqAnswer['answer'], $intent, $language, $memory, $startedAt, [
+            $safeAnswer = $this->enforcePestSafety($groqAnswer['answer'], $question, $language);
+
+            return $this->textResponse($safeAnswer, $intent, $language, $memory, $startedAt, [
                 'source_type' => 'Generative AI',
                 'source_name' => $groqAnswer['source_name'],
                 'source_url' => null,
@@ -380,22 +402,32 @@ class PredictionService
             ]);
         }
 
-        if ($builtIn = $this->knowledgeBase->builtInAnswer($question, $intent, $language)) {
-            return $this->textResponse($builtIn['answer'], $intent, $language, $memory, $startedAt, [
+        if ($this->isVarietyQuestion($question) && ($varietyReply = $this->fallbackVarietyAnswer($farmContext, $language)) !== null) {
+            return $this->textResponse($varietyReply, $intent, $language, $memory, $startedAt, [
                 'source_type' => 'Knowledge Base',
-                'source_name' => $builtIn['source_name'],
+                'source_name' => 'iClimate Rice Varieties',
                 'source_url' => null,
-                'confidence_score' => $builtIn['confidence'],
+                'confidence_score' => 84,
                 'intent_detection' => $intentResult,
             ]);
         }
 
-        if (! $this->isSupportedNonPredictionQuestion($intent, $question)) {
-            return $this->textResponse($this->unsupportedAnswer($language), $intent, $language, $memory, $startedAt, [
-                'source_type' => 'System Scope',
+        if ($this->isPestQuestion($question)) {
+            return $this->textResponse($this->fallbackPestAnswer($language), $intent, $language, $memory, $startedAt, [
+                'source_type' => 'Knowledge Base',
                 'source_name' => 'Climora AI',
                 'source_url' => null,
                 'confidence_score' => 80,
+                'intent_detection' => $intentResult,
+            ]);
+        }
+
+        if ($builtIn = $this->knowledgeBase->builtInAnswer($question, $intent, $language)) {
+            return $this->textResponse($this->enforcePestSafety($builtIn['answer'], $question, $language), $intent, $language, $memory, $startedAt, [
+                'source_type' => 'Knowledge Base',
+                'source_name' => $builtIn['source_name'],
+                'source_url' => null,
+                'confidence_score' => $builtIn['confidence'],
                 'intent_detection' => $intentResult,
             ]);
         }
@@ -554,7 +586,48 @@ class PredictionService
         $latestAnnouncement = Announcement::query()->where('status', 'Published')->latest()->first();
         $latestNotification = Notification::query()->where('user_id', $user->id)->latest()->first();
 
+        $currentMonth = (int) BusinessClock::now()->month;
+        $currentSeason = RiceSeason::forMonth($currentMonth);
+        $nextSeason = $currentSeason === RiceSeason::WET ? RiceSeason::DRY : RiceSeason::WET;
+        $resolvedFarmType = $farmContext->farmType ?? ($farm?->farm_type ?? $profile?->farm_type);
+
+        $varieties = SchemaCache::hasTable('rice_varieties')
+            ? RiceVariety::query()->active()->get()
+                ->sortBy([
+                    fn (RiceVariety $a, RiceVariety $b): int => ($resolvedFarmType ? (int) $b->suitsFarmType($resolvedFarmType) <=> (int) $a->suitsFarmType($resolvedFarmType) : 0),
+                    fn (RiceVariety $a, RiceVariety $b): int => (float) ($currentSeason === RiceSeason::DRY ? ($b->yield_tpr_ds ?? $b->yield_dwsr_ds ?? 0) : ($b->yield_tpr_ws ?? $b->yield_dwsr_ws ?? 0)) <=> (float) ($currentSeason === RiceSeason::DRY ? ($a->yield_tpr_ds ?? $a->yield_dwsr_ds ?? 0) : ($a->yield_tpr_ws ?? $a->yield_dwsr_ws ?? 0)),
+                    fn (RiceVariety $a, RiceVariety $b): int => strcmp($a->displayName(), $b->displayName()),
+                ])
+                ->take(8)
+                ->map(function (RiceVariety $v) use ($resolvedFarmType): array {
+                $ds = $v->yield_tpr_ds ?? $v->yield_dwsr_ds;
+                $ws = $v->yield_tpr_ws ?? $v->yield_dwsr_ws;
+
+                return [
+                    'name' => $v->displayName(),
+                    'type' => $v->variety_type,
+                    'maturity_days' => $v->firstKnown('maturity'),
+                    'avg_yield_ds_t_ha' => $ds !== null ? round((float) $ds, 2) : null,
+                    'avg_yield_ds_sacks_per_ha' => $ds !== null ? (int) round((float) $ds * 20) : null,
+                    'avg_yield_ws_t_ha' => $ws !== null ? round((float) $ws, 2) : null,
+                    'avg_yield_ws_sacks_per_ha' => $ws !== null ? (int) round((float) $ws * 20) : null,
+                    'recommended_environment' => implode(' & ', $v->farmTypes()) ?: 'Not specified',
+                    'fits_user_farm' => $resolvedFarmType ? $v->suitsFarmType($resolvedFarmType) : true,
+                ];
+            })->values()->all()
+            : [];
+
         return [
+            'user_farm' => [
+                'barangay' => $barangay,
+                'farm_name' => $farm?->farm_name,
+                'farm_type' => $resolvedFarmType,
+                'area_hectares' => $farm?->modelArea() ?? $profile?->farm_area,
+                'current_season' => $currentSeason,
+                'next_season' => $nextSeason,
+                'crop_stage' => $farmContext->cropStage,
+                'planted_variety' => $farmContext->variety,
+            ],
             'farm_context' => $farmContext->toArray(),
             'current_user' => [
                 'role' => $user->role,
@@ -614,6 +687,7 @@ class PredictionService
                 'message' => $latestNotification->message,
                 'created_at' => $latestNotification->created_at?->toDateTimeString(),
             ] : null,
+            'nsic_rice_varieties' => $varieties,
             'record_counts' => [
                 'climate_records' => ClimateRecord::query()->count(),
                 'rice_productions' => RiceProduction::query()->count(),
@@ -645,16 +719,38 @@ class PredictionService
             IntentDetectionService::BARANGAY_INFO,
             IntentDetectionService::MAO_REPORTS,
             IntentDetectionService::IT_SYSTEM_STATUS,
-            IntentDetectionService::GENERAL_CONVERSATION,
         ], true)) {
+            return true;
+        }
+
+        if ($this->isGeneralRiceFarmingQuestion($question)) {
+            return true;
+        }
+
+        if (str($text)->contains(['thank', 'salamat', 'hello', 'hi ', 'hey', 'kumusta', 'kamusta'])) {
             return true;
         }
 
         return str($text)->contains([
             'iclimate',
-            'weather prediction',
-            'rice yield',
-            'planting advisory',
+            'climora',
+            'weather',
+            'panahon',
+            'rain',
+            'ulan',
+            'rice',
+            'palay',
+            'farm',
+            'bukid',
+            'crop',
+            'harvest',
+            'ani',
+            'planting',
+            'tanim',
+            'irrigation',
+            'patubig',
+            'climate risk',
+            'advisory',
             'community feed',
             'notification',
             'announcement',
@@ -670,9 +766,14 @@ class PredictionService
             'backup',
             'maintenance',
             'fertilizer',
+            'abono',
+            'pataba',
             'soil',
+            'lupa',
             'pest',
+            'peste',
             'disease',
+            'sakit',
             'random forest',
             'rmse',
         ]);
@@ -681,10 +782,152 @@ class PredictionService
     private function unsupportedAnswer(string $language): string
     {
         if (str_contains($language, 'Tagalog')) {
-            return 'Makakatulong ako tungkol sa iClimate lang: weather prediction, rice yield prediction, planting at irrigation advice, climate risk, fertilizer, pest at disease, soil, barangay information, announcements, notifications, profile, calendar, reports, at kung paano gamitin ang system.';
+            return 'Pasensya na, tungkol lang sa pagpapalayan at iClimate ang maitutulong ng Climora (mga variety, pagtatanim, peste, panahon, advisory, at iyong bukid).';
         }
 
-        return 'I can help with iClimate only: weather prediction, rice yield prediction, planting and irrigation advice, climate risk, fertilizer, pest and disease guidance, soil information, barangay information, announcements, notifications, profile, calendar, reports, and how to use the system.';
+        return 'I can only help with rice farming and iClimate (varieties, planting, pests, weather, advisories, and your farm).';
+    }
+
+    private function isGeneralRiceFarmingQuestion(string $question): bool
+    {
+        $text = str($question)->lower()->toString();
+
+        return $this->isVarietyQuestion($question) || str($text)->contains([
+            'seedling', 'punla', 'seed',
+            'land prep', 'paghahanda ng lupa', 'puddling', 'araro', 'suyod',
+            'water management', 'fertilizer', 'abono', 'pataba', 'urea',
+            'pest', 'pests', 'disease', 'diseases', 'peste', 'sakit', 'kuhol',
+            'tungro', 'blb', 'blast', 'stem borer', 'bph', 'glh', 'insekto', 'damo', 'weeds',
+            'drying', 'storage', 'pagpapatuyo', 'pag-iimbak', 'bodega',
+            'rice farming', 'pagpapalayan', 'pagsasaka', 'palay',
+            'how to harvest', 'paano mag-ani', 'kailan mag-ani', 'harvesting',
+        ]);
+    }
+
+    private function isVarietyQuestion(string $question): bool
+    {
+        $text = mb_strtolower($question);
+
+        return str($text)->contains(['variety', 'varieties', 'nsic', 'binhi', 'klase ng palay', 'anong palay', 'seed'])
+            || preg_match('/\brc\s*\d*\b/u', $text) === 1;
+    }
+
+    private function isPestQuestion(string $question): bool
+    {
+        return str(mb_strtolower($question))->contains(['pest', 'pests', 'disease', 'diseases', 'peste', 'sakit', 'kuhol', 'tungro', 'blb', 'blast', 'stem borer', 'bph', 'glh', 'spray', 'chemical', 'pesticide']);
+    }
+
+    private function enforcePestSafety(string $answer, string $question, string $language): string
+    {
+        if (! $this->isPestQuestion($question)) {
+            return $answer;
+        }
+
+        $tagalog = str_contains($language, 'Tagalog');
+        $maoLine = $tagalog
+            ? 'Magtanong sa iyong MAO technician para sa tamang produkto at dami.'
+            : 'Ask your MAO technician for the right product and amount.';
+
+        // Strip any accidental exact chemical/pesticide dose measurements.
+        $cleaned = (string) preg_replace('/\b\d+(?:[.,]\d+)?\s*(?:ml|mL|l|L|g|kg|tbsp|tsp|tablespoon|teaspoon|cc|oz|ppm)\b(?:\s*\/\s*(?:l|L|ha|tank|knapsack|sprayer))?/u', '[dose removed]', $answer);
+        if (! str_contains(mb_strtolower($cleaned), 'mao technician')) {
+            $cleaned = rtrim($cleaned)."\n\n".($tagalog ? 'Ang dapat gawin: ' : 'What to do: ').$maoLine;
+        }
+
+        return $cleaned;
+    }
+
+    private function fallbackVarietyAnswer(FarmerChatContext $farmContext, string $language): ?string
+    {
+        if (! SchemaCache::hasTable('rice_varieties')) {
+            return null;
+        }
+
+        $farmType = $farmContext->farmType;
+        $season = RiceSeason::forMonth((int) BusinessClock::now()->month);
+        $varieties = RiceVariety::query()->active()->get()
+            ->filter(fn (RiceVariety $v): bool => $farmType ? $v->suitsFarmType($farmType) : true)
+            ->take(3);
+
+        if ($varieties->isEmpty()) {
+            $varieties = RiceVariety::query()->active()->take(3)->get();
+        }
+        if ($varieties->isEmpty()) {
+            return null;
+        }
+
+        $tagalog = str_contains($language, 'Tagalog');
+        $envText = $farmType ?: ($tagalog ? 'iyong bukid' : 'your farm');
+        $bullets = [];
+        foreach ($varieties as $v) {
+            $maturity = $v->firstKnown('maturity') ?? 115;
+            $yield = $season === RiceSeason::DRY
+                ? ($v->yield_tpr_ds ?? $v->yield_dwsr_ds ?? $v->yield_tpr_ws ?? $v->yield_dwsr_ws)
+                : ($v->yield_tpr_ws ?? $v->yield_dwsr_ws ?? $v->yield_tpr_ds ?? $v->yield_dwsr_ds);
+            $sacks = $yield !== null ? (int) round((float) $yield * 20) : null;
+            $sacksText = $sacks !== null ? ($tagalog ? "mga {$sacks} sako/ha" : "about {$sacks} sacks/ha") : ($tagalog ? 'walang tala ng ani' : 'yield varies');
+            $envLabel = implode('/', $v->farmTypes()) ?: $envText;
+            $bullets[] = $tagalog
+                ? "• {$v->displayName()}: {$maturity} araw bago anihin, {$sacksText}, bagay sa {$envLabel} ngayong {$season}."
+                : "• {$v->displayName()}: {$maturity} days maturity, {$sacksText}, fits {$envLabel} for {$season} season.";
+        }
+
+        $whatToDo = $tagalog
+            ? 'Ang dapat gawin: Pumili ng sertipikadong binhi mula sa listahan ng MAO at ihanda ang punlaan.'
+            : 'What to do: Pick certified seeds from the MAO list and prepare your seedbed.';
+
+        return implode("\n", $bullets)."\n\n".$whatToDo;
+    }
+
+    public function safeFarmingFallback(User $user, string $question, ?string $language = null, ?FarmerChatContext $farmContext = null): ?array
+    {
+        if (! $this->isGeneralRiceFarmingQuestion($question)) {
+            return null;
+        }
+
+        $startedAt = microtime(true);
+        $memory = $this->conversationMemory($user);
+        $resolvedLanguage = $language ?? $this->intentDetector->detectLanguage($question, $memory, $user->aiLanguageCode());
+        $farmContext ??= FarmerChatContext::for($user, $question);
+
+        if ($this->isVarietyQuestion($question) && ($varietyReply = $this->fallbackVarietyAnswer($farmContext, $resolvedLanguage)) !== null) {
+            return $this->textResponse($varietyReply, IntentDetectionService::GENERAL_AGRICULTURE, $resolvedLanguage, $memory, $startedAt, [
+                'source_type' => 'Knowledge Base',
+                'source_name' => 'iClimate Rice Varieties',
+                'source_url' => null,
+                'confidence_score' => 84,
+            ]);
+        }
+
+        if ($this->isPestQuestion($question)) {
+            return $this->textResponse($this->fallbackPestAnswer($resolvedLanguage), IntentDetectionService::GENERAL_AGRICULTURE, $resolvedLanguage, $memory, $startedAt, [
+                'source_type' => 'Knowledge Base',
+                'source_name' => 'Climora AI',
+                'source_url' => null,
+                'confidence_score' => 80,
+            ]);
+        }
+
+        $tagalog = str_contains($resolvedLanguage, 'Tagalog');
+        $genericFarming = $tagalog
+            ? "• Suriin ang kalagayan ng bukid, patubig, at mga damo.\n• Gumamit ng sertipikadong binhi mula sa MAO na bagay sa iyong bukid.\n\nAng dapat gawin: Makipag-ugnayan sa iyong MAO technician para sa dagdag na gabay."
+            : "• Check your field water level, bunds, and weeds regularly.\n• Use certified seeds from MAO that fit your farm type.\n\nWhat to do: Ask your MAO technician for site-specific advice.";
+
+        return $this->textResponse($genericFarming, IntentDetectionService::GENERAL_AGRICULTURE, $resolvedLanguage, $memory, $startedAt, [
+            'source_type' => 'Knowledge Base',
+            'source_name' => 'Climora AI',
+            'source_url' => null,
+            'confidence_score' => 75,
+        ]);
+    }
+
+    private function fallbackPestAnswer(string $language): string
+    {
+        if (str_contains($language, 'Tagalog')) {
+            return "• Suriin ang palayan nang maaga tuwing umaga para makita agad ang peste o sakit.\n• Alisin ang mga damo sa pilapil at linisin ang daluyan ng tubig.\n• Gumamit ng tamang pagitan ng tanim at iwasan ang sobrang abono.\n• Magtanong sa iyong MAO technician para sa tamang produkto at dami.\n\nAng dapat gawin: Magtanong sa iyong MAO technician para sa tamang produkto at dami.";
+        }
+
+        return "• Check your field early in the morning to spot pests or leaf damage early.\n• Keep bunds and canals clean of weeds and debris.\n• Avoid excess nitrogen fertilizer that attracts insects.\n• Ask your MAO technician for the right product and amount.\n\nWhat to do: Ask your MAO technician for the right product and amount.";
     }
 
     private function localSystemAnswer(string $intent, string $question, string $language): string

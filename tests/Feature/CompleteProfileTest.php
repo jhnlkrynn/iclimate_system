@@ -76,14 +76,13 @@ class CompleteProfileTest extends TestCase
         $this->actingAs($farmer)
             ->get(route('farmer.dashboard'))
             ->assertOk()
-            ->assertSee('Complete your profile to get weather advice and yield estimates for your farm')
-            ->assertSee(route('farmer.complete-profile.show'));
+            ->assertDontSee('data-complete-profile-banner', false);
 
         // Notification is created once and not repeated.
         app(FarmerMissingInfoNotifier::class)->sync($farmer->fresh());
         $this->assertSame(1, Notification::query()->where('user_id', $farmer->id)->where('category', 'setup:complete_profile')->count());
 
-        // Also appears on my-farm; weather-predictions redirects farmers to dashboard.
+        // Weather-predictions redirects farmers to dashboard; banner appears on my-farm only.
         $this->actingAs($farmer)
             ->get(route('weather-predictions.index'))
             ->assertRedirect(route('farmer.dashboard'));
@@ -91,9 +90,11 @@ class CompleteProfileTest extends TestCase
         $this->actingAs($farmer)
             ->get(route('farmer.my-farm'))
             ->assertOk()
-            ->assertSee('Complete your profile to get weather advice and yield estimates for your farm');
+            ->assertSee('data-complete-profile-banner', false)
+            ->assertSee('Complete your profile to get weather advice and yield estimates for your farm')
+            ->assertSee(route('farmer.complete-profile.show'));
 
-        // Dismiss for this session.
+        // Dismiss endpoint still redirects cleanly.
         $this->actingAs($farmer)
             ->from(route('farmer.dashboard'))
             ->post(route('farmer.complete-profile.dismiss'))
@@ -103,13 +104,6 @@ class CompleteProfileTest extends TestCase
             ->get(route('farmer.dashboard'))
             ->assertOk()
             ->assertDontSee('data-complete-profile-banner', false);
-
-        // Next login (fresh session) brings the banner back.
-        $this->flushSession();
-        $this->actingAs($farmer)
-            ->get(route('farmer.dashboard'))
-            ->assertOk()
-            ->assertSee('data-complete-profile-banner', false);
     }
 
     public function test_completing_profile_saves_details_creates_farm_and_clears_banner_and_notification(): void

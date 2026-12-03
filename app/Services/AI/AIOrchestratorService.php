@@ -162,12 +162,20 @@ class AIOrchestratorService
             $awaitingFollowUp = true;
         }
 
+        $lowerQuestion = mb_strtolower($question);
+        $isFarmingTopic = $this->classifier->looksLikeFarmingTopic($lowerQuestion);
+        $wordCount = count(preg_split('/\s+/u', trim($lowerQuestion), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $bypassKnowledge = $awaitingFollowUp
+            || str($lowerQuestion)->contains(['variety', 'varieties', 'nsic', 'binhi'])
+            || ($wordCount > 3 && ! str($lowerQuestion)->startsWith(['what is ', 'ano ang ']) && $this->groq->usable() && str($lowerQuestion)->contains(['pest', 'pests', 'disease', 'diseases', 'peste', 'sakit', 'kuhol', 'tungro', 'blb', 'blast', 'stem borer', 'bph', 'glh', 'spray', 'chemical', 'pesticide', 'drying', 'storage', 'land prep']));
+
         // Approved farming/weather vocabulary: definitions and how-to answers
-        // come from the knowledge base, live-data questions keep their tools.
-        [$analysis, $knowledgeResult] = $this->timings->time('knowledge', function () use ($question, $awaitingFollowUp, $intent, $language, $memory, $startedAt): array {
+        // come from the knowledge base, live-data questions keep their tools,
+        // while general rice-farming / variety / pest questions go to the LLM.
+        [$analysis, $knowledgeResult] = $this->timings->time('knowledge', function () use ($question, $bypassKnowledge, $intent, $language, $memory, $startedAt): array {
             $analysis = $this->lexicon->analyze($question);
 
-            return [$analysis, $awaitingFollowUp ? null : $this->farmingKnowledge($analysis, $intent, $language, $memory, $startedAt)];
+            return [$analysis, $bypassKnowledge ? null : $this->farmingKnowledge($analysis, $intent, $language, $memory, $startedAt)];
         });
 
         if ($knowledgeResult !== null) {
@@ -176,8 +184,8 @@ class AIOrchestratorService
 
         $intent = $this->refineIntentWithConcepts($intent, $analysis);
 
-        // Only now, for a message that is still unplaced, is Groq worth its wait.
-        if (! $awaitingFollowUp && $this->classifier->needsLlm(['intent' => $intent, 'requires_clarification' => (bool) ($classification['requires_clarification'] ?? false)])) {
+        // Only now, for a message that is still unplaced (and not already a clear farming LLM topic), is Groq intent classification worth its wait.
+        if (! $awaitingFollowUp && ! ($isFarmingTopic && $this->groq->usable()) && $this->classifier->needsLlm(['intent' => $intent, 'requires_clarification' => (bool) ($classification['requires_clarification'] ?? false)])) {
             $llm = $this->timings->time('intent', fn () => $this->classifier->classifyWithLlm($user, $question, $language, $memory));
 
             if ($llm !== null) {
@@ -229,10 +237,16 @@ class AIOrchestratorService
         } catch (Throwable $exception) {
             Log::warning('AI orchestrator route failed.', [
                 'intent' => $intent,
+                'exception_class' => $exception::class,
                 'message' => $exception->getMessage(),
+                'groq_usable' => $this->groq->usable(),
             ]);
 
-            $result = $this->toolFailure($intent, $language, $exception->getMessage());
+            if ($isFarmingTopic && ($fallback = $this->predictionService->safeFarmingFallback($user, $question, $language, $farmContext)) !== null) {
+                $result = $fallback;
+            } else {
+                $result = $this->toolFailure($intent, $language, $exception->getMessage());
+            }
         }
 
         $result['language'] = $result['language'] ?? $language;

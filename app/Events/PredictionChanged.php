@@ -23,6 +23,7 @@ class PredictionChanged implements ShouldBroadcastNow, ShouldDispatchAfterCommit
         public int $recipientId,
         public string $changedAt,
         public string $scope,
+        public ?array $payloadData = null,
     ) {}
 
     public function broadcastOn(): array
@@ -37,7 +38,7 @@ class PredictionChanged implements ShouldBroadcastNow, ShouldDispatchAfterCommit
 
     public function broadcastWith(): array
     {
-        return [
+        $base = [
             'event_id' => $this->reference.':'.$this->status,
             'reference' => $this->reference,
             'kind' => $this->kind,
@@ -45,6 +46,8 @@ class PredictionChanged implements ShouldBroadcastNow, ShouldDispatchAfterCommit
             'scope' => $this->scope,
             'changed_at' => $this->changedAt,
         ];
+
+        return $this->payloadData !== null ? [...$base, ...$this->payloadData] : $base;
     }
 
     public static function forAnalyticsRun(\App\Models\AnalyticsRun $run): void
@@ -69,6 +72,10 @@ class PredictionChanged implements ShouldBroadcastNow, ShouldDispatchAfterCommit
             return;
         }
 
+        $payloadData = $request->status === \App\Models\YieldPredictionRequest::DONE
+            ? \App\Support\YieldExplanation::payloadForRequest($request)
+            : null;
+
         self::dispatch(
             (string) $request->getKey(),
             'yield_request',
@@ -76,6 +83,25 @@ class PredictionChanged implements ShouldBroadcastNow, ShouldDispatchAfterCommit
             (int) $request->user_id,
             ($request->updated_at ?? now())->toIso8601String(),
             (string) $request->scope,
+            $payloadData,
+        );
+    }
+
+    /** @param  array<string, mixed>  $estimate */
+    public static function forYieldPrediction(\App\Models\YieldPrediction $prediction, array $estimate = []): void
+    {
+        if (! $prediction->user_id) {
+            return;
+        }
+
+        self::dispatch(
+            (string) $prediction->getKey(),
+            'yield_prediction',
+            'completed',
+            (int) $prediction->user_id,
+            ($prediction->updated_at ?? now())->toIso8601String(),
+            (string) $prediction->scope,
+            \App\Support\YieldExplanation::payloadForPrediction($prediction, $estimate),
         );
     }
 

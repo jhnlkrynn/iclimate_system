@@ -167,6 +167,10 @@ class RunYieldPredictionRequest implements ShouldQueue
                     default => null,
                 },
                 'details' => array_filter([
+                    'low' => $result['predicted_yield_low'] ?? $result['low'] ?? null,
+                    'high' => $result['predicted_yield_high'] ?? $result['high'] ?? null,
+                    'reasons' => $result['reasons'] ?? null,
+                    'shap_contributions' => $result['shap_contributions'] ?? null,
                     'uncertainty' => $result['uncertainty'] ?? null,
                     'confidence' => $result['confidence'] ?? $result['prediction_confidence'] ?? null,
                     'source' => $result['source_name'] ?? null,

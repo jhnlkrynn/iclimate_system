@@ -27,7 +27,7 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'contact_number' => ['nullable', 'string', 'max:50'],
-            'address' => ['nullable', 'string'],
+            'address' => ['nullable', 'string', 'max:500'],
             'barangay' => ['nullable', 'string', 'max:255', new \App\Rules\OfficialBarangay],
             // Farmers keep their farm size and type here (the dashboard pop-ups were removed in 2026-10).
             'farm_area' => ['nullable', 'numeric', 'gt:0', 'max:'.config('farms.max_hectares', 10000), 'decimal:0,2'],
@@ -35,6 +35,16 @@ class ProfileUpdateRequest extends FormRequest
             // Panel revision 1.1: every farmer organization the farmer belongs to.
             'farmer_organization_ids' => ['nullable', 'array'],
             'farmer_organization_ids.*' => ['integer', 'exists:farmer_organizations,id'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'address.max' => __('farmer.popup.profile.address_long'),
         ];
     }
 }

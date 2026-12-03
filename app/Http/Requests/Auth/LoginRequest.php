@@ -7,6 +7,7 @@ use App\Services\Security\CaptchaService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -31,6 +32,17 @@ class LoginRequest extends FormRequest
         if (is_string($this->input('email'))) {
             $this->merge(['email' => Str::lower(trim($this->input('email')))]);
         }
+
+        $this->ensureIsNotRateLimited();
+    }
+
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator): void
+    {
+        if ($validator->errors()->has('captcha_answer') && filled($this->input('email'))) {
+            RateLimiter::hit($this->throttleKey(), self::lockoutSeconds());
+        }
+
+        parent::failedValidation($validator);
     }
 
     /**
@@ -190,13 +202,20 @@ class LoginRequest extends FormRequest
         \App\Services\SystemAuditLogger::record('Login Lockout', $this, ['reason' => 'too many attempts']);
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
+        $message = trans('auth.throttle', [
+            'seconds' => $seconds,
+            'minutes' => ceil($seconds / 60),
+        ]);
+
+        if ($this->expectsJson()) {
+            throw new ThrottleRequestsException($message, null, [
+                'Retry-After' => $seconds,
+            ]);
+        }
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
+            'email' => $message,
+        ])->redirectTo(url('/').'#login');
     }
 
     /**

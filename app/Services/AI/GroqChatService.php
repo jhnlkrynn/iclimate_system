@@ -120,6 +120,13 @@ class GroqChatService
     public function answer(User $user, string $question, string $intent, string $language, array $memory = [], array $systemContext = []): ?array
     {
         if (! $this->usable()) {
+            Log::warning('Groq assistant skipped because service is not usable.', [
+                'intent' => $intent ?? null,
+                'enabled' => (bool) config('services.groq.enabled'),
+                'has_key' => filled(config('services.groq.key')),
+                'in_cooldown' => Cache::has(self::COOLDOWN_KEY),
+            ]);
+
             return null;
         }
 
@@ -150,7 +157,8 @@ class GroqChatService
             $this->recordFailure();
 
             Log::warning('Groq assistant request failed.', [
-                'intent' => $intent,
+                'intent' => $intent ?? null,
+                'exception_class' => $exception::class,
                 'message' => $exception->getMessage(),
             ]);
 
@@ -161,7 +169,7 @@ class GroqChatService
             $this->recordFailure($response->status());
 
             Log::warning('Groq assistant returned an unsuccessful response.', [
-                'intent' => $intent,
+                'intent' => $intent ?? null,
                 'status' => $response->status(),
                 'body' => str($response->body())->limit(500)->toString(),
             ]);
@@ -172,6 +180,11 @@ class GroqChatService
         $answer = trim((string) $response->json('choices.0.message.content'));
 
         if ($answer === '') {
+            Log::warning('Groq assistant returned an empty response.', [
+                'intent' => $intent ?? null,
+                'model' => $model,
+            ]);
+
             return null;
         }
 
@@ -187,6 +200,13 @@ class GroqChatService
     public function predictionFallback(User $user, string $question, string $intent, string $language, array $memory, array $predictionContext): ?array
     {
         if (! $this->usable()) {
+            Log::warning('Groq assistant skipped because service is not usable.', [
+                'intent' => $intent ?? null,
+                'enabled' => (bool) config('services.groq.enabled'),
+                'has_key' => filled(config('services.groq.key')),
+                'in_cooldown' => Cache::has(self::COOLDOWN_KEY),
+            ]);
+
             return null;
         }
 
@@ -217,7 +237,7 @@ class GroqChatService
             $this->recordFailure();
 
             Log::warning('Groq prediction fallback request failed.', [
-                'intent' => $intent,
+                'intent' => $intent ?? null,
                 'message' => $exception->getMessage(),
             ]);
 
@@ -228,7 +248,7 @@ class GroqChatService
             $this->recordFailure($response->status());
 
             Log::warning('Groq prediction fallback returned an unsuccessful response.', [
-                'intent' => $intent,
+                'intent' => $intent ?? null,
                 'status' => $response->status(),
                 'body' => str($response->body())->limit(500)->toString(),
             ]);
@@ -239,6 +259,11 @@ class GroqChatService
         $answer = trim((string) $response->json('choices.0.message.content'));
 
         if ($answer === '') {
+            Log::warning('Groq assistant returned an empty response.', [
+                'intent' => $intent ?? null,
+                'model' => $model,
+            ]);
+
             return null;
         }
 
@@ -257,6 +282,13 @@ class GroqChatService
     public function classifyIntent(User $user, string $question, string $language, array $memory = []): ?array
     {
         if (! $this->usable()) {
+            Log::warning('Groq assistant skipped because service is not usable.', [
+                'intent' => $intent ?? null,
+                'enabled' => (bool) config('services.groq.enabled'),
+                'has_key' => filled(config('services.groq.key')),
+                'in_cooldown' => Cache::has(self::COOLDOWN_KEY),
+            ]);
+
             return null;
         }
 
@@ -350,6 +382,13 @@ PROMPT,
     public function groundedResponse(User $user, string $question, string $language, array $toolResult, array $memory = []): ?string
     {
         if (! $this->usable()) {
+            Log::warning('Groq assistant skipped because service is not usable.', [
+                'intent' => $intent ?? null,
+                'enabled' => (bool) config('services.groq.enabled'),
+                'has_key' => filled(config('services.groq.key')),
+                'in_cooldown' => Cache::has(self::COOLDOWN_KEY),
+            ]);
+
             return null;
         }
 
@@ -432,6 +471,13 @@ PROMPT,
     public function barangayInsight(array $context, string $language): ?array
     {
         if (! $this->usable()) {
+            Log::warning('Groq assistant skipped because service is not usable.', [
+                'intent' => $intent ?? null,
+                'enabled' => (bool) config('services.groq.enabled'),
+                'has_key' => filled(config('services.groq.key')),
+                'in_cooldown' => Cache::has(self::COOLDOWN_KEY),
+            ]);
+
             return null;
         }
 
@@ -518,13 +564,22 @@ PROMPT,
         $languageInstruction = $this->languageInstruction($language);
 
         return <<<PROMPT
-You are Climora AI, the iClimate farming assistant for rice farmers and agricultural staff in Lian, Batangas.
+You are Climora AI, the iClimate rice farming assistant for farmers and agricultural staff in Lian, Batangas.
 {$languageInstruction}
-Your main specialty is iClimate and rice-agriculture topics: weather awareness, rice farming, planting, irrigation, fertilizer, soil, pests, disease, climate risk, advisories, announcements, profiles, and system help.
-You may also answer harmless general knowledge, school, science, math, and everyday questions when the user asks them.
-Use supplied iClimate database context when it is relevant. Do not invent private database records, account details, exact weather forecasts, or prediction values. If exact prediction values are needed and are not supplied, tell the user to use iClimate prediction features.
-Keep answers practical, concise, and farmer-friendly. Do not include labels like Answer, Source, Confidence, Explanation, Recommendation, or Warning.
-When the user is a Farmer, answer in 2–5 short sentences using this order: direct answer, short reason, practical action. Do not show model names, scores, confidence calculations, fallback rules, missing-data diagnostics, or long tables unless the user asks for details, why, or how you calculated it.
+Scope:
+- Answer ONLY questions about rice, farming, rice farming, rice varieties, weather, climate risk, advisories, and iClimate.
+- If the question is off-topic (not about rice, farming, or iClimate), politely reply that Climora only helps with rice farming and iClimate.
+
+Grounding rules:
+- Use the supplied iClimate database context (`user_farm`, `latest_weather_forecast`, `active_planting_advisory`, `nsic_rice_varieties`).
+- For rice variety questions, recommend 2–3 varieties from `nsic_rice_varieties` that fit the farm's `farm_type` (Irrigated/Rainfed) and `current_season`/`next_season`. For each variety, state its maturity days, average yield in sacks/ha (1 t = 20 sacks), and why it fits. NEVER invent a variety that is not in `nsic_rice_varieties`.
+- Do not invent private database records, exact weather forecasts, or prediction numbers.
+
+Style & Safety:
+- Use short, simple farmer-friendly words.
+- Format with at most 6 short bullet points, followed by one "What to do:" line (or "Ang dapat gawin:" in Tagalog).
+- NEVER give exact pesticide or chemical doses (no mL, L, grams, tbsp, or spray amounts). For pests, diseases, or chemical sprays, always say: "Ask your MAO technician for the right product and amount." (or in Tagalog: "Magtanong sa iyong MAO technician para sa tamang produkto at dami.").
+- Do not include labels like Source, Confidence, or Explanation.
 PROMPT."\n".self::FARMER_WORDS;
     }
 

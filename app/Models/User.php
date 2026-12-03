@@ -206,7 +206,10 @@ class User extends Authenticatable
 
     public function hasApplicationAccess(): bool
     {
-        return in_array($this->status, [self::STATUS_ACTIVE, self::STATUS_APPROVED], true) && in_array($this->role, self::ROLES, true);
+        return $this->deleted_at === null
+            && ! $this->isDeleted()
+            && in_array($this->status, [self::STATUS_ACTIVE, self::STATUS_APPROVED], true)
+            && in_array($this->role, self::ROLES, true);
     }
 
     public function accountReviews(): HasMany

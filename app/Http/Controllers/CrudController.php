@@ -505,7 +505,7 @@ abstract class CrudController extends Controller
             'password' => [$id ? 'nullable' : 'required', 'string', \Illuminate\Validation\Rules\Password::defaults(), new \App\Rules\NotKnownDefaultPassword],
             'role' => ['required', Rule::in([User::ROLE_FARMER, User::ROLE_MAO])],
             'contact_number' => ['nullable', 'string', 'max:50'],
-            'address' => ['nullable', 'string'],
+            'address' => ['nullable', 'string', 'max:500'],
             'barangay' => ['nullable', 'string', 'max:255', new \App\Rules\OfficialBarangay],
             'status' => ['required', Rule::in(User::STATUSES)],   // Manuscript – Naicel: Pending / Rejected too
         ];

@@ -46,7 +46,7 @@ class YieldPredictionController extends Controller
 
         abort_unless($allowed, 403);
 
-        return response()->json([
+        $payload = [
             'id' => $record->getKey(),
             'status' => match ($record->status) {
                 YieldPredictionRequest::QUEUED => 'requested',
@@ -57,7 +57,13 @@ class YieldPredictionController extends Controller
                 ? (str_contains((string) $record->error, 'missing:') ? __('yield_request.preparing_weather') : $record->error)
                 : null,
             'updated_at' => $record->updated_at?->toISOString(),
-        ]);
+        ];
+
+        if ($record->status === YieldPredictionRequest::DONE) {
+            $payload += \App\Support\YieldExplanation::payloadForRequest($record);
+        }
+
+        return response()->json($payload);
     }
 
     public function farmer(Request $request): View

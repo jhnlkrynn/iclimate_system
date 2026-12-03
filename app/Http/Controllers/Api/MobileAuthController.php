@@ -83,7 +83,7 @@ class MobileAuthController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', new \App\Rules\RegistrationEmailAvailable],   // a closed account's email says so
             'password' => ['required', 'confirmed', Rules\Password::defaults(), new \App\Rules\NotKnownDefaultPassword],
             'contact_number' => ['required', 'string', 'max:255'],
-            'address' => ['nullable', 'string'],
+            'address' => ['nullable', 'string', 'max:500'],
             'barangay' => ['required', 'string', 'max:255', new \App\Rules\OfficialBarangay],
             'farm_area' => ['nullable', 'numeric', 'min:0'],
             'farm_type' => ['required', 'string', 'in:Rainfed,Irrigated'],
