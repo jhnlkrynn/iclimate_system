@@ -375,7 +375,7 @@ Covers farmer yield estimate requests, season comparison, MAO barangay and munic
 |---|---|---|---|---|---|
 | TC-WPR-001 | Monthly weather outlook | MAO opens Forecasts | Monthly rainfall and temperature outlook shown with "Prediction" label |  |  |
 | TC-WPR-002 | Short-term forecast | View daily forecast | Next days shown with icons and values |  |  |
-| TC-WPR-003 | Municipal yield status endpoint for farmer | Farmer calls the status URL | Redirected to the Farmer dashboard |  |  |
+| TC-WPR-003 | Municipal yield status endpoint for Rice Farmer | Rice Farmer calls the status URL | 403 Forbidden for farmers (JSON endpoint) |  |  |
 | TC-WPR-004 | View model evaluation | MAO opens Model Evaluation | MAE, RMSE, R² and model comparison table displayed |  |  |
 | TC-WPR-005 | Analytics run status privacy | User requests another user's run status | Access denied |  |  |
 | TC-WPR-006 | Climate record plausibility | Import record with impossible value (rain -10 mm) | Record flagged/excluded from model input |  |  |

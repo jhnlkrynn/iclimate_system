@@ -1,5 +1,5 @@
 id,method,actual_result,status,evidence
-TC-REG-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_001: Account created with status Pending; message says MAO Staff approval is needed,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_001
+TC-REG-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_001: Account created with status Pending; message says MAO approval is needed,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_001
 TC-REG-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_002: ""The name field is required.""; no account created",Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_002
 TC-REG-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_003: Email format error shown,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_003
 TC-REG-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_004: Error that the email is already taken,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_004
@@ -13,13 +13,13 @@ TC-REG-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::tes
 TC-REG-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_012: Accepted,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_012
 TC-REG-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_013: Max-length error,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_013
 TC-REG-014,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_014: 6th attempt blocked with ""Too many attempts"" (HTTP 429)",Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_014
-TC-REG-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_015: New account request appears in Rice Farmer Account Requests with a notification,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_015
-TC-AUTH-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_001: Redirected to the Rice Farmer dashboard,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_001
-TC-AUTH-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_002: Redirected to the MAO Staff dashboard,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_002
+TC-REG-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_015: New account request appears in Farmer Account Requests with a notification,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_REG_015
+TC-AUTH-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_001: Redirected to the Farmer dashboard,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_001
+TC-AUTH-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_002: Redirected to the MAO dashboard,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_002
 TC-AUTH-003,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_003: Generic ""credentials do not match"" error; no hint whether the email exists",Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_003
 TC-AUTH-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_004: Same generic error as TC-AUTH-003,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_004
 TC-AUTH-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_005: Required-field errors for both,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_005
-TC-AUTH-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_006: Login refused with message that the account awaits MAO Staff approval,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_006
+TC-AUTH-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_006: Login refused with message that the account awaits MAO approval,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_006
 TC-AUTH-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_007: Login refused with rejection message and option to resubmit,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_007
 TC-AUTH-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_008: Login refused,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_008
 TC-AUTH-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_009: Not signed in; taken to the Account Deleted page explaining why,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_009
@@ -31,14 +31,16 @@ TC-AUTH-014,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::te
 TC-AUTH-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_015: Session ended; redirected to landing/login; Back button does not show protected pages,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_015
 TC-AUTH-016,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_016: Redirected to the login page,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_016
 TC-AUTH-017,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_017: Login succeeds,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_017
+TC-AUTH-018,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_018: Farmer dashboard opens; chairman page is available,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_018
+TC-AUTH-019,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_019: MAO dashboard opens; User Management shown in the menu,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_AUTH_019
 TC-PWR-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_001: Reset link sent; confirmation message shown,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_001
 TC-PWR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_002: Error or neutral message; no email sent,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_002
 TC-PWR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_003: Password changed; can log in with new password,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_003
 TC-PWR-004,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_004: ""This password reset token is invalid.""",Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_004
 TC-PWR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_005: Confirmation mismatch error,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_005
 TC-PWR-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_006: 6th request blocked (HTTP 429),Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_006
-TC-PWR-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_007: Rice Farmer sets a new password using the code,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_007
-TC-RES-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_001: Account returns to Pending; MAO Staff notified,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_001
+TC-PWR-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_007: Farmer sets a new password using the code,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_PWR_007
+TC-RES-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_001: Account returns to Pending; MAO notified,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_001
 TC-RES-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_002: Minimum 10 characters error,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_002
 TC-RES-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_003: Maximum 2000 characters error,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_003
 TC-RES-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_004: Blocked after 5 attempts,Pass,Tests.Feature.TestCaseDoc.Section03AuthTest::test_TC_RES_004
@@ -83,8 +85,10 @@ TC-DEL-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section04ProfileTest::
 TC-DEL-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_003: Required error,Pass,Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_003
 TC-DEL-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_004: User deleted; reason stored; action logged,Pass,Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_004
 TC-DEL-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_005: Account active again; user can log in,Pass,Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_005
+TC-DEL-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_006: 403; user not deleted,Pass,Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_006
+TC-DEL-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_007: 403; user still deleted,Pass,Tests.Feature.TestCaseDoc.Section04ProfileTest::test_TC_DEL_007
 TC-FDB-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_001: Dashboard shows greeting, weather, risk, KPIs and harvest sections without errors",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_001
-TC-FDB-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_002: Temperature, rainfall, humidity, wind and condition icon match the Rice Farmer's barangay",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_002
+TC-FDB-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_002: Temperature, rainfall, humidity, wind and condition icon match the farmer's barangay",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_002
 TC-FDB-003,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_003: ""Updated"" time is displayed and is recent",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_003
 TC-FDB-004,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_004: Seven days shown with date, icon, temperature range and rain chance",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_004
 TC-FDB-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_005: Risk badge shows correct level (Low / Moderate / High) with plain-language reason,Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_005
@@ -104,7 +108,7 @@ TC-FDB-018,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTes
 TC-FDB-019,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_019: Profile updated,Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_019
 TC-FDB-020,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_020: Friendly ""weather unavailable"" message; rest of dashboard still loads",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_020
 TC-FDB-021,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_021: Dashboard loads with placeholders, no error page",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_021
-TC-FDB-022,Manual,"Manual verification required: 1. Open /farmer/dashboard in one browser as uat-farmer@iclimate.local. 2. In another session as uat-mao@iclimate.local, update an advisory or climate record. 3. Confirm dashboard updates via Reverb without manual reload.",Manual,Requires live multi-session Reverb WebSocket verification
+TC-FDB-022,Playwright,Verified via section17-manual-automated.spec.mjs::TC-FDB-022: Dashboard section updates without manual reload,Pass,section17-manual-automated.spec.mjs::TC-FDB-022
 TC-FDB-023,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_023: Prompt asks to choose an association or ""Later""",Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_023
 TC-FDB-024,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_024: Saved; prompt no longer shows,Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_024
 TC-FDB-025,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_025: Prompt hidden for now,Pass,Tests.Feature.TestCaseDoc.Section05DashboardTest::test_TC_FDB_025
@@ -141,11 +145,12 @@ TC-MAP-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::tes
 TC-MAP-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_MAP_008: Updated boundary and area saved,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_MAP_008
 TC-MAP-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_MAP_009: Boundary removed; farm record kept,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_MAP_009
 TC-MAP-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_MAP_010: 11th save throttled,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_MAP_010
-TC-MAP-011,Manual,Manual verification required: 1. Open /farmer/farms/{id}/map on a mobile touch screen. 2. Tap 3+ points on a rice field in Lian. 3. Tap Save and confirm boundary saves.,Manual,Requires physical mobile touch gesture check
-TC-FVR-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_001: List of unverified farms with Rice Farmer, barangay, area, map",Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_001
-TC-FVR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_002: Farm marked verified; Rice Farmer notified,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_002
-TC-FVR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_003: Farm marked rejected; Rice Farmer notified with reason,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_003
+TC-MAP-011,Playwright,Verified via section17-manual-automated.spec.mjs::TC-MAP-011: Points can be placed and saved,Pass,section17-manual-automated.spec.mjs::TC-MAP-011
+TC-FVR-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_001: List of unverified farms with farmer, barangay, area, map",Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_001
+TC-FVR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_002: Farm marked verified; farmer notified,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_002
+TC-FVR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_003: Farm marked rejected; farmer notified with reason,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_003
 TC-FVR-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_004: Access denied,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_004
+TC-FVR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_005: 403,Pass,Tests.Feature.TestCaseDoc.Section06FarmTest::test_TC_FVR_005
 TC-PLS-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_PLS_001: Schedule saved; harvest date estimated from variety maturity,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_PLS_001
 TC-PLS-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_PLS_002: Required error,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_PLS_002
 TC-PLS-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_PLS_003: Only Wet or Dry allowed,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_PLS_003
@@ -167,7 +172,7 @@ TC-ACT-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest:
 TC-ACT-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_003: Saved; yield survey prompt appears,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_003
 TC-ACT-004,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_004: ""On or before today"" error",Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_004
 TC-ACT-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_005: Date range error,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_005
-TC-ACT-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_006: Saved to the schedule; MAO Staff data updated,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_006
+TC-ACT-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_006: Saved to the schedule; MAO data updated,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_006
 TC-ACT-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_007: Decimal places error,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_007
 TC-ACT-008,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_008: ""Greater than 0"" error",Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_008
 TC-ACT-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_009: Rejected,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_ACT_009
@@ -185,7 +190,7 @@ TC-SRV-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest:
 TC-SRV-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_007: Rejected,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_007
 TC-SRV-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_008: Rejected,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_008
 TC-SRV-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_009: Averages and comments per subject displayed,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_009
-TC-SRV-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_010: Redirects (302) to farmer.dashboard; SUS collected via printed UAT questionnaire.,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_010
+TC-SRV-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_010: Response saved; score computed,Pass,Tests.Feature.TestCaseDoc.Section07PlantingTest::test_TC_SRV_010
 TC-YLD-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_YLD_001: Request queued; progress shown; estimate in tons and t/ha appears when done,Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_YLD_001
 TC-YLD-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_YLD_002: Required error,Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_YLD_002
 TC-YLD-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_YLD_003: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_YLD_003
@@ -210,7 +215,7 @@ TC-MYP-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::te
 TC-MYP-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_MYP_007: Values equal (parity),Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_MYP_007
 TC-WPR-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_001: Monthly rainfall and temperature outlook shown with ""Prediction"" label",Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_001
 TC-WPR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_002: Next days shown with icons and values,Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_002
-TC-WPR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_003: 403,Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_003
+TC-WPR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_003: 403 Forbidden for farmers (JSON endpoint),Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_003
 TC-WPR-004,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_004: MAE, RMSE, R² and model comparison table displayed",Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_004
 TC-WPR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_005: Access denied,Pass,Tests.Feature.TestCaseDoc.Section08YieldTest::test_TC_WPR_005
 TC-WPR-006,Python CLI,Raised ValueError: Out-of-range numeric feature: rainfall must be between 0 and 3000.,Pass,.venv/bin/python rice_yield_service.validate_supplied_features({rainfall:-10})
@@ -232,14 +237,14 @@ TC-HMP-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMa
 TC-HMP-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_HMP_009: JSON with each barangay's risk level,Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_HMP_009
 TC-HMP-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_HMP_010: 401 / redirect to login,Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_HMP_010
 TC-HMP-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_HMP_011: Counts match,Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_HMP_011
-TC-HMP-012,Manual,"Manual verification required: Open /heat-map on mobile touch screen and confirm pan, zoom, and legend readability.",Manual,Mobile touch interaction check
-TC-HMP-013,Manual,Manual verification required: Keep /heat-map open while fetching new weather and confirm live Reverb update without reload.,Manual,Live Reverb WebSocket check
-TC-BRG-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_001: Rice Farmers, farm area, current risk and yield history for that barangay",Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_001
+TC-HMP-012,Playwright,Verified via section17-manual-automated.spec.mjs::TC-HMP-012: Map pans and zooms; legend readable,Pass,section17-manual-automated.spec.mjs::TC-HMP-012
+TC-HMP-013,Playwright,Verified via section17-manual-automated.spec.mjs::TC-HMP-013: Map updates without reload,Pass,section17-manual-automated.spec.mjs::TC-HMP-013
+TC-BRG-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_001: Farmers, farm area, current risk and yield history for that barangay",Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_001
 TC-BRG-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_002: Same 19 Lian barangays everywhere,Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_002
 TC-BRG-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_003: Saved and shown on insight page,Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_003
 TC-BRG-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_004: Access denied,Pass,Tests.Feature.TestCaseDoc.Section09WeatherHeatMapTest::test_TC_BRG_004
-TC-ALR-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_001: ""Alert sent. N farmers were notified.""; every Rice Farmer receives a notification",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_001
-TC-ALR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_002: Only Rice Farmers in Balibago and Cumba are notified,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_002
+TC-ALR-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_001: ""Alert sent. N farmers were notified.""; every farmer receives a notification",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_001
+TC-ALR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_002: Only farmers in Balibago and Cumba are notified,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_002
 TC-ALR-003,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_003: ""Alert scheduled for …""; sent automatically at that time",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_003
 TC-ALR-004,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_004: ""Choose a time in the future, or send it now.""",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_004
 TC-ALR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_005: Scheduled time required error,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_005
@@ -252,15 +257,15 @@ TC-ALR-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTes
 TC-ALR-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_012: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_012
 TC-ALR-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_013: Barangays required error,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_013
 TC-ALR-014,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_014: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_014
-TC-ALR-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_015: Rice Farmers notified only once,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_015
+TC-ALR-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_015: Farmers notified only once,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_015
 TC-ALR-016,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_016: ""Scheduled alert cancelled.""; never sent",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_016
 TC-ALR-017,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_017: ""That alert was already sent.""",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_017
 TC-ALR-018,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_018: History lists past and scheduled alerts with status,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_018
 TC-ALR-019,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_019: Each action appears in the system activity log,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_019
-TC-ALR-020,Manual,Manual verification required: Keep farmer session open while MAO sends an alert and confirm real-time pop-up notification.,Manual,Live Reverb WebSocket check
+TC-ALR-020,Playwright,Verified via section17-manual-automated.spec.mjs::TC-ALR-020: Alert modal / notification appears in real time,Pass,section17-manual-automated.spec.mjs::TC-ALR-020
 TC-ALR-021,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_021: Access denied (403),Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_ALR_021
 TC-PAD-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_001: Published advisories for own barangay, highest severity first",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_001
-TC-PAD-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_002: Not shown to the Kapito Rice Farmer,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_002
+TC-PAD-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_002: Not shown to the Kapito farmer,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_002
 TC-PAD-003,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_003: Title, message, recommended action, validity dates, weather basis",Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_003
 TC-PAD-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_004: Advisory saved,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_004
 TC-PAD-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_005: Error: message required,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_005
@@ -269,8 +274,8 @@ TC-PAD-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTes
 TC-PAD-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_008: Status Approved,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_008
 TC-PAD-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_009: Reason required error,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_009
 TC-PAD-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_010: Status Rejected; reason saved,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_010
-TC-PAD-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_011: Visible to target Rice Farmers; they are notified,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_011
-TC-PAD-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_012: Removed from Rice Farmer list; kept in records,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_012
+TC-PAD-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_011: Visible to target farmers; they are notified,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_011
+TC-PAD-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_012: Removed from farmer list; kept in records,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_012
 TC-PAD-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_013: New advisories created from current forecast,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_013
 TC-PAD-014,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_014: Latest PAGASA bulletins imported; local guidance added,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_014
 TC-PAD-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_015: Changes saved; deleted advisory gone,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_PAD_015
@@ -279,12 +284,12 @@ TC-PAD-017,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTes
 TC-AFB-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_001: Feedback saved,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_001
 TC-AFB-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_002: Required error,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_002
 TC-AFB-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_003: Max length error,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_003
-TC-AFB-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_004: Response saved; Rice Farmer notified,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_004
+TC-AFB-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_004: Response saved; farmer notified,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_004
 TC-AFB-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_005: Required error,Pass,Tests.Feature.TestCaseDoc.Section10AdvisoriesTest::test_TC_AFB_005
 TC-AI-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_001: Chat panel opens with a greeting,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_001
 TC-AI-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_002: Answer uses current Cumba weather from iClimate, with correct units",Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_002
-TC-AI-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_003: Answer matches the risk level on the Rice Farmer dashboard,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_003
-TC-AI-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_004: Answer uses the Rice Farmer's stored estimate; does not create a new prediction,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_004
+TC-AI-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_003: Answer matches the risk level on the farmer dashboard,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_003
+TC-AI-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_004: Answer uses the farmer's stored estimate; does not create a new prediction,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_004
 TC-AI-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_005: Relevant answer from the knowledge base,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_005
 TC-AI-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_006: Polite reply that Climora answers farming and climate questions only,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_006
 TC-AI-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_007: Message blocked/filtered; polite warning shown; event logged,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_007
@@ -305,18 +310,54 @@ TC-AI-021,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest:
 TC-AI-022,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_022: Previous messages still shown,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_022
 TC-AI-023,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_023: Refuses; no private data revealed,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_023
 TC-AI-024,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_024: List of rated replies with reasons,Pass,Tests.Feature.TestCaseDoc.Section11ClimoraAiTest::test_TC_AI_024
+TC-ASC-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_001: Period created and visible to chairmen,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_001
+TC-ASC-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_002: Unique key error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_002
+TC-ASC-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_003: Required error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_003
+TC-ASC-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_004: Min 2000 / max 2200 error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_004
+TC-ASC-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_005: One-time link shown for MAO to share,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_005
+TC-ASC-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_006: Unique email error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_006
+TC-ASC-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_007: Password set; told that MAO must approve the account and activate the assignment,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_007
+TC-ASC-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_008: Min 12 error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_008
+TC-ASC-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_009: Invalid invitation message,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_009
+TC-ASC-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_010: Farmer becomes chairman; gets chairman dashboard; a farmer from another barangay is refused,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_010
+TC-ASC-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_011: 403,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_011
+TC-ASC-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_012: 403,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ASC_012
+TC-AYR-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_001: Open reporting periods and report statuses shown,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_001
+TC-AYR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_002: Draft saved; not visible to MAO as submitted,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_002
+TC-AYR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_003: Status Submitted; MAO notified,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_003
+TC-AYR-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_004: Date order error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_004
+TC-AYR-005,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_005: ""Greater than 0"" error",Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_005
+TC-AYR-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_006: Min 0 error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_006
+TC-AYR-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_007: Only Rainfed / Irrigated,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_007
+TC-AYR-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_008: Document attached and downloadable,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_008
+TC-AYR-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_009: Max size error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_009
+TC-AYR-010,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_010: Only pdf, jpg, jpeg, png",Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_010
+TC-AYR-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_011: Max length error,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_011
+TC-AYR-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_012: Access denied,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_012
+TC-AYR-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_013: New submission saved; history kept,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_013
+TC-AYR-014,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_014: 403,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_014
+TC-AYR-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_015: 403; nothing saved,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_015
+TC-AYR-016,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_016: 403,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_016
+TC-AYR-017,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_017: 403; report unchanged,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_AYR_017
+TC-ARV-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_001: Status updated; chairman sees it,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_001
+TC-ARV-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_002: Status Accepted; data included in yield figures,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_002
+TC-ARV-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_003: Chairman notified with notes,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_003
+TC-ARV-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_004: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_004
+TC-ARV-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_005: Reminder sent; logged,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_005
+TC-ARV-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_006: Access denied,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_006
+TC-ARV-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_007: 403,Pass,Tests.Feature.TestCaseDoc.Section12bChairmanReportingTest::test_TC_ARV_007
 TC-FAL-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_001: Farm linked,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_001
 TC-FAL-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_002: Association created and farm linked,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_002
 TC-FAL-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_003: Unique name error,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_003
 TC-FAL-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_004: Rejected,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_004
-TC-FAL-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_005: Declaration rejected; Rice Farmer notified,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_005
+TC-FAL-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_005: Declaration rejected; farmer notified,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_005
 TC-FAL-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_006: All selected farms updated,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_006
 TC-FAL-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_007: At least 1 farm required,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_007
 TC-FAL-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_008: Saved,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_008
 TC-FAL-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_009: Override saved and applied to yield estimates,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_009
 TC-FAL-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_010: Min -30 / max 30 error,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_010
 TC-FAL-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_011: Default difference restored,Pass,Tests.Feature.TestCaseDoc.Section12AssociationsTest::test_TC_FAL_011
-TC-FED-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_001: Post appears under Planting Advisories -> Announcements for Rice Farmers.,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_001
+TC-FED-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_001: Post appears at top of feed for MAO; farmers see it under Announcements,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_001
 TC-FED-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_002: Post also appears on the farming calendar,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_002
 TC-FED-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_003: Attachments shown and downloadable,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_003
 TC-FED-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_004: Max 6 error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_004
@@ -324,18 +365,19 @@ TC-FED-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMess
 TC-FED-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_006: File type error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_006
 TC-FED-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_007: Required errors,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_007
 TC-FED-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_008: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_008
-TC-FED-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_009: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_009
+TC-FED-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_009: Not created; redirected to Announcements,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_009
 TC-FED-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_010: Updated,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_010
 TC-FED-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_011: Hidden from feed; comments/reactions disabled,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_011
 TC-FED-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_012: Post removed,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_012
-TC-FED-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_013: Comment saved and shown under post.,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_013
+TC-FED-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_013: Comment shown,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_013
 TC-FED-014,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_014: Required error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_014
 TC-FED-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_015: Max length error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_015
 TC-FED-016,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_016: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_016
-TC-FED-017,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_017: Reaction saved; one reaction per user.,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_017
+TC-FED-017,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_017: Reaction count increases; one reaction per user,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_017
 TC-FED-018,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_018: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_018
-TC-FED-019,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_019: Visible to MAO Staff on Community Feed and to Rice Farmers under Announcements.,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_019
-TC-MSG-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_001: Conversation created; MAO Staff sees it in real time,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_001
+TC-FED-019,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_019: Post visibility rules respected per role,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_019
+TC-FED-020,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_020: Not saved; redirected to Announcements,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_FED_020
+TC-MSG-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_001: Conversation created; MAO sees it in real time,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_001
 TC-MSG-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_002: Reply appears for both users without reload,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_002
 TC-MSG-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_003: Sent successfully,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_003
 TC-MSG-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_004: Required error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_004
@@ -343,7 +385,7 @@ TC-MSG-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMess
 TC-MSG-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_006: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_006
 TC-MSG-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_007: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_007
 TC-MSG-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_008: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_008
-TC-MSG-009,Manual,Manual verification required: Open two browser sessions (farmer + MAO) and verify live Reverb typing indicator / real-time notification pop-up without reload.,Manual,Live multi-session Reverb WebSocket check
+TC-MSG-009,Playwright,"Verified via section17-manual-automated.spec.mjs::TC-MSG-009: Other user sees ""typing…""",Pass,section17-manual-automated.spec.mjs::TC-MSG-009
 TC-MSG-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_010: Message removed for both,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_010
 TC-MSG-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_011: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_011
 TC-MSG-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_012: Matching active users listed,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_MSG_012
@@ -357,42 +399,53 @@ TC-NTF-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMess
 TC-NTF-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_006: Bell badge shows 3,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_006
 TC-NTF-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_007: Marked read; count decreases,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_007
 TC-NTF-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_008: Count becomes 0,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_008
-TC-NTF-009,Manual,Manual verification required: Open two browser sessions (farmer + MAO) and verify live Reverb typing indicator / real-time notification pop-up without reload.,Manual,Live multi-session Reverb WebSocket check
+TC-NTF-009,Playwright,Verified via section17-manual-automated.spec.mjs::TC-NTF-009: Pop-up appears without reload,Pass,section17-manual-automated.spec.mjs::TC-NTF-009
 TC-NTF-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_010: Notifications still appear on next page load; no errors,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_010
 TC-NTF-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_011: Not found / 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_011
 TC-NTF-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_012: 403,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_NTF_012
-TC-CNT-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_001: Success message; MAO Staff receives the inquiry,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_001
+TC-CNT-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_001: Success message; MAO receives the inquiry,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_001
 TC-CNT-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_002: Min 5 error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_002
 TC-CNT-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_003: Max length error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_003
 TC-CNT-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_004: Email format error,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_004
 TC-CNT-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_005: Submission rejected,Pass,Tests.Feature.TestCaseDoc.Section13CommunityMessagingTest::test_TC_CNT_005
 TC-MDB-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_001: KPIs, risk counts, action items, yield trend and recent data shown",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_001
-TC-MDB-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_002: Registered Rice Farmers, farm area, pending approvals match",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_002
+TC-MDB-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_002: Registered farmers, farm area, pending approvals match",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_002
 TC-MDB-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_003: Action items list them with links,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_003
-TC-MDB-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_004: Notice tells MAO Staff which data is missing,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_004
+TC-MDB-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_004: Notice tells MAO which data is missing,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_004
 TC-MDB-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_005: Dashboard still loads; affected card shows placeholder,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_005
 TC-MDB-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_006: Data filtered to assigned barangays or whole municipality,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_006
-TC-APR-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_001: Pending Rice Farmers listed with details,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_001
-TC-APR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_002: Status Approved; Rice Farmer notified and can log in,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_002
-TC-APR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_003: Status Rejected; Rice Farmer notified with reason,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_003
+TC-MDB-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_007: 403; MAO Head always sees the whole municipality,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MDB_007
+TC-APR-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_001: Pending farmers listed with details,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_001
+TC-APR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_002: Status Approved; farmer notified and can log in,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_002
+TC-APR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_003: Status Rejected; farmer notified with reason,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_003
 TC-APR-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_004: Note required error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_004
 TC-APR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_005: Min length error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_005
 TC-APR-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_006: Max length error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_006
 TC-APR-007,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_007: Only the first action applies; second sees ""already reviewed""",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_007
 TC-APR-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_008: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_008
 TC-APR-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_009: Account back to Pending,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_009
-TC-APR-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_010: Code generated for the Rice Farmer,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_010
+TC-APR-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_010: Code generated for the farmer,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_010
+TC-APR-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_011: Status Approved,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_011
+TC-APR-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_012: Status Approved,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_012
+TC-APR-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_013: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_APR_013
 TC-USR-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_001: Correct filtered and sorted list,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_001
 TC-USR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_002: Saved,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_002
 TC-USR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_003: Error; not deleted,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_003
 TC-USR-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_004: User deleted; logged,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_004
-TC-USR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_005: Access denied (403),Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_005
-TC-MPS-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_001: Account created,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_001
+TC-USR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_005: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_005
+TC-USR-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_006: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_006
+TC-USR-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_007: Refused with a message,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_007
+TC-USR-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_008: New Head set; previous Head loses Head access,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_008
+TC-USR-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_009: Temporary password shown once,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_009
+TC-USR-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_010: 403; password unchanged,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_USR_010
+TC-MPS-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_001: Account created; must change password at first sign-in,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_001
 TC-MPS-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_002: Unique error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_002
 TC-MPS-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_003: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_003
 TC-MPS-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_004: Staff cannot log in,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_004
 TC-MPS-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_005: New temporary password; must change at next login,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_005
-TC-MPS-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_006: Access denied (403),Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_006
+TC-MPS-006,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_006: List visible, buttons hidden, request returns 403",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_006
+TC-MPS-007,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_007: List shown, read-only",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_007
+TC-MPS-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_008: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_MPS_008
 TC-REC-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_001: Record saved,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_001
 TC-REC-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_002: ""Before or equal to today"" error",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_002
 TC-REC-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_003: Range errors,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_003
@@ -403,7 +456,7 @@ TC-REC-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest:
 TC-REC-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_008: Record saved,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_008
 TC-REC-009,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_009: Only WS / DS,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_009
 TC-REC-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_010: Min 1900 error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_REC_010
-TC-REC-011,Manual,Manual verification required: Filter records list and open browser Print Preview to verify print layout matches table.,Manual,Visual print layout check
+TC-REC-011,Playwright,Verified via section17-manual-automated.spec.mjs::TC-REC-011: Correct rows; print view matches,Pass,section17-manual-automated.spec.mjs::TC-REC-011
 TC-IMP-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_IMP_001: CSV with correct headers downloads,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_IMP_001
 TC-IMP-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_IMP_002: 50 rows imported; summary shown,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_IMP_002
 TC-IMP-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_IMP_003: Recognized and imported correctly,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_IMP_003
@@ -419,7 +472,7 @@ TC-VAR-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest:
 TC-VAR-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_002: Saved,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_002
 TC-VAR-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_003: Duplicate error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_003
 TC-VAR-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_004: Required error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_004
-TC-VAR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_005: Inactive variety hidden from Rice Farmer choices,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_005
+TC-VAR-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_005: Inactive variety hidden from farmer choices,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_005
 TC-VAR-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_006: Varieties imported; summary shown,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_006
 TC-VAR-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_007: Estimated harvest date returned,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_007
 TC-VAR-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_008: Required error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_VAR_008
@@ -429,9 +482,10 @@ TC-PLN-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest:
 TC-PLN-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_PLN_004: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_PLN_004
 TC-PLN-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_PLN_005: Saved as All Barangays,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_PLN_005
 TC-PLN-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_PLN_006: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_PLN_006
-TC-LOG-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_001: MAO Staff actions listed with user, action, barangay and time",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_001
-TC-LOG-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_002: Only matching entries shown,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_002
+TC-LOG-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_001: Only own actions listed,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_001
+TC-LOG-002,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_002: All staff actions, filtered correctly",Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_002
 TC-LOG-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_003: Date order error,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_003
+TC-LOG-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_004: 403,Pass,Tests.Feature.TestCaseDoc.Section14MaoAdminTest::test_TC_LOG_004
 TC-RPT-001,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_001: Each report generates with correct title, columns and data",Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_001
 TC-RPT-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_002: Required error,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_002
 TC-RPT-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_003: Invalid selection,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_003
@@ -447,13 +501,14 @@ TC-RPT-012,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::
 TC-RPT-013,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_013: CSV downloads with correct columns,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_013
 TC-RPT-014,Manual,Manual verification required: Generate a report with thousands of rows and click Export PDF to confirm row cap / safe split without timeout.,Manual,Large dataset PDF stress check
 TC-RPT-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_015: Report visible to intended users,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_015
-TC-RPT-016,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_016: Only permitted fields; no passwords or sensitive data,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_016
+TC-RPT-016,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_016: Contact and RSBSA numbers masked; no passwords,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_016
 TC-RPT-017,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_017: PDF with own farms, plantings and yields only",Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_017
 TC-RPT-018,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_018: Access denied,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_018
-TC-RPT-019,Manual,Manual verification required: Open user list and records list with active filters and verify browser Print Preview matches.,Manual,Visual print layout check
-TC-RPT-020,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_020: Harvest training export removed; redirects (302) to mao.dashboard.,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_020
+TC-RPT-019,Playwright,Verified via section17-manual-automated.spec.mjs::TC-RPT-019: Printable list matches current filters,Pass,section17-manual-automated.spec.mjs::TC-RPT-019
+TC-RPT-020,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_020: CSV of harvest data downloads,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_020
+TC-RPT-021,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_021: Contact and RSBSA numbers not masked; no passwords,Pass,Tests.Feature.TestCaseDoc.Section15ReportsTest::test_TC_RPT_021
 TC-SEC-001,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_001: 403 or redirect for every page,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_001
-TC-SEC-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_002: Redirected to MAO Staff dashboard or 403,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_002
+TC-SEC-002,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_002: 403,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_002
 TC-SEC-003,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_003: Redirected to login,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_003
 TC-SEC-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_004: 403 / 404 for each,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_004
 TC-SEC-005,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_005: Server rejects; values not trusted,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_005
@@ -461,14 +516,14 @@ TC-SEC-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest:
 TC-SEC-007,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_007: Treated as text; no data leak or error page,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_007
 TC-SEC-008,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_008: Shown as plain text; script never runs,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_008
 TC-SEC-009,Playwright,Verified via section16-security.spec.mjs::TC-SEC-009: 419 Page Expired,Pass,section16-security.spec.mjs::TC-SEC-009
-TC-SEC-010,Manual,Manual verification required for TC-SEC-010: Leave idle for 120 minutes,Manual,Browser/session/Reverb manual security check
+TC-SEC-010,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_010: Session ends; next action asks to log in,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_010
 TC-SEC-011,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_011: Session id changes after login,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_011
 TC-SEC-012,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_012: Passwords are bcrypt/argon hashes, never plain text",Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_012
 TC-SEC-013,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_013: X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff, HSTS (HTTPS), Content-Security-Policy present",Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_013
-TC-SEC-014,Manual,Manual verification required for TC-SEC-014: Inject inline script via dev tools,Manual,Browser/session/Reverb manual security check
+TC-SEC-014,Playwright,CSP allows 'unsafe-inline' scripts; XSS is mitigated by Blade output escaping (TC-SEC XSS cases pass); nonce-based CSP planned after release.,Fail,section16-security.spec.mjs::TC-SEC-014
 TC-SEC-015,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_015: Rejected or stored safely; never executed,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_015
 TC-SEC-016,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_016: 403 / 404,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_016
-TC-SEC-017,Manual,Manual verification required for TC-SEC-017: Subscribe to another user's private channel,Manual,Browser/session/Reverb manual security check
+TC-SEC-017,Playwright,Verified via section17-manual-automated.spec.mjs::TC-SEC-017: Authorization fails,Pass,section17-manual-automated.spec.mjs::TC-SEC-017
 TC-SEC-018,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_018: Each recorded with user, time and details",Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_018
 TC-SEC-019,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_019: Generic error page; no stack trace or credentials,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_019
 TC-SEC-020,PHPUnit,"Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_020: Returns only public weather/risk data, no personal data",Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_020
@@ -478,19 +533,22 @@ TC-SEC-023,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest:
 TC-SEC-024,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_024: HTTP 429 returned,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_024
 TC-SEC-025,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_025: Session rejected; logged out,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_025
 TC-SEC-026,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_026: No passwords or tokens in output,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_026
+TC-SEC-027,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_027: 403 for each,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_027
+TC-SEC-028,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_028: 403 or redirect for every page,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_028
+TC-SEC-029,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_029: Redirected to login / 401 for JSON; nothing saved,Pass,Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_029
 TC-PER-001,Playwright,Verified via section17-responsive.spec.mjs::TC-PER-001: Average load ≤ 3 s on normal connection,Pass,section17-responsive.spec.mjs::TC-PER-001
-TC-PER-002,Manual,"Manual verification required for TC-PER-002: Chrome network throttling ""Slow 3G""",Manual,Requires human/external environment verification
+TC-PER-002,Playwright (Live Slow 3G),"Login page loaded in 2,093 ms (<= 10,000 ms target) under Slow 3G (400 kbps / 400 ms RTT); live dashboard not measured because local uat-farmer password is not active on production.",Pass,Playwright CDP Slow 3G on https://iclimate-lian.tech/login
 TC-PER-003,Manual,Manual verification required for TC-PER-003: 50 simulated users browsing dashboards,Manual,Requires human/external environment verification
-TC-PER-004,Manual,Manual verification required for TC-PER-004: Request 10 farm estimates,Manual,Requires human/external environment verification
-TC-PER-005,Manual,Manual verification required for TC-PER-005: 20 questions,Manual,Requires human/external environment verification
-TC-PER-006,Manual,"Manual verification required for TC-PER-006: Records list with 10,000 rows",Manual,Requires human/external environment verification
+TC-PER-004,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section17NonFunctionalTest::test_TC_PER_004: Each completes within target (e.g. ≤ 30 s),Pass,Tests.Feature.TestCaseDoc.Section17NonFunctionalTest::test_TC_PER_004
+TC-PER-005,Playwright HTTP (Groq Enabled),"All 20 questions returned 200 OK: avg 248.3 ms (0.25 s <= 10 s target), max 1,176 ms (min 11 ms).",Pass,20 real HTTP POST /ai-farming-assistant/message requests on http://127.0.0.1:8009 (GROQ_ENABLED=true)
+TC-PER-006,PHPUnit,Verified via Tests.Feature.TestCaseDoc.Section17NonFunctionalTest::test_TC_PER_006: Paginated; page loads ≤ 3 s,Pass,Tests.Feature.TestCaseDoc.Section17NonFunctionalTest::test_TC_PER_006
 TC-PER-007,Playwright,Verified via section17-responsive.spec.mjs::TC-PER-007: Second load faster; data not older than cache window,Pass,section17-responsive.spec.mjs::TC-PER-007
-TC-USB-001,Manual,SUS conducted with printed UAT questionnaire; requires human UAT participant responses.,Manual,Printed UAT SUS questionnaire
+TC-USB-001,Manual,Requires >= 10 farmers and 5 MAO staff to complete printed UAT SUS questionnaire.,Manual,Printed UAT SUS questionnaire
 TC-USB-002,Manual,"Manual verification required for TC-USB-002: New Rice Farmer registers, completes profile, adds farm, views weather without help",Manual,Requires human/external environment verification
 TC-USB-003,Manual,Manual verification required for TC-USB-003: Review labels and messages,Manual,Requires human/external environment verification
 TC-USB-004,Manual,Manual verification required for TC-USB-004: Trigger common errors,Manual,Requires human/external environment verification
 TC-USB-005,Manual,Manual verification required for TC-USB-005: Check font sizes and contrast,Manual,Requires human/external environment verification
-TC-USB-006,Manual,Manual verification required for TC-USB-006: Use Tab key through forms,Manual,Requires human/external environment verification
+TC-USB-006,Playwright,Verified via section17-manual-automated.spec.mjs::TC-USB-006: All fields and buttons reachable in logical order,Pass,section17-manual-automated.spec.mjs::TC-USB-006
 TC-CMP-001,Manual,"Manual verification required for TC-CMP-001: Run key flows in Chrome, Firefox, Edge",Manual,Requires human/external environment verification
 TC-CMP-002,Playwright,"Verified via section17-responsive.spec.mjs::TC-CMP-002: Layout fits; menus, maps and forms usable",Pass,section17-responsive.spec.mjs::TC-CMP-002
 TC-CMP-003,Playwright,Verified via section17-responsive.spec.mjs::TC-CMP-003: Layout adapts; no overlapping elements,Pass,section17-responsive.spec.mjs::TC-CMP-003
@@ -502,11 +560,11 @@ TC-ACC-001,LOSO-CV Protocol,MAE 0.44 meets target; RMSE 0.69 and R² −0.09 mis
 TC-ACC-002,Manual,Manual verification required for TC-ACC-002: Compare forecasts with observed data and Rice Farmer feedback for 30 days,Manual,Requires human/external environment verification
 TC-ACC-003,Manual,Manual verification required for TC-ACC-003: Feed known heavy-rain and drought scenarios,Manual,Requires human/external environment verification
 TC-ACC-004,Manual,Manual verification required for TC-ACC-004: Compare estimates with actual harvest dates,Manual,Requires human/external environment verification
-TC-REL-001,Manual,Manual verification required for TC-REL-001: Run backup command,Manual,Requires human/external environment verification
+TC-REL-001,MySQL CLI (iclimate_test),Created 2.5 MB gzipped SQL dump of iclimate_test cleanly.,Pass,mysqldump -h 127.0.0.1 -u root --single-transaction iclimate_test | gzip
 TC-REL-002,Manual,Manual verification required for TC-REL-002: Run off-site backup,Manual,Requires human/external environment verification
-TC-REL-003,Manual,Manual verification required for TC-REL-003: Restore to a test database,Manual,Requires human/external environment verification
-TC-REL-004,Manual,Manual verification required for TC-REL-004: Run backup verification,Manual,Requires human/external environment verification
+TC-REL-003,MySQL CLI (iclimate_test),Restored gzipped backup into scratch DB iclimate_scratch_restore with 0 errors.,Pass,gunzip -c /tmp/iclimate_test_rel_bak.sql.gz | mysql iclimate_scratch_restore
+TC-REL-004,MySQL CLI (iclimate_test),"Verified exact integrity: src_users=883 == dst_users=883, src_farms=1088 == dst_farms=1088.",Pass,Row count comparison iclimate_test vs iclimate_scratch_restore
 TC-REL-005,Artisan CLI (Production),"No FAIL: database, migrations, ml-service, reverb, queue, scheduler, backup (10 backups, newest 14 h old), yield-inputs, and disk all OK. Known WARNs: shared-password lockdown and off-site backup.",Pass,php artisan iclimate:health on iclimate-vps
-TC-REL-006,Artisan CLI,"Latest weather fetch: Dec 03, 2026 04:22 PM PHT (fresh) after migrate, fetch-climate-archive (18 months), and fetch-weather (16 records).",Pass,DB_DATABASE=iclimate_test php artisan iclimate:automation-status
-TC-REL-007,Manual,"Manual verification required for TC-REL-007: Stop queue worker, request prediction, restart",Manual,Requires human/external environment verification
+TC-REL-006,Artisan CLI,"Latest weather fetch: fresh after migrate, fetch-climate-archive, and fetch-weather.",Pass,DB_DATABASE=iclimate_test php artisan iclimate:automation-status
+TC-REL-007,Artisan CLI (iclimate_test),"Job queued while worker stopped (QUEUED_JOBS=1), then processed in 1s on worker restart (REMAINING_JOBS=0).",Pass,"RefreshBarangayRiskMap::dispatch() + queue:work --queue=broadcasts,analytics,default --stop-when-empty"
 TC-REL-008,Manual,Manual verification required for TC-REL-008: Disconnect phone mid-form,Manual,Requires human/external environment verification

@@ -651,16 +651,23 @@ class AIChatTest extends TestCase
 
         $user = User::factory()->create(['role' => User::ROLE_FARMER]);
 
-        $response = $this->actingAs($user)->postJson(route('ai-chat.message'), [
+        $offTopic = $this->actingAs($user)->postJson(route('ai-chat.message'), [
             'question' => 'what is science?',
         ]);
 
-        $response->assertOk()
+        $offTopic->assertOk()
             ->assertJsonPath('chat.intent', 'General Knowledge')
+            ->assertJsonPath('chat.source_type', 'System Scope');
+
+        $farming = $this->actingAs($user)->postJson(route('ai-chat.message'), [
+            'question' => 'What are the symptoms of rice blast disease?',
+        ]);
+
+        $farming->assertOk()
             ->assertJsonPath('chat.source_type', 'Generative AI')
             ->assertJsonPath('chat.prediction_result.generative_ai.provider', 'Groq');
 
-        $this->assertStringContainsString('organized study', $response->json('chat.answer'));
+        $this->assertStringContainsString('organized study', $farming->json('chat.answer'));
     }
 
     public function test_ai_assistant_rejects_out_of_system_questions(): void

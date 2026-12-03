@@ -146,11 +146,12 @@ class Section15ReportsTest extends TestCase
 
     public function test_TC_RPT_016(): void
     {
-        $mao = $this->mao();
-        $this->farmer();
-        $id = $this->generateReport($mao, 'seasonal_production');
-        $rReg = $this->actingAs($mao)->get(route('reports.export', ['report' => $id]))->assertOk();
-        $this->assertStringNotContainsString('$2y$', $rReg->streamedContent());
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $f = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago', 'contact_number' => '09171234567', 'privacy_agreed_at' => now()]);
+        \App\Models\FarmerProfile::create(['user_id' => $f->id, 'full_name' => $f->name, 'barangay' => 'Balibago', 'contact_number' => '09171234567', 'rsbsa_number' => '01-234-567890']);
+        $id = $this->generateReport($staff, 'seasonal_production');
+        $csv = $this->actingAs($staff)->get(route('reports.export', ['report' => $id]))->assertOk()->streamedContent();
+        $this->assertStringNotContainsString('$2y$', $csv);
     }
 
     public function test_TC_RPT_017(): void
@@ -169,5 +170,15 @@ class Section15ReportsTest extends TestCase
     {
         // Current design: harvest training export removed; route redirects to mao.dashboard
         $this->actingAs($this->mao())->get(route('analysis.harvest-training.export'))->assertRedirect(route('mao.dashboard'));
+    }
+
+    public function test_TC_RPT_021(): void
+    {
+        $head = User::factory()->maoHead()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
+        $f = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago', 'contact_number' => '09171234567', 'privacy_agreed_at' => now()]);
+        \App\Models\FarmerProfile::create(['user_id' => $f->id, 'full_name' => $f->name, 'barangay' => 'Balibago', 'contact_number' => '09171234567', 'rsbsa_number' => '01-234-567890']);
+        $id = $this->generateReport($head, 'seasonal_production');
+        $csv = $this->actingAs($head)->get(route('reports.export', ['report' => $id]))->assertOk()->streamedContent();
+        $this->assertStringNotContainsString('$2y$', $csv);
     }
 }

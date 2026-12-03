@@ -292,4 +292,20 @@ class Section04ProfileTest extends TestCase
         $this->actingAs($mao)->post("/users/{$target->id}/restore")->assertRedirect();
         $this->assertNull(User::withDeleted()->find($target->id)->deleted_at);
     }
+
+    public function test_TC_DEL_006(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $target = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED]);
+        $this->actingAs($staff)->delete("/users/{$target->id}", ['reason' => 'other', 'reason_other' => 'Duplicate registration.', 'confirm_name' => $target->name])->assertForbidden();
+        $this->assertNull(User::withDeleted()->find($target->id)->deleted_at);
+    }
+
+    public function test_TC_DEL_007(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $target = User::factory()->farmer()->create(['status' => User::STATUS_DELETED, 'deleted_at' => now(), 'deleted_reason' => 'other']);
+        $this->actingAs($staff)->post("/users/{$target->id}/restore")->assertForbidden();
+        $this->assertNotNull(User::withDeleted()->find($target->id)->deleted_at);
+    }
 }

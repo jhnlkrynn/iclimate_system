@@ -347,4 +347,20 @@ class Section03AuthTest extends TestCase
         }
         $this->assertContains(429, $statuses);
     }
+
+    public function test_TC_AUTH_018(): void
+    {
+        $chair = User::factory()->farmer()->create(['email' => 'chairman@test.local', 'password' => Hash::make('ValidPass2026!'), 'status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
+        $org = \App\Models\FarmerOrganization::create(['name' => 'Test Assoc', 'barangay' => 'Balibago', 'farm_type' => 'Irrigated']);
+        \App\Models\AssociationChairmanAssignment::create(['farmer_organization_id' => $org->id, 'user_id' => $chair->id, 'status' => 'active']);
+        $this->post('/login', ['email' => 'chairman@test.local', 'password' => 'ValidPass2026!'])->assertRedirect(route('farmer.dashboard'));
+        $this->actingAs($chair)->get(route('association-chairman.dashboard'))->assertOk();
+    }
+
+    public function test_TC_AUTH_019(): void
+    {
+        $head = User::factory()->maoHead()->create(['email' => 'maohead@test.local', 'password' => Hash::make('ValidPass2026!'), 'status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
+        $this->post('/login', ['email' => 'maohead@test.local', 'password' => 'ValidPass2026!'])->assertRedirect(route('mao.dashboard'));
+        $this->actingAs($head)->get(route('mao.dashboard'))->assertOk()->assertSee(route('users.index'));
+    }
 }

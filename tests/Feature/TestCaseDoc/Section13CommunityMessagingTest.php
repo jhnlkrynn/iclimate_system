@@ -127,8 +127,19 @@ class Section13CommunityMessagingTest extends TestCase
     public function test_TC_FED_009(): void
     {
         $farmer = $this->farmer();
-        $r = $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'X', 'body' => 'Y']);
-        $this->assertTrue(in_array($r->getStatusCode(), [403, 302, 303], true));
+        $r = $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'X', 'body' => 'Y'])->assertRedirect();
+        $this->assertStringContainsString('/planting-advisories', (string) $r->headers->get('Location'));
+        $this->assertDatabaseMissing('feed_posts', ['title' => 'X']);
+    }
+
+    public function test_TC_FED_020(): void
+    {
+        $mao = $this->mao();
+        $farmer = $this->farmer();
+        $post = $this->createPost($mao);
+        $r = $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => 'Farmer comment'])->assertRedirect();
+        $this->assertStringContainsString('/planting-advisories', (string) $r->headers->get('Location'));
+        $this->assertDatabaseMissing('feed_comments', ['body' => 'Farmer comment']);
     }
 
     public function test_TC_FED_010(): void

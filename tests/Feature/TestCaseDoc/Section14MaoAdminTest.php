@@ -89,6 +89,11 @@ class Section14MaoAdminTest extends TestCase
         $this->actingAs($scoped)->post(route('mao.view.switch'), ['view' => 'municipal'])->assertRedirect();
     }
 
+    public function test_TC_MDB_007(): void
+    {
+        $this->actingAs($this->maoHead())->post(route('mao.view.switch'), ['view' => 'assigned'])->assertForbidden();
+    }
+
     public function test_TC_APR_001(): void
     {
         $head = $this->maoHead();
@@ -179,6 +184,29 @@ class Section14MaoAdminTest extends TestCase
         ])->assertSessionHas('recovery_code');
     }
 
+    public function test_TC_APR_011(): void
+    {
+        $head = $this->maoHead();
+        $scoped = $this->scopedMao($head);
+        $pending = $this->pendingFarmer('Balibago');
+        $this->actingAs($scoped)->post(route('mao.farmer-approvals.approve', $pending))->assertRedirect();
+        $this->assertSame(User::STATUS_APPROVED, $pending->fresh()->status);
+    }
+
+    public function test_TC_APR_012(): void
+    {
+        $head = $this->maoHead();
+        $pending = $this->pendingFarmer('Cumba');
+        $this->actingAs($head)->post(route('mao.farmer-approvals.approve', $pending))->assertRedirect();
+        $this->assertSame(User::STATUS_APPROVED, $pending->fresh()->status);
+    }
+
+    public function test_TC_APR_013(): void
+    {
+        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
+        $this->actingAs($farmer)->get(route('mao.farmer-approvals.index'))->assertForbidden();
+    }
+
     public function test_TC_USR_001(): void
     {
         $head = $this->maoHead();
@@ -224,8 +252,57 @@ class Section14MaoAdminTest extends TestCase
 
     public function test_TC_USR_005(): void
     {
-        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
-        $this->actingAs($farmer)->get(route('users.index'))->assertForbidden();
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $this->actingAs($staff)->get(route('users.index'))->assertForbidden();
+    }
+
+    public function test_TC_USR_006(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago']);
+        $this->actingAs($staff)->post(route('users.store'), ['name' => 'X', 'email' => 'x@test.local', 'password' => 'ValidPass2026!', 'role' => User::ROLE_FARMER, 'status' => User::STATUS_APPROVED])->assertForbidden();
+        $this->actingAs($staff)->put(route('users.update', $farmer), ['name' => 'Changed', 'email' => $farmer->email, 'role' => User::ROLE_FARMER, 'status' => User::STATUS_APPROVED])->assertForbidden();
+    }
+
+    public function test_TC_USR_007(): void
+    {
+        $head = $this->maoHead();
+        $this->actingAs($head)->from(route('users.index'))->delete(route('users.destroy', $head), [
+            'reason' => 'other',
+            'reason_other' => 'Self deletion test.',
+            'confirm_name' => $head->name,
+        ])->assertRedirect();
+        $this->assertTrue(session()->has('error') || session()->has('errors'));
+        $this->assertNull(User::withDeleted()->find($head->id)->deleted_at);
+    }
+
+    public function test_TC_USR_008(): void
+    {
+        $head = $this->maoHead();
+        $otherMao = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $this->actingAs($head)->put(route('users.update', $otherMao), [
+            'name' => $otherMao->name,
+            'email' => $otherMao->email,
+            'role' => User::ROLE_MAO,
+            'status' => User::STATUS_ACTIVE,
+            'is_mao_head' => '1',
+        ])->assertRedirect();
+        $this->assertTrue((bool) $otherMao->fresh()->is_mao_head);
+        $this->assertFalse((bool) $head->fresh()->is_mao_head);
+    }
+
+    public function test_TC_USR_009(): void
+    {
+        $head = $this->maoHead();
+        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago']);
+        $this->actingAs($head)->post(route('users.reset-password', $farmer))->assertRedirect();
+    }
+
+    public function test_TC_USR_010(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago']);
+        $this->actingAs($staff)->post(route('users.reset-password', $farmer))->assertForbidden();
     }
 
     public function test_TC_MPS_001(): void
@@ -291,6 +368,19 @@ class Section14MaoAdminTest extends TestCase
     }
 
     public function test_TC_MPS_006(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $this->actingAs($staff)->get(route('mao.personnel.index'))->assertOk();
+        $this->actingAs($staff)->post(route('mao.personnel.store'), ['name' => 'X', 'email' => 'x@test.local', 'position' => 'Tech', 'station_type' => User::STATION_TYPES[0]])->assertForbidden();
+    }
+
+    public function test_TC_MPS_007(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $this->actingAs($staff)->get(route('mao.personnel.index'))->assertOk()->assertDontSee('Add MAO Staff');
+    }
+
+    public function test_TC_MPS_008(): void
     {
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
         $this->actingAs($farmer)->get(route('mao.personnel.index'))->assertForbidden();
@@ -673,5 +763,11 @@ class Section14MaoAdminTest extends TestCase
             'from' => now()->toDateString(),
             'to' => now()->subDays(5)->toDateString(),
         ]))->assertSessionHasErrors();
+    }
+
+    public function test_TC_LOG_004(): void
+    {
+        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
+        $this->actingAs($farmer)->get(route('mao.activity-log.index'))->assertForbidden();
     }
 }

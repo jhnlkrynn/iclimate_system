@@ -45,8 +45,7 @@ class Section16SecurityTest extends TestCase
     public function test_TC_SEC_002(): void
     {
         $mao = $this->mao();
-        $rMao = $this->actingAs($mao)->get('/farmer/my-farm');
-        $this->assertTrue(in_array($rMao->getStatusCode(), [403, 302], true));
+        $this->actingAs($mao)->get('/farmer/my-farm')->assertForbidden();
     }
 
     public function test_TC_SEC_003(): void
@@ -98,6 +97,23 @@ class Section16SecurityTest extends TestCase
         Farm::create(['user_id' => $farmer->id, 'farm_name' => '<script>alert(1)</script>', 'barangay' => 'Balibago', 'farm_type' => 'Rainfed', 'farm_size_hectares' => 1.0]);
         $rXss = $this->actingAs($farmer)->get(route('farmer.my-farm'))->assertOk();
         $this->assertStringNotContainsString('<script>alert(1)</script>', $rXss->getContent());
+    }
+
+    public function test_TC_SEC_010(): void
+    {
+        $lifetime = (int) config('session.lifetime', 120);
+        $this->assertSame(120, $lifetime);
+        $handler = new \Illuminate\Session\DatabaseSessionHandler(
+            \Illuminate\Support\Facades\DB::connection(),
+            config('session.table', 'sessions'),
+            $lifetime
+        );
+        $sid = 'expired_sess_'.uniqid();
+        $handler->write($sid, serialize(['_token' => 'abc']));
+        \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))
+            ->where('id', $sid)
+            ->update(['last_activity' => now()->subMinutes($lifetime + 1)->getTimestamp()]);
+        $this->assertSame('', $handler->read($sid));
     }
 
     public function test_TC_SEC_011(): void
@@ -235,5 +251,32 @@ class Section16SecurityTest extends TestCase
         $id = preg_match('/\/(\d+)(?:\?|$)/', $loc, $m) ? (int) $m[1] : (int) (Report::latest('id')->value('id') ?? 1);
         $csv = $this->actingAs($mao)->get(route('reports.export', ['report' => $id]))->assertOk()->streamedContent();
         $this->assertStringNotContainsString('$2y$', $csv);
+    }
+
+    public function test_TC_SEC_027(): void
+    {
+        $staff = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'is_mao_head' => false, 'privacy_agreed_at' => now()]);
+        $farmer = $this->farmer();
+        $this->actingAs($staff)->get(route('users.index'))->assertForbidden();
+        $this->actingAs($staff)->post(route('mao.personnel.store'), ['name' => 'X', 'email' => 'x@test.local', 'position' => 'Tech', 'station_type' => User::STATION_TYPES[0]])->assertForbidden();
+        $this->actingAs($staff)->post(route('users.reset-password', $farmer))->assertForbidden();
+    }
+
+    public function test_TC_SEC_028(): void
+    {
+        $chair = $this->farmer();
+        $org = \App\Models\FarmerOrganization::create(['name' => 'Balibago Assoc', 'barangay' => 'Balibago', 'farm_type' => 'Irrigated']);
+        \App\Models\AssociationChairmanAssignment::create(['farmer_organization_id' => $org->id, 'user_id' => $chair->id, 'status' => 'active']);
+        foreach (['/mao/dashboard', '/mao/farmer-approvals', '/mao/alerts', '/mao/personnel', '/mao/activity-log', '/reports', '/users'] as $url) {
+            $r = $this->actingAs($chair)->get($url);
+            $this->assertTrue(in_array($r->getStatusCode(), [403, 302], true), "Chairman got {$r->getStatusCode()} on {$url}");
+        }
+    }
+
+    public function test_TC_SEC_029(): void
+    {
+        $this->post('/farmer/farms', ['farm_name' => 'Guest Farm'])->assertRedirect('/login');
+        $this->getJson('/api/heat-map?layer=weather_risk&period=week')->assertStatus(401);
+        $this->assertDatabaseMissing('farms', ['farm_name' => 'Guest Farm']);
     }
 }

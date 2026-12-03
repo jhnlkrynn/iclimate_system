@@ -36,7 +36,7 @@ class AdvisoryPublishedNotifier
             ->with('farmerProfile:id,user_id,barangay')
             ->when($withFarms, fn ($q) => $q->with(['farms' => fn ($f) => $f->active()->select('id', 'user_id', 'barangay')]))
             ->where('role', User::ROLE_FARMER)
-            ->where('status', User::STATUS_ACTIVE)
+            ->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_APPROVED])
             ->get()
             ->filter(fn (User $farmer): bool => $target === null
                 || ($withFarms && $farmer->farms->contains(fn ($farm) => LianBarangays::canonicalName($farm->barangay) === $target))

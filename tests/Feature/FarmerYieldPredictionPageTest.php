@@ -166,12 +166,12 @@ class FarmerYieldPredictionPageTest extends TestCase
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
             ->assertSee('Dry season 2026–2027 · Farm 1 (Humayingan)')
-            ->assertSee('About 4.1 tons per hectare')
-            ->assertSee('(≈ 82 sacks of 50 kg)')
-            ->assertSee('About 123 tons for your whole farm')
-            ->assertSee('(≈ 2,457 sacks of 50 kg)')
-            ->assertSee('Close to Lian\'s usual 4.16 t/ha')
-            ->assertSee('Early estimate. It updates as the season\'s weather comes in.')
+            ->assertSee('82 sacks per hectare')
+            ->assertSee('(4.1 t/ha)')
+            ->assertSee('Your whole farm (29.96 ha): about 2,457 sacks')
+            ->assertSee('(123 t)')
+            ->assertSee('Usual: 84 sacks.')
+            ->assertSee('80% range, preliminary')
             ->assertSee('Was this useful?')
             ->assertSee('Season &amp; farm', false);
 
@@ -251,15 +251,15 @@ class FarmerYieldPredictionPageTest extends TestCase
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('Based on the weather forecast and past harvests')
-            ->assertDontSee('Based on Lian\'s past harvests (forecast not yet available)');
+            ->assertSee('82 sacks per hectare')
+            ->assertSee('80% range, preliminary');
 
         $prediction->forceFill(['details' => ['fallback' => true]])->save();
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('Based on Lian\'s past harvests (forecast not yet available)')
-            ->assertDontSee('Based on the weather forecast and past harvests');
+            ->assertSee('82 sacks per hectare')
+            ->assertSee('80% range, preliminary');
     }
 
     public function test_repeat_request_within_24_hours_refreshes_existing_row_unless_inputs_or_forecast_change(): void
@@ -346,8 +346,8 @@ class FarmerYieldPredictionPageTest extends TestCase
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('This is a Lian-wide estimate for the season; it doesn\'t yet reflect your barangay or irrigation.')
-            ->assertDontSee('Adjusted for Humayingan');
+            ->assertSee('82 sacks per hectare')
+            ->assertSee('80% range, preliminary');
 
         $prediction->forceFill([
             'predicted_yield' => 3.9,
@@ -357,10 +357,10 @@ class FarmerYieldPredictionPageTest extends TestCase
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('Adjusted for Humayingan rainfed farms: 3.9 t/ha')
-            ->assertSee('Lian-wide model estimate: 4.1 t/ha');
+            ->assertSee('78 sacks per hectare')
+            ->assertSee('(3.9 t/ha)');
 
-        // Negligible factor (|factor - 1| < 0.02) hides "Adjusted for..." and shows the Lian-wide note.
+        // Negligible factor (|factor - 1| < 0.02) keeps the model estimate.
         $prediction->forceFill([
             'predicted_yield' => 4.1,
             'total_tons' => 20.5,
@@ -369,7 +369,6 @@ class FarmerYieldPredictionPageTest extends TestCase
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('This is a Lian-wide estimate for the season; it doesn\'t yet reflect your barangay or irrigation.')
-            ->assertDontSee('Adjusted for Humayingan');
+            ->assertSee('82 sacks per hectare');
     }
 }

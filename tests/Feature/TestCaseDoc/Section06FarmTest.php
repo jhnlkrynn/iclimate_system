@@ -280,4 +280,21 @@ class Section06FarmTest extends TestCase
         $f = $this->farmer();
         $this->actingAs($f)->get(route('mao.farm-verification.index'))->assertForbidden();
     }
+
+    public function test_TC_FVR_005(): void
+    {
+        $f = $this->farmer();
+        $farm = Farm::create(['user_id' => $f->id, 'farm_name' => 'Cumba Field', 'barangay' => 'Cumba', 'farm_type' => 'Rainfed', 'farm_size_hectares' => 1.5, 'verification_status' => Farm::VERIFICATION_PENDING]);
+        $head = User::factory()->maoHead()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
+        $this->actingAs($head)->post(route('mao.personnel.store'), [
+            'name' => 'Scoped MAO',
+            'email' => 'scopedfvr@test.local',
+            'position' => 'Technician',
+            'station_type' => User::STATION_TYPES[1] ?? User::STATION_TYPES[0],
+            'barangays' => ['Balibago'],
+        ])->assertRedirect();
+        $scopedMao = User::where('email', 'scopedfvr@test.local')->firstOrFail();
+        $scopedMao->forceFill(['privacy_agreed_at' => now(), 'must_change_password' => false])->save();
+        $this->actingAs($scopedMao)->post(route('mao.farm-verification.approve', $farm))->assertForbidden();
+    }
 }

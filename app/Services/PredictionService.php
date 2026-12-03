@@ -63,7 +63,15 @@ class PredictionService
         $intent = $intentResult['intent'];
         $farmContext ??= FarmerChatContext::for($user, $question);
 
-        if ($this->isGeneralRiceFarmingQuestion($question) || ! $intentResult['requires_prediction']) {
+        $isPredictionIntent = ($intentResult['requires_prediction'] ?? false)
+            && in_array($intent, [
+                IntentDetectionService::PLANTING_RECOMMENDATION,
+                IntentDetectionService::RICE_YIELD_PREDICTION,
+                IntentDetectionService::IRRIGATION_RECOMMENDATION,
+                IntentDetectionService::WEATHER_PREDICTION,
+            ], true);
+
+        if ($this->isVarietyQuestion($question) || (! $isPredictionIntent && $this->isGeneralRiceFarmingQuestion($question)) || ! $intentResult['requires_prediction']) {
             if ($this->isVarietyQuestion($question)) {
                 $intent = IntentDetectionService::GENERAL_AGRICULTURE;
             }

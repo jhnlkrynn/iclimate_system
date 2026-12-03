@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { requireAccount } from './uat-credentials.mjs';
 
 async function loginFarmer(page) {
+    const { email, password } = requireAccount('farmer');
     await page.goto('/login');
-    await page.fill('input[name="email"]', 'uat-farmer@iclimate.local');
-    await page.fill('input[name="password"]', 'XaMt6fzL2ntrRkP2');
+    await page.fill('input[name="email"]', email);
+    await page.fill('input[name="password"]', password);
     await Promise.all([
         page.waitForURL(/\/farmer\/dashboard|\/privacy-consent/),
         page.click('button[type="submit"]'),
