@@ -3,7 +3,7 @@
 - **Source:** `docs/iClimate-Test-Cases.md` (569 cases: 58 new, 110 changed, 0 removed vs `docs/testing/test-cases.docx`)
 - **Environment:** Local test server (`http://127.0.0.1:8009`) backed by `iclimate_test` + Reverb (`127.0.0.1:8080`) + queue worker (`broadcasts,analytics,default`) + PHPUnit SQLite `:memory:` suite
 - **Accounts Used:** `uat-farmer@iclimate.local` (Rice Farmer), `uat-mao@iclimate.local` (MAO Staff), `uat-mao-head@iclimate.local` (MAO Head), `uat-chairman@iclimate.local` (Association Chairman)
-- **Overall Totals:** **569** test cases — **556 Passed**, **2 Failed**, **11 Manual** (99.6% pass rate on executed automated/CLI cases)
+- **Overall Totals:** **569** test cases — **557 Passed**, **1 Failed**, **11 Manual** (99.8% pass rate on executed automated/CLI cases)
 
 ## 1. Results by Section / Subsection
 
@@ -22,7 +22,7 @@
 | 13. Community Feed, Messaging and Notifications | 51 | 51 | 0 | 0 | 100.0% |
 | 14. MAO Administration | 78 | 78 | 0 | 0 | 100.0% |
 | 15. Reports and Printing | 21 | 20 | 0 | 1 | 100.0% |
-| 16. Security and Authorization | 29 | 28 | 1 | 0 | 96.6% |
+| 16. Security and Authorization | 29 | 29 | 0 | 0 | 100.0% |
 | 17. Non-Functional Testing | 32 | 21 | 1 | 10 | 95.5% |
 
 ## 2. Failures Grouped by Fix Phase
@@ -30,7 +30,6 @@
 ### Phase 1 — High Severity
 
 ### Phase 2 — Medium Severity
-- **TC-SEC-014** (Content Security Policy blocks inline scripts): CSP allows 'unsafe-inline' scripts; XSS is mitigated by Blade output escaping (TC-SEC XSS cases pass); nonce-based CSP planned after release. *(Evidence: `section16-security.spec.mjs::TC-SEC-014`)*
 - **TC-ACC-001** (Yield model accuracy): MAE 0.44 meets target; RMSE 0.69 and R² −0.09 miss because of typhoon seasons WS 2022/2024 (documented limitation). *(Evidence: `docs/model/model-comparison.md + research/evaluation_protocol.json (LOSO-CV, 60 rows / 11 seasons)`)*
 
 ### Phase 3 — Low Severity / By-Design Differences
@@ -47,7 +46,7 @@
 - **TC-RPT-019**: **Pass** *(Evidence: `section17-manual-automated.spec.mjs::TC-RPT-019`)*
 - **TC-USB-006**: **Pass** *(Evidence: `section17-manual-automated.spec.mjs::TC-USB-006`)*
 - **TC-SEC-010**: **Pass** *(Evidence: `Tests.Feature.TestCaseDoc.Section16SecurityTest::test_TC_SEC_010`)*
-- **TC-SEC-014**: **Fail** *(Evidence: `section16-security.spec.mjs::TC-SEC-014`)*
+- **TC-SEC-014**: **Pass** *(Evidence: `section16-security.spec.mjs::TC-SEC-014`)*
 - **TC-SEC-017**: **Pass** *(Evidence: `section17-manual-automated.spec.mjs::TC-SEC-017`)*
 - **TC-NTF-009**: **Pass** *(Evidence: `section17-manual-automated.spec.mjs::TC-NTF-009`)*
 - **TC-ALR-020**: **Pass** *(Evidence: `tests/Browser/TestCaseDoc/run-remaining.mjs + docs/testing/evidence/TC-ALR-020/mao-alert-sent.png, farmer-alert-received.png`)*

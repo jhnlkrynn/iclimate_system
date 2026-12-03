@@ -45,6 +45,8 @@ class StrictContentSecurityPolicyTest extends TestCase
     {
         $csp = (string) $this->get('/login')->headers->get('Content-Security-Policy');
         $this->assertStringNotContainsString("'unsafe-eval'", $csp, 'Alpine is the CSP build; nothing may evaluate strings');
+        $scriptSrc = collect(explode(';', $csp))->first(fn (string $d): bool => str_starts_with(trim($d), 'script-src ')) ?? '';
+        $this->assertStringNotContainsString("'unsafe-inline'", $scriptSrc, 'script-src must not allow unsafe-inline');
         foreach (["default-src 'self'", "script-src-attr 'none'", "object-src 'none'", "frame-ancestors 'self'", "base-uri 'self'", "form-action 'self'"] as $directive) {
             $this->assertStringContainsString($directive, $csp);
         }

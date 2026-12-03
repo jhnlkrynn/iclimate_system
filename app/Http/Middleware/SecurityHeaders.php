@@ -52,9 +52,8 @@ class SecurityHeaders
 
     /**
      * Scripts run only with this response's nonce ('strict-dynamic' lets those scripts add others, e.g. a fetched
-     * widget's initializer). 'unsafe-inline' and https: are ignored by browsers that understand nonces and only keep
-     * very old browsers working. No 'unsafe-eval': Alpine.js is the CSP build (@alpinejs/csp, 2026-11-20) and no
-     * bundled code evaluates strings. Inline style attributes are still allowed (style-src).
+     * widget's initializer). No 'unsafe-inline' in script-src and no 'unsafe-eval': Alpine.js is the CSP build
+     * (@alpinejs/csp, 2026-11-20) and no bundled code evaluates strings. Inline styles remain allowed (style-src).
      *
      * @return list<string>
      */
@@ -62,7 +61,7 @@ class SecurityHeaders
     {
         return [
             "default-src 'self'",
-            "script-src 'nonce-{$nonce}' 'strict-dynamic' 'unsafe-inline' https:",
+            "script-src 'nonce-{$nonce}' 'strict-dynamic' https:",
             "script-src-attr 'none'",
             "style-src 'self' 'unsafe-inline' https:",
             "font-src 'self' https: data:",

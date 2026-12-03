@@ -33,6 +33,8 @@ const initMobileNavigation = () => {
         if (event.currentTarget === event.target || event.currentTarget.matches('button')) close();
     }));
     layer.querySelectorAll('.mobile-more-row').forEach((link) => link.addEventListener('click', close));
+    const farmSelect = layer.querySelector('#mobileMoreFarm');
+    farmSelect?.addEventListener('change', () => farmSelect.form?.submit());
     sheet.addEventListener('touchstart', (event) => { touchStart = event.changedTouches[0]?.clientY ?? 0; }, { passive: true });
     sheet.addEventListener('touchend', (event) => {
         if (event.changedTouches[0]?.clientY - touchStart > 60) close();

@@ -213,7 +213,7 @@
                         <form method="POST" action="{{ route('farmer.farms.select') }}" class="mobile-more-farm-form">
                             @csrf
                             <label class="visually-hidden" for="mobileMoreFarm">{{ __('farms.select_label') }}</label>
-                            <select id="mobileMoreFarm" name="farm_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <select id="mobileMoreFarm" name="farm_id" class="form-select form-select-sm">
                                 @foreach ($navFarms as $mobileOpt)
                                     <option value="{{ $mobileOpt->id }}" @selected($mobileOpt->id === ($navFarm?->id))>{{ $mobileOpt->farm_name }}{{ $mobileOpt->barangay ? ' · '.$mobileOpt->barangay : '' }}</option>
                                 @endforeach

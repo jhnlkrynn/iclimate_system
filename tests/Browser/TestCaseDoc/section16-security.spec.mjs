@@ -6,22 +6,26 @@ test('TC-SEC-009', async ({ request }) => {
 });
 
 test('TC-SEC-014', async ({ page }) => {
-    const res = await page.goto('/login');
-    const csp = res.headers()['content-security-policy'] || '';
-    expect(csp.length).toBeGreaterThan(10);
-
     let blocked = false;
     page.on('console', (msg) => {
         if (msg.text().toLowerCase().includes('content security policy') || msg.text().toLowerCase().includes('refused to execute')) {
             blocked = true;
         }
     });
-    await page.evaluate(() => {
-        const s = document.createElement('script');
-        s.textContent = 'window.__cspInjected = true;';
-        document.body.appendChild(s);
-    }).catch(() => { blocked = true; });
+    await page.route('**/login', async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace('</body>', '<script>window.__cspInjected = true;</script></body>');
+        await route.fulfill({ response, body });
+    });
+
+    const res = await page.goto('/login');
+    const csp = res.headers()['content-security-policy'] || '';
+    expect(csp.length).toBeGreaterThan(10);
+
     const executed = await page.evaluate(() => Boolean(window.__cspInjected));
     expect(executed).toBeFalsy();
-    expect(csp.includes("script-src") || blocked).toBeTruthy();
+    const scriptSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src ')) || '';
+    expect(scriptSrc).toContain('nonce-');
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(blocked).toBeTruthy();
 });
