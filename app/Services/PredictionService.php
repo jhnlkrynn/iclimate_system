@@ -272,11 +272,11 @@ class PredictionService
         $text = str($question)->lower()->toString();
 
         if (str_contains($text, 'next month') || str_contains($text, 'susunod na buwan')) {
-            return \App\Support\BusinessClock::now()->toImmutable()->addMonthNoOverflow();
+            return BusinessClock::now()->toImmutable()->addMonthNoOverflow();
         }
 
         if (str_contains($text, 'this month') || str_contains($text, 'ngayong buwan')) {
-            return \App\Support\BusinessClock::now()->toImmutable();
+            return BusinessClock::now()->toImmutable();
         }
 
         if (preg_match('/\b(\d{4})-(\d{1,2})(?:-(\d{1,2}))?\b/', $question, $match)) {
@@ -298,7 +298,7 @@ class PredictionService
             $month = $months[strtolower($match[1])];
             $day = ! empty($match[2]) ? (int) $match[2] : 1;
             $hasYear = ! empty($match[3]);
-            $year = $hasYear ? (int) $match[3] : \App\Support\BusinessClock::now()->toImmutable()->year;
+            $year = $hasYear ? (int) $match[3] : BusinessClock::now()->toImmutable()->year;
 
             try {
                 $date = CarbonImmutable::createFromDate($year, $month, $day);
@@ -306,7 +306,7 @@ class PredictionService
                 return null;
             }
 
-            if (! $hasYear && $date->toDateString() <= \App\Support\BusinessClock::today()->toDateString()) {
+            if (! $hasYear && $date->toDateString() <= BusinessClock::today()->toDateString()) {
                 $date = $date->addYear();
             }
 
@@ -580,52 +580,13 @@ class PredictionService
         $profile = $user->farmerProfile;
         $farm = $farmContext->activeFarm;
         $barangay = $farmContext->barangay ?: ($farm?->barangay ?: ($profile?->barangay ?: $user->barangay));
-        $latestWeather = ExternalWeatherData::query()->latest('fetched_at')->first();
-        $latestClimate = ClimateRecord::query()->latest('record_date')->first();
-        $latestProduction = RiceProduction::query()
-            ->when($barangay, fn ($query) => $query->where('barangay', $barangay))
-            ->latest('year')
-            ->first() ?: RiceProduction::query()->latest('year')->first();
-        $latestAdvisory = PlantingAdvisory::query()
-            ->active()
-            ->forBarangay($barangay)
-            ->latest('published_at')
-            ->first();
-        $latestAnnouncement = Announcement::query()->where('status', 'Published')->latest()->first();
-        $latestNotification = Notification::query()->where('user_id', $user->id)->latest()->first();
 
         $currentMonth = (int) BusinessClock::now()->month;
         $currentSeason = RiceSeason::forMonth($currentMonth);
         $nextSeason = $currentSeason === RiceSeason::WET ? RiceSeason::DRY : RiceSeason::WET;
         $resolvedFarmType = $farmContext->farmType ?? ($farm?->farm_type ?? $profile?->farm_type);
 
-        $varieties = SchemaCache::hasTable('rice_varieties')
-            ? RiceVariety::query()->active()->get()
-                ->sortBy([
-                    fn (RiceVariety $a, RiceVariety $b): int => ($resolvedFarmType ? (int) $b->suitsFarmType($resolvedFarmType) <=> (int) $a->suitsFarmType($resolvedFarmType) : 0),
-                    fn (RiceVariety $a, RiceVariety $b): int => (float) ($currentSeason === RiceSeason::DRY ? ($b->yield_tpr_ds ?? $b->yield_dwsr_ds ?? 0) : ($b->yield_tpr_ws ?? $b->yield_dwsr_ws ?? 0)) <=> (float) ($currentSeason === RiceSeason::DRY ? ($a->yield_tpr_ds ?? $a->yield_dwsr_ds ?? 0) : ($a->yield_tpr_ws ?? $a->yield_dwsr_ws ?? 0)),
-                    fn (RiceVariety $a, RiceVariety $b): int => strcmp($a->displayName(), $b->displayName()),
-                ])
-                ->take(8)
-                ->map(function (RiceVariety $v) use ($resolvedFarmType): array {
-                $ds = $v->yield_tpr_ds ?? $v->yield_dwsr_ds;
-                $ws = $v->yield_tpr_ws ?? $v->yield_dwsr_ws;
-
-                return [
-                    'name' => $v->displayName(),
-                    'type' => $v->variety_type,
-                    'maturity_days' => $v->firstKnown('maturity'),
-                    'avg_yield_ds_t_ha' => $ds !== null ? round((float) $ds, 2) : null,
-                    'avg_yield_ds_sacks_per_ha' => $ds !== null ? (int) round((float) $ds * 20) : null,
-                    'avg_yield_ws_t_ha' => $ws !== null ? round((float) $ws, 2) : null,
-                    'avg_yield_ws_sacks_per_ha' => $ws !== null ? (int) round((float) $ws * 20) : null,
-                    'recommended_environment' => implode(' & ', $v->farmTypes()) ?: 'Not specified',
-                    'fits_user_farm' => $resolvedFarmType ? $v->suitsFarmType($resolvedFarmType) : true,
-                ];
-            })->values()->all()
-            : [];
-
-        return [
+        return array_merge([
             'user_farm' => [
                 'barangay' => $barangay,
                 'farm_name' => $farm?->farm_name,
@@ -646,6 +607,68 @@ class PredictionService
                 'farm_size_estimate_range' => $farm?->farm_size_estimate_range,
                 'farm_type' => $farm?->farm_type ?? $profile?->farm_type,
             ],
+            'nsic_rice_varieties' => $this->assistantVarietiesContext($resolvedFarmType, $currentSeason),
+        ], $this->assistantLatestRecordsContext($user, $barangay));
+    }
+
+    /**
+     * Build the top NSIC rice varieties list tailored to the user's farm type and current season.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function assistantVarietiesContext(?string $resolvedFarmType, string $currentSeason): array
+    {
+        if (! SchemaCache::hasTable('rice_varieties')) {
+            return [];
+        }
+
+        return RiceVariety::query()->active()->get()
+            ->sortBy([
+                fn (RiceVariety $a, RiceVariety $b): int => ($resolvedFarmType ? (int) $b->suitsFarmType($resolvedFarmType) <=> (int) $a->suitsFarmType($resolvedFarmType) : 0),
+                fn (RiceVariety $a, RiceVariety $b): int => (float) ($currentSeason === RiceSeason::DRY ? ($b->yield_tpr_ds ?? $b->yield_dwsr_ds ?? 0) : ($b->yield_tpr_ws ?? $b->yield_dwsr_ws ?? 0)) <=> (float) ($currentSeason === RiceSeason::DRY ? ($a->yield_tpr_ds ?? $a->yield_dwsr_ds ?? 0) : ($a->yield_tpr_ws ?? $a->yield_dwsr_ws ?? 0)),
+                fn (RiceVariety $a, RiceVariety $b): int => strcmp($a->displayName(), $b->displayName()),
+            ])
+            ->take(8)
+            ->map(function (RiceVariety $v) use ($resolvedFarmType): array {
+                $ds = $v->yield_tpr_ds ?? $v->yield_dwsr_ds;
+                $ws = $v->yield_tpr_ws ?? $v->yield_dwsr_ws;
+
+                return [
+                    'name' => $v->displayName(),
+                    'type' => $v->variety_type,
+                    'maturity_days' => $v->firstKnown('maturity'),
+                    'avg_yield_ds_t_ha' => $ds !== null ? round((float) $ds, 2) : null,
+                    'avg_yield_ds_sacks_per_ha' => $ds !== null ? (int) round((float) $ds * 20) : null,
+                    'avg_yield_ws_t_ha' => $ws !== null ? round((float) $ws, 2) : null,
+                    'avg_yield_ws_sacks_per_ha' => $ws !== null ? (int) round((float) $ws * 20) : null,
+                    'recommended_environment' => implode(' & ', $v->farmTypes()) ?: 'Not specified',
+                    'fits_user_farm' => $resolvedFarmType ? $v->suitsFarmType($resolvedFarmType) : true,
+                ];
+            })->values()->all();
+    }
+
+    /**
+     * Collect latest weather, climate, production, advisory, announcement, and notification snapshots.
+     *
+     * @return array<string, mixed>
+     */
+    private function assistantLatestRecordsContext(User $user, ?string $barangay): array
+    {
+        $latestWeather = ExternalWeatherData::query()->latest('fetched_at')->first();
+        $latestClimate = ClimateRecord::query()->latest('record_date')->first();
+        $latestProduction = RiceProduction::query()
+            ->when($barangay, fn ($query) => $query->where('barangay', $barangay))
+            ->latest('year')
+            ->first() ?: RiceProduction::query()->latest('year')->first();
+        $latestAdvisory = PlantingAdvisory::query()
+            ->active()
+            ->forBarangay($barangay)
+            ->latest('published_at')
+            ->first();
+        $latestAnnouncement = Announcement::query()->where('status', 'Published')->latest()->first();
+        $latestNotification = Notification::query()->where('user_id', $user->id)->latest()->first();
+
+        return [
             'latest_weather_forecast' => $latestWeather ? [
                 'source' => $latestWeather->source,
                 'location' => $latestWeather->location_name,
@@ -695,7 +718,6 @@ class PredictionService
                 'message' => $latestNotification->message,
                 'created_at' => $latestNotification->created_at?->toDateTimeString(),
             ] : null,
-            'nsic_rice_varieties' => $varieties,
             'record_counts' => [
                 'climate_records' => ClimateRecord::query()->count(),
                 'rice_productions' => RiceProduction::query()->count(),
