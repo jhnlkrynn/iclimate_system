@@ -60,7 +60,7 @@
                             <h2 class="rv-mine-name">
                                 <button type="button" class="rv-linkish" data-rv-open="{{ $myVariety['variety']->id }}" data-rv-name="{{ $myVariety['variety']->variety_name }}">{{ $myVariety['variety']->variety_name }}</button>
                             </h2>
-                            @if ($myVariety['variety']->nsic_reg_no)<span class="rv-pill-mono is-light">{{ $myVariety['variety']->nsic_reg_no }}</span>@endif
+                            @if ($myVariety['variety']->nsic_reg_no)<span class="rv-pill-mono is-light">{{ $myVariety['variety']->nsicLabel() }}</span>@endif
                         </div>
                         <a class="rv-btn is-quiet" href="{{ $myVariety['change_url'] }}">{{ __('rice_varieties.my_variety.change') }}</a>
                     </div>
@@ -156,7 +156,7 @@
                                     <span class="rv-card-name">{{ $rvNameParts[0] }}@if ($rvNameParts[1]) <small>{{ $rvNameParts[1] }}</small>@endif</span>
                                     @if ($variety->typeKey())<span class="rv-type-pill is-{{ $variety->typeKey() }}">{{ __('rice_varieties.types.'.$variety->variety_type) }}</span>@endif
                                 </span>
-                                <span class="rv-card-meta"><span class="rv-mono">{{ $variety->nsic_reg_no ?: '—' }}</span>@if ($variety->year_approved)<span>· {{ $variety->year_approved }}</span>@endif</span>
+                                <span class="rv-card-meta"><span class="rv-mono">{{ $variety->nsicLabel() ?: '—' }}</span>@if ($variety->year_approved)<span>· {{ $variety->year_approved }}</span>@endif</span>
                                 <span class="rv-card-figures">
                                     <span><small>{{ __('rice_varieties.catalog.avg_yield') }}</small><strong>{{ $variety->yield_typical ? number_format($variety->yield_typical / 1000, 1).' '.__('rice_varieties.units.t_ha') : __('rice_varieties.catalog.no_data') }}</strong></span>
                                     <span><small>{{ __('rice_varieties.catalog.maturity_days') }}</small><strong class="rv-card-maturity">@if ($variety->maturityClass())<span class="rv-dot is-{{ $variety->maturityClass() }}" title="{{ __('rice_varieties.maturity_bands.'.$variety->maturityClass()) }}"></span>@endif{{ $variety->maturity_typical ? $variety->maturity_typical.' '.__('rice_varieties.units.days') : __('rice_varieties.catalog.no_data') }}</strong></span>

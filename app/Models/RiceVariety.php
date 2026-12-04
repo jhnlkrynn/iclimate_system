@@ -172,6 +172,21 @@ class RiceVariety extends Model
         return trim((string) preg_replace('/\b(19|20)\d{2}\s+/', '', $this->nsic_reg_no));
     }
 
+    /**
+     * SQA 2026-12-04 (owner decision): what the NSIC number field shows. The 103 varieties approved 1955-1993 have no
+     * NSIC number; the official list puts "Philippine Seed Board" in that column and it is stored as given (it is
+     * the source value). Pages show "No NSIC number (approved by the Philippine Seed Board)" instead.
+     */
+    public function nsicLabel(): ?string
+    {
+        $value = trim((string) $this->nsic_reg_no);
+        if ($value === '') {
+            return null;
+        }
+
+        return strcasecmp($value, 'Philippine Seed Board') === 0 ? __('rice_varieties.no_nsic') : $value;
+    }
+
     /** "NSIC Rc 480 (GSR 8)", or the name alone for the old Seed Board rows. */
     public function displayName(): string
     {

@@ -3,6 +3,7 @@
 // Filipino text of the Rice Varieties pages that farmers read. MAO and IT keys fall back to lang/en/rice_varieties.php.
 return [
     'title' => 'Mga Binhi ng Palay',
+    'no_nsic' => 'Walang NSIC number (inaprubahan ng Philippine Seed Board)',
     'source' => [
         'label' => 'Pinagmulan: NSIC Registered Rice Varieties (Oryza sativa L.)',
         'last_import' => 'Huling na-import: :date, :count binhi',

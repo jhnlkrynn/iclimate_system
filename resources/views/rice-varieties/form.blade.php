@@ -22,7 +22,7 @@
             <div>
                 <a class="rv-back" href="{{ route('rice-varieties.index') }}">← {{ __('rice_varieties.it.back') }}</a>
                 <h1>{{ $v->exists ? __('rice_varieties.it.edit') : __('rice_varieties.it.add') }}</h1>
-                @if ($v->exists)<p class="rv-mono">{{ $v->nsic_reg_no }} · {{ __('rice_varieties.it.source.'.$v->source) }}</p>@endif
+                @if ($v->exists)<p class="rv-mono">{{ $v->nsicLabel() }} · {{ __('rice_varieties.it.source.'.$v->source) }}</p>@endif
             </div>
         </header>
 
