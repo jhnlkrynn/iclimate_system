@@ -77,15 +77,46 @@ final class AccountDeletion
         }
 
         $reason = $data['reason'];
-        DB::transaction(function () use ($target, $actor, $data, $reason): void {
-            $target->forceFill([
+        $this->close($target, [
+            'deleted_reason' => $reason,
+            'deleted_reason_other' => $reason === 'other' ? trim((string) ($data['reason_other'] ?? '')) : null,
+            'deleted_note_internal' => trim((string) ($data['note_internal'] ?? '')) ?: null,
+            'deleted_by' => $actor->getKey(),
+        ]);
+
+        SystemAuditLogger::record('Deleted User Account', $request, [
+            'record_type' => 'User', 'record_id' => $target->getKey(), 'record_label' => $target->name,
+            'role' => $target->role, 'reason' => $reason, 'deleted_at' => $target->deleted_at?->toIso8601String(),
+        ], $actor);
+
+        if (self::sendsEmail($reason)) {
+            AccountEmails::deleted($target);
+        }
+    }
+
+    /**
+     * SQA 2026-12-04 (TC-DEL-001): a person deleting their own account (Profile, with their password) gets the same
+     * closing as an IT delete: status Deleted, kept for restore_days, farms archived, open plans closed, sessions ended,
+     * and an audit entry. Before this the row was erased with no record. Reason "owner_request".
+     */
+    public function deleteOwn(User $user, ?Request $request = null): void
+    {
+        $this->close($user, ['deleted_reason' => 'owner_request', 'deleted_reason_other' => null, 'deleted_note_internal' => null, 'deleted_by' => $user->getKey()]);
+
+        SystemAuditLogger::record('Deleted Own Account', $request, [
+            'record_type' => 'User', 'record_id' => $user->getKey(), 'record_label' => $user->name,
+            'role' => $user->role, 'reason' => 'owner_request', 'deleted_at' => $user->deleted_at?->toIso8601String(),
+        ], $user);
+    }
+
+    /** Closes the account (not erased): the shared part of an IT delete and a self-delete. */
+    private function close(User $target, array $fields): void
+    {
+        DB::transaction(function () use ($target, $fields): void {
+            $target->forceFill($fields + [
                 'status_before_delete' => $target->status,
                 'status' => User::STATUS_DELETED,
-                'deleted_reason' => $reason,
-                'deleted_reason_other' => $reason === 'other' ? trim((string) ($data['reason_other'] ?? '')) : null,
-                'deleted_note_internal' => trim((string) ($data['note_internal'] ?? '')) ?: null,
                 'deleted_at' => now(),
-                'deleted_by' => $actor->getKey(),
                 'remember_token' => null,
             ])->save();
 
@@ -106,15 +137,6 @@ final class AccountDeletion
             }
         });
         ActiveFarm::forget($target);
-
-        SystemAuditLogger::record('Deleted User Account', $request, [
-            'record_type' => 'User', 'record_id' => $target->getKey(), 'record_label' => $target->name,
-            'role' => $target->role, 'reason' => $reason, 'deleted_at' => $target->deleted_at?->toIso8601String(),
-        ], $actor);
-
-        if (self::sendsEmail($reason)) {
-            AccountEmails::deleted($target);
-        }
     }
 
     /** Brings the account back as it was (its farms stay archived until the farmer or MAO restores them). */

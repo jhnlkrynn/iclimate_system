@@ -144,7 +144,8 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        // SQA 2026-12-04 (TC-DEL-001): closed as "Deleted" with an audit entry, not erased (see AccountDeletion::deleteOwn).
+        app(\App\Services\Accounts\AccountDeletion::class)->deleteOwn($user, $request);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

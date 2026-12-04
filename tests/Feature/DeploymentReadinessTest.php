@@ -63,7 +63,11 @@ class DeploymentReadinessTest extends TestCase
         // A farmer can still delete their own account.
         $farmer = $this->user(User::ROLE_FARMER);
         $this->actingAs($farmer)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
-        $this->assertDatabaseMissing('users', ['id' => $farmer->id]);
+        // SQA 2026-12-04 (TC-DEL-001): the account is closed as Deleted, with an audit entry, not erased.
+        $closed = User::withDeleted()->find($farmer->id);
+        $this->assertSame(User::STATUS_DELETED, $closed->status);
+        $this->assertNotNull($closed->deleted_at);
+        $this->assertDatabaseHas('system_logs', ['user_id' => $farmer->id, 'action' => 'Deleted Own Account']);
     }
 
     public function test_one_password_rule_applies_wherever_a_password_is_chosen(): void
