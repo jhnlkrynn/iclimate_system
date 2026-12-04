@@ -52,6 +52,18 @@ class AdvisoryFeedbackTest extends TestCase
         ]);
     }
 
+    /** SQA 2026-12-04 (TC-SRV-007): a draft, pending or archived advisory cannot be rated. */
+    public function test_feedback_on_an_unpublished_advisory_is_refused(): void
+    {
+        $farmer = User::factory()->farmer()->create();
+        foreach ([PlantingAdvisory::STATUS_ARCHIVED, PlantingAdvisory::STATUS_PENDING_REVIEW] as $status) {
+            $advisory = PlantingAdvisory::query()->create(['status' => $status] + $this->advisoryPayload());
+            $this->actingAs($farmer)->postJson(route('planting-advisories.feedback', $advisory), ['is_helpful' => true, 'comment' => 'QA-tamper'])
+                ->assertForbidden()->assertJsonPath('ok', false);
+            $this->assertDatabaseMissing('advisory_feedback', ['planting_advisory_id' => $advisory->id]);
+        }
+    }
+
     public function test_mao_can_view_and_respond_to_feedback_which_notifies_the_farmer(): void
     {
         $mao = User::factory()->maoPersonnel()->create();

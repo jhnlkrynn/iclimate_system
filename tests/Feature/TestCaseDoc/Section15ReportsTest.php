@@ -113,7 +113,9 @@ class Section15ReportsTest extends TestCase
     {
         $mao = $this->mao();
         $id = $this->generateReport($mao, 'climate_trend');
-        $this->actingAs($mao)->get(route('reports.print', ['report' => $id]))->assertOk();
+        // SQA 2026-12-04 (TC-RPT-010): header, date and the MAO logo.
+        $this->actingAs($mao)->get(route('reports.print', ['report' => $id]))->assertOk()
+            ->assertSee('images/mao-lian-seal.png', false)->assertSee('Municipal Agriculture Office')->assertSee('Generated');
     }
 
     public function test_TC_RPT_011(): void

@@ -58,7 +58,7 @@
                                         @if ($variety->source === \App\Models\RiceVariety::SOURCE_MANUAL)<span class="rv-pill is-manual" data-rv-manual>{{ __('rice_varieties.it.manual') }}</span>@endif
                                         @if (! $variety->is_active)<span class="rv-pill is-inactive" data-rv-inactive>{{ __('rice_varieties.it.inactive') }}</span>@endif
                                     </span>
-                                    <span class="rv-nsic">{{ $variety->nsic_reg_no ?: '—' }}</span>
+                                    <span class="rv-nsic">{{ $variety->nsicLabel() ?: '—' }}</span>
                                 </td>
                                 <td class="rv-cell-type">
                                     @if ($variety->typeKey())<span class="rv-type-pill is-{{ $variety->typeKey() }}">{{ __('rice_varieties.types.'.$variety->variety_type) }}</span>@endif

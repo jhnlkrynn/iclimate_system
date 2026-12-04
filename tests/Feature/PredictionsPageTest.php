@@ -461,4 +461,12 @@ class PredictionsPageTest extends TestCase
 
         $this->actingAs($mao)->get(route('weather-predictions.index', ['range' => '2weeks']))->assertOk()->assertDontSee('boom');
     }
+
+    /** SQA 2026-12-04 (TC-WPR-003): the JSON status endpoint answers a farmer with 403, not a redirect. */
+    public function test_farmer_gets_403_from_the_municipal_yield_status_endpoint(): void
+    {
+        $farmer = User::factory()->farmer()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
+
+        $this->actingAs($farmer)->getJson(route('weather-predictions.municipality-yield-status'))->assertForbidden();
+    }
 }

@@ -63,17 +63,19 @@
 .fcal-event {
     display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); border-left: 3px solid var(--k); border-radius: 4px;
     background: var(--k-bg); color: var(--ink); text-decoration: none; min-width: 0;
+    /* SQA 2026-12-04: one column no wider than the day cell, so a long title ("My Expected Harvest") wraps inside it */
+    grid-template-columns: minmax(0, 1fr);
 }
 .fcal-event:hover { border-color: var(--k); color: var(--ink); }
 .fcal-event:focus-visible { outline: 3px solid var(--info); outline-offset: 1px; }
 /* Three lines: titles start with the outlook ("16-Day …"), so two lines said too little. Full title on hover and in Upcoming. */
 .fcal-event-title {
-    font-size: .8125rem; font-weight: 600; line-height: 1.3; overflow-wrap: break-word;
+    min-width: 0; font-size: .8125rem; font-weight: 600; line-height: 1.3; overflow-wrap: break-word;
     display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .fcal-event-summary { display: none; }
 .fad-badge.fcal-kind { justify-self: start; background: #fff; color: var(--k); border-color: color-mix(in srgb, var(--k) 35%, #fff); }
-.fcal-event .fad-badge.fcal-kind { padding: 1px 6px; font-size: .6875rem; letter-spacing: .3px; }
+.fcal-event .fad-badge.fcal-kind { padding: 1px 6px; font-size: .6875rem; letter-spacing: .3px; max-width: 100%; white-space: normal; overflow-wrap: break-word; text-align: left; }
 
 .fcal-more { display: grid; gap: 6px; }
 .fcal-more > summary { display: inline-flex; align-items: center; min-height: 28px; padding: 0 4px; cursor: pointer; list-style: none; font-size: .8125rem; font-weight: 600; color: var(--brand-ink, var(--brand)); text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }

@@ -4,6 +4,8 @@
 // MAO and IT keys are English only (they fall back to this file).
 return [
     'title' => 'Rice Varieties',
+    // SQA 2026-12-04: varieties approved before NSIC numbers existed (1955-1993); the NSIC list names the Seed Board.
+    'no_nsic' => 'No NSIC number (approved by the Philippine Seed Board)',
     'source' => [
         'label' => 'Source: NSIC Registered Rice Varieties (Oryza sativa L.)',
         'last_import' => 'Last imported: :date, :count varieties',

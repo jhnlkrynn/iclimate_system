@@ -174,7 +174,7 @@ class FarmerActivityController extends Controller
 
         $validator = Validator::make($request->only('actual_yield'), [
             'actual_yield' => ['required', 'numeric', 'gt:0', 'max:15', 'decimal:0,2'],                // tons per hectare; no rice field yields more
-        ], ['actual_yield.*' => __('farmer.yield_survey.error')]);
+        ], ['actual_yield.decimal' => __('farmer.yield_survey.decimals'), 'actual_yield.*' => __('farmer.yield_survey.error')]);   // SQA 2026-12-04 (TC-ACT-007)
         if ($validator->fails()) {
             return redirect()->to(route('farmer.my-farm').'#yield-survey')->withErrors($validator, 'yield_survey')->withInput();
         }

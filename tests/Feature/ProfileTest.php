@@ -76,7 +76,12 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        // SQA 2026-12-04 (TC-DEL-001): the account is closed as Deleted, with an audit entry, not erased.
+        $this->assertNull(User::find($user->id));   // hidden from every user query
+        $closed = User::withDeleted()->find($user->id);
+        $this->assertSame(User::STATUS_DELETED, $closed->status);
+        $this->assertNotNull($closed->deleted_at);
+        $this->assertDatabaseHas('system_logs', ['user_id' => $user->id, 'action' => 'Deleted Own Account']);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

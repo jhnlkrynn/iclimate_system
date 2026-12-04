@@ -9,6 +9,7 @@ use App\Support\MaoLanguage;
 use App\Support\SchemaCache;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * MAO – Naicel (2026-10-09): a new farmer sign-up that waits for approval is a notification in every MAO's bell, in the
@@ -61,7 +62,9 @@ class FarmerApprovalNotifier
                     }
                     Notification::query()->firstOrCreate($revisions ? ['deduplication_key' => self::key($mao->id, $farmer)] : ['user_id' => $mao->id, 'category' => self::CATEGORY_PREFIX.$farmer->id], [
                         'user_id' => $mao->id,
-                        'title' => trans('mao.approval.title', ['name' => $farmer->name], $locale),
+                        // SQA 2026-12-04 (TC-RES-001): the title column holds 255 characters; a long name is shortened here and
+                        // kept whole in the message, so one long name can no longer stop every sign-up notice.
+                        'title' => trans('mao.approval.title', ['name' => Str::limit((string) $farmer->name, 80)], $locale),
                         'message' => trans($farmer->barangay ? 'mao.approval.message' : 'mao.approval.message_no_barangay', ['name' => $farmer->name, 'barangay' => (string) $farmer->barangay], $locale),
                         'type' => 'Announcement',
                         'category' => self::CATEGORY_PREFIX.$farmer->id,

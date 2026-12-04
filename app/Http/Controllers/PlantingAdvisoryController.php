@@ -440,6 +440,15 @@ class PlantingAdvisoryController extends Controller
     public function feedback(Request $request, PlantingAdvisory $plantingAdvisory): RedirectResponse|JsonResponse
     {
         abort_unless($request->user()->role === User::ROLE_FARMER, 403);
+        // SQA 2026-12-04 (TC-SRV-007): only a published advisory meant for this farmer can be rated (an expired one
+        // still can, after the season); a draft, one waiting for review or an archived one is refused, as on its page.
+        if ($plantingAdvisory->status !== PlantingAdvisory::STATUS_PUBLISHED || ! $this->isVisibleToFarmer($plantingAdvisory, $request->user())) {
+            $message = 'This advisory is not open for feedback.';
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => $message], 403);
+            }
+            abort(403, $message);
+        }
 
         if (! SchemaCache::hasTable('advisory_feedback')) {
             if ($request->wantsJson()) {
@@ -623,8 +632,10 @@ class PlantingAdvisoryController extends Controller
         $this->authorizeManage($request);
         $run = $analytics->dispatch('advisory_ai', ['reason' => 'manual_regeneration'], $request->user());
 
-        return redirect()->route('management.advisories.index', ['run' => $run->uuid])
-            ->with('success', 'Advisory generation was queued for Python processing.');
+        // SQA 2026-12-04 (TC-PAD-013): straight to Advisories. The old management page redirects again, which used up
+        // the flash message and dropped ?run=, so the MAO saw neither the "queued" note nor the result.
+        return redirect()->route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid])
+            ->with('success', 'Advisory regeneration started. This page updates when it is done.');
     }
 
     public function refreshPagasa(Request $request, PagasaAdvisoryService $pagasa, LocalFarmGuidanceService $local): RedirectResponse|JsonResponse

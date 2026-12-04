@@ -34,6 +34,12 @@ final class HeatMapLayerService
         // shown at once, not after the 10-minute reuse (2026-11-11: the open Heat Map now re-reads on those changes).
         $key = self::CACHE_PREFIX.Cache::get(self::VERSION_KEY, 1).':'.\App\Support\CacheScope::token('heat-map-layers').':'.$layer.':'.$period.':'.$scopeKey;
 
+        // SQA 2026-12-04 (TC-FDB-006): the risk colours are the weekly rating itself, read fresh like the detail panel
+        // and the farmer dashboard, so a 10-minute-old copy can never show another level than they do.
+        if ($layer === 'weather_risk') {
+            return $this->build($layer, $period, $scope);
+        }
+
         return Cache::remember($key, now()->addMinutes(10), fn (): array => $this->build($layer, $period, $scope));
     }
 
@@ -47,11 +53,17 @@ final class HeatMapLayerService
         $data = ['updated_at' => null, 'barangays' => []];
         $map = ['generated_at' => null, 'barangays' => []];
         if ($layer === 'weather_risk') {
-            $map = app(BarangayRiskMapService::class)->snapshot();
-            $entries = collect($map['barangays'] ?? [])->keyBy('barangay');
+            // SQA 2026-12-04 (TC-FDB-006): the same rating as the barangay detail panel and the farmer dashboard
+            // (BarangayWeekRiskService, This Week / 2 Weeks). Before, the colours came from the stored agricultural-risk
+            // snapshot, so the map could say Moderate while the panel and the dashboard said Low (or Severe).
+            $week = app(BarangayWeekRiskService::class)->forRange($period);
+            $map['generated_at'] = $week['updated_at'] ?? null;
             foreach ($names as $name) {
-                $e = $entries->get($name, []); $level = strtolower((string) ($e['risk_level'] ?? 'unavailable')); if (! in_array($level, ['low','moderate','high','severe'], true)) $level = 'unavailable';
-                $rows[] = $this->row($name, $level, $e['risk_score'] ?? null, [$e['risk_type'] ?? 'Stored agricultural risk'], $e['description'] ?? null);
+                $e = $week['barangays'][$name] ?? [];
+                $level = (string) ($e['level'] ?? 'nodata');
+                if (! in_array($level, ['low', 'moderate', 'high', 'severe'], true)) $level = 'unavailable';
+                $reason = (string) ($e['reason'] ?? '');
+                $rows[] = $this->row($name, $level, null, [$reason !== '' ? str_replace('_', ' ', ucfirst($reason)) : null], $reason !== '' ? $reason : null);
             }
         } elseif ($layer === 'yield') {
             [$rows, $data['updated_at'], $allClose, $lianWide] = $this->yieldRows($names, $period);

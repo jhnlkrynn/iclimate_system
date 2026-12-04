@@ -63,6 +63,59 @@ class Phase2RecordsTest extends TestCase
         $this->assertSame('2025-10-01', $record->production_month->toDateString());
     }
 
+    /** SQA 2026-12-04 (exploratory): the duplicate check uses the table's unique keys, so no row reaches a database error. */
+    public function test_import_skips_rows_the_database_would_refuse_instead_of_failing(): void
+    {
+        ClimateRecord::query()->create(['record_date' => '2024-05-01', 'rainfall' => 100, 'season' => 'Wet', 'source' => 'PAGASA']);
+        $file = $this->csv("record_date,rainfall,season,source
+"
+            ."2024-05-01,99,Wet,Another station
+"   // same date, other source: one climate record per date
+            ."2024-08-01,10,Wet,PAGASA
+"
+            ."2024-08-01,11,Wet,PAGASA
+");          // twice in the same file
+
+        $this->actingAs($this->mao())->post(route('records.import.store', 'climate-records'), ['file' => $file])
+            ->assertRedirect(route('records.import', 'climate-records'));
+
+        $result = session('import_result');
+        $this->assertSame(1, $result['imported']);
+        $this->assertSame([2, 4], array_column($result['skipped'], 'line'));
+        $this->assertSame('Already in the records.', $result['skipped'][0]['reason']);
+        $this->assertSame('Same date as line 3 of this file.', $result['skipped'][1]['reason']);
+        $this->assertSame(2, ClimateRecord::query()->count());
+
+        // Rice production: one record per barangay, season, year and irrigation type (another harvest month is the same record).
+        RiceProduction::query()->create(['year' => 2025, 'season' => 'Wet', 'barangay' => 'Balibago', 'irrigation_type' => 'Irrigated', 'production_month' => '2025-10-01']);
+        $this->actingAs($this->mao())->post(route('records.import.store', 'rice-productions'), ['file' => $this->csv("year,season,barangay,irrigation_type,production_month
+2025,Wet,Balibago,Irrigated,2025-11
+")])
+            ->assertRedirect(route('records.import', 'rice-productions'));
+        $this->assertSame(0, session('import_result')['imported']);
+        $this->assertSame('Already in the records.', session('import_result')['skipped'][0]['reason']);
+        $this->assertSame(1, RiceProduction::query()->count());
+    }
+
+    /** SQA 2026-12-04 (exploratory): importing the same file again adds nothing, and the counts on the page are right. */
+    public function test_reimporting_a_large_file_adds_no_duplicates(): void
+    {
+        $csv = "record_date,rainfall,season,source
+";
+        for ($i = 0; $i < 400; $i++) {
+            $csv .= date('Y-m-d', strtotime("1990-01-01 +{$i} days")).',1.5,Dry,QA-bulk'."
+";
+        }
+        $mao = $this->mao();
+
+        $this->actingAs($mao)->post(route('records.import.store', 'climate-records'), ['file' => $this->csv($csv)]);
+        $this->assertSame(400, session('import_result')['imported']);
+        $this->actingAs($mao)->post(route('records.import.store', 'climate-records'), ['file' => $this->csv($csv)]);
+        $this->assertSame(0, session('import_result')['imported']);
+        $this->assertSame(400, session('import_result')['skipped_total']);
+        $this->assertSame(400, ClimateRecord::query()->count());
+    }
+
     public function test_a_file_without_the_required_columns_is_refused(): void
     {
         $this->actingAs($this->mao())->post(route('records.import.store', 'rice-productions'), ['file' => $this->csv("year,season\n2025,Wet\n")])

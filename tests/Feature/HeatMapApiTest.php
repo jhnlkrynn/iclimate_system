@@ -63,4 +63,19 @@ class HeatMapApiTest extends TestCase
         $this->assertSame('flood_prone', $puting['level']);
         $this->assertContains('Most recent stored flood rating', $puting['drivers']);
     }
+
+    /** SQA 2026-12-04 (TC-FDB-006): the risk colours match the barangay panel and the farmer dashboard, not an old stored rating. */
+    public function test_risk_colours_follow_the_weekly_rating_not_the_stored_snapshot(): void
+    {
+        $this->seedForecasts();
+        $mao = User::factory()->create(['role' => User::ROLE_MAO]);
+        $week = app(\App\Services\Risk\BarangayWeekRiskService::class);
+
+        foreach (['week', '2weeks'] as $period) {
+            $rows = collect($this->actingAs($mao)->getJson('/api/heat-map?layer=weather_risk&period='.$period)->assertOk()->json('barangays'))->keyBy('name');
+            foreach (['Cumba', 'Matabungkay', 'Kapito'] as $name) {
+                $this->assertSame($week->forBarangay($name, $period)['level'], $rows[$name]['level'], $name.' '.$period);
+            }
+        }
+    }
 }

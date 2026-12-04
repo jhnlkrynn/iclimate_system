@@ -303,6 +303,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:20,1,post-mao-dashboard-language')->name('mao.dashboard.language');
         Route::get('/mao/climora-feedback', [\App\Http\Controllers\Mao\AiFeedbackController::class, 'index'])
             ->name('mao.climora-feedback.index');
+        // SQA 2026-12-04 (TC-SRV-009): the farmers' survey answers, read-only, linked from Reports.
+        Route::get('/mao/survey-results', [\App\Http\Controllers\Mao\SurveyResultsController::class, 'index'])
+            ->name('mao.survey-results.index');
         Route::prefix('mao/farm-verification')->name('mao.farm-verification.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Mao\FarmVerificationController::class, 'index'])->name('index');
             Route::post('{farm}/approve', [\App\Http\Controllers\Mao\FarmVerificationController::class, 'approve'])
@@ -815,7 +818,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get(
             'weather-predictions/municipality-yield-status',
             [WeatherPredictionController::class, 'municipalityYieldStatus']
-        )->middleware(['farmer.redirect:farmer.dashboard', 'role:'.User::ROLE_MAO])->name('weather-predictions.municipality-yield-status');
+        // SQA 2026-12-04 (TC-WPR-003): a JSON status endpoint, so a farmer gets 403, not a redirect to an HTML page.
+        )->middleware(['role:'.User::ROLE_MAO])->name('weather-predictions.municipality-yield-status');
 
 
         // The Predictions page has no forms since 2026-10 (it shows saved forecasts and estimates); old form posts open it.
