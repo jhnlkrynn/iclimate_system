@@ -655,7 +655,9 @@ return [
             'farm_type_invalid' => 'Please choose a water source from the list.',
             'saving' => 'Saving...',
             'saved' => 'Farm size saved successfully.',
-            'invalid' => 'Please enter a valid farm size.',
+            'invalid' => 'Enter your farm size in hectares as a number, for example 1.5.',
+            'positive' => 'Farm size must be greater than 0 hectares. Enter the size of your farm, for example 1.5.',   // SQA 2026-12-04 (TC-FDB-018)
+            'too_big' => 'Farm size can be up to :max hectares. Check the number you entered.',
             'decimals' => 'Please use up to 2 decimal places, for example 1.50.',
         ],
         'profile' => [
@@ -703,6 +705,7 @@ return [
             'saving' => 'Saving Location...',
             'saved' => 'Farm location saved successfully.',
             'required' => 'Please select your farm location on the map.',
+            'min_points' => 'Mark at least 3 points around the edge of your farm on the map, then save.',   // SQA 2026-12-04 (TC-MAP-002)
             // Where the marked farm is: worked out from the official Lian and barangay boundaries, never typed in.
             'place_title' => 'Selected Farm Location',
             'municipality' => 'Municipality',
@@ -1313,6 +1316,7 @@ return [
         'skip' => 'Not now',
         'saved' => 'Thank you! Your harvest was saved.',
         'error' => 'Enter your harvest in tons per hectare: more than 0, up to 15.',
+        'decimals' => 'Use up to 2 decimal places for your harvest, for example 4.75.',   // SQA 2026-12-04 (TC-ACT-007)
     ],
     'forecast_survey' => [
         'question' => 'Was yesterday\'s weather forecast right?',

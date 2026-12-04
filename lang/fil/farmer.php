@@ -647,7 +647,9 @@ return [
             'farm_type_invalid' => 'Pumili ng pinagkukunan ng tubig mula sa listahan.',
             'saving' => 'Sine-save...',
             'saved' => 'Na-save ang laki ng bukid.',
-            'invalid' => 'Maglagay ng tamang laki ng bukid.',
+            'invalid' => 'Ilagay ang laki ng bukid sa ektarya bilang numero, halimbawa 1.5.',
+            'positive' => 'Ang laki ng bukid ay dapat higit sa 0 ektarya. Ilagay ang laki ng iyong bukid, halimbawa 1.5.',   // SQA 2026-12-04 (TC-FDB-018)
+            'too_big' => 'Ang laki ng bukid ay hanggang :max ektarya lang. Suriin ang numerong inilagay mo.',
             'decimals' => 'Hanggang 2 decimal lang, halimbawa 1.50.',
         ],
         'profile' => [
@@ -695,6 +697,7 @@ return [
             'saving' => 'Sine-save ang lokasyon...',
             'saved' => 'Na-save ang lokasyon ng bukid.',
             'required' => 'Pakipili ang lokasyon ng bukid sa mapa.',
+            'min_points' => 'Maglagay ng hindi bababa sa 3 tuldok sa gilid ng iyong bukid sa mapa, saka i-save.',   // SQA 2026-12-04 (TC-MAP-002)
             'place_title' => 'Napiling Lokasyon ng Bukid',
             'municipality' => 'Bayan',
             'lian' => 'Lian, Batangas',
@@ -1299,6 +1302,7 @@ return [
         'skip' => 'Mamaya na',
         'saved' => 'Salamat! Na-save ang iyong ani.',
         'error' => 'Ilagay ang ani sa tonelada bawat ektarya: higit sa 0, hanggang 15.',
+        'decimals' => 'Hanggang 2 decimal lang para sa ani, halimbawa 4.75.',   // SQA 2026-12-04 (TC-ACT-007)
     ],
     'forecast_survey' => [
         'question' => 'Tama ba ang taya ng panahon kahapon?',

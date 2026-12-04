@@ -66,7 +66,7 @@ class FarmBoundaryController extends Controller
         ], [
             'boundary_coordinates.required' => __('farmer.popup.map.required'),
             'boundary_coordinates.array' => __('farmer.popup.map.required'),
-            'boundary_coordinates.min' => __('farmer.popup.map.required'),
+            'boundary_coordinates.min' => __('farmer.popup.map.min_points'),   // SQA 2026-12-04 (TC-MAP-002)
         ]);
 
         $coordinates = array_map(fn (array $point): array => [
