@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ClimateRecord;
 use App\Models\RiceProduction;
 use App\Services\SystemAuditLogger;
+use App\Support\CacheScope;
 use App\Support\LianBarangays;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -91,10 +92,17 @@ class RecordImportController extends Controller
 
         $controller = $type === 'climate-records' ? app(ClimateRecordController::class) : app(RiceProductionController::class);
         $rules = $controller->importRules();
-        $imported = 0;
-        $skipped = [];
+        $model = $type === 'climate-records' ? ClimateRecord::class : RiceProduction::class;
 
-        DB::transaction(function () use ($rows, $type, $rules, $template, &$imported, &$skipped) {
+        // SQA 2026-12-04: a 3,000-row file ran past PHP's 30-second limit (one duplicate query and ten cache queries
+        // per row) and ended in a server error. The saved keys are read once, and the caches are retired once at the
+        // end (CacheScope::batch) after the rows are committed.
+        $existing = $this->existingKeys($type, $rows);
+        $seenInFile = [];
+
+        [$imported, $skipped] = CacheScope::batch(fn () => DB::transaction(function () use ($rows, $type, $rules, $template, $model, $existing, $seenInFile) {
+            $imported = 0;
+            $skipped = [];
             foreach ($rows as $line => $row) {
                 $data = $this->normalize($type, array_intersect_key($row, array_flip($template['columns'])));
                 $validator = Validator::make($data, $rules);
@@ -104,15 +112,25 @@ class RecordImportController extends Controller
                     continue;
                 }
                 $valid = $validator->validated();
-                if ($this->alreadyRecorded($type, $valid)) {
+                $key = $this->key($type, $valid);
+                if (isset($seenInFile[$key])) {
+                    $skipped[] = ['line' => $line, 'reason' => 'Same '.$this->keyLabel($type).' as line '.$seenInFile[$key].' of this file.'];
+
+                    continue;
+                }
+                $seenInFile[$key] = $line;
+                if (isset($existing[$key])) {
                     $skipped[] = ['line' => $line, 'reason' => 'Already in the records.'];
 
                     continue;
                 }
-                ($type === 'climate-records' ? ClimateRecord::class : RiceProduction::class)::query()->create($valid);
+                $model::query()->create($valid);
+                $existing[$key] = true;
                 $imported++;
             }
-        });
+
+            return [$imported, $skipped];
+        }));
 
         SystemAuditLogger::record('Imported '.$template['title'].' CSV', $request, ['imported' => $imported, 'skipped' => count($skipped)]);
 
@@ -195,15 +213,51 @@ class RecordImportController extends Controller
         return $row;
     }
 
-    private function alreadyRecorded(string $type, array $data): bool
+    /**
+     * The saved records' keys, the same columns as the table's unique index: climate records one per date
+     * (climate_records_unique_date), rice production one per barangay, season, year and irrigation type
+     * (rice_productions_unique_record). A row with the same key would be refused by the database.
+     *
+     * @return array<string, true>
+     */
+    private function existingKeys(string $type, array $rows): array
     {
         if ($type === 'climate-records') {
-            return ClimateRecord::query()->whereDate('record_date', $data['record_date'])->where('source', $data['source'])->exists();
+            $dates = [];
+            foreach ($rows as $row) {
+                $time = strtotime((string) ($row['record_date'] ?? ''));
+                if ($time) {
+                    $dates[] = date('Y-m-d', $time);
+                }
+            }
+            if ($dates === []) {
+                return [];
+            }
+
+            return ClimateRecord::query()->whereBetween('record_date', [min($dates), max($dates).' 23:59:59'])->pluck('record_date')
+                ->mapWithKeys(fn ($date) => [$this->key($type, ['record_date' => $date]) => true])->all();
         }
 
-        return RiceProduction::query()
-            ->where('barangay', $data['barangay'])->where('season', $data['season'])->where('irrigation_type', $data['irrigation_type'])
-            ->whereDate('production_month', $data['production_month'].'-01')
-            ->exists();
+        $years = array_values(array_unique(array_filter(array_map(fn ($row) => (int) ($row['year'] ?? 0), $rows))));
+        if ($years === []) {
+            return [];
+        }
+
+        return RiceProduction::query()->whereIn('year', $years)->get(['barangay', 'season', 'year', 'irrigation_type'])
+            ->mapWithKeys(fn ($record) => [$this->key($type, $record->only(['barangay', 'season', 'year', 'irrigation_type'])) => true])->all();
+    }
+
+    private function key(string $type, array $data): string
+    {
+        if ($type === 'climate-records') {
+            return date('Y-m-d', strtotime((string) $data['record_date']));
+        }
+
+        return mb_strtolower(implode('|', [trim((string) $data['barangay']), $data['season'], (int) $data['year'], $data['irrigation_type'] ?? '']));
+    }
+
+    private function keyLabel(string $type): string
+    {
+        return $type === 'climate-records' ? 'date' : 'barangay, season, year and irrigation type';
     }
 }

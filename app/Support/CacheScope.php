@@ -333,9 +333,53 @@ final class CacheScope
     public static function changed(string $model, iterable $ownerIds = [], ?array $changedColumns = null): void
     {
         $areas = isset(self::MODEL_AREAS[$model]) ? self::modelAreas($model, $changedColumns) : self::areas();
+        $ownerIds = array_values(array_unique(array_map('intval', is_array($ownerIds) ? $ownerIds : iterator_to_array($ownerIds))));
+
+        if (self::$batched !== null) {
+            self::$batched['areas'] = array_values(array_unique([...self::$batched['areas'], ...$areas]));
+            self::$batched['owners'] = array_values(array_unique([...self::$batched['owners'], ...$ownerIds]));
+
+            return;
+        }
+
+        self::retire($areas, $ownerIds);
+    }
+
+    /**
+     * SQA 2026-12-04 (CSV import): run many writes and retire their caches once at the end, not once per row. A
+     * 3,000-row import otherwise made ten cache queries per row and ran past PHP's time limit. Model events still
+     * fire (author, MAO setup reminders, forecast invalidation); only this cache retirement is collected.
+     *
+     * @template T
+     * @param  callable(): T  $work
+     * @return T
+     */
+    public static function batch(callable $work): mixed
+    {
+        if (self::$batched !== null) {
+            return $work();   // already inside a batch: the outer one retires everything
+        }
+
+        self::$batched = ['areas' => [], 'owners' => []];
+        try {
+            return $work();
+        } finally {
+            ['areas' => $areas, 'owners' => $owners] = self::$batched;
+            self::$batched = null;
+            if ($areas !== []) {
+                self::retire($areas, $owners);
+            }
+        }
+    }
+
+    /** @var array{areas: list<string>, owners: list<int>}|null */
+    private static ?array $batched = null;
+
+    /** @param list<string> $areas  @param list<int> $ownerIds */
+    private static function retire(array $areas, array $ownerIds): void
+    {
         self::bumpCaches($areas);
 
-        $ownerIds = array_values(array_unique(array_map('intval', is_array($ownerIds) ? $ownerIds : iterator_to_array($ownerIds))));
         foreach ($ownerIds as $userId) {
             PageCache::flushUser((int) $userId);
         }

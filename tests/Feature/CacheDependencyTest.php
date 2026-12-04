@@ -174,6 +174,21 @@ class CacheDependencyTest extends TestCase
         $this->assertSame(['kept'], Cache::get('dashboard:mao-action-items'), 'figures that do not read climate records stay');
     }
 
+    /** SQA 2026-12-04 (CSV import): a batch of writes retires the same caches, once, when the batch ends. */
+    public function test_a_batch_of_records_retires_the_caches_once_at_the_end(): void
+    {
+        Cache::put('reports:source-stats', ['climate_records' => 0], 300);
+        $this->warm();
+
+        CacheScope::batch(function (): void {
+            ClimateRecord::factory()->count(3)->sequence(fn ($s) => ['record_date' => '2001-01-0'.($s->index + 1)])->create();
+            $this->assertSame(['climate_records' => 0], Cache::get('reports:source-stats'), 'nothing is retired row by row');
+        });
+
+        $this->assertSame(['mao-dashboard', 'internal-status'], $this->rebuilt());
+        $this->assertNull(Cache::get('reports:source-stats'));
+    }
+
     public function test_a_risk_recalculation_retires_the_risk_displays(): void
     {
         $area = HeatmapArea::factory()->create(['barangay' => 'Balibago', 'risk_level' => 'Low']);
