@@ -28,8 +28,10 @@
     $showYieldOutlook = ($hasYieldPct || $hasUsualOnly) && $shownCore < 5;
     $fillersLeft = max(0, 5 - $shownCore - ($showYieldOutlook ? 1 : 0));
 @endphp
-{{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero). --}}
-@if ($heroWarningDay && $heroTileKey)
+{{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero).
+     SQA 2026-12-04 (TC-FDB-012): also without a crop or season figure, as on an ordinary day: the hero then asks for a
+     planting date ("Add planting") instead of leaving the farmer with no planting prompt at all. --}}
+@if ($heroWarningDay)
     @include('dashboards.farmer._hero', ['f' => $f, 'withMessage' => false])
 @endif
 @if ($tiles !== [])
