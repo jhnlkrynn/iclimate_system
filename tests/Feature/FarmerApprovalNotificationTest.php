@@ -106,4 +106,22 @@ class FarmerApprovalNotificationTest extends TestCase
         $this->artisan('iclimate:warm-dashboards')->assertExitCode(0);
         $this->assertSame([], $this->notes($mao));
     }
+
+    /** SQA 2026-12-04 (TC-RES-001): a 255-character name no longer breaks the notice for it or for later sign-ups. */
+    public function test_a_very_long_name_still_notifies_every_mao_for_every_sign_up(): void
+    {
+        $mao = $this->mao();
+        $long = $this->pendingFarmer('QA-'.str_repeat('A', 252));
+        $later = $this->pendingFarmer('Ben Cruz');
+
+        app(FarmerApprovalNotifier::class)->sync();
+
+        $notes = collect($this->notes($mao))->keyBy('category');
+        $this->assertCount(2, $notes);
+        $title = $notes['farmer-approval:'.$long->id]->title;
+        $this->assertLessThanOrEqual(255, mb_strlen($title));
+        $this->assertStringStartsWith('New farmer sign-up to approve: QA-AAA', $title);
+        $this->assertStringContainsString($long->name, $notes['farmer-approval:'.$long->id]->message);
+        $this->assertSame('New farmer sign-up to approve: Ben Cruz', $notes['farmer-approval:'.$later->id]->title);
+    }
 }
