@@ -303,6 +303,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:20,1,post-mao-dashboard-language')->name('mao.dashboard.language');
         Route::get('/mao/climora-feedback', [\App\Http\Controllers\Mao\AiFeedbackController::class, 'index'])
             ->name('mao.climora-feedback.index');
+        // SQA 2026-12-04 (TC-SRV-009): the farmers' survey answers, read-only, linked from Reports.
+        Route::get('/mao/survey-results', [\App\Http\Controllers\Mao\SurveyResultsController::class, 'index'])
+            ->name('mao.survey-results.index');
         Route::prefix('mao/farm-verification')->name('mao.farm-verification.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Mao\FarmVerificationController::class, 'index'])->name('index');
             Route::post('{farm}/approve', [\App\Http\Controllers\Mao\FarmVerificationController::class, 'approve'])
