@@ -254,7 +254,7 @@ class RiceProductionController extends CrudController
     {
         try {
             // Manuscript – Naicel: + area_harvested_hectares, verified_at
-            $records = RiceProduction::query()->with('verifier:id,name')->whereIn('barangay', LianFarmTypes::riceBarangays())->get(['id', 'barangay', 'season', 'irrigation_type', 'yield_per_hectare', 'area_hectares', 'area_harvested_hectares', 'verified_at', 'verified_by', 'total_production', 'year', 'production_month', 'remarks']);
+            $records = RiceProduction::query()->with('verifier:id,name')->whereIn('barangay', array_merge(self::formBarangays(), LianFarmTypes::riceBarangays()))->get(['id', 'barangay', 'season', 'irrigation_type', 'yield_per_hectare', 'area_hectares', 'area_harvested_hectares', 'verified_at', 'verified_by', 'total_production', 'year', 'production_month', 'remarks']);
         } catch (QueryException $exception) {
             Log::warning('Rice production records: rice_productions could not be read.', ['message' => $exception->getMessage()]);
 
@@ -285,10 +285,32 @@ class RiceProductionController extends CrudController
         ]);
     }
 
+    /**
+     * SQA 2026-12-04 (TC-BRG-002, owner decision): the form offers Lian's 19 official barangays, the same list as every
+     * other page. Before, it offered the 9 federation barangays plus "TAN-AG SAN DIEGO" (LianFarmTypes::riceBarangays).
+     * Records saved under that name stay as they are and keep it when edited.
+     *
+     * @return list<string>
+     */
+    public static function formBarangays(): array
+    {
+        return \App\Support\LianBarangays::all();
+    }
+
+    public function edit(Request $request, int $id): \Illuminate\View\View
+    {
+        $current = (string) RiceProduction::query()->whereKey($id)->value('barangay');
+        if ($current !== '' && ! in_array($current, self::formBarangays(), true)) {
+            $this->fields = array_map(fn (array $f): array => $f['name'] === 'barangay' ? ['options' => $f['options'] + [$current => $current.' (old name)']] + $f : $f, $this->fields);
+        }
+
+        return parent::edit($request, $id);
+    }
+
     public function __construct()
     {
         $this->fields = [
-            ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(\App\Support\LianFarmTypes::riceBarangays(), \App\Support\LianFarmTypes::riceBarangays())],
+            ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(self::formBarangays(), self::formBarangays())],   // SQA 2026-12-04 (TC-BRG-002)
             ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => 'Wet', 'Dry' => 'Dry']],
             ['name' => 'irrigation_type', 'label' => 'Irrigation Type', 'type' => 'select', 'options' => ['Irrigated' => 'Irrigated', 'Rainfed' => 'Rainfed / Non-irrigated', 'Not Available' => 'Not Available']],
             // Panel revision 1.2: yield is t/ha. Leave it blank and it is worked out as total harvest (tons) ÷ area harvested.
@@ -337,7 +359,9 @@ class RiceProductionController extends CrudController
     protected function rules(Request $request, ?int $id = null): array
     {
         return [
-            'barangay' => ['required', Rule::in(\App\Support\LianFarmTypes::riceBarangays())],
+            // SQA 2026-12-04 (TC-BRG-002): one of Lian's 19 barangays; a record saved earlier under another name
+            // (e.g. "TAN-AG SAN DIEGO" from the MAO workbook) may keep that name when it is edited.
+            'barangay' => ['required', Rule::in(array_values(array_unique(array_merge(self::formBarangays(), $id !== null ? [(string) RiceProduction::query()->whereKey($id)->value('barangay')] : []))))],
             'season' => ['required', Rule::in(['Wet', 'Dry'])],
             'irrigation_type' => ['nullable', Rule::in(['Rainfed', 'Irrigated', 'Not Available'])],
             'yield_per_hectare' => ['nullable', 'numeric', 'min:0'],
