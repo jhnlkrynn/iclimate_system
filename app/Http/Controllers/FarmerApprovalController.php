@@ -87,9 +87,10 @@ class FarmerApprovalController extends Controller
     /**
      * SQA 2026-12-04 (TC-APR-007): two staff acting on the same sign-up. The review service keeps only the first
      * decision (409); the second reviewer used to land on the generic "Oops! An Error Occurred" page. Now they are sent
-     * back to the list and told who already decided, or that the farmer changed the application. Nothing is saved.
+     * a plain page (still HTTP 409, so the conflict stays visible to callers) that says who already decided, or that the
+     * farmer changed the application, with a link back to the list. Nothing is saved.
      */
-    private function alreadyReviewed(Request $request, User $user, \Closure $decide): ?RedirectResponse
+    private function alreadyReviewed(Request $request, User $user, \Closure $decide): ?\Symfony\Component\HttpFoundation\Response
     {
         try {
             $decide();
@@ -107,10 +108,14 @@ class FarmerApprovalController extends Controller
             : 'Already reviewed: '.$user->name.' was already '.strtolower((string) ($last?->decision ?? $fresh?->status ?? 'reviewed'))
                 .($last?->reviewer ? ' by '.$last->reviewer->name : '').'. Your action was not saved.';
 
-        return redirect()->route('mao.farmer-approvals.index')->with('error', $message);
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 409);
+        }
+
+        return response()->view('mao.farmer-approval-conflict', ['message' => $message], 409);
     }
 
-    public function approve(Request $request, User $user, FarmerAccountReviewService $reviews): RedirectResponse
+    public function approve(Request $request, User $user, FarmerAccountReviewService $reviews): \Symfony\Component\HttpFoundation\Response
     {
         $this->authorizeStaff($request);
         $this->authorizeFarmerBarangay($request, $user);
@@ -125,7 +130,7 @@ class FarmerApprovalController extends Controller
         return back()->with('success', $user->name.' can now log in.');
     }
 
-    public function reject(Request $request, User $user, FarmerAccountReviewService $reviews): RedirectResponse
+    public function reject(Request $request, User $user, FarmerAccountReviewService $reviews): \Symfony\Component\HttpFoundation\Response
     {
         $this->authorizeStaff($request);
         $this->authorizeFarmerBarangay($request, $user);

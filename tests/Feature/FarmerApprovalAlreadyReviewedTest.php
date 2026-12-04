@@ -29,10 +29,10 @@ class FarmerApprovalAlreadyReviewedTest extends TestCase
 
         $this->actingAs($b)->from(route('mao.farmer-approvals.show', $farmer))
             ->post(route('mao.farmer-approvals.reject', $farmer), ['revision' => $revision, 'reason' => array_key_first((array) config('user_rejection.reasons'))])
-            ->assertRedirect(route('mao.farmer-approvals.index'))
-            ->assertSessionHas('error', 'Already reviewed: QA-Juan was already approved by QA-Staff A. Your action was not saved.');
+            ->assertConflict()
+            ->assertSee('Already reviewed: QA-Juan was already approved by QA-Staff A. Your action was not saved.')
+            ->assertSee(route('mao.farmer-approvals.index'), false);
 
         $this->assertSame(User::STATUS_APPROVED, $farmer->fresh()->status);
-        $this->actingAs($b)->get(route('mao.farmer-approvals.index'))->assertOk()->assertSee('Already reviewed: QA-Juan was already approved by QA-Staff A.');
     }
 }
