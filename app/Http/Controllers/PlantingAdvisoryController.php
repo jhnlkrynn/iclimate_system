@@ -632,8 +632,10 @@ class PlantingAdvisoryController extends Controller
         $this->authorizeManage($request);
         $run = $analytics->dispatch('advisory_ai', ['reason' => 'manual_regeneration'], $request->user());
 
-        return redirect()->route('management.advisories.index', ['run' => $run->uuid])
-            ->with('success', 'Advisory generation was queued for Python processing.');
+        // SQA 2026-12-04 (TC-PAD-013): straight to Advisories. The old management page redirects again, which used up
+        // the flash message and dropped ?run=, so the MAO saw neither the "queued" note nor the result.
+        return redirect()->route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid])
+            ->with('success', 'Advisory regeneration started. This page updates when it is done.');
     }
 
     public function refreshPagasa(Request $request, PagasaAdvisoryService $pagasa, LocalFarmGuidanceService $local): RedirectResponse|JsonResponse

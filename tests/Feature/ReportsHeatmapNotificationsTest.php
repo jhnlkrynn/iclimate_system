@@ -319,9 +319,19 @@ class ReportsHeatmapNotificationsTest extends TestCase
 
         $run = AnalyticsRun::query()->latest('id')->firstOrFail();
 
-        $response->assertRedirect(route('management.advisories.index', ['run' => $run->uuid]));
+        // SQA 2026-12-04 (TC-PAD-013): straight to Advisories with ?run= (the old management page redirected again and
+        // dropped both the run and the message).
+        $response->assertRedirect(route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid]));
         $this->assertSame('advisory_ai', $run->type);
         Queue::assertPushed(RunPythonAnalytics::class);
+
+        $this->actingAs($mao)->get(route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid]))->assertOk()
+            ->assertSee('data-analytics-run', false);
+
+        $run->forceFill(['status' => 'completed', 'result' => ['advisories' => [], 'advisories_created' => 0], 'completed_at' => now()])->save();
+        $this->actingAs($mao)->get(route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid]))->assertOk()
+            ->assertSee('Advisories regenerated from the latest forecast.')
+            ->assertSee('The current forecast needs no new advisory right now');
     }
 
     public function test_mao_can_send_notifications_to_farmers_and_farmer_can_mark_read(): void
