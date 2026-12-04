@@ -440,6 +440,15 @@ class PlantingAdvisoryController extends Controller
     public function feedback(Request $request, PlantingAdvisory $plantingAdvisory): RedirectResponse|JsonResponse
     {
         abort_unless($request->user()->role === User::ROLE_FARMER, 403);
+        // SQA 2026-12-04 (TC-SRV-007): only a published advisory meant for this farmer can be rated (an expired one
+        // still can, after the season); a draft, one waiting for review or an archived one is refused, as on its page.
+        if ($plantingAdvisory->status !== PlantingAdvisory::STATUS_PUBLISHED || ! $this->isVisibleToFarmer($plantingAdvisory, $request->user())) {
+            $message = 'This advisory is not open for feedback.';
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => $message], 403);
+            }
+            abort(403, $message);
+        }
 
         if (! SchemaCache::hasTable('advisory_feedback')) {
             if ($request->wantsJson()) {
