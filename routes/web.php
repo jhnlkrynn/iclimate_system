@@ -818,7 +818,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get(
             'weather-predictions/municipality-yield-status',
             [WeatherPredictionController::class, 'municipalityYieldStatus']
-        )->middleware(['farmer.redirect:farmer.dashboard', 'role:'.User::ROLE_MAO])->name('weather-predictions.municipality-yield-status');
+        // SQA 2026-12-04 (TC-WPR-003): a JSON status endpoint, so a farmer gets 403, not a redirect to an HTML page.
+        )->middleware(['role:'.User::ROLE_MAO])->name('weather-predictions.municipality-yield-status');
 
 
         // The Predictions page has no forms since 2026-10 (it shows saved forecasts and estimates); old form posts open it.
