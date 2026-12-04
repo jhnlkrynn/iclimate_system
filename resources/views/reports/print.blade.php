@@ -9,6 +9,7 @@
         <style>
             body { color: var(--palette-ink); }
             .print-header { border-bottom: 3px solid var(--sage-700); padding-bottom: 1rem; margin-bottom: 1rem; }
+            .print-logo { width: 64px; height: 64px; object-fit: contain; flex: 0 0 auto; }
             .print-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
             .meta-box { border: 1px solid var(--sage-100); border-radius: 8px; background: #fff; padding: .75rem; }
             .meta-label { color: var(--sage-700); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
@@ -31,10 +32,14 @@
     <body class="bg-light">
         <main class="container py-4">
             <div class="print-header d-flex justify-content-between align-items-start gap-3">
+                {{-- SQA 2026-12-04 (TC-RPT-010): the MAO seal heads the printed report, as on the other pages. --}}
+                <div class="d-flex align-items-start gap-3">
+                <img class="print-logo" src="{{ asset('images/mao-lian-seal.png') }}" alt="Municipal Agriculture Office of Lian logo" width="64" height="64" data-print-logo>
                 <div>
-                    <div class="text-uppercase fw-bold text-success small">iClimate Report</div>
+                    <div class="text-uppercase fw-bold text-success small">Municipal Agriculture Office · Lian, Batangas · iClimate Report</div>
                     <h1 class="h3 mb-1">{{ $title }}</h1>
                     <p class="text-muted mb-0">Generated {{ $generatedAt?->format('Y-m-d H:i') }}</p>
+                </div>
                 </div>
                 <div class="d-flex gap-2 no-print">
                     <button class="btn btn-primary" data-print>Print</button>
