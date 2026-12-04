@@ -765,7 +765,7 @@ return [
     'home' => [
         'no_data' => 'Walang datos pa',
         'no_data_note' => 'Lalabas ito pagkatapos ng susunod na update.',
-        'updated' => 'Updated',
+        'updated' => 'Na-update',   // SQA 2026-12-04 (TC-FDB-026, TC-LOC-001): was left in English
         'message' => [
             'title' => 'Mensahe ngayon',
             'headline_good' => 'Magandang panahon',
