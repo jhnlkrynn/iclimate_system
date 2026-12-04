@@ -173,6 +173,20 @@ class LandingPageTest extends TestCase
         $this->assertStringNotContainsString(route('login.weather'), $html);
     }
 
+    /** SQA 2026-12-04 (exploratory): a farmer is not sent to the MAO-only Reports page (403) from "Open feature". */
+    public function test_open_feature_links_only_to_pages_the_signed_in_role_can_open(): void
+    {
+        $reports = 'class="feature-open" href="'.route('reports.index').'"';
+
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_FARMER]))->get('/')->assertOk()
+            ->assertSee('Reports')
+            ->assertDontSee($reports, false)
+            ->assertSee('class="feature-open" href="'.route('heat-map.index').'"', false);
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_FARMER]))->get(route('reports.index'))->assertForbidden();
+
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_MAO]))->get('/')->assertOk()->assertSee($reports, false);
+    }
+
     public function test_landing_page_has_the_interactive_features_showcase_without_decorative_section_photos(): void
     {
         $this->get('/')->assertOk()
