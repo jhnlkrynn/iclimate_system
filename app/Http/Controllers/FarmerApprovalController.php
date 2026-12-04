@@ -84,6 +84,32 @@ class FarmerApprovalController extends Controller
         return view('mao.farmer-account-request', ['farmer' => $user]);
     }
 
+    /**
+     * SQA 2026-12-04 (TC-APR-007): two staff acting on the same sign-up. The review service keeps only the first
+     * decision (409); the second reviewer used to land on the generic "Oops! An Error Occurred" page. Now they are sent
+     * back to the list and told who already decided, or that the farmer changed the application. Nothing is saved.
+     */
+    private function alreadyReviewed(Request $request, User $user, \Closure $decide): ?RedirectResponse
+    {
+        try {
+            $decide();
+
+            return null;
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            if ($e->getStatusCode() !== 409) {
+                throw $e;
+            }
+        }
+        $fresh = User::withDeleted()->find($user->id);
+        $last = \App\Models\FarmerAccountReview::query()->with('reviewer:id,name')->where('user_id', $user->id)->latest('id')->first();
+        $message = $fresh !== null && $fresh->status === User::STATUS_PENDING
+            ? 'Not saved: '.$user->name.' updated the application while you were reviewing it. Open it again to review the new version.'
+            : 'Already reviewed: '.$user->name.' was already '.strtolower((string) ($last?->decision ?? $fresh?->status ?? 'reviewed'))
+                .($last?->reviewer ? ' by '.$last->reviewer->name : '').'. Your action was not saved.';
+
+        return redirect()->route('mao.farmer-approvals.index')->with('error', $message);
+    }
+
     public function approve(Request $request, User $user, FarmerAccountReviewService $reviews): RedirectResponse
     {
         $this->authorizeStaff($request);
@@ -92,7 +118,9 @@ class FarmerApprovalController extends Controller
             return back()->with('error', FarmerAccountReviewService::NOT_READY_MESSAGE);
         }
         $data = $request->validate(['revision' => ['nullable', 'integer', 'min:0']]);
-        $reviews->decide($request, $user->id, User::STATUS_APPROVED, (int) ($data['revision'] ?? 0));
+        if (($conflict = $this->alreadyReviewed($request, $user, fn () => $reviews->decide($request, $user->id, User::STATUS_APPROVED, (int) ($data['revision'] ?? 0)))) !== null) {
+            return $conflict;
+        }
 
         return back()->with('success', $user->name.' can now log in.');
     }
@@ -109,7 +137,9 @@ class FarmerApprovalController extends Controller
             'reason' => ['required', 'string', Rule::in(array_keys((array) config('user_rejection.reasons', [])))],
             'note' => ['nullable', 'required_if:reason,other', 'string', 'max:400', ...($request->input('reason') === 'other' ? ['min:'.(int) config('user_rejection.other_min_length', 10)] : [])],
         ]);
-        $reviews->decide($request, $user->id, User::STATUS_REJECTED, (int) ($data['revision'] ?? 0), $data['reason'], $data['note'] ?? null);
+        if (($conflict = $this->alreadyReviewed($request, $user, fn () => $reviews->decide($request, $user->id, User::STATUS_REJECTED, (int) ($data['revision'] ?? 0), $data['reason'], $data['note'] ?? null))) !== null) {
+            return $conflict;
+        }
 
         return back()->with('success', $user->name.'\'s registration was rejected.');
     }
