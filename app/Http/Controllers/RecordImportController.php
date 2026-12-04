@@ -7,6 +7,7 @@ use App\Models\RiceProduction;
 use App\Services\SystemAuditLogger;
 use App\Support\CacheScope;
 use App\Support\LianBarangays;
+use App\Support\RecordDuplicates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -214,9 +215,8 @@ class RecordImportController extends Controller
     }
 
     /**
-     * The saved records' keys, the same columns as the table's unique index: climate records one per date
-     * (climate_records_unique_date), rice production one per barangay, season, year and irrigation type
-     * (rice_productions_unique_record). A row with the same key would be refused by the database.
+     * The saved records' keys (RecordDuplicates::KEYS, the tables' unique indexes). A row with the same key would be
+     * refused by the database.
      *
      * @return array<string, true>
      */
@@ -249,11 +249,7 @@ class RecordImportController extends Controller
 
     private function key(string $type, array $data): string
     {
-        if ($type === 'climate-records') {
-            return date('Y-m-d', strtotime((string) $data['record_date']));
-        }
-
-        return mb_strtolower(implode('|', [trim((string) $data['barangay']), $data['season'], (int) $data['year'], $data['irrigation_type'] ?? '']));
+        return RecordDuplicates::key($type, $data);   // the same rule as the Add / Edit forms
     }
 
     private function keyLabel(string $type): string

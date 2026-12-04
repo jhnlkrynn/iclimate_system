@@ -356,6 +356,18 @@ class RiceProductionController extends CrudController
         return $this->rules(request());
     }
 
+    /**
+     * SQA 2026-12-04: the Add / Edit form refuses a second record with the same key (the CSV import's rule,
+     * App\Support\RecordDuplicates) with a clear message, instead of the database's duplicate-key error (HTTP 500).
+     */
+    protected function validated(Request $request, ?int $id = null): array
+    {
+        $data = parent::validated($request, $id);
+        \App\Support\RecordDuplicates::refuse('rice-productions', $data, $id);
+
+        return $data;
+    }
+
     protected function rules(Request $request, ?int $id = null): array
     {
         return [
