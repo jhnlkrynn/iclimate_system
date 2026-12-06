@@ -130,7 +130,7 @@ final class YieldSeasonComparison
             'rows' => $rows,
             'current' => $current,
             'estimate' => $estimate,
-            'estimate_shown' => (bool) rescue(fn () => YieldModelGate::showsStoredEstimate(), false, false),
+            'estimate_shown' => ($estimate['source'] ?? null) === 'baseline' || (bool) rescue(fn () => YieldModelGate::showsStoredEstimate(), false, false),
             'usual' => $usual,
             'usual_count' => count($withYield),
             'diff_pct' => $diffPct,
@@ -452,19 +452,34 @@ final class YieldSeasonComparison
         return $this->riceClasses[$row->getKey()] ?? RecordProvenance::UNVERIFIED;
     }
 
-    /** The farm's latest finished estimate for this season, when the estimate may be shown. */
+    /**
+     * This season's figure for the farm: its latest finished request when it may be shown (a baseline request always,
+     * a model estimate through the gate). While no model passes the gate and the farm has no baseline request yet, the
+     * same baseline estimate is worked out here from the stored records (YieldBaselineEstimate: no outside call).
+     */
     private function estimate(User $user, Farm $farm, string $season, CarbonImmutable $target): ?array
     {
-        if (! rescue(fn () => YieldModelGate::showsStoredEstimate(), false, false)
-            || ! SchemaCache::hasColumn('yield_prediction_requests', 'farm_id')) {
-            return null;
-        }
-        $request = rescue(fn () => YieldPredictionRequest::query()
+        $request = SchemaCache::hasColumn('yield_prediction_requests', 'farm_id') ? rescue(fn () => YieldPredictionRequest::query()
             ->where('user_id', $user->getKey())->where('farm_id', $farm->getKey())
             ->where('season', $season)
             ->whereDate('target_month', $target->toDateString())
-            ->latest('created_at')->latest('id')->first(), null, false);
-        if ($request === null || $request->status !== YieldPredictionRequest::DONE || $request->predicted_yield === null) {
+            ->latest('created_at')->latest('id')->first(), null, false) : null;
+        if ($request !== null && ($request->status !== YieldPredictionRequest::DONE || $request->predicted_yield === null)) {
+            $request = null;
+        }
+        $usesBaseline = (bool) rescue(fn () => YieldModelGate::usesBaseline(), true, false);
+
+        if ($request !== null && $request->isBaseline()) {
+            return $this->baselineEstimate((array) data_get($request->details, 'baseline'), $request->completed_at ?? $request->updated_at);
+        }
+        if ($usesBaseline) {
+            $type = in_array($farm->farm_type, ['Irrigated', 'Rainfed'], true) ? $farm->farm_type : null;
+            $baseline = rescue(fn () => app(\App\Services\Prediction\YieldBaselineEstimate::class)
+                ->estimate($season, $target, $farm->barangay, $type, $farm->modelArea()), null, false);
+
+            return $baseline !== null ? $this->baselineEstimate($baseline, null) : null;
+        }
+        if ($request === null || ! rescue(fn () => YieldModelGate::showsStoredEstimate(), false, false)) {
             return null;
         }
 
@@ -475,6 +490,27 @@ final class YieldSeasonComparison
             'count' => 1,
             'actual' => false,
             'updated_at' => ($request->completed_at ?? $request->updated_at) ? CarbonImmutable::instance($request->completed_at ?? $request->updated_at) : null,
+        ];
+    }
+
+    /** @param  array<string, mixed>  $baseline */
+    private function baselineEstimate(array $baseline, mixed $updated): ?array
+    {
+        if (! is_numeric($baseline['t_ha'] ?? null)) {
+            return null;
+        }
+
+        return [
+            't_ha' => round((float) $baseline['t_ha'], 2),
+            'tons' => is_numeric($baseline['total_tons'] ?? null) ? round((float) $baseline['total_tons'], 1) : null,
+            'source' => 'baseline',
+            'count' => (int) ($baseline['season_count'] ?? 0),
+            'actual' => false,
+            'low' => $baseline['low'] ?? null,
+            'high' => $baseline['high'] ?? null,
+            'label' => \App\Support\YieldBaselineDisplay::label($baseline),
+            'provenance' => \App\Support\YieldBaselineDisplay::provenance($baseline),
+            'updated_at' => $updated ? CarbonImmutable::instance($updated) : null,
         ];
     }
 

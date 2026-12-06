@@ -112,7 +112,7 @@ class Phase7ReportsTest extends TestCase
         $this->actingAs($farmer)->get(route('farmer.reports.index'))->assertOk()
             ->assertSee('My Reports')->assertDontSee('9 t')->assertSee(__('farmer.home.harvest.unvalidated'))   // saved estimate withheld
             ->assertSee('Plant after the first heavy rains')->assertSee('Alerts you received: 1 (read: 1)');
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // verified: passed the check and beat the baseline (YieldModelGate::modelBeatsBaseline)
         $this->actingAs($farmer)->get(route('farmer.reports.index'))->assertSee('9 t');
         config(['prediction.rice_yield.accuracy_verified' => false]);
         $pdf = $this->actingAs($farmer)->get(route('farmer.reports.pdf'));

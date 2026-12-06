@@ -59,6 +59,18 @@ FarmerPlantingSchedule::query()->create([
     'farm_area_hectares' => 1.5,
 ]);
 
+// Baseline yield estimate tests (tests/Browser/yield-baseline.spec.mjs): their own farmer with one approved 2 ha irrigated
+// farm in Balibago, so they do not depend on a farm another spec adds.
+$yieldFarmer = User::query()->create([
+    'name' => 'Yield Tester', 'email' => 'yield@browser.test', 'email_verified_at' => now(), 'password' => Hash::make('password'),
+    'role' => User::ROLE_FARMER, 'contact_number' => '09170000002', 'barangay' => 'Balibago', 'status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now(),
+]);
+\App\Models\Farm::query()->create([
+    'user_id' => $yieldFarmer->id, 'farm_name' => 'Yield Field', 'barangay' => 'Balibago', 'farm_type' => 'Irrigated',
+    'farm_size_hectares' => 2.0, 'farm_size_method' => \App\Models\Farm::SIZE_EXACT, 'is_primary' => true,
+    'verification_status' => \App\Models\Farm::VERIFICATION_APPROVED,
+]);
+
 // Farm association tests (tests/Browser/farm-associations.spec.mjs): their own farmer, and associations in Kapito (one
 // Irrigated, one Rainfed) and Prenza (Irrigated only). Luyahan has none.
 User::query()->create([

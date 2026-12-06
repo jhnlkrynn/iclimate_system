@@ -25,6 +25,7 @@
                 $S::SOURCE_BARANGAY => $Y('cmp_src_barangay', ['count' => $y['count']]),
                 $S::SOURCE_LIAN => $Y('cmp_src_lian', ['count' => $y['count']]),
                 'estimate' => $Y('cmp_src_estimate'),
+                'baseline' => __('yield_request.baseline.badge'),
                 default => null,
             };
             $rowUpdated = function (array $row) {
@@ -57,7 +58,11 @@
 
         {{-- Summary chip --}}
         <div class="yc-chip mb-3" data-cmp-chip>
-            @if ($est && $C['usual'])
+            @if ($est && ($est['source'] ?? null) === 'baseline')
+                {{-- No model passes the accuracy gate: the labelled average of past seasons (adviser-approved). --}}
+                <strong>{{ number_format($est['t_ha'], 2) }} t/ha</strong> · <span data-baseline-label>{{ $est['label'] }}</span>
+                @if (isset($est['provenance']['range']))<div class="small mt-1" data-baseline-range>{{ $est['provenance']['range'] }}</div>@endif
+            @elseif ($est && $C['usual'])
                 @php $pct = (int) abs($C['diff_pct']); @endphp
                 {{ $Y('cmp_chip', ['estimate' => number_format($est['t_ha'], 2), 'usual' => number_format($C['usual'], 1), 'count' => $C['usual_count'], 'season' => $seasonWord]) }}
                 · <strong>{{ $pct === 0 ? $Y('cmp_chip_same') : $Y($C['diff_pct'] < 0 ? 'cmp_chip_lower' : 'cmp_chip_higher', ['pct' => $pct]) }}</strong>

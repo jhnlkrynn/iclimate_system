@@ -91,7 +91,10 @@ class Phase3BarangaysTest extends TestCase
         $this->assertCount(count(\App\Support\LianBarangays::all()), $ranges['drought']['barangays']);
         $this->assertSame(count(\App\Support\LianBarangays::all()), array_sum($ranges['drought']['counts']));
         $this->assertSame('low', $ranges['drought']['barangays']['Luyahan']['level']);
-        $this->assertSame('nodata', $ranges['yield']['barangays']['Balibago']['level']);
+        // No yield model passes the accuracy gate, so the Expected yield layer shows the labelled baseline estimate
+        // (average of past seasons, adviser-approved 2026-12-06) instead of "no data".
+        $this->assertNotSame('nodata', $ranges['yield']['barangays']['Balibago']['level']);
+        $this->assertStringContainsString('not a model prediction', json_encode($ranges['yield']['barangays']['Balibago']));
     }
 
     public function test_without_saved_forecasts_the_flood_layer_reports_unavailable_for_all_barangays(): void

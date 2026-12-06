@@ -38,6 +38,8 @@ class YieldPredictionRecoveryTest extends TestCase
 
     public function test_failed_requests_are_never_reused_or_counted_toward_pending_limit(): void
     {
+        // The model path (runs once a model passes the gate; while none does the baseline is used: YieldBaselineFallbackTest).
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);
         [$farmer, $farm] = $this->approvedFarmerWithFarm();
         $target = YieldPredictionRequest::targetMonthFor('Dry')->toDateString();
 
@@ -82,6 +84,8 @@ class YieldPredictionRecoveryTest extends TestCase
 
     public function test_missing_future_weather_queues_refresh_predictions_and_logs_technical_details(): void
     {
+        // The model path (runs once a model passes the gate; while none does the baseline is used: YieldBaselineFallbackTest).
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);
         [$farmer, $farm] = $this->approvedFarmerWithFarm();
         $target = YieldPredictionRequest::targetMonthFor('Dry')->toDateString();
 

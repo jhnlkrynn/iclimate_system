@@ -83,7 +83,9 @@ class FarmerStoredEstimateGateTest extends TestCase
 
     public function test_once_accuracy_is_verified_the_saved_estimates_return_with_their_label(): void
     {
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        // Verified now also means the model beat the baseline on held-out Lian seasons (YieldModelGate::modelBeatsBaseline()).
+        config(['prediction.rice_yield.accuracy_verified' => true,
+            'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);
         [$farmer, , $request] = $this->farmerWithSavedEstimates();
 
         $this->actingAs($farmer)->get('/calendar')->assertOk()->assertSee(self::SCHEDULE_YIELD)->assertSee('Early estimate (not final)');

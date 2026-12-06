@@ -135,7 +135,7 @@ class FarmerYieldPredictionPageTest extends TestCase
 
     public function test_result_card_displays_plain_language_tons_sacks_math_and_useful_feedback(): void
     {
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // verified: passed the check and beat the baseline (YieldModelGate::modelBeatsBaseline)
         $farmer = User::factory()->farmer()->create();
         $farm = Farm::query()->create([
             'user_id' => $farmer->id,
@@ -182,7 +182,7 @@ class FarmerYieldPredictionPageTest extends TestCase
 
     public function test_old_predictions_without_farm_id_are_not_backfilled_and_still_show_in_history(): void
     {
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // verified: passed the check and beat the baseline (YieldModelGate::modelBeatsBaseline)
         $farmer = User::factory()->farmer()->create();
         Farm::query()->create([
             'user_id' => $farmer->id,
@@ -220,7 +220,7 @@ class FarmerYieldPredictionPageTest extends TestCase
 
     public function test_result_card_shows_forecast_or_fallback_basis_line(): void
     {
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // verified: passed the check and beat the baseline (YieldModelGate::modelBeatsBaseline)
         $farmer = User::factory()->farmer()->create();
         $farm = Farm::query()->create([
             'user_id' => $farmer->id,
@@ -315,7 +315,7 @@ class FarmerYieldPredictionPageTest extends TestCase
 
     public function test_result_card_shows_lian_wide_note_or_local_adjustment(): void
     {
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // verified: passed the check and beat the baseline (YieldModelGate::modelBeatsBaseline)
         $farmer = User::factory()->farmer()->create();
         $farm = Farm::query()->create([
             'user_id' => $farmer->id,

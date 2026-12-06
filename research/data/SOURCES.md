@@ -39,3 +39,11 @@ files directly.
 - `database/migrations/2026_10_31_000001_create_historical_rice_productions_table.php`: Lian barangay yields,
   WS 2024 – DS 2025-26, from `RICE-PRODUCTION (LIAN).xlsx` (MAO).
 - `database/data/Ambulong Monthly Data.csv`: PAGASA Ambulong station, monthly, 2015–2025.
+
+## App copy (baseline estimate, 2026-12-06)
+
+`storage/datasets/external/psa-batangas-palay-ecosystem-seasons.csv` is built from the two PSA files above by
+`research/build_psa_ecosystem_seasons_2026_12_06.py` (yield = production / area harvested per ecosystem and season,
+same semester-to-season mapping). The app reads it for the baseline estimate's farm-type adjustment
+(`App\Services\Prediction\PsaFarmTypeRatio`).
+

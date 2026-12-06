@@ -34,6 +34,9 @@ class Phase5YieldTest extends TestCase
 
     public function test_a_farmer_requests_a_prediction_and_gets_tons_usual_yield_and_outlook(): void
     {
+        // The model path runs once a model passes the gate (verified and better than the baseline on held-out Lian
+        // seasons); while none does, the request gets the baseline estimate (YieldBaselineFallbackTest).
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);
         $this->modelReturns(9.5);
         $farmer = User::factory()->create(['role' => User::ROLE_FARMER, 'barangay' => 'Balibago']);
         $farm = \App\Models\Farm::query()->create([
@@ -59,13 +62,15 @@ class Phase5YieldTest extends TestCase
         $this->assertSame(9, $request->target_month->month);
 
         // The saved estimate is withheld from the Farmer until accuracy is verified (FarmerStoredEstimateGateTest).
+        config(['prediction.rice_yield.accuracy_verified' => false]);
         $this->actingAs($farmer)->get(route('analysis.yield'))->assertDontSee('19 t')->assertSee(__('farmer.home.harvest.unvalidated'));
-        config(['prediction.rice_yield.accuracy_verified' => true]);
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // verified: passed the check and beat the baseline (YieldModelGate::modelBeatsBaseline)
         $this->actingAs($farmer)->get(route('analysis.yield'))->assertSee('19 t')->assertSee('Favorable');
     }
 
     public function test_a_prediction_the_model_cannot_make_says_why(): void
     {
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);   // the model path (see above)
         $this->modelReturns(null, ['rainfall']);
         $farmer = User::factory()->create(['role' => User::ROLE_FARMER, 'preferred_language' => 'fil']);
         $farm = \App\Models\Farm::query()->create([

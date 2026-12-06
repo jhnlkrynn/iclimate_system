@@ -58,6 +58,8 @@ class YieldExplanationTest extends TestCase
 
     public function test_reasons_are_saved_with_yield_request_and_included_in_realtime_event_and_ui(): void
     {
+        // The model path (runs once a model passes the gate; while none does the baseline is used: YieldBaselineFallbackTest).
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);
         $farmer = User::factory()->farmer()->create([
             'status' => User::STATUS_APPROVED,
             'barangay' => 'Humayingan',

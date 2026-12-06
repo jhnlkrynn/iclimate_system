@@ -61,8 +61,38 @@ data exists), with a range, labelled plainly as an average of past seasons, not 
   until a model passes.
 - The app already shows a similar line on the season comparison ("Usual 4.5 t/ha, avg last 2 wet seasons").
 
+## 5. Baseline estimate: implemented (adviser-approved, 2026-12-06)
+
+The adviser approved section 4 as the fallback while no yield model passes the gate. P7 and every other model that
+fails the gate's own check on Lian data stay undeployed, and the gate is not weakened: under the default `withhold` a
+model estimate now needs `accuracy_verified` **and** a held-out Lian result that beats the baseline.
+
+| Rule | Implementation |
+|---|---|
+| t/ha | Average actual yield of the last 5 seasons of the same type (Wet/Dry) before the season asked for, for the barangay; all of Lian when the barangay has fewer than 3 such seasons (today every barangay has at most 2, so all of Lian is used). `App\Services\Prediction\YieldBaselineEstimate` |
+| Season yields | All of Lian: MAO municipal planting summary 2020-2025 (production / area per season), then the MAO barangay workbook's season totals (DS 2025-26), then validated MAO Rice Production records. Barangay: the workbook, then validated records. WS 2024 uses the summary's 1.90 t/ha (the workbook says 3.46; the MAO should confirm which is right). |
+| Range | Lowest to highest of the seasons averaged |
+| Tons | t/ha x farm area (the typed-in area when the farm has no recorded size) |
+| Farm type | x Batangas (PSA OpenSTAT) farm-type yield / all-palay yield over the same seasons (`PsaFarmTypeRatio`, `storage/datasets/external/psa-batangas-palay-ecosystem-seasons.csv`). Wet 2026: irrigated x1.12, rainfed x0.80. Province figures, not measured in Lian. |
+| Label | "Based on the average of past [N] [season] seasons, not a model prediction." (English and Filipino) |
+| Provenance | Method, seasons used (with each yield), data dates and sources, range, farm-type factor with the PSA irrigated and rainfed figures, held-out MAE / RMSE |
+| Where | Farmer yield request, season comparison, MAO municipal and barangay forecasts (all through the queued job, queued > running > done), heat map Expected yield layer, Climora |
+| Switch | `YieldModelGate::usesBaseline()`: a model is used again automatically once `accuracy_verified` is true and its metadata carries a `lian_held_out` block with R² > 0 and an MAE below the baseline's own held-out MAE on all of Lian |
+
+Held-out check of the baseline (each past season worked out only from the seasons before it; no farm-type factor,
+because no Lian record has a farm type to check it against):
+
+| Level | Seasons / rows | MAE | RMSE |
+|---|---|---|---|
+| All of Lian | 10 seasons (WS 2021 - DS 2025-26) | 0.3813 | 0.6433 |
+| Barangay records | 38 rows (WS 2024 - DS 2025-26) | 0.5175 | 0.7021 |
+
+Current figures: Wet 2026 3.38 t/ha (range 1.90-3.95; irrigated 3.78, rainfed 2.69); Dry 2026-27 4.15 t/ha
+(range 3.85-4.35; irrigated 4.35, rainfed 3.33). Tests: `tests/Feature/YieldBaselineEstimateTest.php`,
+`tests/Feature/YieldBaselineFallbackTest.php`.
+
 ## Files
 
-Scripts: `research/yield_data_audit_2026_12_06.py`, `research/yield_model_search_2026_12_06.py`,
+Scripts: `research/build_psa_ecosystem_seasons_2026_12_06.py` (the app's PSA table), `research/yield_data_audit_2026_12_06.py`, `research/yield_model_search_2026_12_06.py`,
 `research/yield_model_search_psa_2026_12_06.py`, `research/yield_p7_robustness_2026_12_06.py`,
 `research/yield_p7_climatology_2026_12_06.py`. Data and sources: `research/data/` (`SOURCES.md`).
