@@ -133,7 +133,10 @@ class EvaluationEvidenceTest extends TestCase
         $this->assertFalse($evidence['verified']);
         $this->assertContains('No Lian climate observations are on record.', $evidence['reasons']);
 
-        ClimateRecord::query()->create(['record_date' => '2022-06-15', 'rainfall' => 12, 'temperature' => 28, 'humidity' => 80, 'wind_speed' => 9, 'season' => 'Wet', 'source' => 'MAO']);
+        $observation = ClimateRecord::query()->create(['record_date' => '2022-06-15', 'rainfall' => 12, 'temperature' => 28, 'humidity' => 80, 'wind_speed' => 9, 'season' => 'Wet', 'source' => 'MAO']);
+        // Not validated yet: not an observation the models use (SQA 2026-12-05, TC-VAL-001).
+        $this->assertFalse(EvaluationEvidence::assess($this->computed(4, $grouped))['verified']);
+        $observation->forceFill(['verified_at' => now()])->save();
 
         $this->assertTrue(EvaluationEvidence::assess($this->computed(4, $grouped))['verified']);
         // A random row split, or more rows than there are verified records, is not accepted.

@@ -152,7 +152,7 @@ class FarmerPlantingScheduleController extends Controller
         $harvest = $schedule?->harvestDateForPlanning();
         if ($harvest && $harvest->toDateString() < $data['planting_date']) {
             throw ValidationException::withMessages([
-                'planting_date' => __('farmer.planting_info.date_after_harvest', ['date' => $harvest->format('M j, Y')]),
+                'planting_date' => __('farmer.planting_info.date_after_harvest', ['date' => $harvest->localFormat('M j, Y')]),
             ]);
         }
 

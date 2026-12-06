@@ -119,7 +119,7 @@ class OpenMeteoArchiveMonthlyTest extends TestCase
     {
         $stationOctober = YieldModelClimateWindow::history()['2025-10'];
         $this->storeBiasedArchive(['2026-10' => ['rainfall' => 2.0, 'temperature' => 27.0, 'humidity' => 90.0, 'wind_speed' => 3.0]]);
-        ClimateRecord::query()->create(['record_date' => '2026-10-01', 'rainfall' => 222.0, 'temperature' => 27.9, 'humidity' => 84, 'wind_speed' => 2, 'season' => 'Dry', 'source' => 'PAGASA Ambulong (entered)']);
+        ClimateRecord::query()->create(['record_date' => '2026-10-01', 'rainfall' => 222.0, 'temperature' => 27.9, 'humidity' => 84, 'wind_speed' => 2, 'season' => 'Dry', 'source' => 'PAGASA Ambulong (entered)'])->forceFill(['verified_at' => now()])->save();
         YieldModelClimateWindow::forget();
 
         $history = YieldModelClimateWindow::history();

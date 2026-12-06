@@ -127,8 +127,8 @@ class Section13CommunityMessagingTest extends TestCase
     public function test_TC_FED_009(): void
     {
         $farmer = $this->farmer();
-        $r = $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'X', 'body' => 'Y'])->assertRedirect();
-        $this->assertStringContainsString('/planting-advisories', (string) $r->headers->get('Location'));
+        // SQA 2026-12-05: a Rice Farmer's POST to the feed is refused with 403 (was a redirect to Announcements).
+        $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'X', 'body' => 'Y'])->assertForbidden();
         $this->assertDatabaseMissing('feed_posts', ['title' => 'X']);
     }
 

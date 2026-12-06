@@ -212,6 +212,14 @@
             </div>
         </section>
 
+        {{-- SQA 2026-12-05 (TC-WPR-001): this month's rainfall and temperature outlook for MAO staff, marked as a prediction. --}}
+        @if (! $isFarmer && ! empty($monthlyOutlook))
+            <section class="fad-card wpx-panel" id="monthly-outlook" aria-label="{{ __('redesign.staff.forecast.monthly_outlook') }}" data-wpx-monthly-outlook>
+                <span class="wp-outlook-tag is-model" data-prediction-label>{{ __('redesign.staff.forecast.prediction_label') }}</span>
+                @include('weather-predictions.partials.monthly-outlook', ['monthlyOutlook' => $monthlyOutlook, 'weatherCalendar' => $weatherCalendar])
+            </section>
+        @endif
+
         {{-- Expected yield this season: one big t/ha number and Normal / Mas mataas / Mas mababa. --}}
         <section class="fad-card wpx-panel" id="yield" aria-labelledby="wpxYieldTitle" data-wpx-yield
             @if ($municipal && ($y['state'] === 'loading' || ($y['stale'] ?? false))) data-municipal-yield-poll="{{ route('weather-predictions.municipality-yield-status') }}" @endif>

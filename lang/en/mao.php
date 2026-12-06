@@ -53,6 +53,15 @@ return [
         'language_apply' => 'Apply',
         'key_figures' => 'Key figures',
         'more' => '+:count more',
+        // SQA 2026-12-05 (TC-MDB-004): the notice naming the climate months the models still need.
+        'climate_gaps' => [
+            'title' => 'Missing climate data',
+            'missing' => 'No climate record yet for :months.',
+            'unvalidated' => 'Entered but not validated yet: :months.',
+            'why' => 'The forecast and yield models need rainfall, temperature, humidity and wind speed for each of the last six months, and they use validated records only.',
+            'add' => 'Add climate record',
+            'validate' => 'Open Climate Records',
+        ],
         'finder' => [
             'label' => 'Find a farmer',
             'placeholder' => 'Find a farmer by name, ID, barangay, or organization',

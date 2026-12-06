@@ -4,7 +4,8 @@
  */
 export function initFarmRealtime() {
     let root = document.querySelector('[data-my-farm]');
-    if (!root || root.dataset.farmRealtimeBound === 'true' || !window.Echo) return;
+    if (!root || root.dataset.farmRealtimeBound === 'true') return;
+    if (!window.Echo) { window.iClimateWhenEcho?.(() => initFarmRealtime()); return; }
 
     const userId = Number(root.dataset.farmRealtimeUserId || 0);
     const farmId = Number(root.dataset.farmRealtimeFarmId || 0);

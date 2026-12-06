@@ -16,7 +16,7 @@
         <select class="{{ $converterInput ?? '' }}" id="{{ $cvId }}-unit" data-yield-unit>
             @foreach (\App\Support\YieldUnit::inputUnits() as $unit => $unitLabel)
                 @continue($unit === \App\Support\YieldUnit::T_PER_HA)
-                <option value="{{ $unit }}">{{ $unitLabel }}</option>
+                <option value="{{ $unit }}">{{ __($unitLabel) }}</option>
             @endforeach
         </select>
     </div>

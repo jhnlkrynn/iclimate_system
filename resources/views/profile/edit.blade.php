@@ -27,9 +27,9 @@
                         </div>
                     </div>
                     <dl class="mfd-facts itd-rows itp-account-facts">
-                        <div><dt>Member since</dt><dd>{{ $account->created_at?->timezone('Asia/Manila')->format('M j, Y') ?? 'Not recorded' }}</dd></div>
-                        <div><dt>Last active</dt><dd>{{ $account->last_active_at?->timezone('Asia/Manila')->format('M j, Y g:i A') ?? 'Not recorded' }}</dd></div>
-                        <div><dt>Email verified</dt><dd>{{ $account->email_verified_at?->timezone('Asia/Manila')->format('M j, Y') ?? 'Not verified' }}</dd></div>
+                        <div><dt>Member since</dt><dd>{{ $account->created_at?->timezone('Asia/Manila')->localFormat('M j, Y') ?? 'Not recorded' }}</dd></div>
+                        <div><dt>Last active</dt><dd>{{ $account->last_active_at?->timezone('Asia/Manila')->localFormat('M j, Y g:i A') ?? 'Not recorded' }}</dd></div>
+                        <div><dt>Email verified</dt><dd>{{ $account->email_verified_at?->timezone('Asia/Manila')->localFormat('M j, Y') ?? 'Not verified' }}</dd></div>
                         @if ($account->isMao())
                             {{-- Panel revision 4.4 --}}
                             <div><dt>Station</dt><dd>{{ $account->station_type ?: 'Not set' }}</dd></div>
@@ -53,9 +53,10 @@
     @else
     <section class="page-hero">
         <div>
-            <div class="eyebrow mb-2">Profile Center</div>
-            <h1 class="h2 fw-bold mb-2">Profile</h1>
-            <p class="mb-0" style="color: var(--ic-ink-mid);">Manage your account information, password, and account access.</p>
+            {{-- SQA 2026-12-05 (TC-LOC-001): in Filipino for a farmer who reads Filipino (lang/fil.json). --}}
+            <div class="eyebrow mb-2">{{ __('Profile Center') }}</div>
+            <h1 class="h2 fw-bold mb-2">{{ __('Profile') }}</h1>
+            <p class="mb-0" style="color: var(--ic-ink-mid);">{{ __('Manage your account information, password, and account access.') }}</p>
         </div>
     </section>
 

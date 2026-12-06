@@ -18,6 +18,17 @@ const setRealtimeState = (state) => {
 
 window.Echo = null;
 
+// SQA 2026-12-05 (TC-MSG-001, TC-NTF-009): Echo is created after two dynamic imports, often after the page scripts have
+// run, and a listener that found window.Echo still null never subscribed (the open page then saw nothing live). Every
+// subscriber goes through iClimateWhenEcho: it runs now when Echo exists, otherwise once Echo is created (never when
+// live updates are off).
+let resolveEcho;
+window.iClimateEchoReady = new Promise((resolve) => { resolveEcho = resolve; });
+window.iClimateWhenEcho = (callback) => {
+    if (window.Echo) { callback(window.Echo); return; }
+    window.iClimateEchoReady.then((echo) => { if (echo) callback(echo); });
+};
+
 const realtimeKey = import.meta.env.VITE_REVERB_APP_KEY;
 const realtimeHost = import.meta.env.VITE_REVERB_HOST;
 const realtimeEnabled = document.querySelector('meta[name="iclimate-realtime"]')?.getAttribute('content') === '1';
@@ -35,6 +46,7 @@ if (realtimeKey && realtimeHost && realtimeEnabled) {
             enabledTransports: ['ws', 'wss'],
             authEndpoint: '/broadcasting/auth',
         });
+        resolveEcho(window.Echo);
 
     const connection = window.Echo.connector?.pusher?.connection;
     let reconnectTimer = null;
@@ -86,8 +98,13 @@ if (realtimeKey && realtimeHost && realtimeEnabled) {
     // Back online or back on the tab: try at once instead of waiting for the next timer.
     window.addEventListener('online', reconnect);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reconnect(); });
+    }).catch(() => {
+        // The live-update code could not load: pages keep polling.
+        resolveEcho(null);
+        setRealtimeState('failed');
     });
 } else {
+    resolveEcho(null);
     setRealtimeState('disabled');
 }
 

@@ -169,7 +169,7 @@
     }
 
     $sidebarSections = array_values(array_filter([
-        ['Menu', $primaryGroup],
+        [__('Menu'), $primaryGroup],
         [$isFarmer ? 'My farm' : 'More tools', $moreGroup],
         ['Community and updates', $publishingGroup],
     ], fn ($section) => ! empty($section[1])));
@@ -210,7 +210,7 @@
 <div class="ic-sidebar ic-sidebar--drawer offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
     <div class="ic-sb-drawer-head">
         @include('layouts.partials.sidebar-brand')
-        <h2 class="visually-hidden" id="mobileSidebarLabel">Menu</h2>
+        <h2 class="visually-hidden" id="mobileSidebarLabel">{{ __('Menu') }}</h2>
         <button type="button" class="ic-sb-close" data-bs-dismiss="offcanvas" aria-label="{{ __('farmer.topbar.close_menu') }}">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </button>

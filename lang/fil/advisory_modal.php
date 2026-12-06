@@ -83,7 +83,7 @@ return [
         'High' => 'Mataas',
         'Severe' => 'Malubha',
         'Published' => 'Nailathala',
-        'Draft' => 'Draft',
+        'Draft' => 'Burador',
         'Pending review' => 'Hinihintay ang pagsusuri',
         'Approved' => 'Inaprubahan',
         'Archived' => 'Naka-archive',
@@ -96,7 +96,7 @@ return [
         'Forecast outlook' => 'Tanaw ng forecast',
         'Live weather and iClimate guidance' => 'Kasalukuyang panahon at gabay ng iClimate',
         'No farmer feedback has been submitted for this advisory yet.' => 'Wala pang sagot ng magsasaka para sa abisong ito.',
-        'Forecast' => 'Forecast',
+        'Forecast' => 'Taya ng panahon',
     ],
     'live_source' => 'Kasalukuyang panahon at gabay ng iClimate',
     'rows' => [
@@ -122,6 +122,6 @@ return [
         'as saved' => 'gaya ng na-save',
         '(whole days, Philippine time)' => '(buong araw, oras sa Pilipinas)',
         '(Philippine time)' => '(oras sa Pilipinas)',
-        'Forecast' => 'Forecast',
+        'Forecast' => 'Taya ng panahon',
     ],
 ];

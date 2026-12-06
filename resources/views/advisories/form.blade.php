@@ -19,7 +19,7 @@
             <div>
                 <div class="eyebrow mb-2">Advisories</div>
                 <h1 class="h2 fw-bold mb-2">{{ $advisory->exists ? ($pending ? 'Review Advisory' : 'Edit Advisory') : 'New Advisory' }}</h1>
-                <p class="mb-0" style="color: var(--ic-ink-mid);">Review the recommendation, change what is needed, then approve and publish it to farmers.</p>
+                <p class="mb-0" style="color: var(--ic-ink-mid);">Review the recommendation and change what is needed, then approve it. Publishing it to farmers is the next step.</p>
             </div>
             <a class="btn btn-outline-light" href="{{ route('planting-advisories.index') }}">Back</a>
         </div>
@@ -92,8 +92,9 @@
                         <input class="form-control" id="advFormActivityDate" type="date" name="mao_activity_date" value="{{ $activityDate }}">
                     </div>
                     <div class="col-12 d-flex flex-wrap gap-2">
+                        {{-- SQA 2026-12-05 (TC-PAD-008): Approve, then Publish as its own step. --}}
                         @if ($pending)
-                            <button class="btn btn-primary" type="submit" name="status" value="published" data-loading-text="Publishing...">Approve and Publish</button>
+                            <button class="btn btn-primary" type="submit" name="status" value="approved" data-loading-text="Approving...">Approve</button>
                             <button class="btn btn-outline-secondary" type="submit" name="status" value="pending_review" data-loading-text="Saving...">Save for Review</button>
                         @else
                             <button class="btn btn-primary" type="submit" name="status" value="{{ $advisory->status }}" data-loading-text="Saving...">Save Changes</button>

@@ -1,0 +1,12 @@
+/*
+ * SQA 2026-12-05 (TC-PER-002): the signed-in pages' shell stylesheets as one file, in the order layouts/app.blade.php
+ * loaded them one by one. On a slow connection six separate requests queued behind each other (2 s per round trip on
+ * "Slow 3G"); Vite inlines these imports into one built file. app.css stays its own file (it is the one PurgeCSS
+ * trims, postcss.config.js).
+ */
+@import './ui-refresh.css';
+@import './glass-system.css';
+@import './sidebar.css';
+@import './theme.css';
+@import './app-shell.css';
+@import './app-magic.css';

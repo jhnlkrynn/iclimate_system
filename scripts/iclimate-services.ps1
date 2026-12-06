@@ -51,7 +51,7 @@ $Services = [ordered]@{
 if ($WebServer -eq 'apache') {
     # Each php-cgi process serves one request at a time; Apache shares the requests between the four of them.
     foreach ($port in 9085..9088) {
-        $Services["php$port"] = @{ Command = "`"$PhpCgi`" -d expose_php=0 -d upload_max_filesize=50M -d post_max_size=55M -d memory_limit=256M -b 127.0.0.1:$port"; Match = "php-cgi\.exe.*-b 127\.0\.0\.1:$port"; Log = "php-cgi-$port.log" }
+        $Services["php$port"] = @{ Command = "`"$PhpCgi`" -d expose_php=0 -d upload_max_filesize=64M -d post_max_size=64M -d memory_limit=256M -b 127.0.0.1:$port"; Match = "php-cgi\.exe.*-b 127\.0\.0\.1:$port"; Log = "php-cgi-$port.log" }
     }
     $Services['web'] = @{ Command = "`"$ApacheDir\bin\httpd.exe`" -C `"Define ICLIMATE_ROOT $($Root -replace '\\', '/')`" -C `"Define ICLIMATE_APACHE $($ApacheDir -replace '\\', '/')`" -C `"Define ICLIMATE_PORT $WebPort`" -C `"Define ICLIMATE_BIND $WebBind`" -f `"$ApacheConf`""; Match = 'httpd-iclimate\.conf|artisan serve|resources[\\/]+server\.php'; Log = 'apache-console.log' }
 } else {

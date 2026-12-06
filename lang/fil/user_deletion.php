@@ -54,7 +54,7 @@ return [
         'date' => 'Petsa ng pagbura',
         'contact_title' => 'Kailangan ng tulong?',
         'contact' => 'Kung sa tingin ninyo ay may pagkakamali, pakibisita o kontakin ang Municipal Agriculture Office ng Lian.',
-        'address' => 'Address',
+        'address' => 'Tirahan',
         'email' => 'Email',
         'hours' => 'Oras ng opisina',
         'home' => 'Bumalik sa home',

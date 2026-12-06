@@ -63,6 +63,7 @@ class FarmerHomeKpis
 
         $tiles = array_values(array_filter([
             rescue(fn (): ?array => $this->farmTile($user, $farm), null, false),
+            rescue(fn (): ?array => $this->plantingsTile($user, $onlyFarm, $now), null, false),
             rescue(fn (): ?array => $this->cropTile($user, $onlyFarm, $now), null, false),
             rescue(fn (): ?array => $this->expectedTile($harvest, $area), null, false),
             rescue(fn (): ?array => $this->rainTile($week, (array) ($place['two_weeks'] ?? [])), null, false),
@@ -188,6 +189,38 @@ class FarmerHomeKpis
             ->where('user_id', $user->id)
             ->when($onlyFarm !== null && SchemaCache::hasColumn('farmer_planting_schedules', 'farm_id'), fn ($q) => $q->where(fn ($w) => $w->where('farm_id', $onlyFarm->getKey())
                 ->when($onlyFarm->is_primary, fn ($p) => $p->orWhereNull('farm_id'))));
+    }
+
+    /**
+     * TC-FDB-009: how many plantings are active, i.e. have a planting date and no harvest recorded yet (growing now or
+     * planned). Left out when there are none, like every other tile.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function plantingsTile(User $user, ?Farm $onlyFarm, CarbonImmutable $now): ?array
+    {
+        if (! SchemaCache::hasTable('farmer_planting_schedules')) {
+            return null;
+        }
+        $today = $now->toDateString();
+        $active = $this->plans($user, $onlyFarm)
+            ->whereNotNull('planting_date')
+            ->when(SchemaCache::hasColumn('farmer_planting_schedules', 'harvested_on'), fn ($q) => $q->whereNull('harvested_on'))
+            ->when(SchemaCache::hasColumn('farmer_planting_schedules', 'actual_yield'), fn ($q) => $q->where(fn ($w) => $w->whereNull('actual_yield')->orWhere('actual_yield', '<=', 0)))
+            ->get(['id', 'planting_date']);
+        if ($active->isEmpty()) {
+            return null;
+        }
+        $growing = $active->filter(fn ($plan): bool => CarbonImmutable::parse($plan->planting_date)->toDateString() <= $today)->count();
+        $planned = $active->count() - $growing;
+        $note = __('farmer.kpis.plantings.note', ['growing' => $growing, 'planned' => $planned]);
+
+        return ['key' => 'plantings', 'icon' => 'sprout', 'href' => route('farmer.my-farm'), 'label' => __('farmer.kpis.plantings.label'),
+            'value' => (string) $active->count(), 'unit' => trans_choice('farmer.kpis.plantings.unit', $active->count()), 'note' => $note,
+            'detail' => $this->detail(__('farmer.kpis.plantings.label'), [
+                __('farmer.kpis.plantings.growing') => (string) $growing,
+                __('farmer.kpis.plantings.planned') => (string) $planned,
+            ], __('farmer.kpis.plantings.text'), link: route('farmer.my-farm'))];
     }
 
     /**

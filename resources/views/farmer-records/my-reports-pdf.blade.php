@@ -19,7 +19,7 @@
 <body>
     <p class="office">{{ $office }}</p>
     <h1>{{ __('my_reports.title') }}</h1>
-    <p class="meta">{{ __('my_reports.for', ['name' => $user->name]) }}@if ($barangay) · {{ $barangay }}@endif · {{ __('my_reports.printed', ['date' => $printedAt->format('M j, Y g:i A')]) }}</p>
+    <p class="meta">{{ __('my_reports.for', ['name' => $user->name]) }}@if ($barangay) · {{ $barangay }}@endif · {{ __('my_reports.printed', ['date' => $printedAt->localFormat('M j, Y g:i A')]) }}</p>
     @include('farmer-records._my-reports-body')
 </body>
 </html>

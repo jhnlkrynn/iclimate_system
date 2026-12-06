@@ -10,7 +10,7 @@
         <div class="fmf-print-head">
             <strong>{{ __('farmer.my_farm_page.print_header') }}</strong>
             <span>{{ __('farmer.my_farm_page.title') }} · {{ auth()->user()->name }}</span>
-            <span>{{ __('farmer.my_farm_page.printed', ['date' => $printedAt->format('M j, Y g:i A')]) }}</span>
+            <span>{{ __('farmer.my_farm_page.printed', ['date' => $printedAt->localFormat('M j, Y g:i A')]) }}</span>
         </div>
 
         {{-- 2026-11 redesign: title block with the Print / My Reports actions, then underline tabs. --}}
@@ -221,7 +221,7 @@
                     <table class="frec-table">
                         <thead><tr>
                             <th scope="col">{{ __('farmer.my_farm_page.planted') }}</th>
-                            <th scope="col">{{ app()->getLocale() === 'fil' ? 'Variety' : 'Variety' }}</th>
+                            <th scope="col">{{ app()->getLocale() === 'fil' ? 'Binhi' : 'Variety' }}</th>
                             <th scope="col">{{ __('farmer.my_farm_page.harvest_due') }}</th>
                             <th scope="col">{{ __('farmer.my_farm_page.season') }}</th>
                             <th scope="col">{{ __('farmer.my_farm_page.status') }}</th>

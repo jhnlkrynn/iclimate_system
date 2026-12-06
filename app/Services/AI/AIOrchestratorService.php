@@ -484,10 +484,14 @@ class AIOrchestratorService
      * @param  array<string, mixed>  $memory
      * @return array<string, mixed>
      */
-    private function predictionRefreshing(string $language, array $memory, ?FarmerChatContext $farmContext = null): array
+    private function predictionRefreshing(string $language, array $memory, ?FarmerChatContext $farmContext = null, ?CarbonImmutable $month = null): array
     {
         $tagalog = str_contains($language, 'Tagalog');
-        $text = $this->translate(
+        $text = $month !== null ? $this->translate(
+            $language,
+            'Forecast data for '.$month->format('F Y').' is not available yet, so I cannot give rain or temperature figures for it. It is being prepared (forecasts refresh daily); please ask again later. I will not guess it.',
+            'Wala pang datos ng forecast para sa '.$month->locale('fil')->translatedFormat('F Y').', kaya hindi ako makapagbibigay ng dami ng ulan o temperatura para rito. Inihahanda pa ito (araw-araw nagre-refresh ang forecast); subukan ulit mamaya. Hindi ako manghuhula.'
+        ) : $this->translate(
             $language,
             'The prediction data is being refreshed right now (yield refreshes every 3 hours; forecasts refresh daily), so I cannot give you a number yet. Please ask again in a few minutes. I will not guess it.',
             'Ini-refresh pa ang prediction data ngayon (nagre-refresh ang ani tuwing 3 oras; araw-araw ang forecast), kaya wala pa akong maibibigay na numero. Subukan ulit sa loob ng ilang minuto. Hindi ako manghuhula.'
@@ -814,7 +818,12 @@ class AIOrchestratorService
         $targetMonth = $this->targetMonth($entities);
         // Same persisted forecast the dashboards, calendar and risk map read,
         // so the chatbot never quotes a different monthly figure.
-        $prediction = $this->predictionOrchestrator->monthlyWeatherForecast($targetMonth);
+        try {
+            $prediction = $this->predictionOrchestrator->monthlyWeatherForecast($targetMonth);
+        } catch (PredictionNotReady) {
+            // SQA 2026-12-05 (TC-AI-014): nothing prepared for that month (its build is queued). Say so for that month.
+            return $this->predictionRefreshing($language, $memory, $farmContext, $targetMonth);
+        }
         $tagalog = str_contains($language, 'Tagalog');
         $tool = [
             'tool' => 'weather_prediction',
@@ -830,9 +839,15 @@ class AIOrchestratorService
 
         $answer = $this->groundedOrFallback($user, $question, $language, $tool, $memory, function () use ($tool, $language, $user) {
             if (! $tool['success']) {
+                // SQA 2026-12-05 (TC-AI-014): no prepared forecast for that month means no numbers, and the reply says so
+                // for the month that was asked about.
                 $why = $user->role === User::ROLE_FARMER ? '' : ' '.$tool['message'];
+                $month = (string) $tool['target_month'];
+                $monthFil = \Illuminate\Support\Carbon::parse('1 '.$month)->locale('fil')->translatedFormat('F Y');
 
-                return $this->translate($language, 'I cannot get the monthly weather forecast right now (monthly forecasts refresh daily).'.$why, 'Hindi ko makuha ngayon ang buwanang forecast ng panahon (araw-araw nagre-refresh ang forecast).'.$why);
+                return $this->translate($language,
+                    "Forecast data for {$month} is not available yet, so I cannot give rain or temperature figures for it. Monthly forecasts are prepared for the coming months and refresh daily.".$why,
+                    "Wala pang datos ng forecast para sa {$monthFil}, kaya hindi ako makapagbibigay ng dami ng ulan o temperatura para rito. Inihahanda ang buwanang forecast para sa mga susunod na buwan at araw-araw itong nagre-refresh.".$why);
             }
 
             $data = $tool['data'];
@@ -906,6 +921,7 @@ class AIOrchestratorService
         $result = $this->predictionService->answer($user, $modelQuestion, $farmContext);
 
         if ($farmContext->isFarmer && $intent === IntentClassifierService::PLANTING_RECOMMENDATION) {
+            $result['answer'] = $this->withDashboardRisk((string) ($result['answer'] ?? ''), $farmContext, $tagalog, $result);
             $result['answer'] = $this->appendWhatToDo((string) ($result['answer'] ?? ''), $farmContext, [], [], $tagalog);
             $result['answer'] = $this->appendIncompleteProfileLine((string) $result['answer'], $farmContext, $tagalog);
         } elseif ($farmContext->isFarmer && $farmContext->incompleteProfile) {
@@ -1282,6 +1298,12 @@ class AIOrchestratorService
             return $direct;
         }
 
+        // SQA 2026-12-05 (TC-AI-014): a lookup that found no data is answered as "unavailable" in iClimate's own words.
+        // Re-wording it could add figures the data does not have.
+        if ($direct !== '' && ($tool['success'] ?? true) === false) {
+            return $direct;
+        }
+
         return $this->groq->groundedResponse($user, $question, $language, $tool, $memory) ?: $direct;
     }
 
@@ -1625,6 +1647,49 @@ class AIOrchestratorService
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /**
+     * SQA 2026-12-05 (TC-AI-003): "Is it safe to plant this week?" states the same risk level as the farmer dashboard:
+     * the barangay's This Week rating from BarangayWeekRiskService, in the dashboard's own words. On a High or Severe
+     * week the answer never says "you can plant" (the weather-rule lines that say so are replaced by "wait").
+     * Without a barangay or a rating the answer is left as it was.
+     *
+     * @param  array<string, mixed>  $result
+     */
+    private function withDashboardRisk(string $answer, FarmerChatContext $farmContext, bool $tagalog, array &$result): string
+    {
+        if (! $farmContext->barangay) {
+            return $answer;
+        }
+        $week = rescue(fn () => app(\App\Services\Risk\BarangayWeekRiskService::class)->forBarangay($farmContext->barangay, 'week'), null, false);
+        $level = in_array($week['level'] ?? null, ['low', 'moderate', 'high', 'severe'], true) ? $week['level'] : null;
+        if ($level === null) {
+            return $answer;
+        }
+        $locale = $tagalog ? 'fil' : 'en';
+        $label = trans('farmer.home.risk.level.'.$level, [], $locale);
+        $place = (string) ($week['barangay'] ?? $farmContext->barangay);
+        $lead = $tagalog
+            ? "Panganib ngayong linggo sa {$place}: {$label} (pareho sa inyong dashboard)."
+            : "This week's risk in {$place}: {$label} (the same as your dashboard).";
+        $verdict = match ($level) {
+            'high', 'severe' => $tagalog ? 'Mas ligtas na maghintay: huwag munang magtanim ngayong linggo.' : 'It is safer to wait: do not plant this week.',
+            'moderate' => $tagalog ? 'Puwedeng magtanim nang maingat; bantayan ang taya ng panahon.' : 'You can plant with care; keep watching the forecast.',
+            default => $tagalog ? 'Ligtas na magtanim ngayong linggo kung handa na ang bukid.' : 'It is safe to plant this week if your field is ready.',
+        };
+
+        if (in_array($level, ['high', 'severe'], true)) {
+            // Drop the weather-rule lines that would tell the farmer to go ahead.
+            $go = ['You can plant now', 'You can plant, but', 'Puwede ka nang magtanim', 'Puwede kang magtanim', 'Weather conditions are suitable', 'Angkop ang panahon', 'No major weather problem', 'Walang malaking problema'];
+            $answer = collect(preg_split('/\R/', $answer) ?: [])
+                ->reject(fn (string $line): bool => collect($go)->contains(fn (string $start): bool => str_contains($line, $start)))
+                ->implode("\n");
+        }
+        $result['risk_level'] = $level;
+        $result['memory'] = [...($result['memory'] ?? []), 'dashboard_risk_level' => $level];
+
+        return trim($lead."\n".$verdict."\n".trim($answer));
     }
 
     /**

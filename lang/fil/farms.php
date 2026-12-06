@@ -110,7 +110,7 @@ return [
         'not_calculated' => 'Hindi pa nasusukat',
         'failed_load' => 'Hindi ma-load ang mapa. Paki-refresh ang pahina.',
         'back' => 'Bumalik sa Aking mga Bukid',
-        'satellite' => 'Satellite',
+        'satellite' => 'Satelayt',
         'street' => 'Mapa ng kalye',
         'in_barangay' => 'Nasa :barangay ang mapang ito.',
         'label' => 'Mapa ng :name',

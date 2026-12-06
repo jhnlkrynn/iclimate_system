@@ -27,12 +27,12 @@
 
     @if($errors->any())
         <div class="{{ $inModal ? 'fad-m-note is-danger' : 'alert alert-danger' }}" role="alert">
-            <strong>Please check the highlighted information.</strong>
+            <strong>{{ __('Please check the highlighted information.') }}</strong>
         </div>
     @endif
 
     <div class="{{ $inModal ? 'fad-m-note is-good' : 'season-guide mb-4' }}">
-        <strong>Season guide:</strong> <span>Wet season planting is normally May–July. Dry season planting is normally October–December. Common harvest months are March, April, October, and November.</span>
+        <strong>{{ __('Season guide:') }}</strong> <span>{{ __('Wet season planting is normally May–July. Dry season planting is normally October–December. Common harvest months are March, April, October, and November.') }}</span>
     </div>
     <div id="scheduleDateWarning" class="{{ $inModal ? 'fad-m-note is-watch' : 'alert alert-warning schedule-date-warning' }} d-none" role="status" aria-live="polite"></div>
 
@@ -52,7 +52,7 @@
             </div>
         @endif
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="planting_date">Planting date</label>
+            <label class="{{ $c['label'] }}" for="planting_date">{{ __('Planting date') }}</label>
             <input class="{{ $c['input'] }}{{ $invalid('planting_date') }}" id="planting_date" name="planting_date" type="date" required value="{{ old('planting_date', $schedule->planting_date?->format('Y-m-d')) }}">
             @error('planting_date')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
             @if ($varietiesReady)
@@ -68,72 +68,72 @@
             @include('rice-varieties._planting-fields')
         @endif
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="scheduled_harvest_date">Expected harvest date</label>
+            <label class="{{ $c['label'] }}" for="scheduled_harvest_date">{{ __('Expected harvest date') }}</label>
             <input class="{{ $c['input'] }}{{ $invalid('scheduled_harvest_date') }}" id="scheduled_harvest_date" name="scheduled_harvest_date" type="date" value="{{ old('scheduled_harvest_date', $schedule->scheduled_harvest_date?->format('Y-m-d')) }}">
             @error('scheduled_harvest_date')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
-            <div class="{{ $c['help'] }}">{{ $varietiesReady ? 'Filled in from your rice variety. Change it only if you know a different date.' : 'Use an exact date, or choose only a harvest month below.' }}</div>
+            <div class="{{ $c['help'] }}">{{ $varietiesReady ? __('Filled in from your rice variety. Change it only if you know a different date.') : __('Use an exact date, or choose only a harvest month below.') }}</div>
         </div>
         <details class="{{ $c['field'] }}" @if (old('harvest_month', $schedule->harvest_month?->format('Y-m')) || $errors->has('harvest_month')) open @endif>
-            <summary class="{{ $c['help'] }}" style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;">Only know the month?</summary>
+            <summary class="{{ $c['help'] }}" style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;">{{ __('Only know the month?') }}</summary>
             <div class="mt-2">
-                <label class="{{ $c['label'] }}" for="harvest_month">Harvest month</label>
+                <label class="{{ $c['label'] }}" for="harvest_month">{{ __('Harvest month') }}</label>
                 <input class="{{ $c['input'] }}{{ $invalid('harvest_month') }}" id="harvest_month" name="harvest_month" type="month" value="{{ old('harvest_month', $schedule->harvest_month?->format('Y-m')) }}">
                 @error('harvest_month')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
             </div>
         </details>
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="season">Season</label>
+            <label class="{{ $c['label'] }}" for="season">{{ __('Season') }}</label>
             <select class="{{ $c['select'] }}{{ $invalid('season') }}" id="season" name="season" required>
-                <option value="">Choose season</option>
+                <option value="">{{ __('Choose season') }}</option>
                 @foreach(\App\Models\FarmerPlantingSchedule::SEASONS as $season)
-                    <option value="{{ $season }}" @selected(old('season', $schedule->season) === $season)>{{ $season }}</option>
+                    <option value="{{ $season }}" @selected(old('season', $schedule->season) === $season)>{{ __($season) }}</option>
                 @endforeach
             </select>
             @error('season')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
         </div>
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="farm_type">Type of farm</label>
+            <label class="{{ $c['label'] }}" for="farm_type">{{ __('Type of farm') }}</label>
             <select class="{{ $c['select'] }}{{ $invalid('farm_type') }}" id="farm_type" name="farm_type" required>
-                <option value="">Choose type of farm</option>
+                <option value="">{{ __('Choose type of farm') }}</option>
                 @foreach(\App\Models\FarmerPlantingSchedule::FARM_TYPES as $farmType)
-                    <option value="{{ $farmType }}" @selected(old('farm_type', $schedule->farm_type) === $farmType)>{{ $farmType }}</option>
+                    <option value="{{ $farmType }}" @selected(old('farm_type', $schedule->farm_type) === $farmType)>{{ __($farmType) }}</option>
                 @endforeach
             </select>
             @error('farm_type')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
         </div>
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="barangay">Barangay / farm location</label>
+            <label class="{{ $c['label'] }}" for="barangay">{{ __('Barangay / farm location') }}</label>
             <select class="{{ $c['select'] }}{{ $invalid('barangay') }}" id="barangay" name="barangay">
-                <option value="">Not available</option>
+                <option value="">{{ __('Not available') }}</option>
                 @foreach($barangays as $barangay)<option value="{{ $barangay }}" @selected(old('barangay', $schedule->barangay) === $barangay)>{{ $barangay }}</option>@endforeach
             </select>
             @error('barangay')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
         </div>
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="farm_area_hectares">Farm size (hectares)</label>
+            <label class="{{ $c['label'] }}" for="farm_area_hectares">{{ __('Farm size (hectares)') }}</label>
             <input class="{{ $c['input'] }}{{ $invalid('farm_area_hectares') }}" id="farm_area_hectares" name="farm_area_hectares" type="number" min="0.01" max="{{ config('farms.max_hectares', 10000) }}" step="0.01" value="{{ old('farm_area_hectares', $schedule->farm_area_hectares) }}">
             @error('farm_area_hectares')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
-            <div class="{{ $c['help'] }}">Needed to estimate your harvest. Leave blank if unknown.</div>
+            <div class="{{ $c['help'] }}">{{ __('Needed to estimate your harvest. Leave blank if unknown.') }}</div>
         </div>
         <div class="{{ $c['field'] }}">
-            <label class="{{ $c['label'] }}" for="progress_status">Planting stage</label>
+            <label class="{{ $c['label'] }}" for="progress_status">{{ __('Planting stage') }}</label>
             <select class="{{ $c['select'] }}{{ $invalid('progress_status') }}" id="progress_status" name="progress_status">
-                <option value="">Automatic from dates</option>
-                @foreach(\App\Models\FarmerPlantingSchedule::MANUAL_STATUSES as $status)<option value="{{ $status }}" @selected(old('progress_status', $schedule->progress_status) === $status)>{{ $status }}</option>@endforeach
+                <option value="">{{ __('Automatic from dates') }}</option>
+                @foreach(\App\Models\FarmerPlantingSchedule::MANUAL_STATUSES as $status)<option value="{{ $status }}" @selected(old('progress_status', $schedule->progress_status) === $status)>{{ __($status) }}</option>@endforeach
             </select>
             @error('progress_status')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
         </div>
         @if (\App\Support\SchemaCache::hasColumn('farmer_planting_schedules', 'actual_yield'))
             <div class="{{ $c['field'] }}">
-                <label class="{{ $c['label'] }}" for="actual_yield">My harvest (tons per hectare)</label>
+                <label class="{{ $c['label'] }}" for="actual_yield">{{ __('My harvest (tons per hectare)') }}</label>
                 <input class="{{ $c['input'] }}{{ $invalid('actual_yield') }}" id="actual_yield" name="actual_yield" type="number" min="0.01" max="15" step="0.01" value="{{ old('actual_yield', $schedule->actual_yield) }}">
                 @error('actual_yield')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
-                <div class="{{ $c['help'] }}">After harvest only. Your total harvest in tons divided by your farm size in hectares. Your own records make your yield comparison more accurate.</div>
+                <div class="{{ $c['help'] }}">{{ __('After harvest only. Your total harvest in tons divided by your farm size in hectares. Your own records make your yield comparison more accurate.') }}</div>
                 {{-- Panel revision 1.2: or type the harvest in sacks, kilograms or total tons. --}}
                 @include('partials.yield-converter', ['target' => '#actual_yield', 'area' => '#farm_area_hectares', 'converterInput' => $c['input'], 'converterHelp' => $c['help']])
             </div>
             <div class="{{ $c['field'] }}">
-                <label class="{{ $c['label'] }}" for="harvested_on">Date harvested</label>
+                <label class="{{ $c['label'] }}" for="harvested_on">{{ __('Date harvested') }}</label>
                 <input class="{{ $c['input'] }}{{ $invalid('harvested_on') }}" id="harvested_on" name="harvested_on" type="date" max="{{ \App\Support\BusinessClock::today()->toDateString() }}" value="{{ old('harvested_on', $schedule->harvested_on?->format('Y-m-d')) }}">
                 @error('harvested_on')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
                 @if ($schedule->harvest_timing ?? null)
@@ -149,7 +149,7 @@
             @endif
         @endif
         <div class="{{ $c['full'] }}">
-            <label class="{{ $c['label'] }}" for="notes">Notes (optional)</label>
+            <label class="{{ $c['label'] }}" for="notes">{{ __('Notes (optional)') }}</label>
             <textarea class="{{ $c['input'] }}{{ $invalid('notes') }}" id="notes" name="notes" rows="{{ $inModal ? 3 : 4 }}" maxlength="2000">{{ old('notes', $schedule->notes) }}</textarea>
             @error('notes')<div class="{{ $c['error'] }}">{{ $message }}</div>@enderror
         </div>
@@ -158,13 +158,13 @@
     @if($inModal)
         </div>
         <footer class="fad-m-foot">
-            <button class="fad-btn is-primary" type="submit">Save Schedule</button>
-            <button class="fad-btn is-quiet" type="button" data-plan-close>Cancel</button>
+            <button class="fad-btn is-primary" type="submit">{{ __('Save Schedule') }}</button>
+            <button class="fad-btn is-quiet" type="button" data-plan-close>{{ __('Cancel') }}</button>
         </footer>
     @else
         <div class="schedule-form-actions d-flex flex-column flex-sm-row gap-2 mt-4">
-            <button class="btn btn-primary btn-lg" type="submit">Save Schedule</button>
-            <a class="btn btn-outline-secondary btn-lg" href="{{ route('farmer.my-farm') }}">Cancel</a>
+            <button class="btn btn-primary btn-lg" type="submit">{{ __('Save Schedule') }}</button>
+            <a class="btn btn-outline-secondary btn-lg" href="{{ route('farmer.my-farm') }}">{{ __('Cancel') }}</a>
         </div>
     @endif
 </form>
@@ -180,10 +180,12 @@
             const messages = [];
             const plantingMonth = monthOf(planting.value);
             const expected = season.value === 'Wet' ? [5,6,7] : (season.value === 'Dry' ? [11,12,1] : []);
-            if (plantingMonth && expected.length && !expected.includes(plantingMonth)) messages.push(`${season.value} season planting is normally ${season.value === 'Wet' ? 'May to July' : 'November to January'}.`);
+            if (plantingMonth && expected.length && !expected.includes(plantingMonth)) messages.push(season.value === 'Wet' ? {{ \Illuminate\Support\Js::from(__('Wet season planting is normally May to July.')) }} : {{ \Illuminate\Support\Js::from(__('Dry season planting is normally November to January.')) }});
             const selectedHarvestMonth = monthOf(harvestDate.value || harvestMonth.value);
-            if (selectedHarvestMonth && ![3,4,10,11].includes(selectedHarvestMonth)) messages.push('Common harvest months are March, April, October, and November.');
-            warning.innerHTML = messages.length ? `<strong>Date warning:</strong> <span>${messages.join(' ')} You may still save this schedule.</span>` : '';
+            if (selectedHarvestMonth && ![3,4,10,11].includes(selectedHarvestMonth)) messages.push({{ \Illuminate\Support\Js::from(__('Common harvest months are March, April, October, and November.')) }});
+            const warningLabel = {{ \Illuminate\Support\Js::from(__('Date warning:')) }};
+            const stillSave = {{ \Illuminate\Support\Js::from(__('You may still save this schedule.')) }};
+            warning.innerHTML = messages.length ? `<strong>${warningLabel}</strong> <span>${messages.join(' ')} ${stillSave}</span>` : '';
             warning.classList.toggle('d-none', messages.length === 0);
         };
         [planting, harvestDate, harvestMonth, season].forEach((field) => field?.addEventListener('change', review));

@@ -50,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
         // no nonce was made for this response (console, mail views, the loose fallback policy).
         \Illuminate\Support\Facades\Blade::directive('nonce', fn (): string => '<?php if ($__icNonce = \Illuminate\Support\Facades\Vite::cspNonce()): ?>nonce="<?php echo e($__icNonce); ?>"<?php endif; ?>');
 
+        // A file PHP itself refused for its size (upload_max_filesize) gets the field's own size error, not the
+        // vague "failed to upload": the form's max: rule when it has one, else the server's limit.
+        \Illuminate\Support\Facades\Validator::replacer('uploaded', static function (string $message, string $attribute, string $rule, array $parameters, $validator): string {
+            return \App\Support\UploadSizeMessage::forFailedUpload($message, $attribute, $validator);
+        });
+
         // Local and production databases stay apart; Supabase is never a runtime database. Checked from
         // configuration only (no connection is opened). iclimate:environment-check reports instead of stopping.
         if (! $this->app->runningUnitTests() && ! in_array('iclimate:environment-check', (array) ($_SERVER['argv'] ?? []), true)) {
@@ -142,6 +148,15 @@ class AppServiceProvider extends ServiceProvider
             /** @var CarbonInterface $this */
             return trim($this->format($dateFormat).' '.$this->shortTime());
         });
+
+        // SQA 2026-12-05 (TC-LOC-002): the one shared date formatter (App\Support\LocalDate): Filipino month and day
+        // names for a farmer who reads Filipino, PHP's format() for everyone else.
+        foreach ([Carbon::class, \Carbon\Carbon::class, \Carbon\CarbonImmutable::class] as $carbonClass) {
+            $carbonClass::macro('localFormat', function (string $format, ?string $locale = null) {
+                /** @var CarbonInterface $this */
+                return \App\Support\LocalDate::format($this, $format, $locale);
+            });
+        }
 
         $this->registerDataCacheInvalidation();
 

@@ -20,6 +20,9 @@
             </span>
         @endif
     </div>
+    @if ($w['state'] === 'ok' && ! empty($w['updated_at']))
+        <x-stale-weather :at="$w['updated_at']" class="rd-stale-weather" />
+    @endif
     @if ($w['state'] === 'ok')
         {{-- 2026-11 Figma "Dashboard Redesign": icon tile, temperature with "Feels", the condition, then one row of
              rain chance / wind / humidity (numbers from the stored reading; words when a number is missing). --}}

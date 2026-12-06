@@ -27,6 +27,12 @@ class UserManagementController extends CrudController
 
     protected array $manageableRoles = [User::ROLE_MAO];
 
+    /** SQA 2026-12-05 (TC-RPT-019): Print lists every user matching the current search, filters and sort (MAO Head only, like the list). */
+    protected bool $printable = true;
+
+    /** SQA 2026-12-05 (TC-USR-001): the Barangay filter matches the barangay the user is registered in (see applyCustomFilter). */
+    protected array $customFilters = ['barangay'];
+
     protected array $sortOptions = ['name_asc' => 'Name A–Z', 'name_desc' => 'Name Z–A', 'newest' => 'Newest', 'oldest' => 'Oldest'];
 
     public function __construct()
@@ -42,6 +48,25 @@ class UserManagementController extends CrudController
             ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => LianBarangays::userManagementOptions()],
             ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'options' => array_combine(User::STATUSES, User::STATUSES)],   // Manuscript – Naicel
         ];
+        // SQA 2026-12-05 (TC-USR-001): a Barangay filter next to Role and Status (it was not offered, and ?barangay= was ignored).
+        $this->filterable['barangay'] = LianBarangays::userManagementOptions();
+    }
+
+    /**
+     * The barangay a user is registered in, as User::registeredBarangay() reads it: a farmer's profile barangay when it
+     * is filled in, otherwise the account's own. A farmer whose profile names another barangay is left out even if the
+     * account still carries this one.
+     */
+    protected function applyCustomFilter(\Illuminate\Database\Eloquent\Builder $query, string $field, string $value): void
+    {
+        if ($field !== 'barangay') {
+            return;
+        }
+        $barangay = LianBarangays::canonicalName($value) ?? $value;
+        $profileNamed = fn ($profile) => $profile->whereNotNull('barangay')->where('barangay', '!=', '');
+        $query->where(fn ($q) => $q
+            ->whereHas('farmerProfile', fn ($profile) => $profileNamed($profile)->where('barangay', $barangay))
+            ->orWhere(fn ($own) => $own->where('users.barangay', $barangay)->whereDoesntHave('farmerProfile', $profileNamed)));
     }
 
     protected function authorizeView(Request $request): void
@@ -200,6 +225,12 @@ class UserManagementController extends CrudController
     }
 
     /** Name A–Z by default, ignoring case; id breaks ties so paging never repeats or skips a user. */
+    /** The print page names the sort too (TC-RPT-019: the printed list matches the list on screen). */
+    protected function printFilters(Request $request): array
+    {
+        return ['Sort' => $this->sortOptions[$this->currentSort($request)] ?? $this->sortOptions['name_asc']];
+    }
+
     protected function applyListOrder(\Illuminate\Database\Eloquent\Builder $query, Request $request): \Illuminate\Database\Eloquent\Builder
     {
         return match ($this->currentSort($request)) {

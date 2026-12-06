@@ -313,7 +313,8 @@ class Section07PlantingTest extends TestCase
         [$farmer, $farm] = $this->farmerWithFarm();
         $variety = $this->activeVariety();
         $this->actingAs($farmer)->post(route('farmer.activities.store'), [
-            'date' => now()->addDay()->toDateString(),
+            // Tomorrow in Lian (the controller's BusinessClock day): now()->addDay() is still today there from 00:00 to 08:00.
+            'date' => \App\Support\BusinessClock::today()->addDay()->toDateString(),
             'kind' => 'planted',
             'farm_id' => $farm->id,
             'rice_variety_id' => (string) $variety->id,
@@ -583,8 +584,8 @@ class Section07PlantingTest extends TestCase
 
     public function test_TC_SRV_010(): void
     {
-        // Current design: /usability-survey redirects to farmer.dashboard (SUS done via printed UAT questionnaire)
+        // SQA 2026-12-05 (TC-SRV-010): the in-app usability survey is back (tests/Feature/UsabilitySurveyTest.php).
         [$farmer] = $this->farmerWithFarm();
-        $this->actingAs($farmer)->get('/usability-survey')->assertRedirect(route('farmer.dashboard'));
+        $this->actingAs($farmer)->get('/usability-survey')->assertOk();
     }
 }

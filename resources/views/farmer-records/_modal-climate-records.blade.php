@@ -22,7 +22,7 @@
         <p class="fad-m-eyebrow">Climate Record</p>
         <h2 id="fadModalTitle" tabindex="-1">Climate Record Details</h2>
         <p class="fad-m-meta">
-            @if ($date)<span>Date: {{ $date->format('F j, Y') }}</span>@endif
+            @if ($date)<span>Date: {{ $date->localFormat('F j, Y') }}</span>@endif
             <span>For: Lian, Batangas</span>
         </p>
     </div>
@@ -51,12 +51,12 @@
     <section class="fad-m-section" aria-labelledby="frecAboutTitle">
         <h3 id="frecAboutTitle">About This Record</h3>
         <dl class="fad-m-details">
-            <div><dt>Date</dt><dd>{{ $date?->format('F j, Y') ?? 'Not available' }}</dd></div>
+            <div><dt>Date</dt><dd>{{ $date?->localFormat('F j, Y') ?? 'Not available' }}</dd></div>
             <div><dt>Location</dt><dd>Lian, Batangas</dd></div>
             @if ($record->season)<div><dt>Season</dt><dd>{{ $record->season }} season</dd></div>@endif
             <div><dt>Source</dt><dd>{{ \App\Services\Climate\ClimateRecordHistory::displaySource($record->source) ?: 'Not recorded' }}</dd></div>
-            @if ($recorded)<div><dt>Recorded On</dt><dd>{{ $recorded->format('F j, Y · g:i A') }}</dd></div>@endif
-            @if ($updated && (! $recorded || $updated->gt($recorded)))<div><dt>Updated</dt><dd>{{ $updated->format('F j, Y · g:i A') }}</dd></div>@endif
+            @if ($recorded)<div><dt>Recorded On</dt><dd>{{ $recorded->localFormat('F j, Y · g:i A') }}</dd></div>@endif
+            @if ($updated && (! $recorded || $updated->gt($recorded)))<div><dt>Updated</dt><dd>{{ $updated->localFormat('F j, Y · g:i A') }}</dd></div>@endif
         </dl>
         <p class="fad-m-small">This record is for Lian as a whole. It is not tied to one farm.</p>
     </section>

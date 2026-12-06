@@ -39,7 +39,7 @@
     @else
         <table class="mr-table">
             <thead><tr><th>{{ $R('harvested') }}</th><th>{{ $R('season') }}</th><th>{{ $R('predicted') }}</th><th>{{ $R('actual') }}</th><th>{{ $R('historical') }}</th><th>{{ $R('total') }}</th></tr></thead>
-            <tbody>@foreach ($harvests as $h)<tr><td>{{ $h->harvested_on?->format('M j, Y') ?? '—' }}</td><td>{{ $h->season }}</td><td>@if ($showStoredEstimates ?? false){{ $R('t_ha', ['value' => $num($h->predicted_yield)]) }} @include('components.unvalidated-estimate', ['compact' => true])@else — @endif</td><td>{{ $R('t_ha', ['value' => $num($h->actual_yield)]) }}</td><td>{{ $h->historical_yield !== null ? $R('t_ha', ['value' => $num($h->historical_yield)]) : '—' }}</td><td>{{ $h->actual_total_tons !== null ? $R('tons', ['value' => $num($h->actual_total_tons)]) : '—' }}</td></tr>@endforeach</tbody>
+            <tbody>@foreach ($harvests as $h)<tr><td>{{ $h->harvested_on?->localFormat('M j, Y') ?? '—' }}</td><td>{{ $h->season }}</td><td>@if ($showStoredEstimates ?? false){{ $R('t_ha', ['value' => $num($h->predicted_yield)]) }} @include('components.unvalidated-estimate', ['compact' => true])@else — @endif</td><td>{{ $R('t_ha', ['value' => $num($h->actual_yield)]) }}</td><td>{{ $h->historical_yield !== null ? $R('t_ha', ['value' => $num($h->historical_yield)]) : '—' }}</td><td>{{ $h->actual_total_tons !== null ? $R('tons', ['value' => $num($h->actual_total_tons)]) : '—' }}</td></tr>@endforeach</tbody>
         </table>
     @endif
 </section>
@@ -54,7 +54,7 @@
             <thead><tr><th>{{ $R('published') }}</th><th>Advisory</th><th>{{ $R('severity') }}</th><th>{{ $R('action') }}</th></tr></thead>
             <tbody>
                 @foreach ($advisories as $a)
-                    <tr><td>{{ $a->published_at?->copy()->timezone($tz)->format('M j, Y') }}</td><td>{{ $a->title }}@if ($a->target_barangay) ({{ $a->target_barangay }})@endif</td><td>{{ ucfirst((string) $a->severity) }}</td><td>{{ $a->recommended_action }}</td></tr>
+                    <tr><td>{{ $a->published_at?->copy()->timezone($tz)->localFormat('M j, Y') }}</td><td>{{ $a->title }}@if ($a->target_barangay) ({{ $a->target_barangay }})@endif</td><td>{{ ucfirst((string) $a->severity) }}</td><td>{{ $a->recommended_action }}</td></tr>
                 @endforeach
             </tbody>
         </table>

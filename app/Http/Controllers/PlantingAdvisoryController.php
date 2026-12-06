@@ -39,7 +39,7 @@ class PlantingAdvisoryController extends Controller
 
     private const SEVERITIES = ['information', 'low', 'moderate', 'high', 'critical'];
 
-    private const STATUSES = ['pending_review', 'published', 'expired', 'rejected', 'archived'];
+    private const STATUSES = ['pending_review', 'approved', 'published', 'expired', 'rejected', 'archived'];
 
     /** The staff list's views: what farmers see now, what waits for approval, or everything on file. */
     private const VIEWS = ['active', 'pending', 'all'];
@@ -89,7 +89,7 @@ class PlantingAdvisoryController extends Controller
         $rows = PlantingAdvisory::query()
             ->with(['weatherData'])
             ->when($show === 'active', fn ($query) => $query->active()->latestRuns())
-            ->when($show === 'pending', fn ($query) => $query->pendingReview())
+            ->when($show === 'pending', fn ($query) => $query->awaitingMao())
             ->when($isFarmer || $barangay, fn ($query) => $query->forBarangay($barangay))
             ->latest('valid_from')->latest('created_at')
             ->when($show === 'all', fn ($query) => $query->limit(self::ALL_VIEW_LIMIT))
@@ -129,7 +129,7 @@ class PlantingAdvisoryController extends Controller
             'types' => $types,
             'type' => $type,
             'show' => $show,
-            'pendingCount' => $isFarmer ? 0 : PlantingAdvisory::query()->pendingReview()->count(),
+            'pendingCount' => $isFarmer ? 0 : PlantingAdvisory::query()->awaitingMao()->count(),
             'barangay' => $barangay,
             'barangays' => LianBarangays::all(),
             'farmerBarangay' => $farmerBarangay,
@@ -223,15 +223,15 @@ class PlantingAdvisoryController extends Controller
             // An official bulletin keeps its own geographic scope (for example "Batangas Province"): never renamed to Lian.
             'area' => $advisory->target_barangay ?: (data_get($advisory->metadata, 'scope_name') ?: trans('farmer.advisories_page.all_lian', [], $locale)),
             'valid' => match (true) {
-                $from && $until => $from->isSameDay($until) ? $from->format('M j, Y') : $from->format('M j').' – '.$until->format('M j, Y'),
-                (bool) $until => trans('farmer.advisories_page.until', ['date' => $until->format('M j, Y')], $locale),
-                (bool) $from => trans('farmer.advisories_page.from', ['date' => $from->format('M j, Y')], $locale),
+                $from && $until => $from->isSameDay($until) ? $from->localFormat('M j, Y', $locale) : $from->localFormat('M j', $locale).' – '.$until->localFormat('M j, Y', $locale),
+                (bool) $until => trans('farmer.advisories_page.until', ['date' => $until->localFormat('M j, Y', $locale)], $locale),
+                (bool) $from => trans('farmer.advisories_page.from', ['date' => $from->localFormat('M j, Y', $locale)], $locale),
                 default => null,
             },
             'recommendation' => self::oneSentence($view->farmerEffect()),
             'action' => $view->farmerAction($locale, $cropStage),
             'activity' => filled(data_get($advisory->metadata, 'mao_activity')) ? (string) data_get($advisory->metadata, 'mao_activity') : null,
-            'activity_date' => $activityDate?->format('M j, Y'),
+            'activity_date' => $activityDate?->localFormat('M j, Y', $locale),
             'official' => $view->isPagasa(),
             'source' => $view->farmerSourceLabel(),
         ];
@@ -530,16 +530,21 @@ class PlantingAdvisoryController extends Controller
         $nowPublished = $payload['status'] === PlantingAdvisory::STATUS_PUBLISHED;
         $newlyPublished = $nowPublished && $plantingAdvisory->status !== PlantingAdvisory::STATUS_PUBLISHED;
 
+        $newlyApproved = $payload['status'] === PlantingAdvisory::STATUS_APPROVED && $plantingAdvisory->status !== PlantingAdvisory::STATUS_APPROVED;
         $plantingAdvisory->update($payload + [
             'published_at' => $nowPublished ? ($plantingAdvisory->published_at ?? now()) : $plantingAdvisory->published_at,
-        ] + ($newlyPublished ? ['requires_review' => false, 'approved_by' => $request->user()->id, 'approved_at' => now()] : []));
+        ] + ($newlyPublished || $newlyApproved ? ['requires_review' => false, 'approved_by' => $plantingAdvisory->approved_by ?? $request->user()->id, 'approved_at' => $plantingAdvisory->approved_at ?? now()] : []));
         SystemAuditLogger::forModel('updated', $plantingAdvisory, $request, [
             'target_barangay' => $plantingAdvisory->target_barangay,
             'status' => $plantingAdvisory->status,
         ]);
 
         return redirect()->route('planting-advisories.show', $plantingAdvisory)
-            ->with('success', $newlyPublished ? $this->publishedMessage($plantingAdvisory) : 'Advisory updated successfully.');
+            ->with('success', match (true) {
+                $newlyPublished => $this->publishedMessage($plantingAdvisory),
+                $newlyApproved => 'Advisory approved. Publish it when farmers should see it.',
+                default => 'Advisory updated successfully.',
+            });
     }
 
     public function destroy(Request $request, PlantingAdvisory $plantingAdvisory): RedirectResponse
@@ -551,39 +556,31 @@ class PlantingAdvisoryController extends Controller
         return redirect()->route('planting-advisories.index')->with('success', 'Advisory archived.');
     }
 
+    /**
+     * SQA 2026-12-05 (TC-PAD-008): Approve and Publish are two steps. Approve records the MAO's review (status
+     * Approved, who and when, with any last edits); farmers do not see it and nobody is alerted until it is published.
+     */
     public function approve(Request $request, PlantingAdvisory $advisory): RedirectResponse
     {
         $this->authorizeManage($request);
-        $data = $request->validate([
-            'title' => ['nullable', 'string', 'max:255'],
-            'message' => ['nullable', 'string'],
-            'recommended_action' => ['nullable', 'string'],
-            'valid_from' => ['nullable', 'date'],
-            'valid_until' => ['nullable', 'date', 'after:valid_from'],
-        ]);
+        $data = $this->reviewEdits($request);
 
-        $newlyPublished = $advisory->status !== PlantingAdvisory::STATUS_PUBLISHED;
+        if ($advisory->status === PlantingAdvisory::STATUS_PUBLISHED) {
+            return back()->with('status', 'This advisory is already published.');
+        }
 
-        $advisory->update(array_filter([
-            'title' => $data['title'] ?? null,
-            'content' => $data['message'] ?? null,
-            'message' => $data['message'] ?? null,
-            'recommended_action' => $data['recommended_action'] ?? null,
-            'valid_from' => $data['valid_from'] ?? null,
-            'valid_until' => $data['valid_until'] ?? null,
-        ], fn ($value) => $value !== null) + [
-            'status' => PlantingAdvisory::STATUS_PUBLISHED,
+        $advisory->update($data + [
+            'status' => PlantingAdvisory::STATUS_APPROVED,
             'requires_review' => false,
             'approved_by' => $request->user()->id,
             'approved_at' => now(),
-            'published_at' => now(),
             'source' => 'MAO-Reviewed Advisory',
         ]);
-        SystemAuditLogger::forModel('published', $advisory, $request, [
+        SystemAuditLogger::forModel('approved', $advisory, $request, [
             'target_barangay' => $advisory->target_barangay,
         ]);
 
-        return back()->with('success', $newlyPublished ? $this->publishedMessage($advisory) : 'Advisory Published. The advisory is now visible to selected farmers.');
+        return back()->with('success', 'Advisory approved. Publish it when farmers should see it.');
     }
 
     public function reject(Request $request, PlantingAdvisory $advisory): RedirectResponse
@@ -604,9 +601,51 @@ class PlantingAdvisoryController extends Controller
         return back()->with('success', 'Advisory rejected.');
     }
 
+    /**
+     * Publishing: farmers see the advisory and the ones it is for are alerted (once). An advisory not yet approved is
+     * approved by the same MAO in this step (who and when are recorded either way).
+     */
     public function publish(Request $request, PlantingAdvisory $advisory): RedirectResponse
     {
-        return $this->approve($request, $advisory);
+        $this->authorizeManage($request);
+        $data = $this->reviewEdits($request);
+
+        $newlyPublished = $advisory->status !== PlantingAdvisory::STATUS_PUBLISHED;
+
+        $advisory->update($data + [
+            'status' => PlantingAdvisory::STATUS_PUBLISHED,
+            'requires_review' => false,
+            'approved_by' => $advisory->approved_by ?? $request->user()->id,
+            'approved_at' => $advisory->approved_at ?? now(),
+            'published_at' => $advisory->published_at ?? now(),
+            'source' => 'MAO-Reviewed Advisory',
+        ]);
+        SystemAuditLogger::forModel('published', $advisory, $request, [
+            'target_barangay' => $advisory->target_barangay,
+        ]);
+
+        return back()->with('success', $newlyPublished ? $this->publishedMessage($advisory) : 'Advisory Published. The advisory is now visible to selected farmers.');
+    }
+
+    /** The last edits an Approve or Publish click may carry (only the fields that were sent). */
+    private function reviewEdits(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'message' => ['nullable', 'string'],
+            'recommended_action' => ['nullable', 'string'],
+            'valid_from' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date', 'after:valid_from'],
+        ]);
+
+        return array_filter([
+            'title' => $data['title'] ?? null,
+            'content' => $data['message'] ?? null,
+            'message' => $data['message'] ?? null,
+            'recommended_action' => $data['recommended_action'] ?? null,
+            'valid_from' => $data['valid_from'] ?? null,
+            'valid_until' => $data['valid_until'] ?? null,
+        ], fn ($value) => $value !== null);
     }
 
     public function archive(Request $request, PlantingAdvisory $advisory): RedirectResponse

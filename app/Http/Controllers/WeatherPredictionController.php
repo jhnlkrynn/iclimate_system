@@ -84,9 +84,30 @@ class WeatherPredictionController extends Controller
                 'type' => $profile->farm_type ? __('farmer.my_farm.water.'.strtolower((string) $profile->farm_type)) : null,
             ] : null,
             'technical' => null,
+            // SQA 2026-12-05 (TC-WPR-001): staff see the monthly rainfall and temperature outlook, labelled as a prediction.
+            ...($role === User::ROLE_MAO ? $this->monthlyOutlook() : ['weatherCalendar' => null, 'monthlyOutlook' => null]),
             // Farmer – Naicel (2026-10): yesterday's forecast to ask the farmer about, once; null when answered or not saved.
             'forecastSurvey' => $role === User::ROLE_FARMER ? rescue(fn () => app(\App\Services\Weather\WeatherFeedbackService::class)->pendingDailyPrompt($user), null, false) : null,
         ]);
+    }
+
+    /**
+     * This month's outlook (MonthlyWeatherOutlookService) from the prepared monthly forecast only: a page request never
+     * trains the model (ReadPreparedPredictionsOnly), so a month that is not prepared yet shows the historical
+     * Ambulong figures and says the estimate is not available, instead of waiting or guessing.
+     *
+     * @return array{weatherCalendar: array<string, mixed>|null, monthlyOutlook: array<string, mixed>|null}
+     */
+    private function monthlyOutlook(): array
+    {
+        $month = \App\Support\BusinessClock::now()->toImmutable()->startOfMonth();
+        $prediction = rescue(fn () => app(PredictionOrchestrator::class)->preparedMonthlyWeatherForecasts([$month])[$month->format('Y-m')] ?? null, null, true);
+
+        return rescue(function () use ($month, $prediction): array {
+            $calendar = app(\App\Services\Weather\MonthlyWeatherCalendarService::class)->build($month, null, $prediction);
+
+            return ['weatherCalendar' => $calendar, 'monthlyOutlook' => app(\App\Services\Weather\MonthlyWeatherOutlookService::class)->build($calendar)];
+        }, ['weatherCalendar' => null, 'monthlyOutlook' => null], true);
     }
 
     /**

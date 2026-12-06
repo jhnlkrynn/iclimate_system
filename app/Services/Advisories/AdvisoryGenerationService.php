@@ -54,7 +54,7 @@ class AdvisoryGenerationService
     public function expireOutdated(): int
     {
         return PlantingAdvisory::query()
-            ->whereIn('status', [PlantingAdvisory::STATUS_PUBLISHED, PlantingAdvisory::STATUS_PENDING_REVIEW])
+            ->whereIn('status', [PlantingAdvisory::STATUS_PUBLISHED, PlantingAdvisory::STATUS_PENDING_REVIEW, PlantingAdvisory::STATUS_APPROVED])
             ->whereNotNull('valid_until')
             ->where('valid_until', '<', now())
             ->update(['status' => PlantingAdvisory::STATUS_EXPIRED]);

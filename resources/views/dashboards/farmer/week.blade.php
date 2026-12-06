@@ -28,7 +28,13 @@
                     <span class="fh-day-when"><span class="fh-day-name">{{ $day['label'] }}</span>@if ($dayDateLabel)<span class="fh-day-date">{{ $dayDateLabel }}</span>@endif</span>
                     <span class="fh-day-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => ($day['icon'] === 'rain' && ($day['rain_key'] ?? null) === 'none') ? 'sun' : $day['icon']])</span>
                     <span class="fh-day-words">{{ $day['condition'] }}</span>
+                    @if (isset($day['temp_min'], $day['temp_max']))
+                        <span class="fh-day-temp" data-fh-day-temp aria-label="{{ __('farmer.home.week.temp_range_label', ['min' => round($day['temp_min']), 'max' => round($day['temp_max'])], $weekLocale) }}">{{ __('farmer.home.week.temp_range', ['min' => round($day['temp_min']), 'max' => round($day['temp_max'])], $weekLocale) }}</span>
+                    @endif
                     @if ($day['rain'])<span class="fh-day-rain">{{ $day['rain'] }}</span>@endif
+                    @if (($day['rain_chance'] ?? null) !== null)
+                        <span class="fh-day-chance" data-fh-day-chance>{{ __('farmer.home.week.rain_chance', ['percent' => (int) round($day['rain_chance'])], $weekLocale) }}</span>
+                    @endif
                 </li>
             @endforeach
         </ol>

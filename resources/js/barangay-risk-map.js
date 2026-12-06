@@ -861,7 +861,8 @@ export function initBarangayRiskMap() {
         void updateRisk(false);
     };
     const bindRealtime = (channelName) => {
-        if (!window.Echo || !channelName) return;
+        if (!channelName) return;
+        if (!window.Echo) { window.iClimateWhenEcho?.(() => bindRealtime(channelName)); return; }
         const channel = window.Echo.private(channelName);
         if (typeof channel.listenToAll === 'function') channel.listenToAll(onRealtimeChange);
         else {

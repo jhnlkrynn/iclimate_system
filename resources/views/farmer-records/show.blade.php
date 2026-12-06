@@ -5,7 +5,7 @@
         $num = fn ($value, int $decimals = 2, string $unit = '') => $value === null || $value === '' ? '—' : number_format((float) $value, $decimals).($unit ? ' '.$unit : '');
         [$kicker, $heading, $back] = match ($routeName) {
             'notifications' => ['Notification', $record->title, 'Back to Notifications'],
-            'climate-records' => ['Climate Record', $record->record_date ? \Illuminate\Support\Carbon::parse($record->record_date)->format('F j, Y') : 'Climate Record', 'Back to Climate Records'],
+            'climate-records' => ['Climate Record', $record->record_date ? \Illuminate\Support\Carbon::parse($record->record_date)->localFormat('F j, Y') : 'Climate Record', 'Back to Climate Records'],
             'rice-productions' => ['Rice Production Record', trim(($record->barangay ?: '').' · '.$record->year.' '.$record->season.' season', ' ·'), 'Back to Rice Production'],
             default => [$title, $title, 'Back'],
         };
@@ -13,7 +13,7 @@
             'notifications' => [
                 'Type' => $record->type ?: '—',
                 'Status' => $record->is_read ? 'Read' : 'New',
-                'Received' => $record->created_at?->copy()->timezone($tz)->format('F j, Y · g:i A') ?? '—',
+                'Received' => $record->created_at?->copy()->timezone($tz)->localFormat('F j, Y · g:i A') ?? '—',
             ],
             'climate-records' => [
                 'Rainfall' => $num($record->rainfall, 2, 'mm'),
@@ -28,7 +28,7 @@
                 'Year' => $record->year ?: '—',
                 'Season' => $record->season ?: '—',
                 'Irrigation' => $record->irrigation_type ?: '—',
-                'Harvest month' => $record->production_month ? \Illuminate\Support\Carbon::parse($record->production_month)->format('F Y') : '—',
+                'Harvest month' => $record->production_month ? \Illuminate\Support\Carbon::parse($record->production_month)->localFormat('F Y') : '—',
                 'Area' => $num($record->area_hectares, 2, 'ha'),
                 'Yield' => $num($record->yield_per_hectare, 2, 't/ha'),
                 'Total production' => $num($record->total_production, 2, 't'),

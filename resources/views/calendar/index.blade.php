@@ -1,12 +1,15 @@
 <x-app-layout>
     {{-- Calendar (2026-10, CalendarController): planning and activities only — planting dates, expected harvest dates,
-         the recommended planting window and MAO activities. No advisories, weather or notifications here. Same design
+         the recommended planting window and MAO activities; published advisories, announcements and the saved
+         forecast's icon on the coming days (SQA 2026-12-05, TC-CAL-001/004). Same design
          system as the Advisories page (.fad tokens in farmer-advisories.css); the calendar's own parts are .fcal-*. --}}
     @php
         $canPlan = ($plantingScheduleFeatureReady ?? true) && $isFarmer;
         $t = fn (string $key, array $replace = []) => trans('farmer.calendar_page.'.$key, $replace, $locale);
         // One name and one colour per kind of entry; the legend, the cells and Upcoming all use it.
-        $kinds = ['planting' => $t('kinds.planting'), 'harvest' => $t('kinds.harvest'), 'window' => $t('kinds.window'), 'activity' => $t('kinds.activity')];
+        $kinds = ['planting' => $t('kinds.planting'), 'harvest' => $t('kinds.harvest'), 'window' => $t('kinds.window'), 'activity' => $t('kinds.activity'),
+            'advisory' => $t('kinds.advisory'), 'announcement' => $t('kinds.announcement')];
+        $forecastByDay = $forecastByDay ?? [];
         $perDay = 2;
         $monthUrl = fn (int $month, int $year) => route('calendar.index', array_filter(['month' => $month, 'year' => $year, 'barangay' => $isFarmer ? null : $barangay]));
     @endphp
@@ -54,15 +57,15 @@
             {{-- Month --}}
             <section class="fcal-month" aria-labelledby="fcalMonthTitle">
                 <div class="fcal-toolbar">
-                    <a class="fad-btn is-quiet is-compact" href="{{ $monthUrl($previousMonth, $previousYear) }}" aria-label="Previous month, {{ $current->copy()->subMonth()->format('F Y') }}"><span aria-hidden="true">‹</span> Prev</a>
-                    <h2 id="fcalMonthTitle" class="fcal-month-title" aria-live="polite">{{ $current->format('F Y') }}</h2>
+                    <a class="fad-btn is-quiet is-compact" href="{{ $monthUrl($previousMonth, $previousYear) }}" aria-label="{{ __('Previous month, :month', ['month' => $current->copy()->subMonth()->localFormat('F Y')]) }}"><span aria-hidden="true">‹</span> {{ __('Prev') }}</a>
+                    <h2 id="fcalMonthTitle" class="fcal-month-title" aria-live="polite">{{ $current->localFormat('F Y') }}</h2>
                     <div class="fcal-toolbar-end">
-                        <a class="fad-btn is-quiet is-compact" href="{{ route('calendar.index', array_filter(['barangay' => $isFarmer ? null : $barangay])) }}" aria-label="Go to this month ({{ $today->format('F Y') }})" @if($current->isSameMonth($today)) aria-current="date" @endif>Today</a>
-                        <a class="fad-btn is-quiet is-compact" href="{{ $monthUrl($nextMonth, $nextYear) }}" aria-label="Next month, {{ $current->copy()->addMonth()->format('F Y') }}">Next <span aria-hidden="true">›</span></a>
+                        <a class="fad-btn is-quiet is-compact" href="{{ route('calendar.index', array_filter(['barangay' => $isFarmer ? null : $barangay])) }}" aria-label="{{ __('Go to this month (:month)', ['month' => $today->localFormat('F Y')]) }}" @if($current->isSameMonth($today)) aria-current="date" @endif>{{ __('Today') }}</a>
+                        <a class="fad-btn is-quiet is-compact" href="{{ $monthUrl($nextMonth, $nextYear) }}" aria-label="{{ __('Next month, :month', ['month' => $current->copy()->addMonth()->localFormat('F Y')]) }}">{{ __('Next') }} <span aria-hidden="true">›</span></a>
                     </div>
                 </div>
 
-                <ul class="fcal-legend" aria-label="Colour key" data-fcal-legend>
+                <ul class="fcal-legend" aria-label="{{ __('Colour key') }}" data-fcal-legend>
                     @foreach($kinds as $key => $label)
                         <li><span class="fcal-dot" data-kind="{{ $key }}" aria-hidden="true"></span>{{ $label }}</li>
                     @endforeach
@@ -82,12 +85,24 @@
                                 $inWindow = isset($windowDays[$day->toDateString()]);
                             @endphp
                             <div @class(['fcal-day', 'is-outside' => $outside, 'is-today' => $isToday, 'is-window' => $inWindow, 'is-empty' => count($dayEvents) === 0])
-                                 role="group" aria-label="{{ $day->format('l, F j') }}{{ $isToday ? ', today' : '' }}{{ $inWindow ? ', '.$t('window_day') : '' }}{{ count($dayEvents) ? ', '.count($dayEvents).' '.(count($dayEvents) === 1 ? 'entry' : 'entries') : '' }}"
+                                 role="group" aria-label="{{ $day->localFormat('l, F j') }}{{ $isToday ? ', '.__('today') : '' }}{{ $inWindow ? ', '.$t('window_day') : '' }}{{ count($dayEvents) ? ', '.trans_choice(':count entry|:count entries', count($dayEvents)) : '' }}"
                                  @if ($inWindow) data-fcal-window="{{ $windowDays[$day->toDateString()] }}" title="{{ $t('window_day') }}" @endif>
                                 <div class="fcal-day-head">
                                     <span class="fcal-day-number">{{ $day->day }}</span>
-                                    <span class="fcal-day-name">{{ $day->format('D, M j') }}</span>
-                                    @if($isToday)<span class="fcal-today-tag">Today</span>@endif
+                                    <span class="fcal-day-name">{{ $day->localFormat('D, M j') }}</span>
+                                    @if($isToday)<span class="fcal-today-tag">{{ __('Today') }}</span>@endif
+                                    @if ($fc = $forecastByDay[$day->toDateString()] ?? null)
+                                        @php
+                                            $fcText = \App\Services\Analytics\FarmerDashboardService::conditionText($fc['condition'])
+                                                .($fc['min'] !== null && $fc['max'] !== null ? ', '.round($fc['min']).'–'.round($fc['max']).'°C' : '')
+                                                .($fc['chance'] !== null ? ', '.$t('rain_chance', ['percent' => (int) round($fc['chance'])]) : '');
+                                        @endphp
+                                        <span class="fcal-forecast" data-fcal-forecast="{{ $fc['icon'] }}" title="{{ $t('forecast') }}: {{ $fcText }}">
+                                            <span aria-hidden="true">@include('dashboards.mao.icon', ['name' => $fc['icon']])</span>
+                                            @if ($fc['max'] !== null)<span class="fcal-forecast-temp" aria-hidden="true">{{ round($fc['max']) }}°</span>@endif
+                                            <span class="sr-only">{{ $t('forecast') }}: {{ $fcText }}</span>
+                                        </span>
+                                    @endif
                                 </div>
                                 @foreach(array_slice($dayEvents, 0, $perDay) as $event)
                                     @include('calendar._event', ['event' => $event, 'kinds' => $kinds])
@@ -105,14 +120,14 @@
                         @endforeach
                     @endforeach
                 </div>
-                <p class="fcal-empty-month">{{ $t('empty_month', ['month' => $current->format('F Y')]) }}</p>
+                <p class="fcal-empty-month">{{ $t('empty_month', ['month' => $current->localFormat('F Y')]) }}</p>
             </section>
 
             {{-- Upcoming --}}
             <details class="ic-collapse fcal-upcoming" open>
                 <summary>
                     <span class="fcal-upcoming-title">{{ $t('upcoming') }}</span>
-                    @if($upcoming->count())<span class="fad-count" aria-label="{{ $upcoming->count() }} items">{{ $upcoming->count() }}</span>@endif
+                    @if($upcoming->count())<span class="fad-count" aria-label="{{ trans_choice(':count item|:count items', $upcoming->count()) }}">{{ $upcoming->count() }}</span>@endif
                 </summary>
                 <div class="fcal-upcoming-body">
                     <p class="fad-support">{{ $isFarmer ? $t('upcoming_note') : 'Farmers\' planting and harvest dates, the planting window and MAO activities.' }}</p>
@@ -125,7 +140,7 @@
                                             <span class="fcal-up-day">{{ $t('now') }}</span>
                                         @else
                                             <span class="fcal-up-day">{{ $event['date']->format('j') }}</span>
-                                            <span class="fcal-up-month">{{ $event['date']->format('M') }}</span>
+                                            <span class="fcal-up-month">{{ $event['date']->localFormat('M') }}</span>
                                         @endif
                                     </div>
                                     <div class="fcal-up-body">
@@ -137,7 +152,7 @@
                                         @if($event['summary'])<p class="fcal-up-summary">{{ $event['summary'] }}</p>@endif
                                         <div class="fcal-up-meta">
                                             <span class="fad-badge fcal-kind" data-kind="{{ $event['kind'] }}">{{ $kinds[$event['kind']] }}</span>
-                                            @if($event['active_now'] && $event['until'])<span class="fad-meta">{{ $t('until', ['date' => $event['until']->format('M j')]) }}</span>@endif
+                                            @if($event['active_now'] && $event['until'])<span class="fad-meta">{{ $t('until', ['date' => $event['until']->localFormat('M j')]) }}</span>@endif
                                         </div>
                                     </div>
                                 </li>
@@ -157,48 +172,48 @@
             <section class="fcal-records" aria-labelledby="fcalRecordsTitle">
                 <div class="fcal-records-head">
                     <div>
-                        <h2 id="fcalRecordsTitle">My Planting and Harvest Records</h2>
-                        <p class="fad-support">Edit progress or remove an incorrect record.</p>
+                        <h2 id="fcalRecordsTitle">{{ __('My Planting and Harvest Records') }}</h2>
+                        <p class="fad-support">{{ __('Edit progress or remove an incorrect record.') }}</p>
                     </div>
                     @if($schedules->isNotEmpty())
-                        <a class="fad-btn is-primary fcal-add" href="{{ route('farmer.planting-schedules.create') }}" data-fast-nav-bound="true" data-plan-open aria-haspopup="dialog">@include('dashboards.mao.icon', ['name' => 'plus'])<span>Add My Planting Plan</span></a>
+                        <a class="fad-btn is-primary fcal-add" href="{{ route('farmer.planting-schedules.create') }}" data-fast-nav-bound="true" data-plan-open aria-haspopup="dialog">@include('dashboards.mao.icon', ['name' => 'plus'])<span>{{ __('Add My Planting Plan') }}</span></a>
                     @endif
                 </div>
                 @forelse($schedules as $schedule)
                     @php $harvest = $schedule->scheduled_harvest_date ?? $schedule->harvest_month; @endphp
                     <article class="fcal-record">
                         <div class="fcal-record-main">
-                            <h3 class="fcal-record-title">{{ $schedule->planting_date?->format('M j, Y') }} planting <span aria-hidden="true">→</span><span class="visually-hidden">, harvest</span> {{ $harvest?->format($schedule->scheduled_harvest_date ? 'M j, Y' : 'F Y') ?? 'harvest date not set' }}</h3>
+                            <h3 class="fcal-record-title">{{ $schedule->planting_date?->localFormat('M j, Y') }} {{ __('planting') }} <span aria-hidden="true">→</span><span class="visually-hidden">, {{ __('harvest') }}</span> {{ $harvest?->localFormat($schedule->scheduled_harvest_date ? 'M j, Y' : 'F Y') ?? __('harvest date not set') }}</h3>
                             <dl class="fcal-record-facts">
-                                @if ($schedule->varietyLabel())<div><dt>Variety</dt><dd data-harvest-variety>{{ $schedule->varietyLabel() }}</dd></div>@endif
-                                <div><dt>Season</dt><dd>{{ $schedule->season ?: '—' }}</dd></div>
-                                <div><dt>Farm type</dt><dd>{{ $schedule->farm_type ?: '—' }}</dd></div>
-                                <div><dt>Barangay</dt><dd>{{ $schedule->barangay ?: 'Location not provided' }}</dd></div>
-                                <div><dt>Status</dt><dd>{{ $schedule->monitoringStatusLabel() }}</dd></div>
+                                @if ($schedule->varietyLabel())<div><dt>{{ __('Variety') }}</dt><dd data-harvest-variety>{{ $schedule->varietyLabel() }}</dd></div>@endif
+                                <div><dt>{{ __('Season') }}</dt><dd>{{ $schedule->season ? __($schedule->season) : '—' }}</dd></div>
+                                <div><dt>{{ __('Farm type') }}</dt><dd>{{ $schedule->farm_type ? __($schedule->farm_type) : '—' }}</dd></div>
+                                <div><dt>Barangay</dt><dd>{{ $schedule->barangay ?: __('Location not provided') }}</dd></div>
+                                <div><dt>{{ __('Status') }}</dt><dd>{{ __($schedule->monitoringStatusLabel()) }}</dd></div>
                             </dl>
                             @if($schedule->predicted_yield !== null && ! \App\Services\Prediction\YieldModelGate::showsStoredEstimate())
                                 {{-- A saved model estimate stays hidden until its accuracy is verified (YieldModelGate). --}}
                                 <p class="fcal-record-estimate" data-ml-status="withheld">{{ __('farmer.home.harvest.unvalidated') }}</p>
                             @elseif($schedule->predicted_yield !== null)
-                                <p class="fcal-record-estimate is-good">Estimated harvest: <strong>{{ number_format((float) $schedule->predicted_yield, 2) }} tons/hectare</strong> @include('components.unvalidated-estimate', ['compact' => true])</p>
+                                <p class="fcal-record-estimate is-good">{{ __('Estimated harvest:') }} <strong>{{ number_format((float) $schedule->predicted_yield, 2) }} {{ __('tons/hectare') }}</strong> @include('components.unvalidated-estimate', ['compact' => true])</p>
                             @else
-                                <p class="fcal-record-estimate">Estimate not available yet.@if($schedule->prediction_unavailable_reason) <span>{{ $schedule->prediction_unavailable_reason }}</span>@endif</p>
+                                <p class="fcal-record-estimate">{{ __('Estimate not available yet.') }}@if($schedule->prediction_unavailable_reason) <span>{{ $schedule->prediction_unavailable_reason }}</span>@endif</p>
                             @endif
                         </div>
                         <div class="fcal-record-actions">
-                            <a class="fad-btn is-quiet" href="{{ route('farmer.planting-schedules.edit', $schedule) }}">Edit</a>
-                            <form method="POST" action="{{ route('farmer.planting-schedules.destroy', $schedule) }}" data-ic-confirm="Delete this schedule?">
+                            <a class="fad-btn is-quiet" href="{{ route('farmer.planting-schedules.edit', $schedule) }}">{{ __('Edit') }}</a>
+                            <form method="POST" action="{{ route('farmer.planting-schedules.destroy', $schedule) }}" data-ic-confirm="{{ __('Delete this schedule?') }}">
                                 @csrf @method('DELETE')
-                                <button class="fad-btn is-quiet is-danger" type="submit">Delete</button>
+                                <button class="fad-btn is-quiet is-danger" type="submit">{{ __('Delete') }}</button>
                             </form>
                         </div>
                     </article>
                 @empty
                     {{-- The page's one Add My Planting Plan button while there are no records (the header has none). --}}
                     <div class="fcal-records-empty">
-                        <p class="fad-lead">No farm schedule yet.</p>
-                        <p class="fad-body">Add your planting date and expected harvest to begin.</p>
-                        <a class="fad-btn is-primary fcal-add" href="{{ route('farmer.planting-schedules.create') }}" data-fast-nav-bound="true" data-plan-open aria-haspopup="dialog">@include('dashboards.mao.icon', ['name' => 'plus'])<span>Add My Planting Plan</span></a>
+                        <p class="fad-lead">{{ __('No farm schedule yet.') }}</p>
+                        <p class="fad-body">{{ __('Add your planting date and expected harvest to begin.') }}</p>
+                        <a class="fad-btn is-primary fcal-add" href="{{ route('farmer.planting-schedules.create') }}" data-fast-nav-bound="true" data-plan-open aria-haspopup="dialog">@include('dashboards.mao.icon', ['name' => 'plus'])<span>{{ __('Add My Planting Plan') }}</span></a>
                     </div>
                 @endforelse
             </section>
@@ -214,11 +229,11 @@
             <div class="fad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="plantingPlanModalTitle" tabindex="-1">
                 <header class="fad-m-head">
                     <div class="fad-m-head-text">
-                        <p class="fad-m-eyebrow">Farmer Calendar</p>
-                        <h2 id="plantingPlanModalTitle" tabindex="-1">Add My Planting Plan</h2>
-                        <p class="fad-m-meta"><span>Record your field plan. Unusual dates show a warning, but you can still save them.</span></p>
+                        <p class="fad-m-eyebrow">{{ __('Farmer Calendar') }}</p>
+                        <h2 id="plantingPlanModalTitle" tabindex="-1">{{ __('Add My Planting Plan') }}</h2>
+                        <p class="fad-m-meta"><span>{{ __('Record your field plan. Unusual dates show a warning, but you can still save them.') }}</span></p>
                     </div>
-                    <button type="button" class="fad-m-x" data-plan-close aria-label="Close planting plan">
+                    <button type="button" class="fad-m-x" data-plan-close aria-label="{{ __('Close planting plan') }}">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
                 </header>

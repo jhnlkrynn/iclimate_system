@@ -189,7 +189,7 @@ class FarmerExpectedYieldService
             'yield' => $yield,                      // actual_yield is always saved as t/ha
             'area' => $area !== null ? round($area, 2) : null,
             'has_area' => $area !== null,
-            'harvested_on' => $plan->harvested_on?->format('M j, Y'),
+            'harvested_on' => $plan->harvested_on?->format('M j, Y'), // parsed again by the views, which show it in the reader's language
         ];
     }
 

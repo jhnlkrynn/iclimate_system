@@ -51,12 +51,12 @@
             <div>
                 <x-input-label for="barangay" :value="__('Registered barangay')" />
                 <select id="barangay" name="barangay" class="mt-1 block w-full rounded-md border-gray-300" autocomplete="address-level3">
-                    <option value="">Select your exact barangay</option>
+                    <option value="">{{ __('Select your exact barangay') }}</option>
                     @foreach (\App\Support\LianBarangays::options(false) as $barangay => $label)
                         <option value="{{ $barangay }}" @selected(old('barangay', $user->registeredBarangay()) === $barangay)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <p class="mt-1 text-sm text-sage-700">Choose the exact barangay on your registration. Do not choose a general Poblacion label.</p>
+                <p class="mt-1 text-sm text-sage-700">{{ __('Choose the exact barangay on your registration. Do not choose a general Poblacion label.') }}</p>
                 <x-input-error class="mt-2" :messages="$errors->get('barangay')" />
             </div>
 
@@ -124,7 +124,7 @@
             <div>
                 <x-input-label for="farm_type" :value="__('Farm type')" />
                 <select id="farm_type" name="farm_type" class="mt-1 block w-full rounded-md border-gray-300">
-                    <option value="">Select</option>
+                    <option value="">{{ __('Select') }}</option>
                     @foreach (\App\Models\FarmerPlantingSchedule::FARM_TYPES as $type)
                         <option value="{{ $type }}" @selected(old('farm_type', $user->farmerProfile?->farm_type) === $type)>{{ __('farmer.my_farm.water.'.strtolower($type)) }}</option>
                     @endforeach

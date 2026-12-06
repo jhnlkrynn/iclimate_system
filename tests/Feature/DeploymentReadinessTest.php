@@ -90,7 +90,9 @@ class DeploymentReadinessTest extends TestCase
 
     private function climate(string $date, float $rainfall, float $temperature = 28.0): void
     {
-        ClimateRecord::query()->create(['record_date' => $date, 'rainfall' => $rainfall, 'temperature' => $temperature, 'humidity' => 80, 'wind_speed' => 5, 'season' => ClimateRecord::seasonForMonth((int) substr($date, 5, 2)), 'source' => 'MAO station log']);
+        // Validated by the MAO: the models read validated records only (SQA 2026-12-05, TC-VAL-001).
+        ClimateRecord::query()->create(['record_date' => $date, 'rainfall' => $rainfall, 'temperature' => $temperature, 'humidity' => 80, 'wind_speed' => 5, 'season' => ClimateRecord::seasonForMonth((int) substr($date, 5, 2)), 'source' => 'MAO station log'])
+            ->forceFill(['verified_at' => now()])->save();
     }
 
     public function test_entered_records_are_read_month_by_month_and_need_six_different_months(): void

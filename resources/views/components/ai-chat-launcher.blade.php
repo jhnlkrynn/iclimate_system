@@ -16,8 +16,8 @@
     @media (prefers-reduced-motion: reduce) { #icAiLauncher .ic-ai-toggle, #icAiLauncher .ic-ai-toggle:hover { transition: none; transform: none; } }
 </style>
 <div id="icAiLauncher" data-widget-url="{{ route('ai-chat.widget') }}">
-    <button type="button" class="ic-ai-toggle" data-ai-launch aria-label="Open Climora AI">
-        <img src="{{ asset('images/climora-ai-icon.png') }}" alt="Climora AI">
+    <button type="button" class="ic-ai-toggle" data-ai-launch aria-label="{{ __('Open Climora AI') }}">
+        <img src="{{ asset('images/climora-ai-icon.png') }}" alt="Climora AI" width="62" height="62" loading="lazy" decoding="async" fetchpriority="low">
     </button>
 </div>
 <script @nonce>

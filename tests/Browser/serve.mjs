@@ -10,7 +10,8 @@
 //
 // Environment: PLAYWRIGHT_PORT (required), PLAYWRIGHT_PHP (php binary, default "php" on PATH),
 // PLAYWRIGHT_APACHE (default C:\xampp\apache), PLAYWRIGHT_FCGI_BASE (default port + 1000), PLAYWRIGHT_ML_URL,
-// BROWSER_CACHE_STORE (default array).
+// BROWSER_CACHE_STORE (default array), PLAYWRIGHT_REVERB=1 (live updates on: also starts Reverb on .env's
+// REVERB_SERVER_PORT, the port the built bundle connects to, so realtime-live.spec.mjs can watch a page update itself).
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -43,7 +44,7 @@ const testEnv = {
     SESSION_COOKIE: `iclimate-browser-${port}-session`,
     QUEUE_CONNECTION: 'sync',
     MAIL_MAILER: 'log',
-    BROADCAST_CONNECTION: 'null',
+    BROADCAST_CONNECTION: process.env.PLAYWRIGHT_REVERB === '1' ? 'reverb' : 'null',
     ICLIMATE_EXCLUDE_SAMPLE_DATA: 'true',
     // Dashboards opened by the login tests call outside services; keep those calls short (or off). The ML service gets
     // an unroutable port, as in phpunit.xml.
@@ -117,6 +118,11 @@ artisan(['tests/Browser/seed-landing.php']);
 // the same moment collide on the rename into storage/framework/views ("Access is denied"), which failed the first page.
 artisan(['tests/Browser/compile-views.php']);
 
+if (process.env.PLAYWRIGHT_REVERB === '1') {
+    // Reverb's own host/port and app keys come from .env (the same ones the built bundle uses).
+    start(php, ['artisan', 'reverb:start'], 'reverb.log');
+}
+
 const apacheDir = process.env.PLAYWRIGHT_APACHE || 'C:\\xampp\\apache';
 const phpCgi = path.join(path.dirname(phpPath()), 'php-cgi.exe');
 const useApache = isWindows && process.env.PLAYWRIGHT_WEB_SERVER !== 'php'
@@ -127,7 +133,7 @@ if (useApache) {
     const fcgiPorts = [0, 1, 2, 3].map((i) => fcgiBase + i);
     for (const fcgi of fcgiPorts) {
         // php-cgi ends itself after 500 requests by default; 0 keeps it serving for the whole run.
-        start(phpCgi, ['-d', 'expose_php=0', '-d', 'memory_limit=256M', '-b', `127.0.0.1:${fcgi}`], `php-cgi-${fcgi}.log`,
+        start(phpCgi, ['-d', 'expose_php=0', '-d', 'upload_max_filesize=64M', '-d', 'post_max_size=64M', '-d', 'memory_limit=256M', '-b', `127.0.0.1:${fcgi}`], `php-cgi-${fcgi}.log`,
             { cwd: path.join(root, 'public'), env: { ...env, PHP_FCGI_MAX_REQUESTS: '0' } });
     }
     const fwd = (p) => p.replace(/\\/g, '/');

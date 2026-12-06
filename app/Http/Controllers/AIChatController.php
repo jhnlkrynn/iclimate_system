@@ -139,9 +139,14 @@ class AIChatController extends Controller
         ]);
     }
 
-    public function clear(Request $request): RedirectResponse
+    /** Deletes the signed-in person's own saved Climora conversation (the widget's Clear button asks for JSON). */
+    public function clear(Request $request): RedirectResponse|JsonResponse
     {
-        AIChat::query()->where('user_id', $request->user()->id)->delete();
+        $deleted = AIChat::query()->where('user_id', $request->user()->id)->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'cleared', 'deleted' => $deleted]);
+        }
 
         return back()->with('status', 'Climora AI conversation cleared.');
     }

@@ -227,6 +227,21 @@
         flex-shrink: 0;
     }
 
+    .ic-ai-clear {
+        height: 32px;
+        min-height: 32px;
+        padding: 0 .6rem;
+        border: 1px solid var(--sage-100);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ai-ink);
+        font-size: .78rem;
+        font-weight: 600;
+    }
+    .ic-ai-clear:hover { border-color: var(--ai-green); background: var(--sage-50); }
+    .ic-ai-clear:focus-visible { outline: 2px solid var(--ai-green); outline-offset: 1px; }
+    .ic-ai-clear[disabled] { opacity: .6; cursor: wait; }
+
     .ic-ai-minimize,
     .ic-ai-close {
         width: 32px;
@@ -633,7 +648,7 @@
     <section class="ic-ai-panel" role="dialog" aria-modal="false" aria-labelledby="icAiTitle">
         <header class="ic-ai-header">
             <div class="ic-ai-head-main">
-                <img src="{{ asset('images/climora-ai-icon.png') }}" alt="" class="ic-ai-logo">
+                <img src="{{ asset('images/climora-ai-icon.png') }}" alt="" class="ic-ai-logo" loading="lazy" decoding="async">
                 <div class="ic-ai-head-text">
                     <h2 id="icAiTitle" class="ic-ai-title">{{ __('farmer.climora.title', [], $icAiLocale) }}</h2>
                     <p class="ic-ai-subtitle" title="{{ __('farmer.climora.subtitle', [], $icAiLocale) }}">{{ __('farmer.climora.subtitle', [], $icAiLocale) }}</p>
@@ -654,6 +669,8 @@
                 <div id="icAiLanguageNotice" class="ic-ai-language-notice" role="status" aria-live="polite"></div>
             @endif
             <div class="ic-ai-actions">
+                {{-- SQA 2026-12-05 (TC-AI-021): removes this person's saved conversation (DELETE ai-chat.clear). --}}
+                <button type="button" class="ic-ai-clear" data-ai-clear data-clear-url="{{ route('ai-chat.clear') }}" data-confirm-text="{{ __('farmer.climora.clear_confirm', [], $icAiLocale) }}" data-cleared-text="{{ __('farmer.climora.cleared', [], $icAiLocale) }}" data-greeting="{{ $icAiGreeting }}" title="{{ __('farmer.climora.clear_title', [], $icAiLocale) }}">{{ __('farmer.climora.clear', [], $icAiLocale) }}</button>
                 <button type="button" class="ic-ai-minimize" data-ai-close aria-label="{{ __('farmer.climora.minimize', [], $icAiLocale) }}" title="{{ __('farmer.climora.minimize', [], $icAiLocale) }}"><x-icon name="minus" /></button>
                 <button type="button" class="ic-ai-close" data-ai-close aria-label="{{ __('farmer.climora.close', [], $icAiLocale) }}" title="{{ __('farmer.climora.close', [], $icAiLocale) }}"><x-icon name="x" /></button>
             </div>
@@ -1106,7 +1123,39 @@
             },
         };
 
+        // SQA 2026-12-05 (TC-AI-021): Clear asks first, deletes the saved conversation on the server, then leaves only
+        // the greeting in the chat. Nothing is removed from the screen when the server says no.
+        const clearConversation = async (button) => {
+            if (!window.confirm(button.dataset.confirmText)) return;
+            button.disabled = true;
+            try {
+                const response = await fetch(button.dataset.clearUrl, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) throw new Error('Clear ' + response.status);
+                const body = document.getElementById('icAiBody');
+                body.querySelectorAll('.ic-ai-msg').forEach((message) => message.remove());
+                const greeting = document.createElement('div');
+                greeting.className = 'ic-ai-msg assistant';
+                greeting.innerHTML = `<div class="ic-ai-msg-col"><div class="ic-ai-bubble">${escapeHtml(button.dataset.greeting)}</div><div class="ic-ai-msg-time">${escapeHtml(timeNow())}</div></div>`;
+                body.insertBefore(greeting, document.getElementById('icAiTyping'));
+                showLanguageNotice(button.dataset.clearedText);
+            } catch (error) {
+                showLanguageNotice(languageText('The conversation could not be cleared. Please try again.', 'Hindi na-clear ang usapan. Pakisubukang muli.'));
+            } finally {
+                button.disabled = false;
+            }
+        };
+
         document.addEventListener('click', (event) => {
+            const clearTrigger = event.target.closest('[data-ai-clear]');
+            if (clearTrigger && widget.contains(clearTrigger)) {
+                event.preventDefault();
+                clearConversation(clearTrigger);
+                return;
+            }
             const openTrigger = event.target.closest('[data-ai-open]');
             const closeTrigger = event.target.closest('[data-ai-close]');
             const chip = event.target.closest('[data-ai-chip]');

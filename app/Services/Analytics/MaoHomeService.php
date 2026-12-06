@@ -125,6 +125,31 @@ class MaoHomeService
                 'updated_at' => $risk['updated_at'],
             ],
             'actions' => $this->actions(),
+            'climate_gaps' => rescue(fn (): array => $this->climateGaps($now), ['missing' => [], 'unvalidated' => []], false),
+        ];
+    }
+
+    /**
+     * SQA 2026-12-05 (TC-MDB-004): the months the forecast and yield models need (this month and the five before it)
+     * that have no climate record at all, and those whose records are not validated yet (the models read validated
+     * records only, TC-VAL-001). Months as 'Y-m', oldest first; the page names them.
+     *
+     * @return array{missing: list<string>, unvalidated: list<string>}
+     */
+    private function climateGaps(CarbonImmutable $now): array
+    {
+        if (! SchemaCache::hasTable('climate_records')) {
+            return ['missing' => [], 'unvalidated' => []];
+        }
+        $months = collect(range(ClimateHistory::WINDOW - 1, 0))->map(fn (int $back): string => $now->startOfMonth()->subMonthsNoOverflow($back)->format('Y-m'));
+        $rows = SampleData::without(\App\Models\ClimateRecord::query()->plausible(), 'climate_records')
+            ->whereBetween('record_date', [$months->first().'-01', $now->endOfMonth()->toDateString()])
+            ->get(['record_date', 'verified_at'])
+            ->groupBy(fn ($record): string => $record->record_date->format('Y-m'));
+
+        return [
+            'missing' => $months->reject(fn (string $month): bool => $rows->has($month))->values()->all(),
+            'unvalidated' => $months->filter(fn (string $month): bool => $rows->has($month) && $rows[$month]->whereNotNull('verified_at')->isEmpty())->values()->all(),
         ];
     }
 

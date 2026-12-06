@@ -562,13 +562,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         );
 
 
-        // Farmers read posts as Announcements and cannot post, edit, archive, comment, react or delete: any of these
-        // sends a farmer to the Announcements (a redirect, not an error page). MAO and IT keep the full feed.
+        // Farmers read posts as Announcements and cannot post, edit, archive, comment, react or delete. Posting is refused
+        // with 403 by CommunityFeedController::store (SQA 2026-12-05, TC-FED-009: not a redirect); the others send a
+        // farmer to the Announcements. MAO keeps the full feed.
         Route::post(
             'community-feed',
             [CommunityFeedController::class, 'store']
         )
-            ->middleware(['farmer.redirect:planting-advisories.index,announcements', 'throttle:12,1,post-community-feed'])
+            ->middleware(['throttle:12,1,post-community-feed'])
             ->name(
                 'community-feed.store'
             );
@@ -853,16 +854,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware(['role:'.User::ROLE_MAO, 'throttle:20,1,get-model-evaluation'])
             ->name('model-evaluation.index');
 
+        // SQA 2026-12-05 (TC-RPT-020): the Harvest Training page and its CSV export are back (removed 2026-11-24, 08461b1c).
         Route::get(
             'analysis/harvest-training',
-            fn () => redirect()->route('mao.dashboard')
+            [\App\Http\Controllers\HarvestTrainingController::class, 'index']
         )
             ->middleware(['role:'.User::ROLE_MAO])
             ->name('analysis.harvest-training');
 
         Route::get(
             'analysis/harvest-training/export',
-            fn () => redirect()->route('mao.dashboard')
+            [\App\Http\Controllers\HarvestTrainingController::class, 'export']
         )
             ->middleware(['role:'.User::ROLE_MAO])
             ->name('analysis.harvest-training.export');
@@ -964,31 +966,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Usability Survey — Legacy Redirect
+    | Usability Survey (System Usability Scale) — restored 2026-12-06 (SQA TC-SRV-010)
     |--------------------------------------------------------------------------
     */
 
-    Route::any(
-        'usability-survey',
-        function (Request $request) {
-            return redirect()->route(
-                $request->user()->dashboardRoute()
-            );
-        }
-    );
+    Route::middleware('role:'.User::ROLE_FARMER.','.User::ROLE_MAO)->group(function () {
+        Route::get('usability-survey', [\App\Http\Controllers\UsabilitySurveyController::class, 'create'])
+            ->name('usability-survey.create');
 
+        Route::post('usability-survey', [\App\Http\Controllers\UsabilitySurveyController::class, 'store'])
+            ->middleware('throttle:10,1,post-usability-survey')
+            ->name('usability-survey.store');
+    });
 
-    Route::any(
-        'usability-survey/{any}',
-        function (Request $request) {
-            return redirect()->route(
-                $request->user()->dashboardRoute()
-            );
-        }
-    )->where(
-        'any',
-        '.*'
-    );
+    Route::middleware('role:'.User::ROLE_MAO)->group(function () {
+        Route::get('usability-survey/results', [\App\Http\Controllers\UsabilitySurveyController::class, 'results'])
+            ->name('usability-survey.results');
+
+        Route::get('usability-survey/results/export', [\App\Http\Controllers\UsabilitySurveyController::class, 'exportCsv'])
+            ->name('usability-survey.export');
+    });
 
 
     /*

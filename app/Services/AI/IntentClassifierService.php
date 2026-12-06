@@ -497,9 +497,45 @@ class IntentClassifierService
             $entities['target_period'] = 'next_month';
         } elseif (str_contains($text, 'tomorrow') || str_contains($text, 'bukas')) {
             $entities['target_period'] = 'tomorrow';
+        } elseif (($named = self::namedMonth($text)) !== null) {
+            // SQA 2026-12-05 (TC-AI-014): "June 2027" / "Hunyo" is answered for that month, never for next month.
+            $entities['target_date'] = $named;
         }
 
         return Arr::where($entities, fn ($value) => $value !== null && $value !== '');
+    }
+
+    /**
+     * The first month named in the question (English or Filipino), as Y-m-01. Without a year it is the next such month
+     * (this month counts). "May"/"mayo" alone are also everyday words ("may I", "may ulan"), so they need a year or "in".
+     */
+    public static function namedMonth(string $text): ?string
+    {
+        $months = [
+            'january' => 1, 'enero' => 1, 'february' => 2, 'pebrero' => 2, 'march' => 3, 'marso' => 3, 'april' => 4, 'abril' => 4,
+            'june' => 6, 'hunyo' => 6, 'july' => 7, 'hulyo' => 7, 'august' => 8, 'agosto' => 8, 'september' => 9, 'setyembre' => 9,
+            'october' => 10, 'oktubre' => 10, 'november' => 11, 'nobyembre' => 11, 'december' => 12, 'disyembre' => 12,
+            'may' => 5, 'mayo' => 5,
+        ];
+        if (! preg_match_all('/\b('.implode('|', array_keys($months)).')\b(?:\s+(\d{4}))?/iu', $text, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+        foreach ($found as $match) {
+            $name = mb_strtolower($match[1][0]);
+            $year = isset($match[2]) && $match[2][0] !== '' ? (int) $match[2][0] : null;
+            if (in_array($name, ['may', 'mayo'], true) && $year === null && ! preg_match('/\b(in|of|sa|ng)\s+$/iu', substr($text, 0, $match[1][1]))) {
+                continue;
+            }
+            $now = \App\Support\BusinessClock::now()->toImmutable()->startOfMonth();
+            $date = $now->setDate($year ?? $now->year, $months[$name], 1);
+            if ($year === null && $date->lessThan($now)) {
+                $date = $date->addYear();
+            }
+
+            return $date->format('Y-m-01');
+        }
+
+        return null;
     }
 
     private function extractArea(string $question, bool $allowBareNumber = false): ?float

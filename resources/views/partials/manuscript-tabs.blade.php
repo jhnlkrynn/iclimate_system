@@ -38,6 +38,7 @@
             ['analysis.impact', 'Impact Analysis', ['analysis.impact*'], [$mao]],
             ['analysis.forecast', 'Yield Forecast', ['analysis.forecast*'], [$mao]],
             ['model-evaluation.index', 'Model Evaluation', ['model-evaluation.*'], [$mao]],
+            ['analysis.harvest-training', 'Harvest Training', ['analysis.harvest-training*'], [$mao]],   // SQA 2026-12-05 (TC-RPT-020)
         ],
     ];
     $groupKey = (string) ($group ?? '');

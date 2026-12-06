@@ -53,10 +53,21 @@ class HarvestTrainingPageTest extends TestCase
 
         $this->actingAs($farmer)->get(route('analysis.harvest-training'))->assertForbidden();
 
+        // SQA 2026-12-05 (TC-RPT-020): the page and its CSV export are back.
         $this->actingAs($mao)->get(route('analysis.harvest-training'))
-            ->assertRedirect(route('mao.dashboard'));
+            ->assertOk()
+            ->assertSee('Prenza')
+            ->assertSee(route('analysis.harvest-training.export'), false);
 
-        $this->actingAs($mao)->get(route('analysis.harvest-training.export'))
-            ->assertRedirect(route('mao.dashboard'));
+        $response = $this->actingAs($mao)->get(route('analysis.harvest-training.export'))->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('attachment; filename=harvest-training-records-', (string) $response->headers->get('Content-Disposition'));
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('farm_hash,barangay,farm_type,season,harvested_on,actual_yield_t_ha,rice_variety_id,rice_variety_name', $csv);
+        $this->assertStringContainsString('Prenza,Irrigated,Wet', $csv);
+        $this->assertStringContainsString('4.75', $csv);
+        $this->assertStringContainsString('NSIC Rc 222', $csv);
+        $this->assertStringNotContainsString('Secret Farmer Name', $csv, 'anonymized: no farmer names');
+        $this->assertStringNotContainsString((string) $farm->id.',Prenza', $csv, 'anonymized: no farm ids');
     }
 }

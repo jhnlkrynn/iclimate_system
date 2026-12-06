@@ -167,6 +167,9 @@ class PredictionEngineClimateRecordPlausibilityTest extends TestCase
      */
     private function buildModelInputFor(): array
     {
+        // Every fixture row (the impossible ones too) is validated, so only the plausibility check can keep a bad row
+        // out: the models read validated records only (SQA 2026-12-05, TC-VAL-001).
+        ClimateRecord::query()->update(['verified_at' => now()]);
         $user = User::factory()->create(['role' => User::ROLE_FARMER, 'barangay' => 'Balibago']);
         FarmerProfile::query()->create([
             'user_id' => $user->id,

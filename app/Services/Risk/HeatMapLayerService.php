@@ -99,7 +99,7 @@ final class HeatMapLayerService
                         $fallbackUpdated = max($fallbackUpdated ?? '', (string) ($storedComponent['updated_at'] ?? $stored->updated_at?->toIso8601String()));
                     }
                 }
-                $rows[] = $this->row($name, $level, null, array_filter([$profile?->flood_prone ? 'MAO flood-prone attribute' : null, $level !== 'unavailable' && $storedComponent ? 'Most recent stored flood rating' : null, (string) ($e['meaning'] ?? ''), (string) ($e['action'] ?? '')]), $e['meaning'] ?? ($storedComponent['source'] ?? null));
+                $rows[] = $this->row($name, $level, null, array_filter([$profile?->flood_prone ? 'MAO flood-prone attribute' : null, $layer === 'drought' && ! empty($e['prone']) ? 'MAO drought-prone attribute' : null, $level !== 'unavailable' && $storedComponent ? 'Most recent stored flood rating' : null, (string) ($e['meaning'] ?? ''), (string) ($e['action'] ?? '')]), $e['meaning'] ?? ($storedComponent['source'] ?? null));
             }
             if ($layer === 'flood' && $fallbackUpdated !== null && ($data['updated_at'] ?? null) === null) $data['updated_at'] = $fallbackUpdated;
         }

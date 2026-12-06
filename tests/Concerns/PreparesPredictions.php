@@ -67,7 +67,7 @@ trait PreparesPredictions
     protected function recordRecentClimate(): void
     {
         foreach (range(0, 6) as $monthsAgo) {
-            \App\Models\ClimateRecord::factory()->create([
+            \App\Models\ClimateRecord::factory()->validated()->create([
                 'record_date' => now()->subMonthsNoOverflow($monthsAgo)->startOfMonth()->toDateString(),
                 'rainfall' => 150 + $monthsAgo * 10, 'temperature' => 27 + $monthsAgo * 0.2, 'humidity' => 80,
                 'wind_speed' => 10, 'season' => \App\Models\ClimateRecord::SEASON_WET,

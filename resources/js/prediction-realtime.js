@@ -172,7 +172,8 @@ function renderStatus(element, run) {
 }
 
 export function initPredictionRealtime() {
-    if (!window.Echo || document.documentElement.dataset.predictionRealtimeBound === 'true') return;
+    if (document.documentElement.dataset.predictionRealtimeBound === 'true') return;
+    if (!window.Echo) { window.iClimateWhenEcho?.(() => initPredictionRealtime()); return; }
     const targets = [...document.querySelectorAll('[data-analytics-run]')];
     const rows = [...document.querySelectorAll('[data-prediction-status-url]')];
     if (!targets.length && !rows.length) return;
