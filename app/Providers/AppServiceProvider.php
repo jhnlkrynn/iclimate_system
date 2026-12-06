@@ -50,6 +50,21 @@ class AppServiceProvider extends ServiceProvider
         // no nonce was made for this response (console, mail views, the loose fallback policy).
         \Illuminate\Support\Facades\Blade::directive('nonce', fn (): string => '<?php if ($__icNonce = \Illuminate\Support\Facades\Vite::cspNonce()): ?>nonce="<?php echo e($__icNonce); ?>"<?php endif; ?>');
 
+        // SQA 2026-12-06 (TC-SEC-022): a mobile token works only while its account may still sign in. An account
+        // MAO Staff later deactivate, reject or delete, or one that must choose a new password first, is refused (401)
+        // even with a token it got earlier. A deleted account is hidden from User::query(), so its tokenable is null.
+        \Laravel\Sanctum\Sanctum::authenticateAccessTokensUsing(function ($token, bool $isValid): bool {
+            $user = $token->tokenable;
+
+            return $isValid && $user instanceof \App\Models\User && $user->hasApplicationAccess() && ! $user->must_change_password;
+        });
+        // A password reset by email link (or MAO code) signs the mobile app out too, like a password change does.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\PasswordReset::class, function (\Illuminate\Auth\Events\PasswordReset $event): void {
+            if ($event->user instanceof \App\Models\User) {
+                $event->user->tokens()->delete();
+            }
+        });
+
         // A file PHP itself refused for its size (upload_max_filesize) gets the field's own size error, not the
         // vague "failed to upload": the form's max: rule when it has one, else the server's limit.
         \Illuminate\Support\Facades\Validator::replacer('uploaded', static function (string $message, string $attribute, string $rule, array $parameters, $validator): string {

@@ -135,6 +135,10 @@ final class AccountDeletion
             if (config('session.driver') === 'database' && SchemaCache::hasTable((string) config('session.table', 'sessions'))) {
                 DB::table((string) config('session.table', 'sessions'))->where('user_id', $target->getKey())->delete();
             }
+            // The mobile app's tokens are revoked too, so a later restore does not bring an old sign-in back (TC-SEC-022).
+            if (SchemaCache::hasTable('personal_access_tokens')) {
+                $target->tokens()->delete();
+            }
         });
         ActiveFarm::forget($target);
     }

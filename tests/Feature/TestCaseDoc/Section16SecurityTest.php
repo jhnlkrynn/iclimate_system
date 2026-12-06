@@ -184,8 +184,11 @@ class Section16SecurityTest extends TestCase
     public function test_TC_SEC_022(): void
     {
         $farmer = $this->farmer();
-        $this->postJson('/api/mobile/login', ['email' => $farmer->email, 'password' => 'Wrong!'])->assertStatus(422);
-        $this->postJson('/api/mobile/login', ['email' => $farmer->email, 'password' => 'ValidPass2026!'])->assertOk();
+        $this->postJson('/api/mobile/login', ['email' => $farmer->email, 'password' => 'Wrong!'])->assertStatus(422)->assertJsonMissingPath('token');
+        // Token on success (Sanctum, owner decision 2026-12-06); the full set is in tests/Feature/Sqa20261206/MobileTokenAuthTest.
+        $token = $this->postJson('/api/mobile/login', ['email' => $farmer->email, 'password' => 'ValidPass2026!'])->assertOk()->assertJsonPath('token_type', 'Bearer')->json('token');
+        $this->assertNotEmpty($token);
+        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/mobile/me')->assertOk()->assertJsonPath('user.id', $farmer->id);
     }
 
     public function test_TC_SEC_023(): void
