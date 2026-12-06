@@ -53,7 +53,7 @@ GS = ["GS_RAIN", "GS_RAIN_MAX", "GS_TMAX", "GS_TMIN", "GS_RH"]
 
 def season_key(label: str) -> tuple[int, int]:
     """Chronological order: WS Y comes before DS Y-(Y+1)."""
-    kind, year = label.split()[0], int(re.search(r"(20\d{2})", label).group(1))
+    kind, year = label.split()[0], int(re.search(r"(\d{4})", label).group(1))
     return (year, 0 if kind == "WS" else 1)
 
 
