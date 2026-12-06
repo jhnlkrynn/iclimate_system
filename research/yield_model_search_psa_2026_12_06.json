@@ -1,0 +1,615 @@
+{
+ "generated": "2026-12-06",
+ "psa_rows": 226,
+ "psa_seasons": 78,
+ "baselines": {
+  "Irrigated Palay": {
+   "B1": {
+    "mae": 0.3435980674097873,
+    "rmse": 0.4252932435043463,
+    "r2": 0.4891012473881057,
+    "n": 78
+   },
+   "B2": {
+    "mae": 0.3881713223884219,
+    "rmse": 0.45726530749911115,
+    "r2": 0.409398723068334,
+    "n": 78
+   },
+   "seasons": 78
+  },
+  "Rainfed Palay": {
+   "B1": {
+    "mae": 0.4277543903302753,
+    "rmse": 0.5169236706878483,
+    "r2": 0.48505873353484263,
+    "n": 70
+   },
+   "B2": {
+    "mae": 0.44037913048239596,
+    "rmse": 0.5409133144368801,
+    "r2": 0.43615439339170936,
+    "n": 70
+   },
+   "seasons": 70
+  },
+  "Palay": {
+   "B1": {
+    "mae": 0.5166332834571433,
+    "rmse": 0.6206264497851818,
+    "r2": 0.2700059157634386,
+    "n": 78
+   },
+   "B2": {
+    "mae": 0.35657366975795285,
+    "rmse": 0.44400620257902634,
+    "r2": 0.6263742033094797,
+    "n": 78
+   },
+   "seasons": 78
+  }
+ },
+ "results": {
+  "P1": {
+   "label": "Season-type average",
+   "before_planting": true,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.4684896189106141,
+     "rmse": 0.6105255620322732,
+     "r2": -0.05284776603121455,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.6125549480133359,
+     "rmse": 0.7392796532412577,
+     "r2": -0.0532279233201971,
+     "n": 70,
+     "passes": false,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.5026215996923824,
+     "rmse": 0.6397578139304854,
+     "r2": 0.22430681121902796,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    }
+   }
+  },
+  "P2": {
+   "label": "10-season same-type average",
+   "before_planting": true,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.4417397943624128,
+     "rmse": 0.5394411409594242,
+     "r2": 0.17804885221385203,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.4829750404686818,
+     "rmse": 0.6023361146924947,
+     "r2": 0.3008301951285812,
+     "n": 70,
+     "passes": false,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.40993750009233126,
+     "rmse": 0.5367942095447658,
+     "r2": 0.4538971729541368,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    }
+   }
+  },
+  "P3": {
+   "label": "Ridge: season type + year trend",
+   "before_planting": true,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.4334661759388054,
+     "rmse": 0.5614038398680167,
+     "r2": 0.10975686502197313,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.4257846409513148,
+     "rmse": 0.5328066318145639,
+     "r2": 0.45292848649624895,
+     "n": 70,
+     "passes": true,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.43309558159613704,
+     "rmse": 0.5525240613870291,
+     "r2": 0.4214229924691103,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    }
+   }
+  },
+  "P4": {
+   "label": "Ridge: season type + previous same-type yield",
+   "before_planting": true,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.2924566957125118,
+     "rmse": 0.39551301879901735,
+     "r2": 0.5581453369710945,
+     "n": 78,
+     "passes": true,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.39202893531032906,
+     "rmse": 0.49789047700499267,
+     "r2": 0.5222810191972201,
+     "n": 70,
+     "passes": true,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.2884453418498627,
+     "rmse": 0.37637926761063395,
+     "r2": 0.7315210963761729,
+     "n": 78,
+     "passes": true,
+     "seasons": 78
+    }
+   }
+  },
+  "P5": {
+   "label": "Ridge: season type + year trend + growing-season weather",
+   "before_planting": false,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.41237092763594607,
+     "rmse": 0.5469393852481813,
+     "r2": 0.1550397627200003,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.4391252857702632,
+     "rmse": 0.5536732006459802,
+     "r2": 0.40923893674068357,
+     "n": 70,
+     "passes": false,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.4257946767708745,
+     "rmse": 0.545518695194811,
+     "r2": 0.4360013592816092,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    }
+   }
+  },
+  "P6": {
+   "label": "Ridge: season type + previous yield + year trend + weather",
+   "before_planting": false,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.2590546626975176,
+     "rmse": 0.3718247913212391,
+     "r2": 0.6094878401941191,
+     "n": 78,
+     "passes": true,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.3736296922493076,
+     "rmse": 0.46903390131198996,
+     "r2": 0.5760512822519857,
+     "n": 70,
+     "passes": true,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.27115988069299835,
+     "rmse": 0.3639325995431882,
+     "r2": 0.7489844078011763,
+     "n": 78,
+     "passes": true,
+     "seasons": 78
+    }
+   }
+  },
+  "P7": {
+   "label": "Shallow RF (depth 3): season type + year + weather",
+   "before_planting": false,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.2756344643043607,
+     "rmse": 0.36046989447999345,
+     "r2": 0.6329748079368664,
+     "n": 78,
+     "passes": true,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.3766735186651338,
+     "rmse": 0.47875797954760024,
+     "r2": 0.5582903283950205,
+     "n": 70,
+     "passes": true,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.2894291818792903,
+     "rmse": 0.355219535459088,
+     "r2": 0.7608598683801412,
+     "n": 78,
+     "passes": true,
+     "seasons": 78
+    }
+   }
+  },
+  "P8": {
+   "label": "Ridge pooled over irrigated + rainfed: ecosystem + season type + year + weather",
+   "before_planting": false,
+   "pooled": true,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.4341294350780508,
+     "rmse": 0.5615009214498713,
+     "r2": 0.10944894520265425,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.4498680721874392,
+     "rmse": 0.5782204077090888,
+     "r2": 0.3556947223200102,
+     "n": 70,
+     "passes": false,
+     "seasons": 70
+    }
+   }
+  },
+  "P9": {
+   "label": "Ridge: season type + year trend, last 15 years only",
+   "before_planting": true,
+   "pooled": false,
+   "series": {
+    "Irrigated Palay": {
+     "mae": 0.36909383297702714,
+     "rmse": 0.47864308793510374,
+     "r2": 0.3528850114531089,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    },
+    "Rainfed Palay": {
+     "mae": 0.43226303613984945,
+     "rmse": 0.5455546692675277,
+     "r2": 0.4264366246002098,
+     "n": 70,
+     "passes": false,
+     "seasons": 70
+    },
+    "Palay": {
+     "mae": 0.36553059789112485,
+     "rmse": 0.4801609556911357,
+     "r2": 0.5630492743390352,
+     "n": 78,
+     "passes": false,
+     "seasons": 78
+    }
+   }
+  }
+ },
+ "lian_transfer": {
+  "P1|Palay": {
+   "label": "Season-type average",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.473816341802901,
+    "rmse": 0.6247380943350832,
+    "r2": 0.10344059521849192,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5510308608310842,
+    "rmse": 0.7209535239783835,
+    "r2": -0.26375954867111506,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P1|Irrigated Palay": {
+   "label": "Season-type average",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.4723879848908393,
+    "rmse": 0.7198316315248598,
+    "r2": -0.19026851948549806,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5494072271666312,
+    "rmse": 0.693502314211566,
+    "r2": -0.16935328864249977,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P2|Palay": {
+   "label": "10-season same-type average",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.4163062463260752,
+    "rmse": 0.6350621394705583,
+    "r2": 0.07356375443072538,
+    "n": 60,
+    "passes": true
+   },
+   "barangay": {
+    "mae": 0.5156807762263638,
+    "rmse": 0.6588514377635586,
+    "r2": -0.055418999679936576,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P2|Irrigated Palay": {
+   "label": "10-season same-type average",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.525640695376257,
+    "rmse": 0.7739799147097074,
+    "r2": -0.37607617223410106,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.569237550900767,
+    "rmse": 0.7221426329614758,
+    "r2": -0.26793176522824225,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P3|Palay": {
+   "label": "Ridge: season type + year trend",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.5226308421053377,
+    "rmse": 0.7703878371670096,
+    "r2": -0.36333294224333934,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5929776727988552,
+    "rmse": 0.7679533111079682,
+    "r2": -0.43390225113817493,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P3|Irrigated Palay": {
+   "label": "Ridge: season type + year trend",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.5548180729165878,
+    "rmse": 0.8482817871809112,
+    "r2": -0.6529639384338388,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.6785870784474183,
+    "rmse": 0.8726250270854974,
+    "r2": -0.8514212370567553,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P4|Palay": {
+   "label": "Ridge: season type + previous same-type yield",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.5251476677756842,
+    "rmse": 0.7446295017279819,
+    "r2": -0.27368950690228466,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.6288951132911011,
+    "rmse": 0.7573669915297626,
+    "r2": -0.39464173874815556,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P4|Irrigated Palay": {
+   "label": "Ridge: season type + previous same-type yield",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.5479957120129437,
+    "rmse": 0.767554238159079,
+    "r2": -0.35332231099495903,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.6024742625525812,
+    "rmse": 0.7337861194831193,
+    "r2": -0.3091484521743839,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P5|Palay": {
+   "label": "Ridge: season type + year trend + growing-season weather",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.4324347047539848,
+    "rmse": 0.6507622758134157,
+    "r2": 0.027190434857190415,
+    "n": 60,
+    "passes": true
+   },
+   "barangay": {
+    "mae": 0.48624500440173624,
+    "rmse": 0.6618052407683268,
+    "r2": -0.06490365104817108,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P5|Irrigated Palay": {
+   "label": "Ridge: season type + year trend + growing-season weather",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.5233158447492594,
+    "rmse": 0.7724349620102969,
+    "r2": -0.3705880433720272,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.6004961393509693,
+    "rmse": 0.7722789830288089,
+    "r2": -0.45010130742813637,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P6|Palay": {
+   "label": "Ridge: season type + previous yield + year trend + weather",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.4361090113975493,
+    "rmse": 0.6757854614342323,
+    "r2": -0.049061097240315155,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5528781516339895,
+    "rmse": 0.6810243420049141,
+    "r2": -0.12765222882271998,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P6|Irrigated Palay": {
+   "label": "Ridge: season type + previous yield + year trend + weather",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.4865990250289413,
+    "rmse": 0.7069995279861346,
+    "r2": -0.14821004330219867,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.534692086679171,
+    "rmse": 0.6652017405673984,
+    "r2": -0.07586224191291757,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P7|Palay": {
+   "label": "Shallow RF (depth 3): season type + year + weather",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.39994227288893797,
+    "rmse": 0.6196285084078611,
+    "r2": 0.11804611937242071,
+    "n": 60,
+    "passes": true
+   },
+   "barangay": {
+    "mae": 0.4808382956039643,
+    "rmse": 0.6266911246652873,
+    "r2": 0.04510196327970695,
+    "n": 38,
+    "passes": true
+   }
+  },
+  "P7|Irrigated Palay": {
+   "label": "Shallow RF (depth 3): season type + year + weather",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.4673859917183391,
+    "rmse": 0.6957043900949731,
+    "r2": -0.11181513405093968,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5451250833701594,
+    "rmse": 0.6772203552271725,
+    "r2": -0.11508999337363757,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P9|Palay": {
+   "label": "Ridge: season type + year trend, last 15 years only",
+   "series": "Palay",
+   "municipal": {
+    "mae": 0.45073760260657375,
+    "rmse": 0.6399667827658705,
+    "r2": 0.05919859146068729,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5588838830239168,
+    "rmse": 0.68181111922217,
+    "r2": -0.130259253325975,
+    "n": 38,
+    "passes": false
+   }
+  },
+  "P9|Irrigated Palay": {
+   "label": "Ridge: season type + year trend, last 15 years only",
+   "series": "Irrigated Palay",
+   "municipal": {
+    "mae": 0.521921948721555,
+    "rmse": 0.7412616564500163,
+    "r2": -0.26219415625134457,
+    "n": 60,
+    "passes": false
+   },
+   "barangay": {
+    "mae": 0.5825981248238964,
+    "rmse": 0.6975540315834646,
+    "r2": -0.18305686037016455,
+    "n": 38,
+    "passes": false
+   }
+  }
+ }
+}
