@@ -170,8 +170,11 @@ class Section15ReportsTest extends TestCase
 
     public function test_TC_RPT_020(): void
     {
-        // Current design: harvest training export removed; route redirects to mao.dashboard
-        $this->actingAs($this->mao())->get(route('analysis.harvest-training.export'))->assertRedirect(route('mao.dashboard'));
+        // SQA 2026-12-05: the export is back; MAO clicks Export on Harvest Training and a CSV downloads.
+        $mao = $this->mao();
+        $this->actingAs($mao)->get(route('analysis.harvest-training'))->assertOk()->assertSee(route('analysis.harvest-training.export'), false);
+        $response = $this->actingAs($mao)->get(route('analysis.harvest-training.export'))->assertOk()->assertDownload();
+        $this->assertStringStartsWith('farm_hash,barangay,farm_type,season', $response->streamedContent());
     }
 
     public function test_TC_RPT_021(): void

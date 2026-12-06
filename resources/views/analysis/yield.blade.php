@@ -361,7 +361,7 @@
                                     @else
                                         <td colspan="3" class="text-muted">{{ $Y('failed') }}<div class="small">{{ $friendlyError($r->error) }}</div></td>
                                     @endif
-                                    <td class="small text-muted text-nowrap">{{ $r->created_at?->timezone($tz)->format('M j, Y') }}</td>
+                                    <td class="small text-muted text-nowrap">{{ $r->created_at?->timezone($tz)->localFormat('M j, Y') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -373,7 +373,7 @@
                         <article class="yp-mobile-card" data-request-status="{{ $r->status }}">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                 <strong class="small">{{ $seasonHeading($r) }}</strong>
-                                <span class="small text-muted text-nowrap">{{ $r->created_at?->timezone($tz)->format('M j, Y') }}</span>
+                                <span class="small text-muted text-nowrap">{{ $r->created_at?->timezone($tz)->localFormat('M j, Y') }}</span>
                             </div>
                             <div class="small text-muted mb-2">{{ $Y(strtolower($r->farm_type)) }} · {{ $areaFmt($r->area_hectares) }} ha</div>
                             @if ($r->status === 'done' && ! $showsEstimate)

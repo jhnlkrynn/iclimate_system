@@ -25,4 +25,10 @@ class ClimateRecordFactory extends Factory
             'source' => 'iClimate Seed Data (synthetic)',
         ];
     }
+
+    /** Validated by the MAO (the prediction models read only validated records: SQA 2026-12-05, TC-VAL-001). */
+    public function validated(): static
+    {
+        return $this->state(fn (): array => ['verified_at' => now()]);
+    }
 }

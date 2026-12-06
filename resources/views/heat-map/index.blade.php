@@ -34,6 +34,9 @@
         $layerKeys = $layerKeys ?? [];
         $mapData['layers'] = $layerKeys;
         $mapData['labelsByRange'] = collect($ranges)->only($layerKeys)->map(fn (array $r) => $r['labels'] ?? [])->all();
+        // SQA 2026-12-05 (TC-HMP-004): the barangays the MAO marked drought-prone, outlined on the drought layer.
+        $mapData['prone'] = collect($ranges)->only($layerKeys)->map(fn (array $r) => $r['prone'] ?? [])->filter()->all();
+        $mapData['proneLegend'] = $t('layers.drought_marked_legend');
         $mapData['layerTitles'] = collect($layerKeys)->mapWithKeys(fn (string $k) => [$k => $t('layers.'.$k.'_title')])->all();
         $mapData['emptyByLayer'] = collect($layerKeys)->mapWithKeys(fn (string $k) => [$k => $t('layers.'.$k.'_empty')])->all();
         $mapData['updatedWord'] = trans('farmer.home.updated', [], $locale);
@@ -221,6 +224,9 @@
                     @foreach ($ranges[$layerKey]['labels'] as $level => $levelLabel)
                         <span class="hmx-legend-item"><span class="hmx-dot" style="--hmx-color: {{ $colors[$level] }}"></span>{{ $levelLabel }}</span>
                     @endforeach
+                    @if (! empty($ranges[$layerKey]['prone']))
+                        <span class="hmx-legend-item" data-heat-map-prone-legend><span class="hmx-dot" style="--hmx-color: transparent; box-shadow: inset 0 0 0 3px #9a3412"></span>{{ $t('layers.drought_marked_legend') }}</span>
+                    @endif
                 </div>
             @endforeach
         </div>
@@ -244,6 +250,9 @@
                                 <li class="is-{{ $line['level'] }}"><span class="hmx-dot" style="--hmx-color: {{ $colors[$line['level']] }}"></span>{{ $line['text'] }}</li>
                             @endforeach
                         </ul>
+                        @if (! empty($r['prone']))
+                            <p class="hmx-text" data-heat-map-prone-list>{{ $t('layers.drought_marked_list', ['names' => collect($r['prone'])->map(fn ($n) => \App\Services\Risk\HeatMapPanel::displayName($n))->implode(', ')]) }}</p>
+                        @endif
                         @if (in_array($key, ['week', '2weeks'], true))
                             @include('partials.forecast-prediction-note', ['updatedAt' => $r['updated_at'] ?? null, 'locale' => $locale])
                         @endif

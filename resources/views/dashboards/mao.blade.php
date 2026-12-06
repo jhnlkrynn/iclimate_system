@@ -182,6 +182,27 @@
         {{-- Panel revision 1.4: find a farmer as you type, from the dashboard. --}}
         @include('partials.live-search', ['url' => route('farmers.search'), 'id' => 'maoFarmerFinder', 'label' => $t('finder.label'), 'placeholder' => $t('finder.placeholder'), 'class' => 'mhd-finder', 'icon' => 'user'])
 
+        {{-- SQA 2026-12-05 (TC-MDB-004): which climate months the models still need (MaoHomeService::climateGaps). --}}
+        @php
+            $gaps = $mao['climate_gaps'] ?? ['missing' => [], 'unvalidated' => []];
+            $monthNames = fn (array $months): string => collect($months)->map(fn (string $m): string => \Carbon\CarbonImmutable::parse($m.'-01')->locale(app()->getLocale())->translatedFormat('F Y'))->implode(', ');
+        @endphp
+        @if (! empty($gaps['missing']) || ! empty($gaps['unvalidated']))
+            <section class="mhd-climate-gaps" role="status" aria-labelledby="mhdClimateGapsTitle" data-mao-climate-gaps>
+                @include('dashboards.mao.icon', ['name' => 'alert'])
+                <div>
+                    <h2 id="mhdClimateGapsTitle">{{ $t('climate_gaps.title') }}</h2>
+                    @if (! empty($gaps['missing']))<p data-climate-missing>{{ $t('climate_gaps.missing', ['months' => $monthNames($gaps['missing'])]) }}</p>@endif
+                    @if (! empty($gaps['unvalidated']))<p data-climate-unvalidated>{{ $t('climate_gaps.unvalidated', ['months' => $monthNames($gaps['unvalidated'])]) }}</p>@endif
+                    <p class="mhd-climate-gaps-why">{{ $t('climate_gaps.why') }}</p>
+                </div>
+                <div class="mhd-climate-gaps-actions">
+                    @if (! empty($gaps['missing']))<a class="mtd-btn" href="{{ route('climate-records.create') }}">{{ $t('climate_gaps.add') }}</a>@endif
+                    @if (! empty($gaps['unvalidated']))<a class="mtd-btn is-ghost" href="{{ route('climate-records.index') }}">{{ $t('climate_gaps.validate') }}</a>@endif
+                </div>
+            </section>
+        @endif
+
         {{-- 1. KPI tiles: up to eight, four in a row on a wide screen --}}
         @if ($tiles !== [])
         <section class="mhd-tiles" aria-label="{{ $t('key_figures') }}" data-mao-kpis style="--mhd-tile-cols: {{ min(4, count($tiles)) }}">

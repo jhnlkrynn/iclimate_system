@@ -40,6 +40,7 @@ class LoginRequest extends FormRequest
     {
         if ($validator->errors()->has('captcha_answer') && filled($this->input('email'))) {
             RateLimiter::hit($this->throttleKey(), self::lockoutSeconds());
+            $this->auditLockoutOnce();
         }
 
         parent::failedValidation($validator);
@@ -88,6 +89,7 @@ class LoginRequest extends FormRequest
 
         if ($requiresCaptcha && ! $captcha->validate($this, 'login', $this->input('captcha_answer'))) {
             RateLimiter::hit($this->throttleKey(), self::lockoutSeconds());
+            $this->auditLockoutOnce();
             $captcha->recordFailedAttempt($this, 'login');
             $this->auditFailure('captcha');
 
@@ -145,6 +147,7 @@ class LoginRequest extends FormRequest
             }
 
             RateLimiter::hit($this->throttleKey(), self::lockoutSeconds());
+            $this->auditLockoutOnce();
             $captcha->recordFailedAttempt($this, 'login');
             $this->auditFailure('credentials');
 
@@ -157,6 +160,7 @@ class LoginRequest extends FormRequest
             $status = in_array(Auth::user()?->role, User::ROLES, true) ? Auth::user()->status : User::STATUS_INACTIVE;
             Auth::logout();
             RateLimiter::hit($this->throttleKey(), self::lockoutSeconds());
+            $this->auditLockoutOnce();
             $captcha->recordFailedAttempt($this, 'login');
             $this->auditFailure('inactive or unsupported role');
 
@@ -181,6 +185,32 @@ class LoginRequest extends FormRequest
         }
     }
 
+    /**
+     * SQA 2026-12-05 (TC-SEC-018): one "Login Lockout" audit row per lockout, written when the lock starts: the account
+     * it protects (when one has this email; the attempted email itself is never stored), the failed attempts, how
+     * long the lock lasts and when it ends. Attempts made while locked do not add more rows.
+     */
+    private function auditLockoutOnce(): void
+    {
+        $key = $this->throttleKey();
+        $maxAttempts = max(3, (int) \App\Support\SystemSettings::get('lockout_attempts', 5));
+        if (! RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            return;
+        }
+        $seconds = max(1, RateLimiter::availableIn($key));
+        if (! \Illuminate\Support\Facades\Cache::add('login-lockout-audited:'.sha1($key), true, $seconds)) {
+            return;
+        }
+        $account = rescue(fn () => User::query()->where('email', $this->string('email')->toString())->first(), null, false);
+        \App\Services\SystemAuditLogger::record('Login Lockout', $this, [
+            'reason' => 'too many failed sign-in attempts',
+            'failed_attempts' => RateLimiter::attempts($key),
+            'locked_for_seconds' => $seconds,
+            'locked_until' => now()->addSeconds($seconds)->toIso8601String(),
+            'account' => $account ? 'registered account (user '.$account->id.')' : 'no account with this email',
+        ], $account);
+    }
+
     /** Recorded for the IT dashboard's security panel. The attempted email is never stored, only the IP (via the logger). */
     private function auditFailure(string $reason): void
     {
@@ -199,7 +229,7 @@ class LoginRequest extends FormRequest
         }
 
         event(new Lockout($this));
-        \App\Services\SystemAuditLogger::record('Login Lockout', $this, ['reason' => 'too many attempts']);
+        $this->auditLockoutOnce();
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
         $message = trans('auth.throttle', [

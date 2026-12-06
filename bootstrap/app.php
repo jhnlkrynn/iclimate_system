@@ -75,6 +75,19 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (Throwable $exception, Request $request) {
+            // A whole request over post_max_size: say what the limit is instead of a bare 413 (the form's own
+            // size rules can't run, because PHP dropped the body).
+            if ($exception instanceof \Illuminate\Http\Exceptions\PostTooLargeException) {
+                $limit = \App\Support\UploadSizeMessage::humanSize((int) floor(\App\Support\UploadSizeMessage::serverLimitBytes() / 1024));
+                $message = __('The file is too large. Uploads must not be greater than :size in total. Choose a smaller file and try again.', ['size' => $limit]);
+
+                if ($request->is('api/*') || $request->expectsJson()) {
+                    return response()->json(['message' => $message, 'errors' => ['file' => [$message]]], 413);
+                }
+
+                return response()->view('errors.413', ['message' => $message], 413);
+            }
+
             // A database outage must not turn every database-backed page into the generic 500 screen.
             // Only an unreachable or dropped connection counts as an outage: any other database error
             // (bad SQL, missing table) is a bug and goes through the normal 500 path, so it is not

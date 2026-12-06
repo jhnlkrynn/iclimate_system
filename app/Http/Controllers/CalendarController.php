@@ -17,9 +17,9 @@ use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
- * Calendar (2026-10): planning and activities only — planting dates, expected harvest dates, the recommended planting
- * window and MAO activities. Advisories, weather and notifications are not shown here (advisories are a list on their
- * own page). A farmer sees only their own dates and the MAO activities for their barangay; MAO and IT see every
+ * Calendar (2026-10): planting dates, expected harvest dates, the recommended planting window and MAO activities.
+ * SQA 2026-12-05 (TC-CAL-001, TC-CAL-004): published advisories and announcements are on the day they came out, and
+ * the coming days carry the saved forecast's icon (stored data only). A farmer sees only their own dates and the MAO activities for their barangay; MAO and IT see every
  * farmer's dates and can pick one barangay.
  */
 class CalendarController extends Controller
@@ -79,6 +79,10 @@ class CalendarController extends Controller
                 $eventsByDay[$event['date']->toDateString()][] = $event;
             }
         }
+        // TC-CAL-001: published advisories and MAO announcements, on the Lian day they came out.
+        foreach ($this->advisoryEvents($isFarmer, $barangay, $gridStart, $gridEnd, $locale)->concat($this->announcementEvents($isFarmer, $gridStart, $gridEnd, $locale)) as $event) {
+            $eventsByDay[$event['date']->toDateString()][] = $event;
+        }
 
         $weeks = [];
         $cursor = $gridStart->copy();
@@ -102,6 +106,8 @@ class CalendarController extends Controller
             'eventsByDay' => $eventsByDay,
             // The days of the shown month that fall inside a recommended planting window.
             'windowDays' => $this->windowDays($windows, $gridStart, $gridEnd),
+            // TC-CAL-004: the saved daily forecast for today and the coming days (stored data only, no provider call).
+            'forecastByDay' => $this->forecastDays($isFarmer ? $barangay : null, $today, $gridEnd),
             'upcoming' => $this->upcoming($user, $isFarmer, $barangay, $today, $schedulesReady, $locale),
             'previousMonth' => $previous->month,
             'previousYear' => $previous->year,
@@ -208,6 +214,117 @@ class CalendarController extends Controller
     }
 
     /**
+     * Published planting advisories a person can see (a farmer: their barangay's and Lian-wide ones), placed on the
+     * Lian day they were published.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function advisoryEvents(bool $isFarmer, ?string $barangay, Carbon $from, Carbon $to, string $locale): Collection
+    {
+        if (! SchemaCache::hasTable('planting_advisories')) {
+            return collect();
+        }
+
+        return PlantingAdvisory::query()
+            ->published()
+            ->whereNotNull('published_at')
+            ->whereBetween('published_at', [$from->copy()->subDay()->utc(), $to->copy()->addDays(2)->utc()])
+            ->when($isFarmer || $barangay, fn ($query) => $query->forBarangay($barangay))
+            ->orderBy('published_at')
+            ->get()
+            ->map(fn (PlantingAdvisory $advisory): array => [
+                'date' => $this->lianDay($advisory->published_at),
+                'title' => (string) $advisory->title,
+                'summary' => $advisory->target_barangay ?: trans('farmer.calendar_page.all_lian', [], $locale),
+                'url' => route('planting-advisories.show', $advisory),
+                'kind' => 'advisory',
+            ])
+            ->filter(fn (array $event): bool => $event['date']->between($from, $to))
+            ->values();
+    }
+
+    /**
+     * MAO announcements (feed posts without an event date; those with one are already MAO activities), on the Lian
+     * day they were posted. Farmers read them on the Announcements tab.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function announcementEvents(bool $isFarmer, Carbon $from, Carbon $to, string $locale): Collection
+    {
+        if (! SchemaCache::hasTable('feed_posts')) {
+            return collect();
+        }
+
+        return FeedPost::query()
+            ->whereNull('archived_at')
+            ->whereNull('event_date')
+            ->whereBetween('created_at', [$from->copy()->subDay()->utc(), $to->copy()->addDays(2)->utc()])
+            ->orderBy('created_at')
+            ->get()
+            ->map(fn (FeedPost $post): array => [
+                'date' => $this->lianDay($post->created_at),
+                'title' => (string) $post->title,
+                'summary' => str($post->body)->limit(130)->toString(),
+                'url' => $isFarmer ? route('planting-advisories.index').'#announcements' : route('community-feed.index').'#post-'.$post->id,
+                'kind' => 'announcement',
+            ])
+            ->filter(fn (array $event): bool => $event['date']->between($from, $to))
+            ->values();
+    }
+
+    /**
+     * The saved daily forecast from today to the end of the shown grid: the farmer's barangay, else the Lian-wide
+     * average of the saved barangay forecasts. Read from storage only; days without a forecast are left out.
+     *
+     * @return array<string, array{icon: string, condition: string, max: ?float, min: ?float, chance: ?float}>
+     */
+    private function forecastDays(?string $barangay, Carbon $today, Carbon $until): array
+    {
+        $saved = rescue(fn (): array => app(\App\Services\Weather\LianBarangayWeatherService::class)->savedForecasts(), [], false);
+        $sources = $barangay !== null && ! empty($saved[$barangay]['daily'])
+            ? [$saved[$barangay]['daily']]
+            : array_values(array_filter(array_map(fn (array $record): array => (array) ($record['daily'] ?? []), $saved)));
+        if ($sources === []) {
+            return [];
+        }
+
+        $byDate = [];
+        foreach ($sources as $daily) {
+            foreach ($daily as $day) {
+                $date = (string) ($day['date'] ?? '');
+                if ($date === '' || $date < $today->toDateString() || $date > $until->toDateString()) {
+                    continue;
+                }
+                $byDate[$date][] = $day;
+            }
+        }
+        ksort($byDate);
+
+        $mean = fn (array $days, string $key): ?float => ($values = array_values(array_filter(array_column($days, $key), 'is_numeric'))) === []
+            ? null : round(array_sum($values) / count($values), 1);
+        $out = [];
+        foreach ($byDate as $date => $days) {
+            // The most common weather code across the barangays stands for the day.
+            $codes = array_count_values(array_map('intval', array_filter(array_column($days, 'weather_code'), 'is_numeric')));
+            if ($codes === []) {
+                continue;
+            }
+            arsort($codes);
+            $mapped = app(\App\Services\Weather\WeatherIconMapper::class)->map((int) array_key_first($codes), true);
+            $condition = (string) ($mapped['condition'] ?? '');
+            $out[$date] = [
+                'icon' => \App\Services\Analytics\FarmerDashboardService::iconForCondition($condition),
+                'condition' => $condition,
+                'max' => $mean($days, 'temperature_max'),
+                'min' => $mean($days, 'temperature_min'),
+                'chance' => $mean($days, 'precipitation_probability'),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
      * The recommended planting windows (config/farm_calendar.php) that touch [$from, $to].
      *
      * @return array<int, array{season: string, start: Carbon, end: Carbon}>
@@ -264,7 +381,7 @@ class CalendarController extends Controller
             $events->push([
                 'date' => $window['start']->gt($today) ? $window['start'] : $today->copy(),
                 'title' => trans('farmer.calendar_page.window_title', ['season' => $window['season']], $locale),
-                'summary' => trans('farmer.calendar_page.window_summary', ['from' => $window['start']->format('M j'), 'until' => $window['end']->format('M j, Y')], $locale),
+                'summary' => trans('farmer.calendar_page.window_summary', ['from' => $window['start']->localFormat('M j', $locale), 'until' => $window['end']->localFormat('M j, Y', $locale)], $locale),
                 'url' => null,
                 'kind' => 'window',
                 'active_now' => $window['start']->lte($today),

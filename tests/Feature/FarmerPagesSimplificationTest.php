@@ -129,9 +129,9 @@ class FarmerPagesSimplificationTest extends TestCase
             ['get', route('climate-records.index'), route('farmer.dashboard')],
             ['get', route('climate-records.show', $record), route('farmer.dashboard')],
             ['get', route('climate-records.create'), route('farmer.dashboard')],
-            // Community: reading moves to Announcements; posting, editing, archiving, comments, reactions and deleting too.
+            // Community: reading moves to Announcements; editing, archiving, comments, reactions and deleting too.
+            // (Posting is refused with 403 instead: SQA 2026-12-05, TC-FED-009, checked below.)
             ['get', route('community-feed.index'), $announcements],
-            ['post', route('community-feed.store'), $announcements],
             ['patch', route('community-feed.update', $post), $announcements],
             ['patch', route('community-feed.archive', $post), $announcements],
             ['post', route('community-feed.comments.store', $post), $announcements],
@@ -149,6 +149,8 @@ class FarmerPagesSimplificationTest extends TestCase
         foreach ($cases as [$method, $url, $to]) {
             $this->actingAs($farmer)->{$method}($url, ['body' => 'x', 'type' => 'Like'])->assertRedirect($to);
         }
+
+        $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'x', 'body' => 'x'])->assertForbidden();
 
         // Nothing was written by any of them.
         $this->assertDatabaseMissing('feed_comments', ['user_id' => $farmer->id]);

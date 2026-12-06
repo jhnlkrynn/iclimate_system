@@ -11,7 +11,7 @@
             ['type' => $type === 'planting' ? null : $type, 'show' => $show === 'active' ? null : $show, 'target_barangay' => $isFarmer ? null : $barangay],
             $change,
         ), fn ($v) => $v !== null && $v !== ''));
-        $views = ['active' => 'Active', 'pending' => 'To approve', 'all' => 'All'];
+        $views = ['active' => 'Active', 'pending' => 'To approve or publish', 'all' => 'All'];
         $statusTone = ['published' => 'good', 'pending_review' => 'watch', 'expired' => 'muted', 'rejected' => 'danger', 'archived' => 'muted', 'scheduled' => 'watch'];   // Manuscript – Naicel: + scheduled alerts
     @endphp
 
@@ -85,7 +85,7 @@
                 <nav class="adv-chips" aria-label="Show advisories">
                     @foreach ($views as $key => $label)
                         <a href="{{ $url(['show' => $key === 'active' ? null : $key, 'type' => null]) }}" @class(['adv-chip', 'is-active' => $show === $key]) @if ($show === $key) aria-current="page" @endif data-adv-show="{{ $key }}">
-                            {{ $label }}@if ($key === 'pending' && $pendingCount > 0)<span class="fad-count" aria-label="{{ $pendingCount }} to approve">{{ $pendingCount }}</span>@endif
+                            {{ $label }}@if ($key === 'pending' && $pendingCount > 0)<span class="fad-count" aria-label="{{ $pendingCount }} to approve or publish">{{ $pendingCount }}</span>@endif
                         </a>
                     @endforeach
                 </nav>
@@ -216,7 +216,14 @@
                                     </a>
                                     @if ($canManage)
                                         @if ($a->status === \App\Models\PlantingAdvisory::STATUS_PENDING_REVIEW)
-                                            <a class="fad-btn is-primary is-compact" href="{{ route('planting-advisories.edit', $a) }}">Review and publish</a>
+                                            <a class="fad-btn is-primary is-compact" href="{{ route('planting-advisories.edit', $a) }}">Review and approve</a>
+                                        @elseif ($a->status === \App\Models\PlantingAdvisory::STATUS_APPROVED)
+                                            {{-- SQA 2026-12-05 (TC-PAD-008): an approved advisory is published as its own step. --}}
+                                            <form method="POST" action="{{ route('management.advisories.publish', $a) }}" class="d-inline" data-loading="true" data-advisory-publish>
+                                                @csrf
+                                                <button type="submit" class="fad-btn is-primary is-compact" data-loading-text="Publishing...">Publish</button>
+                                            </form>
+                                            <a class="fad-btn is-quiet is-compact" href="{{ route('planting-advisories.edit', $a) }}">Edit</a>
                                         @else
                                             <a class="fad-btn is-quiet is-compact" href="{{ route('planting-advisories.edit', $a) }}">Edit</a>
                                         @endif

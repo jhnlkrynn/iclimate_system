@@ -52,6 +52,15 @@ return [
         'language_apply' => 'Ilapat',
         'key_figures' => 'Mga pangunahing bilang',
         'more' => '+:count pa',
+        // SQA 2026-12-05 (TC-MDB-004): the notice naming the climate months the models still need.
+        'climate_gaps' => [
+            'title' => 'Kulang na datos ng klima',
+            'missing' => 'Wala pang climate record para sa :months.',
+            'unvalidated' => 'Nailagay na pero hindi pa nava-validate: :months.',
+            'why' => 'Kailangan ng forecast at yield model ang ulan, temperatura, halumigmig at bilis ng hangin sa bawat isa sa huling anim na buwan, at validated na record lang ang ginagamit nila.',
+            'add' => 'Magdagdag ng climate record',
+            'validate' => 'Buksan ang Climate Records',
+        ],
         'finder' => [
             'label' => 'Maghanap ng magsasaka',
             'placeholder' => 'Maghanap ng magsasaka ayon sa pangalan, ID, barangay, o samahan',

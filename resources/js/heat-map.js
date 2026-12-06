@@ -40,13 +40,16 @@ export function initHeatMap() {
 
     const levelOf = (name) => data.levels?.[range]?.[name] || 'nodata';
     const labelOf = (level) => data.labelsByRange?.[range]?.[level] || data.labels?.[level] || '';
+    // SQA 2026-12-05 (TC-HMP-004): a barangay the MAO marked drought-prone gets a thick dark-orange outline on that layer.
+    const isProne = (name) => (data.prone?.[range] || []).includes(name);
     const styleFor = (name, hovered = false) => {
         const level = levelOf(name);
         const isSelected = name === selected;
+        const prone = isProne(name);
         return {
             pane: 'hmxPolygons',
-            color: isSelected ? '#111c17' : name === own ? '#0d47a1' : '#26352f',
-            weight: isSelected ? 4 : name === own ? 3.5 : hovered ? 3 : 1.4,
+            color: isSelected ? '#111c17' : prone ? '#9a3412' : name === own ? '#0d47a1' : '#26352f',
+            weight: isSelected ? 4 : prone ? 4 : name === own ? 3.5 : hovered ? 3 : 1.4,
             opacity: 1,
             fillColor: (range === 'yield' && yieldAllClose) ? (data.colors?.neutral || '#7fa890') : (data.colors?.[level] || '#8a939b'),
             fillOpacity: isSelected ? 0.78 : 0.56,

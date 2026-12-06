@@ -317,6 +317,10 @@ final class FarmerDashboardService
                 'rain_words' => $words['rain'],
                 'icon' => $this->iconFor($condition, true),
                 'rain_key' => $rainKey,
+                // TC-FDB-004: each day card shows its temperature range and rain chance (null when the forecast lacks it).
+                'temp_min' => is_numeric($day['temperature_min'] ?? null) ? (float) $day['temperature_min'] : null,
+                'temp_max' => is_numeric($day['temperature_max'] ?? null) ? (float) $day['temperature_max'] : null,
+                'rain_chance' => $chance,
                 'heavy' => $rain !== null && $rain >= self::HEAVY_RAIN_MM,
                 'strong_wind' => $wind !== null && $wind >= (float) config('farmer_dashboard.strong_wind_kmh', self::STRONG_WIND_KMH),
             ];
@@ -370,6 +374,12 @@ final class FarmerDashboardService
 
     /** One outline icon per weather, so the page never mixes icon styles. */
     private function iconFor(string $condition, bool $day): string
+    {
+        return self::iconForCondition($condition, $day);
+    }
+
+    /** The outline icon name (dashboards.mao.icon) for a weather condition; the Calendar uses the same set. */
+    public static function iconForCondition(string $condition, bool $day = true): string
     {
         $text = strtolower($condition);
 

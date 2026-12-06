@@ -10,13 +10,18 @@
         @include('partials.favicon')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+        {{-- SQA 2026-12-05 (TC-PER-002): the web fonts no longer hold up the page. On a slow connection the stylesheet from
+             another site (its own DNS, TCP and TLS round trips) blocked the scripts after it; now the page shows at once in
+             the fallback font and switches to Inter/Manrope when they arrive (display=swap). --}}
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" data-async-font>
+        <script @nonce>document.querySelectorAll('link[data-async-font]').forEach(function(l){var on=function(){l.media='all';};if(l.sheet){on();}else{l.addEventListener('load',on);}});</script>
+        <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
         {{-- Panel revision 4.5: one appearance, the white government (LGU) theme, set before any stylesheet loads
              (resources/js/theme.js keeps it). The dark-only stylesheet (theme-dark-pages.css) is no longer loaded. --}}
         <meta name="color-scheme" content="light">
         <meta name="theme-color" content="{{ config('palette.sage.700') }}">
         <script @nonce>(function(){var d=document.documentElement;d.setAttribute('data-theme','light');d.setAttribute('data-bs-theme','light');d.style.colorScheme='light';})();</script>
-        @vite(['resources/css/app.css', 'resources/css/ui-refresh.css', 'resources/css/glass-system.css', 'resources/css/sidebar.css', 'resources/css/theme.css', 'resources/css/app-shell.css', 'resources/css/app-magic.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css', 'resources/css/shell-bundle.css', 'resources/js/app.js'])
         <style>
             :root {
                 --iclimate-primary: var(--sage-700);
@@ -323,7 +328,7 @@
         @include('partials.global-loader')
     </head>
     <body @if ($accountLook) data-ui="rd" @endif data-user-id="{{ auth()->id() }}" data-user-role="{{ auth()->user()?->role }}" data-server-now="{{ now('Asia/Manila')->format('Y-m-d\\TH:i:s.vP') }}" @class(['is-farmer-dashboard' => request()->routeIs('farmer.dashboard'), 'is-mao-dashboard' => request()->routeIs('mao.dashboard')])>
-        <a class="visually-hidden-focusable" href="#main-content" style="position:fixed;top:8px;left:8px;z-index:2000;background:#fff;color:#111;padding:10px 16px;border-radius:8px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2);">Skip to main content</a>
+        <a class="visually-hidden-focusable" href="#main-content" style="position:fixed;top:8px;left:8px;z-index:2000;background:#fff;color:#111;padding:10px 16px;border-radius:8px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2);">{{ __('Skip to main content') }}</a>
         {{-- The landing page's rice field photo behind the account pages (account-light.css); versioned by file time so a
              replaced photo shows at once. --}}
         @if ($accountLook)

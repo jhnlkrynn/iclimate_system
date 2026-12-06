@@ -309,3 +309,13 @@ html[data-theme="dark"] body .ic-gauge-track { stroke: var(--dk-border-strong); 
 html[data-theme="dark"] body .ic-gauge-center strong { color: var(--dk-ink); }
 @media (prefers-reduced-motion: reduce) { .mhd .mhd-tile { transition: none; } .mhd .mhd-tile:hover { transform: none; } }
 /* ------------------------------------------------------------------ end Dashboard redesign */
+
+/* SQA 2026-12-05 (TC-MDB-004): the notice naming the climate months the models still need. */
+.mhd-climate-gaps { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 18px; padding: 14px 16px; border: 1px solid #f0d9a8; border-left: 5px solid #c58b2a; border-radius: 14px; background: #fff8ea; color: #3d3320; }
+.mhd-climate-gaps > svg { flex: none; margin-top: 2px; color: #a86d12; }
+.mhd-climate-gaps > div:first-of-type { flex: 1; min-width: 0; }
+.mhd-climate-gaps h2 { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+.mhd-climate-gaps p { margin: 0 0 2px; font-size: 14px; }
+.mhd-climate-gaps .mhd-climate-gaps-why { margin-top: 4px; font-size: 13px; color: #5d5136; }
+.mhd-climate-gaps-actions { display: flex; flex-wrap: wrap; gap: 8px; align-self: center; }
+@media (max-width: 767.98px) { .mhd-climate-gaps { flex-wrap: wrap; } .mhd-climate-gaps-actions { width: 100%; } }

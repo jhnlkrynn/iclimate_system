@@ -13,7 +13,7 @@
     </style>
     <div class="fad" data-my-reports>
         <div class="mr-print-head">
-            <strong>{{ $office }}</strong> · {{ __('my_reports.for', ['name' => $user->name]) }} · {{ __('my_reports.printed', ['date' => $printedAt->format('M j, Y g:i A')]) }}
+            <strong>{{ $office }}</strong> · {{ __('my_reports.for', ['name' => $user->name]) }} · {{ __('my_reports.printed', ['date' => $printedAt->localFormat('M j, Y g:i A')]) }}
         </div>
         <header class="fad-hero">
             <div class="fad-hero-text">

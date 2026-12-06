@@ -178,7 +178,7 @@
                     <x-user-avatar :user="$user" :size="44" class="ic-account-avatar" />
                     <span class="ic-account-id">
                         <strong>{{ $user->name }}</strong>
-                        <span>{{ $isMaoNav ? $user->positionLabel() : $user->roleLabel() }}{{ $navBarangay ? ' · '.$navBarangay : '' }}</span>
+                        <span>{{ $isMaoNav ? $user->positionLabel() : ($user->role === \App\Models\User::ROLE_FARMER ? __('farmer.mobile_menu.role_farmer', [], $navLocale ?? 'en') : $user->roleLabel()) }}{{ $navBarangay ? ' · '.$navBarangay : '' }}</span>
                         @if ($isMaoNav)<span class="ic-account-coverage">{{ __('farmer.topbar.covers', [], $navLocale ?? 'en') }} {{ $navMaoCoverage }}</span>@endif
                     </span>
                 </div>

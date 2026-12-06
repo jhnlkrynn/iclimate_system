@@ -208,12 +208,12 @@ class AdvisoriesListTest extends TestCase
         $active = $this->actingAs($mao)->get(route('planting-advisories.index'))->assertOk()->getContent();
         $this->assertStringContainsString('data-adv-item="'.$published->id.'"', $active);
         $this->assertStringNotContainsString('data-adv-item="'.$pending->id.'"', $active);
-        $this->assertMatchesRegularExpression('#data-adv-show="pending">\s*To approve<span class="fad-count" aria-label="1 to approve">1</span>#', $active);
+        $this->assertMatchesRegularExpression('#data-adv-show="pending">\s*To approve or publish<span class="fad-count" aria-label="1 to approve or publish">1</span>#', $active);
         $this->assertStringContainsString('New Advisory', $active);
 
         $toApprove = $this->actingAs($mao)->get(route('planting-advisories.index', ['show' => 'pending']))->getContent();
         $this->assertStringContainsString('data-adv-item="'.$pending->id.'"', $toApprove);
-        $this->assertStringContainsString('href="'.route('planting-advisories.edit', $pending).'">Review and publish</a>', $toApprove);
+        $this->assertStringContainsString('href="'.route('planting-advisories.edit', $pending).'">Review and approve</a>', $toApprove);
         $this->assertStringNotContainsString('data-adv-item="'.$published->id.'"', $toApprove);
 
         $all = $this->actingAs($mao)->get(route('planting-advisories.index', ['show' => 'all']))->getContent();
@@ -237,7 +237,7 @@ class AdvisoriesListTest extends TestCase
         $sorted = $positions;
         sort($sorted);
         $this->assertSame($sorted, $positions);
-        foreach (['1. Barangay', '2. Recommendation', '3. What to do', '4. Valid until', '5. Severity', 'MAO Activity', '(optional)', 'Approve and Publish', 'Save for Review'] as $label) {
+        foreach (['1. Barangay', '2. Recommendation', '3. What to do', '4. Valid until', '5. Severity', 'MAO Activity', '(optional)', 'value="approved"', 'Save for Review'] as $label) {
             $this->assertStringContainsString($label, $html, $label);
         }
         // Planting is the kind; no kind picker, no title, no status list, no "valid from".
@@ -338,7 +338,7 @@ class AdvisoriesListTest extends TestCase
 
         // Review: the same form, with the text to edit and the two buttons.
         $this->actingAs($mao)->get(route('planting-advisories.edit', $advisory))->assertOk()
-            ->assertSee('Review Advisory')->assertSee('Draft recommendation.')->assertSee('Approve and Publish');
+            ->assertSee('Review Advisory')->assertSee('Draft recommendation.')->assertSee('value="approved"', false);
 
         $this->actingAs($mao)->put(route('planting-advisories.update', $advisory), [
             'target_barangay' => 'Prenza', 'message' => 'Reviewed recommendation.', 'recommended_action' => 'Plant now.',
@@ -362,7 +362,12 @@ class AdvisoriesListTest extends TestCase
         $cumba = $this->farmer('Cumba');
         $advisory = $this->advisory(['status' => 'pending_review']);                                        // for all of Lian
 
-        $this->actingAs($this->mao())->post(route('management.advisories.approve', $advisory))
+        // SQA 2026-12-05 (TC-PAD-008): approving alerts nobody; publishing is the step that alerts the farmers.
+        $mao = $this->mao();
+        $this->actingAs($mao)->post(route('management.advisories.approve', $advisory))
+            ->assertSessionHas('success', 'Advisory approved. Publish it when farmers should see it.');
+        $this->assertSame(0, Notification::query()->where('type', 'Advisory')->count());
+        $this->actingAs($mao)->post(route('management.advisories.publish', $advisory))
             ->assertSessionHas('success', 'Advisory published. 2 farmers were notified.');
 
         foreach ([$prenza, $cumba] as $farmer) {

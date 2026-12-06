@@ -62,6 +62,26 @@ final class AgriculturalRiskScorer implements RiskMethodology
     private const TEMPERATURE_WEIGHT = 0.14;
 
     /**
+     * SQA 2026-12-05 (TC-ACC-003): the weighted sum averages a severe hazard away (heavy rain and flooding on an
+     * irrigated farm in a low-exposure barangay such as Binubusan came out Moderate). A hazard that by itself
+     * threatens the crop sets the lowest level the score can have, whatever the other factors are:
+     *   flooding  monthly rainfall above FLOOD_RAINFALL_MM (DecisionSupportService's "Flooding risk", High severity),
+     *             on any farm: irrigation does not drain a flooded field
+     *   drought   monthly rainfall below DROUGHT_RAINFALL_MM ("Drought stress", High) on a rainfed farm; an irrigated
+     *             farm has its own water, so its drought risk stays the weighted score
+     *   wet field monthly rainfall above WET_FIELD_RAINFALL_MM up to the flood line ("Wet field risk", Moderate), on any
+     *             farm: at least Moderate, as the advice for it is "plant with caution and monitor field drainage"
+     * The floor is the level's lowest score (High, or Moderate for a wet field); Severe still comes from the score.
+     */
+    public const FLOOD_RAINFALL_MM = 350.0;
+
+    public const DROUGHT_RAINFALL_MM = 80.0;
+
+    public const WET_FIELD_RAINFALL_MM = 280.0;
+
+    private const HAZARD_FLOOR = ['flooding' => 0.68, 'drought' => 0.68, 'wet_field' => 0.45];
+
+    /**
      * The weighting/placeholder-data caveat from this class's own docblock,
      * reused verbatim so any user-facing explanation of the score carries it.
      */
@@ -81,6 +101,7 @@ final class AgriculturalRiskScorer implements RiskMethodology
             + ($c['exposure'] * self::BARANGAY_EXPOSURE_WEIGHT)
             + $c['farmExposure']
             + $c['stressPenalty'];
+        $score = max($score, $c['hazardFloor']);
 
         $score = round(max(0.05, min(0.98, $score)), 2);
         $level = $this->levelFromScore($score);
@@ -103,7 +124,9 @@ final class AgriculturalRiskScorer implements RiskMethodology
                 'exposure' => ['value' => $c['exposure'], 'weighted' => round($c['exposure'] * self::BARANGAY_EXPOSURE_WEIGHT, 3), 'label' => 'Barangay exposure (placeholder estimate)'],
                 'farm_type' => ['value' => $c['farmExposure'], 'weighted' => round($c['farmExposure'], 3), 'label' => strtolower($c['farmType']) === 'rainfed' ? 'Rainfed farm exposure' : 'Irrigated farm exposure'],
                 'stress_factors' => ['value' => $c['stressPenalty'], 'weighted' => round($c['stressPenalty'], 3), 'label' => 'Recent stress factors'],
-            ],
+            ] + ($c['hazard'] !== null ? [
+                'hazard_floor' => ['value' => $c['hazardFloor'], 'weighted' => round($c['hazardFloor'], 3), 'label' => $this->hazardLabel($c['hazard']).($c['hazard'] === 'wet_field' ? ' (at least Moderate risk)' : ' (at least High risk)')],
+            ] : []),
         ];
     }
 
@@ -175,6 +198,20 @@ final class AgriculturalRiskScorer implements RiskMethodology
                     : 'No compounding stress factors were detected.',
             ],
         ];
+        if ($c['hazard'] !== null) {
+            $factors[] = [
+                'key' => 'hazard_floor',
+                'label' => $this->hazardLabel($c['hazard']),
+                'weight_percent' => null,
+                'risk_value' => null,
+                'contribution' => round($c['hazardFloor'], 3),
+                'detail' => match ($c['hazard']) {
+                    'flooding' => 'Rainfall of '.number_format($c['rainfall'], 1).' mm is above '.number_format(self::FLOOD_RAINFALL_MM, 0).' mm, enough to flood the field, so the risk is at least High whatever the farm type or barangay.',
+                    'drought' => 'Rainfall of '.number_format($c['rainfall'], 1).' mm is below '.number_format(self::DROUGHT_RAINFALL_MM, 0).' mm on a rainfed farm with no other water, so the risk is at least High.',
+                    default => 'Rainfall of '.number_format($c['rainfall'], 1).' mm is above '.number_format(self::WET_FIELD_RAINFALL_MM, 0).' mm, so fields may waterlog and the risk is at least Moderate.',
+                },
+            ];
+        }
 
         return [
             'factors' => $factors,
@@ -226,6 +263,13 @@ final class AgriculturalRiskScorer implements RiskMethodology
         $farmExposure = strtolower($farmType) === 'rainfed' ? 0.10 : 0.03;
         $stressPenalty = min(0.12, $stressFactorCount * 0.025);
 
+        $hazard = match (true) {
+            $rainfall > self::FLOOD_RAINFALL_MM => 'flooding',
+            $rainfall > 0 && $rainfall < self::DROUGHT_RAINFALL_MM && strtolower($farmType) !== 'irrigated' => 'drought',
+            $rainfall > self::WET_FIELD_RAINFALL_MM => 'wet_field',
+            default => null,
+        };
+
         return [
             'rainfall' => $rainfall,
             'temperature' => $temperature,
@@ -239,7 +283,18 @@ final class AgriculturalRiskScorer implements RiskMethodology
             'exposure' => $exposure,
             'farmExposure' => $farmExposure,
             'stressPenalty' => $stressPenalty,
+            'hazard' => $hazard,
+            'hazardFloor' => $hazard !== null ? self::HAZARD_FLOOR[$hazard] : 0.0,
         ];
+    }
+
+    private function hazardLabel(string $hazard): string
+    {
+        return match ($hazard) {
+            'flooding' => 'Flooding hazard',
+            'drought' => 'Drought hazard (rainfed farm)',
+            default => 'Wet field hazard',
+        };
     }
 
     public function exposureLabel(string $barangay): string

@@ -97,6 +97,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Phase 3: Barangays (MAO, a tab of Records).
     Route::middleware('role:'.User::ROLE_MAO)->prefix('mao/barangays')->name('mao.barangays.')->group(function () {
         Route::get('/', [BarangayProfileController::class, 'index'])->name('index');
+        // SQA 2026-12-05 (TC-BRG-001): one barangay's farmers, farm area, current risk and yield history.
+        Route::get('{barangay}/insight', [\App\Http\Controllers\BarangayInsightController::class, 'show'])->name('insight');
         Route::put('{barangay}', [BarangayProfileController::class, 'update'])->middleware('throttle:60,1,put-mao-barangay')->name('update');
     });
 

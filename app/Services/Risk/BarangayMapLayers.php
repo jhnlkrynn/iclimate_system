@@ -57,15 +57,26 @@ class BarangayMapLayers
         $drought = app(DroughtRiskService::class)->readForLayer($period);
         $droughtRows = $drought['barangays'] ?? [];
         $droughtDays = $period === '2weeks' ? 14 : 7;
+        // SQA 2026-12-05 (TC-HMP-004): a barangay the MAO marked drought-prone (Barangay records) is always shown as
+        // Drought-prone, whatever this week's forecast says; the others keep the forecast's rating.
+        $prone = self::droughtProneBarangays();
         $layers['drought'] = $this->layer(
             'drought',
             $locale,
-            fn (string $name): string => (string) ($droughtRows[$name]['level'] ?? 'nodata'),
-            fn (string $name, string $level): array => $this->dynamicText('drought', $level, $droughtRows[$name] ?? ['metrics' => ['days_covered' => 0]], $locale),
+            fn (string $name): string => isset($prone[$name]) ? 'high' : (string) ($droughtRows[$name]['level'] ?? 'nodata'),
+            fn (string $name, string $level): array => $this->dynamicText('drought', (string) ($droughtRows[$name]['level'] ?? 'nodata'), $droughtRows[$name] ?? ['metrics' => ['days_covered' => 0]], $locale),
             (string) ($drought['source'] ?? 'iClimate forecast'),
             $drought['updated_at'] ?? $floodUpdated,
             $droughtDays
         );
+        $layers['drought']['prone'] = array_keys($prone);
+        foreach (array_keys($prone) as $name) {
+            $forecastLevel = (string) ($droughtRows[$name]['level'] ?? 'nodata');
+            $layers['drought']['barangays'][$name]['prone'] = true;
+            array_unshift($layers['drought']['barangays'][$name]['also'], $this->t('drought_marked', $locale, [
+                'forecast' => $this->t('drought_levels', $locale)[$forecastLevel] ?? $forecastLevel,
+            ]));
+        }
 
         $yieldUpdated = collect($yields)->map(fn (array $prediction): ?CarbonImmutable => rescue(
             fn () => ! empty($prediction['prediction_timestamp']) ? CarbonImmutable::parse($prediction['prediction_timestamp']) : null,
@@ -106,6 +117,22 @@ class BarangayMapLayers
         }
 
         return $layers;
+    }
+
+    /**
+     * Barangays the MAO marked drought-prone on Barangay records (barangay_profiles.drought_prone), by official name.
+     *
+     * @return array<string, true>
+     */
+    public static function droughtProneBarangays(): array
+    {
+        if (! \App\Support\SchemaCache::hasTable('barangay_profiles')) {
+            return [];
+        }
+
+        return \App\Models\BarangayProfile::query()->where('drought_prone', true)->pluck('barangay')
+            ->map(fn ($name): ?string => LianBarangays::canonicalName((string) $name))
+            ->filter()->unique()->mapWithKeys(fn (string $name): array => [$name => true])->all();
     }
 
     /**

@@ -120,6 +120,12 @@ class ClimateRecord extends Model
      * This is a query-time filter only: it never deletes or modifies rows,
      * it only excludes them from THIS query's result set.
      */
+    /** SQA 2026-12-05 (TC-VAL-001): records the MAO has validated (Validate on Climate Records); the models read only these. */
+    public function scopeValidated(Builder $query): Builder
+    {
+        return $query->whereNotNull($query->qualifyColumn('verified_at'));
+    }
+
     public function scopePlausible(Builder $query): Builder
     {
         return $query

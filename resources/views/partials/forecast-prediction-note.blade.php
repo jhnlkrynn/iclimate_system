@@ -11,5 +11,6 @@
         <span class="ic-forecast-note-meta">
             {{ __('farmer.predictions.source_open_meteo', [], $noteLocale) }}@if ($noteUpdatedAt) · <x-updated-at :at="$noteUpdatedAt" :label="__('farmer.home.updated', [], $noteLocale)" />@endif
         </span>
+        @if ($noteUpdatedAt)<x-stale-weather :at="$noteUpdatedAt" :locale="$noteLocale" />@endif
     </span>
 </p>

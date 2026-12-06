@@ -19,7 +19,7 @@
     };
     $mobileTabLinks = $isFarmer
         ? array_values(array_filter([
-            $mobileLink('dashboard', 'Home'),
+            $mobileLink('dashboard', __('farmer.nav.home', [], $farmerLocale ?? 'en')),
             $mobileLink('heatmap', 'Heat Map'),
             $mobileLink('advisories', __('farmer.nav.advisories', [], $farmerLocale ?? 'en')),
             $mobileLink('my-farm', __('farmer.nav.my_farm', [], $farmerLocale ?? 'en')),
@@ -30,7 +30,7 @@
     $mobileBarLabel = function (array $link) use ($isFarmer, $navLocale): string {
         $key = $link[6] ?? '';
         return match ($key) {
-            'dashboard' => 'Home',
+            'dashboard' => $isFarmer ? __('farmer.nav.home', [], $navLocale ?? 'en') : 'Home',
             'user-management' => 'Users',
             'reports' => 'Reports',
             'messages' => $isFarmer && $navLocale === 'fil' ? 'Mensahe' : 'Messages',

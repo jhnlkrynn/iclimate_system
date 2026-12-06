@@ -229,7 +229,7 @@ class SeasonYieldComparisonService
                 'yield_t_ha' => $yield,
                 'tons' => $tons,
                 'area_ha' => $area !== null ? round($area, 2) : null,
-                'harvested_on' => $row->harvested_on?->format('M j, Y'),
+                'harvested_on' => $row->harvested_on?->format('M j, Y'), // parsed again by the views, which show it in the reader's language
             ];
         })->values()->all();
 

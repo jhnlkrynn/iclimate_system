@@ -23,6 +23,9 @@ class PlantingAdvisory extends Model
 
     public const STATUS_PENDING_REVIEW = 'pending_review';
 
+    /** SQA 2026-12-05 (TC-PAD-008): reviewed and approved by the MAO, not yet published (farmers do not see it yet). */
+    public const STATUS_APPROVED = 'approved';
+
     public const STATUS_PUBLISHED = 'published';
 
     public const STATUS_EXPIRED = 'expired';
@@ -131,6 +134,12 @@ class PlantingAdvisory extends Model
     public function scopePendingReview(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PENDING_REVIEW);
+    }
+
+    /** Waiting for the MAO: not yet approved, or approved and not yet published. */
+    public function scopeAwaitingMao(Builder $query): Builder
+    {
+        return $query->whereIn('status', [self::STATUS_PENDING_REVIEW, self::STATUS_APPROVED]);
     }
 
     public function scopeForBarangay(Builder $query, ?string $barangay): Builder
@@ -293,6 +302,7 @@ class PlantingAdvisory extends Model
     {
         return [
             self::STATUS_PENDING_REVIEW => 'text-bg-warning',
+            self::STATUS_APPROVED => 'text-bg-info',
             self::STATUS_PUBLISHED => 'text-bg-success',
             self::STATUS_EXPIRED => 'text-bg-secondary',
             self::STATUS_REJECTED => 'text-bg-danger',

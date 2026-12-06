@@ -202,6 +202,8 @@ return [
         'feels_like' => 'Feels like :value°',
         'humidity' => 'Humidity :value%',
         'forecast' => [
+            'monthly_outlook' => 'Monthly weather outlook',
+            'prediction_label' => 'Prediction',
             'title' => 'Municipal forecast',
             'lede' => 'Plan field support and local advisories with the latest outlook for Lian.',
             'guidance' => 'Forecast guidance',

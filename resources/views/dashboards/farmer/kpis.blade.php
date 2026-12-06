@@ -17,7 +17,7 @@
     $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
     // UAT Form A item 10 (2026-11-30): five cards: farm size, rainy days, advisories in effect and hottest day come
     // first, then yield outlook; days to harvest is the hero's big number.
-    $rank = ['farm' => 0, 'crop' => 1, 'expected' => 2, 'rain' => 3, 'advisories' => 4, 'hot' => 5, 'season' => 6, 'usual' => 7];
+    $rank = ['farm' => 0, 'plantings' => 0, 'crop' => 1, 'expected' => 2, 'rain' => 3, 'advisories' => 4, 'hot' => 5, 'season' => 6, 'usual' => 7];
     $tiles = collect($tiles)->values()->sortBy(fn (array $t, int $i) => ($rank[$t['key']] ?? 10) * 100 + $i)->values()->all();
     // Live check (2026-11-30): advisories in effect and hottest day are always shown (the questionnaire names them);
     // Yield outlook only takes a slot that is left, since the Yield comparison card shows the same figures.

@@ -438,7 +438,10 @@ class OnlineAgriculturalAdvisorySystemTest extends TestCase
         $this->actingAs($farmer)->post(route('management.advisories.approve', $advisory))->assertForbidden();
         $this->assertDatabaseHas('planting_advisories', ['id' => $advisory->id, 'status' => 'pending_review']);
 
+        // SQA 2026-12-05 (TC-PAD-008): Approve sets Approved; Publish is its own step.
         $this->actingAs($mao)->post(route('management.advisories.approve', $advisory))->assertRedirect();
+        $this->assertDatabaseHas('planting_advisories', ['id' => $advisory->id, 'status' => 'approved']);
+        $this->actingAs($mao)->post(route('management.advisories.publish', $advisory))->assertRedirect();
         $this->assertDatabaseHas('planting_advisories', ['id' => $advisory->id, 'status' => 'published']);
     }
 

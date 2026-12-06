@@ -165,7 +165,8 @@ class DashboardController extends Controller
 
     private function maoHomeCacheKey(?string $token = null): string
     {
-        return 'dashboard:mao:home:v3'.($token === null ? '' : ':'.$token);
+        // v4 (SQA 2026-12-05, TC-MDB-004): + climate_gaps.
+        return 'dashboard:mao:home:v4'.($token === null ? '' : ':'.$token);
     }
 
     /**
@@ -357,6 +358,11 @@ class DashboardController extends Controller
             'language' => ['required', 'string', Rule::in(array_keys(FarmerLanguage::SUPPORTED))],
         ]);
         FarmerLanguage::store($request, $request->user(), $validated['language']);
+        // SQA 2026-12-05 (TC-LOC-001): the farmer's setup notifications ("Add your farm size", ...) are rewritten in the
+        // new language now, so the Notifications page never shows them in the language the farmer just left.
+        if ($request->user() !== null) {
+            rescue(fn () => app(\App\Services\Farmer\FarmerMissingInfoNotifier::class)->sync($request->user()->fresh()), null, false);
+        }
 
         return $request->expectsJson()
             ? response()->json(['language' => $validated['language']])

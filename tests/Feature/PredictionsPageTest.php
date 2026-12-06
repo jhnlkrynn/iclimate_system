@@ -369,7 +369,7 @@ class PredictionsPageTest extends TestCase
                 'status' => MonthlyWeatherPrediction::STATUS_READY, 'generated_at' => now(), 'expires_at' => now()->addDay()]);
         }
         \App\Models\ClimateRecord::query()->create(['record_date' => '2026-09-01', 'rainfall' => 310.5, 'temperature' => 27.4, 'humidity' => 84,
-            'wind_speed' => 2.6, 'season' => 'Wet', 'source' => 'MAO Climate Records']);
+            'wind_speed' => 2.6, 'season' => 'Wet', 'source' => 'MAO Climate Records'])->forceFill(['verified_at' => now()])->save();   // validated (TC-VAL-001)
         $this->mock(RiceYieldPredictionService::class, function ($mock): void {
             $mock->shouldReceive('municipalityArea')->andReturn(2.5);
             $mock->shouldReceive('predictForUser')->once()->andReturn(['success' => false, 'missing_inputs' => ['rainfall_6m', 'temp_6m', 'seasonal_rainfall', 'seasonal_temp'],
@@ -384,7 +384,9 @@ class PredictionsPageTest extends TestCase
         $this->assertStringContainsString('Not enough climate data for the municipality forecast, so no estimate is shown.', $text);
         $this->assertStringContainsString('Missing: the recorded monthly rainfall and temperature for October 2026 and November 2026.', $text);
         $this->assertStringNotContainsString('September 2026', $text);                       // recorded
-        $this->assertStringNotContainsString('forecast for', $text);                          // every future month has its forecast
+        // Every future month has its forecast, so the Missing line names none (the page's monthly outlook, added for
+        // TC-WPR-001, says "not a forecast for <month>" about past records elsewhere on the page).
+        $this->assertDoesNotMatchRegularExpression('/Missing:[^.]*forecast for/', $text);
         $this->assertStringContainsString('data-municipal-yield-needs-climate="2026-10,2026-11"', $html);
         $this->assertStringContainsString('href="'.route('climate-records.create').'"', $html);
         $this->assertStringNotContainsString('temporarily unavailable', $text);

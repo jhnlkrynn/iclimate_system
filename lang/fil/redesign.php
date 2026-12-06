@@ -160,7 +160,7 @@ return [
         'records' => 'Mga tala',
         'fields_eyebrow' => 'Ang iyong mga bukid',
         'details_eyebrow' => 'Detalye ng bukid',
-        'archive_eyebrow' => 'Archive',
+        'archive_eyebrow' => 'Arkibo',
         'farm_approved' => 'Aprubadong bukid',
         'farm_pending' => 'Isinumiteng bukid',
         'farm_rejected' => 'Hindi naaprubahang bukid',
@@ -201,6 +201,8 @@ return [
         'feels_like' => 'Pakiramdam :value°',
         'humidity' => 'Halumigmig :value%',
         'forecast' => [
+            'monthly_outlook' => 'Buwanang taya ng panahon',
+            'prediction_label' => 'Prediksyon',
             'title' => 'Taya ng panahon ng bayan',
             'lede' => 'Planuhin ang suporta sa bukid at mga lokal na payo gamit ang pinakabagong taya para sa Lian.',
             'guidance' => 'Paalala sa taya',

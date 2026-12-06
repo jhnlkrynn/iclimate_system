@@ -2,7 +2,7 @@
     @php
         $num = fn ($value, int $decimals = 2) => $value === null ? '—' : number_format((float) $value, $decimals);
         $maxYield = $yieldBars->max('yield_per_hectare') ?: 0;
-        $month = fn ($value) => $value ? \Illuminate\Support\Carbon::parse($value)->format('M Y') : '—';
+        $month = fn ($value) => $value ? \Illuminate\Support\Carbon::parse($value)->localFormat('M Y') : '—';
         // A field the Lian Municipal Average rows do not have is "Not available", never 0.
         $field = fn ($record, $value, int $decimals = 2) => $value === null && $record->is_source_dataset ? 'Not available' : $num($value, $decimals);
         $filtering = ($search ?? '') !== '' || request()->hasAny(array_keys($filterable));

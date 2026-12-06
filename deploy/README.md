@@ -187,6 +187,6 @@ Data and accounts:
   not in git because it holds personal data.
 - Check that a backup appears in `storage/app/backups` each morning, and copy backups to another disk regularly.
 
-PHP (`php.ini`): `expose_php = Off`, OPcache on, and `upload_max_filesize = 50M`, `post_max_size = 55M`,
+PHP (`php.ini`): `expose_php = Off`, OPcache on, and `upload_max_filesize = 64M`, `post_max_size = 64M`,
 `memory_limit = 256M` (the app accepts attachments up to 50 MB; PHP's defaults of 2 MB / 8 MB reject anything larger).
 On Windows `start-services.bat` passes these to the PHP workers for you.

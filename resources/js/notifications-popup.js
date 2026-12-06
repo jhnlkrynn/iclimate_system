@@ -97,10 +97,47 @@ export function initNotificationsPopup() {
         if (seenChanges.size > 100) seenChanges.delete(seenChanges.values().next().value);
         if (Number.isFinite(Number(payload.unread))) setBadges(Number(payload.unread));
         if (state.feedUrl && modalEl()?.classList.contains('show')) void load();
+        else if (payload.action === 'created' && payload.notification) showLivePopup(payload.notification);
+    };
+
+    // SQA 2026-12-05 (TC-NTF-009): a notification that arrives while the page is open also shows a pop-up (not only
+    // the bell count). It names the notification, links to it on the Notifications page, closes itself after a few
+    // seconds and is announced to screen readers. Never shown while the notifications list itself is open.
+    const showLivePopup = (note) => {
+        const fil = (document.documentElement.lang || '').toLowerCase().startsWith('fil');
+        const words = fil
+            ? { heading: 'Bagong abiso', view: 'Tingnan', close: 'Isara' }
+            : { heading: 'New notification', view: 'View', close: 'Close' };
+        let stack = document.getElementById('icLiveNotifStack');
+        if (!stack) {
+            stack = document.createElement('div');
+            stack.id = 'icLiveNotifStack';
+            stack.className = 'ic-live-notif-stack';
+            stack.setAttribute('aria-live', 'polite');
+            document.body.appendChild(stack);
+        }
+        const indexUrl = bells[0]?.dataset.indexUrl || '/notifications';
+        const card = document.createElement('div');
+        card.className = 'ic-live-notif';
+        card.setAttribute('role', 'status');
+        card.dataset.icLiveNotif = String(note.id || '');
+        card.innerHTML = `<div class="ic-live-notif-text">
+                <p class="ic-live-notif-kicker">${escapeHtml(words.heading)}${note.type ? ` · ${escapeHtml(note.type)}` : ''}</p>
+                <p class="ic-live-notif-title">${escapeHtml(note.title || '')}</p>
+                ${note.message ? `<p class="ic-live-notif-message">${escapeHtml(String(note.message).slice(0, 160))}</p>` : ''}
+                <a class="ic-live-notif-link" href="${escapeHtml(indexUrl)}${note.id ? `#notification-${encodeURIComponent(note.id)}` : ''}">${escapeHtml(words.view)}</a>
+            </div>
+            <button type="button" class="ic-live-notif-close" aria-label="${escapeHtml(words.close)}">&times;</button>`;
+        const dismiss = () => card.remove();
+        card.querySelector('.ic-live-notif-close').addEventListener('click', dismiss);
+        stack.appendChild(card);
+        while (stack.children.length > 3) stack.firstElementChild.remove();
+        window.setTimeout(dismiss, 9000);
     };
 
     const subscribeRealtime = () => {
-        if (!window.Echo || !userId) return;
+        if (!userId) return;
+        if (!window.Echo) { window.iClimateWhenEcho?.(subscribeRealtime); return; }
         window.Echo.private(`user.${userId}`).listen('.notification.changed', handleRealtimeChange);
     };
 

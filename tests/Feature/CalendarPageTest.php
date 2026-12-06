@@ -52,8 +52,9 @@ class CalendarPageTest extends TestCase
             $this->assertStringContainsString($part, $html, $part);
         }
         $this->assertSame(1, preg_match('#<ul class="fcal-legend".*?</ul>#s', $html, $m));
-        $this->assertSame('Planting Expected harvest Recommended planting window MAO activity', trim((string) preg_replace('/\s+/', ' ', strip_tags($m[0]))));
-        $this->assertSame(4, substr_count($m[0], 'class="fcal-dot"'));
+        // SQA 2026-12-05 (TC-CAL-001/004): advisories and announcements are on the calendar again.
+        $this->assertSame('Planting Expected harvest Recommended planting window MAO activity Advisory Announcement', trim((string) preg_replace('/\s+/', ' ', strip_tags($m[0]))));
+        $this->assertSame(6, substr_count($m[0], 'class="fcal-dot"'));
     }
 
     public function test_the_recommended_planting_window_is_marked_on_its_days_and_listed_in_upcoming(): void

@@ -57,7 +57,7 @@ class YieldModelClimateWindowTest extends TestCase
     public function test_remaining_season_months_use_the_stored_forecast_and_are_flagged(): void
     {
         foreach (['2026-05' => [150, 28.9], '2026-06' => [220, 28.5], '2026-07' => [300, 28.1], '2026-08' => [330, 28.0]] as $ym => [$rain, $t]) {
-            ClimateRecord::query()->create(['record_date' => $ym.'-01', 'rainfall' => $rain, 'temperature' => $t, 'humidity' => 82, 'wind_speed' => 2.5, 'season' => 'Wet', 'source' => 'PAGASA Ambulong (entered)']);
+            ClimateRecord::query()->create(['record_date' => $ym.'-01', 'rainfall' => $rain, 'temperature' => $t, 'humidity' => 82, 'wind_speed' => 2.5, 'season' => 'Wet', 'source' => 'PAGASA Ambulong (entered)'])->forceFill(['verified_at' => now()])->save();
         }
         MonthlyWeatherPrediction::query()->create(['prediction_year' => 2026, 'prediction_month' => 9, 'rainfall' => 234.0, 'temperature_average' => 27.65, 'weather_model' => 'test', 'status' => 'ready', 'generated_at' => now()]);
         MonthlyWeatherPrediction::query()->create(['prediction_year' => 2026, 'prediction_month' => 9, 'weather_model' => 'unready', 'status' => 'unready', 'rainfall' => 1.0, 'temperature_average' => 1.0, 'generated_at' => now()->addMinute()]);
@@ -92,7 +92,7 @@ class YieldModelClimateWindowTest extends TestCase
 
         // Overwrite the target month and the month after it with extreme entered values.
         foreach (['2024-08-01', '2024-09-01'] as $date) {
-            ClimateRecord::query()->create(['record_date' => $date, 'rainfall' => 2500.0, 'temperature' => 40.0, 'humidity' => 99, 'wind_speed' => 9, 'season' => 'Wet', 'source' => 'leakage probe']);
+            ClimateRecord::query()->create(['record_date' => $date, 'rainfall' => 2500.0, 'temperature' => 40.0, 'humidity' => 99, 'wind_speed' => 9, 'season' => 'Wet', 'source' => 'leakage probe'])->forceFill(['verified_at' => now()])->save();
         }
         YieldModelClimateWindow::forget();
         $after = YieldModelClimateWindow::features(CarbonImmutable::parse('2024-08-15'));
@@ -114,7 +114,7 @@ class YieldModelClimateWindowTest extends TestCase
 
     public function test_an_entered_climate_record_replaces_only_the_month_it_covers(): void
     {
-        ClimateRecord::query()->create(['record_date' => '2026-10-01', 'rainfall' => 210.0, 'temperature' => 28.4, 'humidity' => 82, 'wind_speed' => 2.5, 'season' => 'Dry', 'source' => 'PAGASA Ambulong (entered)']);
+        ClimateRecord::query()->create(['record_date' => '2026-10-01', 'rainfall' => 210.0, 'temperature' => 28.4, 'humidity' => 82, 'wind_speed' => 2.5, 'season' => 'Dry', 'source' => 'PAGASA Ambulong (entered)'])->forceFill(['verified_at' => now()])->save();
         YieldModelClimateWindow::forget();
 
         $r = YieldModelClimateWindow::features(CarbonImmutable::parse('2026-11-01'), ['tmax' => 31.0, 'tmin' => 24.0]);
@@ -143,7 +143,7 @@ class YieldModelClimateWindowTest extends TestCase
         $this->assertNull($r['features']['rainfall_6m']);
 
         foreach (['2026-09', '2026-10'] as $ym) {
-            ClimateRecord::query()->create(['record_date' => $ym.'-01', 'rainfall' => 200.0, 'temperature' => 28.0, 'humidity' => 85, 'wind_speed' => 2, 'season' => 'Wet', 'source' => 'PAGASA Ambulong (entered)']);
+            ClimateRecord::query()->create(['record_date' => $ym.'-01', 'rainfall' => 200.0, 'temperature' => 28.0, 'humidity' => 85, 'wind_speed' => 2, 'season' => 'Wet', 'source' => 'PAGASA Ambulong (entered)'])->forceFill(['verified_at' => now()])->save();
         }
         YieldModelClimateWindow::forget();
         $full = YieldModelClimateWindow::features(CarbonImmutable::parse('2027-03-01'), ['tmax' => 32.0, 'tmin' => 24.0, 'rainfall' => 50.0, 'temperature' => 28.0]);

@@ -209,7 +209,8 @@ class FarmerHomeKpisTest extends TestCase
         // farmer's place that need nothing from the farmer (2026-10-09).
         // 2026-11 Figma redesign: the row shows four cards (the "crop" tile is the hero's number and stays in the markup
         // hidden); Lian's usual yield is on the Yield outlook card, so the "usual" place figure is not repeated.
-        $this->assertSame(['farm', 'crop', 'advisories', 'season'], $keys[1]);
+        // SQA 2026-12-05 (TC-FDB-009): the active-plantings count follows the farm (the farmer's own figure).
+        $this->assertSame(['farm', 'plantings', 'crop', 'advisories', 'season'], $keys[1]);
         $text = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1])));
         $this->assertStringContainsString('Farm size 1.5 ha Irrigated', $text);
         $this->assertStringContainsString('Days to harvest 30 days', $text);
@@ -333,7 +334,8 @@ class FarmerHomeKpisTest extends TestCase
         $this->plan($farmer, '2026-07-28', '2026-11-05');
         $full = $tiles($this->farm($farmer), ['state' => 'ok', 'yield' => 4.2], $this->week(['light', 'none', 'heavy']));
         // Advisories and the hottest day are always there (UAT form); the crop figure is the dashboard hero's number.
-        $this->assertSame(['farm', 'crop', 'expected', 'rain', 'advisories', 'hot'], array_keys($full));
+        // SQA 2026-12-05 (TC-FDB-009): the active-plantings count follows the farm.
+        $this->assertSame(['farm', 'plantings', 'crop', 'expected', 'rain', 'advisories', 'hot'], array_keys($full));
     }
 
     public function test_the_weather_risk_and_yield_row_always_has_three_cards(): void

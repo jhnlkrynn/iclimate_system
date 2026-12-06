@@ -59,7 +59,8 @@ export function initDashboardRealtime({ root, refresh, areas = null }) {
     const userId = Number(root.dataset.dashboardUserId || document.body.dataset.userId || 0);
     const role = root.dataset.dashboardRole || ROLE_CHANNELS[document.body.dataset.userRole] || '';
     const wanted = Array.isArray(areas) && areas.length ? new Set(areas) : null;
-    if (!window.Echo || !userId) return;
+    if (!userId) return;
+    if (!window.Echo) { window.iClimateWhenEcho?.(() => initDashboardRealtime({ root, refresh, areas })); return; }
     root.dataset.dashboardRealtimeBound = 'true';
 
     const seen = new Set();

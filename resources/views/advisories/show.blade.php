@@ -93,7 +93,7 @@
                         $tx = fn (?string $text): ?string => $text === null || app()->getLocale() !== 'fil'
                             ? $text
                             : strtr($text, (array) trans('advisory_modal.phrases'));
-                        $wxTime = fn ($iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->timezone(\App\Services\Advisories\AdvisoryWeatherService::TIMEZONE)->format('M j, Y g:i A') : null;
+                        $wxTime = fn ($iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->timezone(\App\Services\Advisories\AdvisoryWeatherService::TIMEZONE)->localFormat('M j, Y g:i A') : null;
                     @endphp
 
                     @if ($wx['status'] === 'unavailable')

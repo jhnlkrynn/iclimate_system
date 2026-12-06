@@ -187,13 +187,13 @@
     <div class="fad fmsg">
         <header class="fad-hero">
             <div class="fad-hero-text">
-                <span class="fad-kicker">Farmer Messages</span>
-                <h1>Messages</h1>
-                <p>Send private messages to the Municipal Agriculture Office and other farmers, and review your conversations.</p>
+                <span class="fad-kicker">{{ __('Farmer Messages') }}</span>
+                <h1>{{ __('farmer.nav.messages') }}</h1>
+                <p>{{ __('Send private messages to the Municipal Agriculture Office and other farmers, and review your conversations.') }}</p>
             </div>
             <div class="fad-hero-actions">
-                <span class="fmsg-private">@include('dashboards.mao.icon', ['name' => 'check'])<span>Private conversations</span></span>
-                <a href="{{ route('planting-advisories.index') }}#announcements" class="fad-btn is-light">Announcements</a>
+                <span class="fmsg-private">@include('dashboards.mao.icon', ['name' => 'check'])<span>{{ __('Private conversations') }}</span></span>
+                <a href="{{ route('planting-advisories.index') }}#announcements" class="fad-btn is-light">{{ __('Announcements') }}</a>
             </div>
         </header>
     @endif
@@ -232,7 +232,7 @@
                         <span class="msg-search-icon">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         </span>
-                        <input type="text" id="threadSearch" class="msg-search-input" placeholder="Search people or conversations..." autocomplete="off">
+                        <input type="text" id="threadSearch" class="msg-search-input" placeholder="{{ __('Search people or conversations...') }}" autocomplete="off">
                     </div>
                     @if($rolesPresent->count() > 1)
                         <div class="msg-tabs" role="tablist">
@@ -285,14 +285,14 @@
                                 <div class="p-3 text-muted msg-list-empty">{{ __('messages.no_conversations') }}</div>
                             @endforelse
                         </div>
-                        <div class="p-3 text-muted msg-list-empty d-none" data-recent-empty>No matching conversations.</div>
+                        <div class="p-3 text-muted msg-list-empty d-none" data-recent-empty>{{ __('No matching conversations.') }}</div>
                     </section>
                     <section class="msg-list-section" data-people-section>
                         <div class="msg-section-heading d-flex justify-content-between align-items-center">
                             <span>{{ __('messages.all_people') }}</span><span class="msg-section-count" data-people-count></span>
                         </div>
                         <div data-people-groups>
-                            <div class="msg-search-loading">Loading people...</div>
+                            <div class="msg-search-loading">{{ __('Loading people...') }}</div>
                         </div>
                         <div class="p-3 text-muted msg-list-empty d-none" data-people-empty></div>
                         <div class="p-2 text-center">
@@ -375,8 +375,8 @@
                     </div>
                 @else
                     <div class="msg-empty text-center text-muted">
-                        <h2 class="h5 fw-bold" style="color:var(--msg-ink);">{{ $isFarmerPage ? 'Select a conversation' : 'Select or start a conversation' }}</h2>
-                        <p class="mb-0">Search for a person above, or pick a thread on the left, to message farmers, MAO staff, or IT support.</p>
+                        <h2 class="h5 fw-bold" style="color:var(--msg-ink);">{{ $isFarmerPage ? __('Select a conversation') : 'Select or start a conversation' }}</h2>
+                        <p class="mb-0">{{ __('Search for a person above, or pick a thread on the left, to message farmers, MAO staff, or IT support.') }}</p>
                     </div>
                 @endif
             </main>
@@ -390,13 +390,13 @@
             <div class="unsend-body">
                 <div class="unsend-icon" aria-hidden="true">!</div>
                 <div>
-                    <h2 id="unsendConfirmTitle" class="unsend-title">Unsend this message?</h2>
-                    <p class="unsend-text">This will permanently delete your message from this conversation. Attachments sent with it will also be removed.</p>
+                    <h2 id="unsendConfirmTitle" class="unsend-title">{{ __('Unsend this message?') }}</h2>
+                    <p class="unsend-text">{{ __('This will permanently delete your message from this conversation. Attachments sent with it will also be removed.') }}</p>
                 </div>
             </div>
             <div class="unsend-actions">
-                <button type="button" class="unsend-cancel" data-unsend-cancel>Cancel</button>
-                <button type="button" class="unsend-submit" data-unsend-submit>Unsend Message</button>
+                <button type="button" class="unsend-cancel" data-unsend-cancel>{{ __('Cancel') }}</button>
+                <button type="button" class="unsend-submit" data-unsend-submit>{{ __('Unsend Message') }}</button>
             </div>
         </div>
     </div>
@@ -522,10 +522,11 @@
                 }
             };
             const viewerId = Number(document.body.dataset.userId || 0);
-            if (window.Echo && viewerId) {
-                window.Echo.private(`user.${viewerId}`).listenToAll((event, payload) => {
+            if (viewerId) {
+                // Echo may be created after this runs (see bootstrap.js): subscribe once it exists.
+                window.iClimateWhenEcho?.((echo) => echo.private(`user.${viewerId}`).listenToAll((event, payload) => {
                     if (String(event || '').replace(/^\./, '') === 'dashboard.changed' && (payload?.areas || []).includes('messages')) void refreshInbox();
-                });
+                }));
             }
             window.addEventListener('iclimate:realtime-state', (event) => { if (event.detail?.state === 'connected') void refreshInbox(); });
             window.setInterval(() => {
@@ -601,7 +602,7 @@
                 const controller = new AbortController();
                 peopleAbortController = controller;
                 const requestId = ++peopleRequestSequence;
-                if (!append) peopleGroups.innerHTML = '<div class="msg-search-loading">Loading people...</div>';
+                if (!append) peopleGroups.innerHTML = '<div class="msg-search-loading">' + {{ \Illuminate\Support\Js::from(__('Loading people...')) }} + '</div>';
                 try {
                     const response = await fetch(`${peopleUrl}?q=${encodeURIComponent(query)}&page=${page}&per_page=30`, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: controller.signal });
                     if (!response.ok) throw new Error(`People request failed (${response.status})`);
@@ -863,8 +864,13 @@
 
             const subscribeRealtime = (conversationId) => {
                 leaveRealtimeChannel();
-                if (!window.Echo || !conversationId) {
+                if (!conversationId) {
                     setRealtimeStatus('disabled');
+                    return;
+                }
+                if (!window.Echo) {
+                    // Echo is still loading (bootstrap.js): subscribe once it exists, if this conversation is still open.
+                    window.iClimateWhenEcho?.(() => { if (Number(conversationId) === activeConversationId && !realtimeChannel) subscribeRealtime(conversationId); });
                     return;
                 }
 
