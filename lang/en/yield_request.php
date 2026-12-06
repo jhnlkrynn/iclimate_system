@@ -163,4 +163,22 @@ return [
     'why_rainfall_higher' => 'More rain than usual (:delta). Too much water can damage young palay.',
     'why_rh_higher' => 'More humid than usual (:delta). Palay diseases spread more easily.',
     'why_rh_lower' => 'Drier air than usual (:delta). The crop may lose moisture faster.',
+    // Baseline estimate (adviser-approved fallback, 2026-12-06): an average of past seasons, never a model prediction.
+    'baseline' => [
+        'label' => 'Based on the average of past :count :season seasons, not a model prediction.',
+        'season_wet' => 'wet',
+        'season_dry' => 'dry',
+        'badge' => 'Average of past seasons',
+        'range' => 'Range in those seasons: :low–:high t/ha',
+        'method' => 'Method: baseline (average of past seasons, no model)',
+        'seasons_used' => 'Seasons used: :list',
+        'level_barangay' => 'Records of :barangay',
+        'level_lian' => 'All of Lian (this barangay has fewer than 3 such seasons on record)',
+        'data_dates' => 'Data: :from to :to (:sources)',
+        'farm_type' => ':type adjustment ×:factor from Batangas averages over the same seasons: irrigated :irrigated t/ha vs rainfed :rainfed t/ha (:source). Province figures, not measured in Lian.',
+        'farm_type_none' => 'No farm-type adjustment (no Batangas figures for these seasons).',
+        'held_out' => 'Checked on :count past seasons (:from to :to), each worked out only from the seasons before it: average miss (MAE) :mae t/ha, RMSE :rmse t/ha.',
+        'unavailable' => 'No past seasons of this type are on record, so no average can be shown.',
+        'whole_farm' => 'Whole farm (:area ha): about :tons t',
+    ],
 ];

@@ -199,6 +199,8 @@ class Section08YieldTest extends TestCase
 
     public function test_TC_YLD_014(): void
     {
+        // The model path (runs once a model passes the gate; while none does the baseline is used: YieldBaselineFallbackTest).
+        config(['prediction.rice_yield.accuracy_verified' => true, 'prediction.rice_yield.lian_held_out' => ['model' => ['mae' => 0.10, 'rmse' => 0.2, 'r2' => 0.5]]]);
         [$farmer, $farm] = $this->farmerWithFarm(2.0);
         Http::fake(['*' => Http::response([], 503)]);
         $failedReq = YieldPredictionRequest::create([

@@ -34,7 +34,13 @@ class HeatMapApiTest extends TestCase
             $this->assertSame($layer, $json->json('layer'));
             $this->assertCount(count(\App\Support\LianBarangays::all()), $json->json('barangays'));
             $this->assertNotEmpty($json->json('source'));
-            foreach ($json->json('barangays') as $row) $this->assertContains($row['level'], $layer === 'flood' ? ['flood_prone', 'moderate', 'low', 'unavailable'] : ['low', 'moderate', 'high', 'severe', 'unavailable']);
+            // yield: 'neutral' is the layer's "all barangays close" state, the usual one while every barangay shows the same
+            // Lian-wide baseline average (no model passes the gate; YieldBaselineFallbackTest).
+            foreach ($json->json('barangays') as $row) $this->assertContains($row['level'], match ($layer) {
+                'flood' => ['flood_prone', 'moderate', 'low', 'unavailable'],
+                'yield' => ['low', 'moderate', 'high', 'severe', 'neutral', 'unavailable'],
+                default => ['low', 'moderate', 'high', 'severe', 'unavailable'],
+            });
         }
     }
 

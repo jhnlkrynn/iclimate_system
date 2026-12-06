@@ -170,6 +170,8 @@ class YieldFarmTypeAdjustmentTest extends TestCase
 
     public function test_run_yield_prediction_request_applies_farm_type_adjustment_after_local_and_stores_details(): void
     {
+        // The model path of the job (used once a model passes the gate; the baseline path: YieldBaselineFallbackTest).
+        config(['prediction.rice_yield.gate' => 'off']);
         $farmer = User::factory()->farmer()->create(['barangay' => 'Luyahan']);
         FarmTypeYieldOverride::query()->create([
             'rainfed_diff_percent' => -10,

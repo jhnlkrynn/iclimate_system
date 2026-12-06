@@ -58,7 +58,23 @@
                                         <td>{{ $r->barangay ?? 'All of Lian' }} <span class="badge text-bg-secondary" data-prediction-live-status>{{ $r->status === 'done' ? 'Completed' : ($r->status === 'failed' ? 'Failed' : 'Preparing…') }}</span></td>
                                         <td>{{ $r->season }} {{ $r->target_month?->format('M Y') }} · {{ $r->farm_type }}</td>
                                         <td>{{ $num($r->area_hectares, ' ha') }}</td>
-                                        @if ($r->status === 'done')
+                                        @if ($r->status === 'done' && $r->isBaseline())
+                                            {{-- No model passes the accuracy gate: the labelled average of past seasons (adviser-approved). --}}
+                                            <td data-yield-method="baseline">{{ $num($r->predicted_yield, ' t/ha') }}
+                                                @include('analysis.partials.yield-baseline', ['baseline' => (array) data_get($r->details, 'baseline'), 'compact' => true])
+                                            </td>
+                                            <td>{{ $num($r->total_tons, ' t') }}</td>
+                                            <td>—</td>
+                                            <td>—</td>
+                                            @php $actual = $actuals[$r->id] ?? null; @endphp
+                                            <td data-actual-provenance="{{ $actual['provenance'] ?? 'none' }}">
+                                                @if (($actual['provenance'] ?? null) === \App\Support\RecordProvenance::VERIFIED)
+                                                    {{ $num($actual['value'], ' t/ha') }}
+                                                @else
+                                                    No verified actual yield available
+                                                @endif
+                                            </td>
+                                        @elseif ($r->status === 'done')
                                             <td>{{ $num($r->predicted_yield, ' t/ha') }} @include('components.unvalidated-estimate', ['compact' => true])</td>
                                             <td>{{ $num($r->total_tons, ' t') }}</td>
                                             <td>{{ $num($r->historical_average, ' t/ha') }}</td>

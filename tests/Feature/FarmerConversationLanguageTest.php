@@ -153,6 +153,9 @@ class FarmerConversationLanguageTest extends TestCase
 
     public function test_refreshing_error_follows_the_selected_language(): void
     {
+        // The model path's refreshing message (runs once a model passes the gate; YieldBaselineFallbackTest covers the
+        // baseline answer given while none does).
+        config(['prediction.rice_yield.gate' => 'label']);
         Queue::fake();
         $farmer = $this->farmer(['ai_language' => 'tl']);
 

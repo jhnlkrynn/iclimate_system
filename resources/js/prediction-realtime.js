@@ -32,6 +32,8 @@ function fmtTemplate(tpl, vars) {
 function applyYieldCardUpdate(payload) {
     const card = document.querySelector('[data-yield-latest]');
     if (!card || !payload || payload.predicted_yield === null || payload.predicted_yield === undefined) return;
+    // A baseline (average of past seasons) is shown by the server-rendered card with its label, never as a forecast.
+    if (payload.method === 'baseline' || card.querySelector('[data-yield-method="baseline"]')) return;
     if (payload.kind === 'yield_prediction' && payload.farm_id && card.dataset.yieldFarmId && String(payload.farm_id) !== String(card.dataset.yieldFarmId)) return;
 
     let ui = {};
@@ -144,6 +146,22 @@ function applyYieldCardUpdate(payload) {
     }
 }
 
+// A finished baseline estimate (average of past seasons) is drawn by the server with its label, range and sources, so
+// the card and rows for that request are swapped in from a fresh copy of this page instead of being redrawn here.
+const baselineRefreshed = new Set();
+async function showServerBaseline(reference) {
+    if (!reference || baselineRefreshed.has(reference)) return;
+    baselineRefreshed.add(reference);
+    try {
+        const response = await fetch(window.location.href, { headers: { Accept: 'text/html' }, credentials: 'same-origin', loader: false });
+        if (!response.ok) { baselineRefreshed.delete(reference); return; }
+        const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const selector = `[data-prediction-reference="${CSS.escape(String(reference))}"]`;
+        const next = [...fresh.querySelectorAll(selector)];
+        [...document.querySelectorAll(selector)].forEach((current, i) => { if (next[i]) current.replaceWith(document.importNode(next[i], true)); });
+    } catch (_) { baselineRefreshed.delete(reference); }
+}
+
 function renderStatus(element, run) {
     const status = normalizeStatus(run.status);
     const current = normalizeStatus(element.dataset.predictionStatus);
@@ -168,7 +186,8 @@ function renderStatus(element, run) {
         rowText.classList.toggle('text-bg-danger', status === 'failed');
     }
     element.dispatchEvent(new CustomEvent('iclimate:prediction-updated', { bubbles: true, detail: run }));
-    if (status === 'completed') applyYieldCardUpdate(run);
+    if (status === 'completed' && run.method === 'baseline') void showServerBaseline(element.dataset.predictionReference);
+    else if (status === 'completed') applyYieldCardUpdate(run);
 }
 
 export function initPredictionRealtime() {

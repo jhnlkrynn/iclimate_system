@@ -180,7 +180,28 @@ final class YieldExplanation
 
         $timestamp = $request->completed_at ?? $request->updated_at;
 
+        if ($request->isBaseline()) {
+            // The labelled average of past seasons: no verdict, no weather reasons (it is not a forecast).
+            $baseline = is_array($details['baseline'] ?? null) ? $details['baseline'] : [];
+
+            return [
+                'method' => 'baseline',
+                'predicted_yield' => $perHa !== null ? round($perHa, 2) : null,
+                'predicted_yield_low' => $details['low'] ?? null,
+                'predicted_yield_high' => $details['high'] ?? null,
+                'total_tons' => $request->total_tons !== null ? round((float) $request->total_tons, 2) : null,
+                'historical_average' => null,
+                'area_hectares' => $request->area_hectares !== null ? round((float) $request->area_hectares, 2) : null,
+                'season' => $request->season,
+                'label' => YieldBaselineDisplay::label($baseline),
+                'provenance' => YieldBaselineDisplay::provenance($baseline),
+                'updated_at' => $timestamp?->toIso8601String(),
+                'updated_at_human' => self::formatTimestamp($timestamp),
+            ];
+        }
+
         return [
+            'method' => 'model',
             'predicted_yield' => $perHa !== null ? round($perHa, 2) : null,
             'predicted_yield_low' => $low,
             'predicted_yield_high' => $high,

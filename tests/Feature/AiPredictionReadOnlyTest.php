@@ -51,6 +51,9 @@ class AiPredictionReadOnlyTest extends TestCase
             'services.farming_ai.url' => 'http://python.test',
             'services.weather.provider' => 'openmeteo',
             'services.weatherapi.key' => null,
+            // These tests cover the model path (prepared predictions, refresh, caching), which runs once a model passes
+            // the gate; while none does, Climora answers with the baseline estimate (YieldBaselineFallbackTest).
+            'prediction.rice_yield.gate' => 'label',
         ]);
 
         $this->farmer = User::factory()->create(['role' => User::ROLE_FARMER]);

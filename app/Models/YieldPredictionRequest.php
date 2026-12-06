@@ -53,6 +53,19 @@ class YieldPredictionRequest extends Model
         return $this->belongsTo(Farm::class);
     }
 
+    /** True when the result is the labelled baseline estimate (an average of past seasons), not a model estimate. */
+    public function isBaseline(): bool
+    {
+        return ($this->details['method'] ?? null) === \App\Services\Prediction\YieldBaselineEstimate::METHOD;
+    }
+
+    /** True when a finished result may be shown as a number: a baseline always, a model estimate only through the gate. */
+    public function showsResult(): bool
+    {
+        return $this->status === self::DONE && $this->predicted_yield !== null
+            && ($this->isBaseline() || \App\Services\Prediction\YieldModelGate::showsStoredEstimate());
+    }
+
     /** The next harvest month of the season from today (inside the 12 months the weather forecast covers). */
     public static function targetMonthFor(string $season, ?CarbonImmutable $today = null): CarbonImmutable
     {

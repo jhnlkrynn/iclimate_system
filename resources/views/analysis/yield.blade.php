@@ -18,7 +18,6 @@
         $levels = __('yield_request.impact_levels');
         $predictionLabels = ['requested' => $Y('preparing'), 'processing' => $Y('preparing'), 'completed' => 'Completed', 'failed' => $Y('failed')];
         $tz = \App\Support\BusinessClock::timezone();
-        $showsEstimate = \App\Services\Prediction\YieldModelGate::showsStoredEstimate();
 
         $farmData = $farms->values()->map(function ($f, $idx) use ($Y, $areaFmt) {
             $name = $f->farm_name ?: ('Farm '.($idx + 1));
@@ -151,7 +150,7 @@
                     ? $Y('updated_label', ['time' => \App\Support\YieldExplanation::formatTimestamp($latest->completed_at ?? $latest->updated_at) ?? ''])
                     : null;
             @endphp
-            <section @class(['fad-card mb-3 yp-result-card', 'rd-yp-result' => $latest->status === 'done' && $showsEstimate]) aria-labelledby="ypLatest" data-yield-latest data-yield-farm-id="{{ $latest->farm_id }}" data-yield-ui-labels='@json($yieldUiLabels)' data-request-status="{{ $latest->status }}" data-prediction-reference="{{ $latest->id }}" data-prediction-status="{{ $latest->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $latest->id) }}">
+            <section @class(['fad-card mb-3 yp-result-card', 'rd-yp-result' => $latest->showsResult() && ! $latest->isBaseline()]) aria-labelledby="ypLatest" data-yield-latest data-yield-farm-id="{{ $latest->farm_id }}" data-yield-ui-labels='@json($yieldUiLabels)' data-request-status="{{ $latest->status }}" data-prediction-reference="{{ $latest->id }}" data-prediction-status="{{ $latest->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $latest->id) }}">
                 <div class="rd-yp-result-head">
                     <h2 class="h5 fw-bold mb-0" id="ypLatest">{{ $seasonHeading($latest) }}</h2>
                     @if ($latest->status === 'done' && $latestUpdatedText)
@@ -161,9 +160,12 @@
                     @endif
                 </div>
 
-                @if ($latest->status === 'done' && ! $showsEstimate)
+                @if ($latest->status === 'done' && ! $latest->showsResult())
                     <p class="mb-1" data-ml-status="withheld">{{ __('farmer.home.harvest.unvalidated') }}</p>
                     <p class="small text-muted mb-0">{{ $Y('preliminary_weather_note') }}</p>
+                @elseif ($latest->status === 'done' && $latest->isBaseline())
+                    {{-- No model passes the accuracy gate: the labelled average of past seasons (adviser-approved). --}}
+                    @include('analysis.partials.yield-baseline', ['baseline' => (array) data_get($latest->details, 'baseline'), 'area' => $latest->area_hectares, 'totalTons' => $latest->total_tons])
                 @elseif ($latest->status === 'done')
                     @php
                         $perHa = (float) $latest->predicted_yield;
@@ -349,11 +351,11 @@
                                         <strong>{{ $seasonHeading($r) }}</strong>
                                         <div class="small text-muted">{{ $Y(strtolower($r->farm_type)) }} · {{ $areaFmt($r->area_hectares) }} ha</div>
                                     </td>
-                                    @if ($r->status === 'done' && ! $showsEstimate)
+                                    @if ($r->status === 'done' && ! $r->showsResult())
                                         <td colspan="2" data-ml-status="withheld">{{ __('farmer.home.harvest.unvalidated') }}</td>
                                         <td>—</td>
                                     @elseif ($r->status === 'done')
-                                        <td>{{ $Y('t_ha', ['value' => $num($r->predicted_yield)]) }}</td>
+                                        <td>{{ $Y('t_ha', ['value' => $num($r->predicted_yield)]) }}@if ($r->isBaseline())<div class="small text-muted" data-baseline-label>{{ \App\Support\YieldBaselineDisplay::label((array) data_get($r->details, 'baseline')) }}</div>@endif</td>
                                         <td>{{ $r->total_tons !== null ? $Y('tons', ['value' => number_format((int) round((float) $r->total_tons))]) : '—' }}</td>
                                         <td>@if ($r->impact_level)<span @class(['badge', 'text-bg-success' => $r->impact_level === 'Favorable', 'text-bg-secondary' => $r->impact_level === 'Normal', 'text-bg-danger' => $r->impact_level === 'At Risk'])>{{ $levels[$r->impact_level] ?? $r->impact_level }}</span>@else — @endif</td>
                                     @elseif (in_array($r->status, ['queued', 'processing'], true))
@@ -376,7 +378,7 @@
                                 <span class="small text-muted text-nowrap">{{ $r->created_at?->timezone($tz)->localFormat('M j, Y') }}</span>
                             </div>
                             <div class="small text-muted mb-2">{{ $Y(strtolower($r->farm_type)) }} · {{ $areaFmt($r->area_hectares) }} ha</div>
-                            @if ($r->status === 'done' && ! $showsEstimate)
+                            @if ($r->status === 'done' && ! $r->showsResult())
                                 <div class="small" data-ml-status="withheld">{{ __('farmer.home.harvest.unvalidated') }}</div>
                             @elseif ($r->status === 'done')
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
@@ -384,6 +386,7 @@
                                     <span>{{ $Y('total') }}: <strong>{{ $r->total_tons !== null ? $Y('tons', ['value' => number_format((int) round((float) $r->total_tons))]) : '—' }}</strong></span>
                                     @if ($r->impact_level)<span @class(['badge', 'text-bg-success' => $r->impact_level === 'Favorable', 'text-bg-secondary' => $r->impact_level === 'Normal', 'text-bg-danger' => $r->impact_level === 'At Risk'])>{{ $levels[$r->impact_level] ?? $r->impact_level }}</span>@endif
                                 </div>
+                                @if ($r->isBaseline())<div class="small text-muted" data-baseline-label>{{ \App\Support\YieldBaselineDisplay::label((array) data_get($r->details, 'baseline')) }}</div>@endif
                             @elseif (in_array($r->status, ['queued', 'processing'], true))
                                 <div class="small text-muted">{{ $Y('preparing') }}</div>
                             @else

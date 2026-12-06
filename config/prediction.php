@@ -12,6 +12,12 @@ return [
         // Under "withhold", an estimate is shown only when its input is inside the training envelope AND this is true.
         // Set it only after the model has been validated against independent observed yields (owner decision).
         'accuracy_verified' => filter_var(env('ICLIMATE_YIELD_ACCURACY_VERIFIED', false), FILTER_VALIDATE_BOOL),   // only true/1/yes/on
+        // Baseline fallback (adviser-approved 2026-12-06): under "withhold" a model estimate is also shown only when its
+        // held-out result on Lian seasons beats the baseline estimate (YieldModelGate::modelBeatsBaseline()). That result
+        // is the "lian_held_out" block of the model's metadata file ({"model": {"mae", "rmse", "r2"}, "baseline": {"mae"},
+        // "seasons"}); null here means "read it from the file". Without it the labelled baseline estimate is shown.
+        'lian_held_out' => null,
+        'metadata_path' => env('RICE_YIELD_METADATA_PATH', 'storage/models/rice_yield_model_v2_metadata.json'),
         // Input range the deployed model was trained on, read from the split thresholds of rice_yield_model_final.pkl
         // (read-only audit 2026-11-12: 48 municipal monthly rows). Outside it the estimate is an extrapolation.
         'training_envelope' => [

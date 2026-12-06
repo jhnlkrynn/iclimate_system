@@ -900,6 +900,14 @@ class AIOrchestratorService
             return $this->predictionService->answer($user, $question, $farmContext);
         }
 
+        // No yield model passes the accuracy gate: the labelled baseline estimate (average of past seasons) answers.
+        if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION && \App\Services\Prediction\YieldModelGate::usesBaseline()) {
+            $baselineAnswer = $this->baselineYieldAnswer($farmContext, $language, $memory, $entities);
+            if ($baselineAnswer !== null) {
+                return $baselineAnswer;
+            }
+        }
+
         // Stored yield_predictions (warm-farmer-yields) with YieldFarmTypeAdjustment for farmer yield questions without manual overrides.
         if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION && $farmContext->isFarmer && ! $this->hasArea($entities) && ! FarmerAnswerStyle::asksForDetails($question)) {
             $storedYield = $this->storedYieldAnswer($farmContext, $language, $memory);
@@ -1491,6 +1499,68 @@ class AIOrchestratorService
                 'tool' => 'farm_results_explore',
                 'success' => true,
                 'explore' => $explore,
+            ],
+        ]);
+    }
+
+    /**
+     * The baseline estimate (YieldBaselineEstimate) as Climora's yield answer while no model passes the accuracy gate:
+     * the same figure, range, label and sources as the Yield Prediction page. Season: the one asked about, else the
+     * current one; area: the one asked about, else the farm's saved size.
+     *
+     * @param  array<string, mixed>  $entities
+     * @return array<string, mixed>|null
+     */
+    private function baselineYieldAnswer(FarmerChatContext $farmContext, string $language, array $memory, array $entities): ?array
+    {
+        $tagalog = str_contains($language, 'Tagalog');
+        $locale = $tagalog ? 'fil' : 'en';
+        $season = in_array($entities['season'] ?? null, [RiceSeason::WET, RiceSeason::DRY], true)
+            ? $entities['season']
+            : RiceSeason::forMonth((int) now(\App\Support\BusinessClock::timezone())->month);
+        $target = \App\Models\YieldPredictionRequest::targetMonthFor($season);
+        $area = $this->hasArea($entities) && is_numeric($entities['area']) ? (float) $entities['area'] : $farmContext->farmArea;
+        $farmType = in_array($farmContext->farmType, ['Irrigated', 'Rainfed'], true) ? $farmContext->farmType : null;
+        $baseline = rescue(fn () => app(\App\Services\Prediction\YieldBaselineEstimate::class)
+            ->estimate($season, $target, $farmContext->barangay, $farmType, $area), null, false);
+        if ($baseline === null) {
+            return null;
+        }
+
+        $lines = \App\Support\YieldBaselineDisplay::provenance($baseline, $locale);
+        $label = \App\Support\YieldBaselineDisplay::label($baseline, $locale);
+        $place = $farmContext->activeFarm?->farm_name ?: ($farmContext->barangay ? 'Barangay '.$farmContext->barangay : 'Lian');
+        $value = number_format((float) $baseline['t_ha'], 2);
+        $total = $baseline['total_tons'] !== null ? number_format((float) $baseline['total_tons'], 2) : null;
+        $areaText = $area !== null ? number_format($area, 2) : null;
+
+        $answer = $tagalog
+            ? "Para sa {$place}".($farmType ? " ({$farmType})" : '').": mga {$value} tonelada bawat ektarya".($total !== null ? " (mga {$total} tonelada para sa {$areaText} ektarya)" : '').'.'
+            : "For {$place}".($farmType ? " ({$farmType})" : '').": about {$value} tons per hectare".($total !== null ? " (about {$total} tons for {$areaText} ha)" : '').'.';
+        $answer .= ' '.$label.' '.$lines['range'].'.';
+        foreach (['farm_type', 'held_out'] as $key) {
+            if (isset($lines[$key])) {
+                $answer .= ' '.$lines[$key];
+            }
+        }
+
+        return $this->textResult($answer, IntentClassifierService::RICE_YIELD_PREDICTION, 'Baseline Yield Estimate', 'iClimate baseline estimate (average of past seasons)', $language, $memory, [
+            'rice_yield_prediction' => [
+                'method' => 'baseline',
+                'predicted_yield' => $baseline['t_ha'],
+                'low' => $baseline['low'],
+                'high' => $baseline['high'],
+                'estimated_total_production_tons' => $baseline['total_tons'],
+                'farm_area_hectares' => $area,
+                'farm_type' => $farmType,
+                'season' => $season,
+                'label' => $label,
+                'provenance' => $lines,
+            ],
+            'tool_result' => [
+                'tool' => 'baseline_yield_estimate',
+                'success' => true,
+                'farm_context' => $farmContext->toArray(),
             ],
         ]);
     }

@@ -163,4 +163,22 @@ return [
     'why_rainfall_higher' => 'Mas marami ang ulan kaysa karaniwan (:delta). Ang sobrang tubig ay pwedeng makasira sa batang palay.',
     'why_rh_higher' => 'Mas maalinsangan kaysa karaniwan (:delta). Mas madaling kumalat ang sakit ng palay.',
     'why_rh_lower' => 'Mas tuyo ang hangin kaysa karaniwan (:delta). Mas mabilis mawalan ng tubig ang pananim.',
+    // Baseline estimate (adviser-approved fallback, 2026-12-06): average ng mga nakaraang season, hindi hula ng model.
+    'baseline' => [
+        'label' => 'Batay sa average ng nakaraang :count na :season, hindi hula ng model.',
+        'season_wet' => 'tag-ulan',
+        'season_dry' => 'tag-araw',
+        'badge' => 'Average ng nakaraang season',
+        'range' => 'Saklaw sa mga season na iyon: :low–:high t/ha',
+        'method' => 'Paraan: baseline (average ng nakaraang season, walang model)',
+        'seasons_used' => 'Mga season na ginamit: :list',
+        'level_barangay' => 'Mga record ng :barangay',
+        'level_lian' => 'Buong Lian (kulang sa 3 ganitong season ang record ng barangay na ito)',
+        'data_dates' => 'Datos: :from hanggang :to (:sources)',
+        'farm_type' => 'Pagsasaayos para sa :type ×:factor mula sa average ng Batangas sa parehong mga season: may irigasyon :irrigated t/ha vs sahod-ulan :rainfed t/ha (:source). Datos ng probinsya, hindi sinukat sa Lian.',
+        'farm_type_none' => 'Walang pagsasaayos para sa uri ng bukid (walang datos ng Batangas para sa mga season na ito).',
+        'held_out' => 'Sinubok sa :count nakaraang season (:from hanggang :to), bawat isa ay kinuwenta lang mula sa mga naunang season: karaniwang mintis (MAE) :mae t/ha, RMSE :rmse t/ha.',
+        'unavailable' => 'Walang record ng nakaraang ganitong season, kaya walang maipapakitang average.',
+        'whole_farm' => 'Buong bukid (:area ha): mga :tons t',
+    ],
 ];

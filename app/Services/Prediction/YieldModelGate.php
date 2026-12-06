@@ -21,6 +21,11 @@ namespace App\Services\Prediction;
  * in-range estimate is still not a verified one).
  *
  * Nothing is deleted or rewritten: stored predictions stay in yield_predictions as history.
+ *
+ * Baseline fallback (adviser-approved, 2026-12-06): under "withhold" a model estimate is shown only when, besides
+ * accuracy_verified, the model beats the baseline estimate on held-out Lian seasons (modelBeatsBaseline()). While no
+ * model does, every yield figure is the labelled baseline estimate (YieldBaselineEstimate, usesBaseline()). A model
+ * that later passes is used automatically: no code change, only its held-out result and the verified flag.
  */
 final class YieldModelGate
 {
@@ -69,7 +74,7 @@ final class YieldModelGate
             }
         }
 
-        return ['compatible' => $outside === [] && self::accuracyVerified(), 'outside' => $outside, 'within_range' => $outside === []];
+        return ['compatible' => $outside === [] && self::accuracyVerified() && self::modelBeatsBaseline(), 'outside' => $outside, 'within_range' => $outside === []];
     }
 
     /**
@@ -80,7 +85,56 @@ final class YieldModelGate
      */
     public static function showsStoredEstimate(): bool
     {
-        return self::mode() !== self::WITHHOLD || self::accuracyVerified();
+        return self::modelEstimatesAllowed();
+    }
+
+    /** True when a model estimate may be shown at all (its input must still be inside the training range). */
+    public static function modelEstimatesAllowed(): bool
+    {
+        return self::mode() !== self::WITHHOLD || (self::accuracyVerified() && self::modelBeatsBaseline());
+    }
+
+    /** True while no model passes the gate: every yield figure is the labelled baseline estimate instead. */
+    public static function usesBaseline(): bool
+    {
+        return ! self::modelEstimatesAllowed();
+    }
+
+    /**
+     * True when the deployed model's held-out result on Lian seasons beats the baseline: R² above 0 and a lower MAE
+     * than the baseline's own held-out MAE on all of Lian (YieldBaselineEstimate::heldOut('lian')), and lower than the
+     * baseline MAE recorded beside it when one is. The result is read from config prediction.rice_yield.lian_held_out
+     * or, when that is not set, from the "lian_held_out" block of the model's metadata file (written by the retraining
+     * that evaluated it). No block, or an incomplete one, means the model has not shown it beats the baseline.
+     */
+    public static function modelBeatsBaseline(): bool
+    {
+        $result = self::lianHeldOut();
+        $mae = $result['model']['mae'] ?? null;
+        $r2 = $result['model']['r2'] ?? null;
+        if (! is_numeric($mae) || ! is_numeric($r2) || (float) $r2 <= 0.0) {
+            return false;
+        }
+        $recorded = $result['baseline']['mae'] ?? null;
+        if (is_numeric($recorded) && (float) $mae >= (float) $recorded) {
+            return false;
+        }
+        $live = rescue(fn () => app(YieldBaselineEstimate::class)->heldOut(YieldBaselineEstimate::LEVEL_LIAN)['mae'], null, false);
+
+        return is_numeric($live) && (float) $mae < (float) $live;
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function lianHeldOut(): ?array
+    {
+        $configured = config('prediction.rice_yield.lian_held_out');
+        if (is_array($configured)) {
+            return $configured;
+        }
+        $path = base_path((string) config('prediction.rice_yield.metadata_path', 'storage/models/rice_yield_model_v2_metadata.json'));
+        $meta = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        return is_array($meta['lian_held_out'] ?? null) ? $meta['lian_held_out'] : null;
     }
 
     public static function accuracyVerified(): bool

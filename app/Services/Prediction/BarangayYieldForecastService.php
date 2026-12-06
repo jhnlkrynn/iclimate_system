@@ -64,10 +64,21 @@ final class BarangayYieldForecastService
         $season = $period === 'season' ? $saved : rescue(fn (): Collection => $this->store->barangays(), collect(), false);
         $modelSource = rescue(fn (): string => $this->riceYield->modelSource(), 'configured model', false);
 
+        // No model passes the accuracy gate: each rice-farming barangay shows the labelled baseline estimate instead.
+        $baselineOn = (bool) rescue(fn (): bool => YieldModelGate::usesBaseline(), false, false);
+
         $results = [];
         foreach (LianBarangays::all() as $barangay) {
             /** @var YieldPrediction|null $row */
             $row = $saved->get($barangay);
+            if ($row === null && $baselineOn && LianBarangays::isRiceFarming($barangay)) {
+                $baselineRow = $this->baselineRow($barangay, $period);
+                if ($baselineRow !== null) {
+                    $results[$barangay] = $baselineRow;
+
+                    continue;
+                }
+            }
             $factor = (float) data_get($row?->model_input, 'local_adjustment.factor', 1.0);
             $isAdjusted = abs($factor - 1.0) >= YieldLocalAdjustment::MIN_EFFECT;
             $results[$barangay] = [
@@ -346,6 +357,50 @@ final class BarangayYieldForecastService
             'model_input' => $modelInput,
             'generated_at' => CarbonImmutable::now(),   // an instant; stored as UTC (YieldPrediction::UTC_INSTANT_COLUMNS)
         ], $period);
+    }
+
+    /**
+     * The baseline estimate (YieldBaselineEstimate) for a barangay this season, for the barangay's usual farm type,
+     * in the shape all() returns. The same figure for every period: it is an average of past seasons, not a forecast.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function baselineRow(string $barangay, string $period): ?array
+    {
+        $now = BusinessClock::now()->toImmutable();
+        $season = \App\Support\RiceSeason::forMonth((int) $now->month);
+        $target = \App\Models\YieldPredictionRequest::targetMonthFor($season, $now->startOfMonth());
+        $farmType = $this->dominantFarmType($barangay);
+        $baseline = rescue(fn () => app(YieldBaselineEstimate::class)->estimate($season, $target, $barangay, $farmType, null), null, false);
+        if ($baseline === null) {
+            return null;
+        }
+        $label = \App\Support\YieldBaselineDisplay::label($baseline);
+
+        return [
+            'barangay' => $barangay,
+            'predicted_yield' => $baseline['t_ha'],
+            'classification' => YieldPredictionStore::classification((float) $baseline['t_ha']),
+            'basis' => YieldBaselineEstimate::METHOD,
+            'basis_label' => $label,
+            'adjustment_factor' => (float) $baseline['farm_type_factor'],
+            'adjusted' => false,
+            'farms_used' => 0,
+            'area_hectares' => null,
+            'period' => $period,
+            'season_yield' => $baseline['t_ha'],
+            'season' => $season,
+            'season_label' => $this->seasonLabel(),
+            'target_month' => $target->format('Y-m'),
+            'model' => 'Baseline (average of past seasons)',
+            'model_source' => $label.' '.implode('; ', $baseline['sources']),
+            'model_version' => 'baseline',
+            'model_input' => null,
+            'baseline' => $baseline,
+            'prediction_timestamp' => null,
+            'missing_inputs' => [],
+            'error' => null,
+        ];
     }
 
     /** Most common farm_type from the farms table for this barangay, else Irrigated. */

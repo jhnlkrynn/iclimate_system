@@ -78,12 +78,21 @@ class RunYieldPredictionRequest implements ShouldQueue
             $user = $request->scope === YieldPredictionRequest::SCOPE_FARM ? User::query()->with('farmerProfile')->find($request->user_id) : null;
             $target = CarbonImmutable::parse($request->target_month);
             $area = $request->area_hectares !== null ? (float) $request->area_hectares : null;
+
+            // No model passes the gate: the labelled baseline estimate (an average of past seasons) instead of the model.
+            if (\App\Services\Prediction\YieldModelGate::usesBaseline()) {
+                $this->finishWithBaseline($request, $target, $area);
+
+                return;
+            }
+
             $result = $model->predictForUser($target, $request->farm_type, $area, $user);
             $yield = $result['yield_tons_per_hectare'] ?? $result['predicted_yield'] ?? null;
 
             if (! ($result['success'] ?? false) || ! is_numeric($yield)) {
                 if (($result['availability'] ?? null) === 'withheld') {
-                    $this->markFailed($request, \App\Services\Prediction\YieldModelGate::REASON);
+                    // This input is outside what the model was checked on: the baseline estimate instead.
+                    $this->finishWithBaseline($request, $target, $area);
 
                     return;
                 }
@@ -193,6 +202,38 @@ class RunYieldPredictionRequest implements ShouldQueue
             Log::warning('Requested yield prediction failed.', ['request_id' => $request->getKey(), 'message' => $e->getMessage()]);
             $this->markFailed($request, 'The rice-yield model could not be reached. Please try again later.');
         }
+    }
+
+    /**
+     * Saves the baseline estimate (YieldBaselineEstimate) as the request's result, labelled as an average of past
+     * seasons. It has no "usual" comparison or outlook: it is itself the usual yield.
+     */
+    private function finishWithBaseline(YieldPredictionRequest $request, CarbonImmutable $target, ?float $area): void
+    {
+        $baseline = app(\App\Services\Prediction\YieldBaselineEstimate::class)
+            ->estimate((string) $request->season, $target, $request->barangay, $request->farm_type, $area);
+        if ($baseline === null) {
+            $this->markFailed($request, __('yield_request.baseline.unavailable'));
+
+            return;
+        }
+
+        $request->forceFill([
+            'status' => YieldPredictionRequest::DONE,
+            'predicted_yield' => $baseline['t_ha'],
+            'total_tons' => $baseline['total_tons'],
+            'historical_average' => null,
+            'impact_level' => null,
+            'details' => [
+                'method' => \App\Services\Prediction\YieldBaselineEstimate::METHOD,
+                'low' => $baseline['low'],
+                'high' => $baseline['high'],
+                'baseline' => \Illuminate\Support\Arr::except($baseline, ['label']),
+                'prediction_source' => 'baseline',
+            ],
+            'error' => null,
+            'completed_at' => now(),
+        ])->save();
     }
 
     private function markFailed(YieldPredictionRequest $request, string $reason): void
