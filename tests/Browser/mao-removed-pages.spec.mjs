@@ -18,7 +18,7 @@ async function logIn(page, email, dashboard) {
     });
 }
 
-test('mao nav includes restored analysis pages while harvest-training still redirects to mao dashboard', async ({ page }, testInfo) => {
+test('mao nav includes restored analysis pages; harvest-training opens again but stays out of the menu', async ({ page }, testInfo) => {
     await logIn(page, 'mao@browser.test', '/mao/dashboard');
 
     if (testInfo.project.name === 'mobile-375') {
@@ -40,6 +40,8 @@ test('mao nav includes restored analysis pages while harvest-training still redi
         expect(resp.status()).toBe(200);
     }
 
-    await page.goto('/analysis/harvest-training');
-    await page.waitForURL('**/mao/dashboard', { waitUntil: 'commit' });
+    // SQA 2026-12-05 (TC-RPT-020): the Harvest Training page and its CSV are back for MAO Staff (it used to redirect).
+    const harvest = await page.goto('/analysis/harvest-training');
+    expect(harvest.status()).toBe(200);
+    expect(new URL(page.url()).pathname).toBe('/analysis/harvest-training');
 });

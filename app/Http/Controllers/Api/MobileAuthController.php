@@ -21,6 +21,7 @@ class MobileAuthController extends Controller
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
             'role' => ['nullable', 'string', 'in:farmer,mao'],
+            'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
         $user = User::query()
@@ -70,10 +71,33 @@ class MobileAuthController extends Controller
 
         $user->forceFill(['last_login_at' => now()])->saveQuietly();   // Manuscript – Naicel
 
+        // SQA 2026-12-06 (TC-SEC-022): a Sanctum token for the app, sent back as "Authorization: Bearer <token>".
+        // Only an account that passed every check above gets one (pending, rejected, inactive and deleted accounts
+        // were refused, as was a password that must be changed first).
+        $minutes = config('sanctum.expiration');
+        $token = $user->createToken(trim((string) ($credentials['device_name'] ?? '')) ?: 'iClimate mobile app', ['mobile'], $minutes ? now()->addMinutes((int) $minutes) : null);
+
         return response()->json([
             'message' => 'Login successful.',
+            'token' => $token->plainTextToken,
+            'token_type' => 'Bearer',
+            'expires_at' => $token->accessToken->expires_at?->toIso8601String(),
             'user' => $this->mobileUser($user),
         ]);
+    }
+
+    /** GET /api/mobile/me: the signed-in account, for the app's token (401 without a valid one). */
+    public function me(Request $request): JsonResponse
+    {
+        return response()->json(['user' => $this->mobileUser($request->user())]);
+    }
+
+    /** POST /api/mobile/logout: revokes the token the app signed in with; that token is refused from then on. */
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()?->delete();
+
+        return response()->json(['message' => 'Logged out.']);
     }
 
     public function register(Request $request): JsonResponse
@@ -132,8 +156,8 @@ class MobileAuthController extends Controller
     }
 
     /**
-     * POST /api/mobile/password — the app's own "choose a new password" (there are no app tokens: the current password
-     * proves who is asking). Rate limited; the account's web sessions are ended afterwards.
+     * POST /api/mobile/password — the app's own "choose a new password" (the current password proves who is asking;
+     * saving it signs the account out of every app token, PasswordChange::apply). Rate limited; the account's web sessions are ended afterwards.
      */
     public function changePassword(Request $request): JsonResponse
     {

@@ -26,6 +26,7 @@ final class PasswordChange
         ])->save();
 
         self::endOtherSessions($user, $request?->hasSession() ? $request->session()->getId() : null);
+        $user->tokens()->delete();   // a new password also signs the mobile app out (TC-SEC-022)
         SystemAuditLogger::record('Changed own password', $request, ['record_type' => 'Account', 'record_id' => $user->id, 'via' => $via], $user);
     }
 

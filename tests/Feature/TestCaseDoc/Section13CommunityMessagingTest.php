@@ -175,8 +175,17 @@ class Section13CommunityMessagingTest extends TestCase
     {
         $mao = $this->mao();
         $post = $this->createPost($mao);
-        $this->actingAs($mao)->post(route('community-feed.comments.store', $post), ['body' => 'Salamat po'])->assertRedirect();
-        $this->assertDatabaseHas('feed_comments', ['feed_post_id' => $post->id, 'body' => 'Salamat po']);
+        // Owner decision 2026-12-06 (option B): TC-FED-013 is "MAO Staff comments on a post"; Rice Farmers stay read-only (TC-FED-020).
+        $this->actingAs($mao)->from(route('mao.planner.index'))->post(route('community-feed.comments.store', $post), ['body' => 'Salamat po'])
+            ->assertRedirect(route('mao.planner.index'))->assertSessionHas('success', 'Comment added.');
+        $this->assertDatabaseHas('feed_comments', ['feed_post_id' => $post->id, 'user_id' => $mao->id, 'body' => 'Salamat po']);
+
+        // Shown under the post on the MAO page, with the commenter's name, for the author and for other MAO Staff.
+        $other = User::factory()->maoPersonnel()->create(['name' => 'Jose MAO', 'status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
+        foreach ([$mao, $other] as $reader) {
+            $this->actingAs($reader)->get(route('mao.planner.index'))->assertOk()
+                ->assertSeeInOrder(['Rice Training', 'Join us for rice training.', 'Maria MAO', 'Salamat po'], false);
+        }
     }
 
     public function test_TC_FED_014(): void
