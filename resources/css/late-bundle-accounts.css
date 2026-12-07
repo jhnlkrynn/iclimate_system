@@ -1,0 +1,5 @@
+/* TC-PER-002 (2026-12-07): late-bundle.css plus the Farmer / MAO account look, as one file (see late-bundle.css). */
+@import './gov-theme.css';
+@import './accessibility.css';
+@import './pages/account-light.css';
+@import './redesign.css';

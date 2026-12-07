@@ -1,4 +1,8 @@
 <x-app-layout>
+    {{-- TC-LOC-001: a role in words (the page showed the stored role, e.g. "mao") --}}
+    @php
+        $roleWord = fn (?string $role): string => match (\App\Models\User::canonicalRole($role)) { \App\Models\User::ROLE_FARMER => __('messages.role_farmer'), \App\Models\User::ROLE_MAO => __('messages.role_mao'), default => __('messages.user') };
+    @endphp
     @php
         $currentUser = auth()->user();
         $tabLabels = [
@@ -266,13 +270,13 @@
                                         </div>
                                         <div class="flex-grow-1" style="min-width:0;">
                                             <div class="thread-row-top">
-                                                <div class="fw-bold thread-name text-truncate" data-display-name="{{ $other?->name ?? 'User' }}">{{ $other?->name ?? 'User' }}</div>
+                                                <div class="fw-bold thread-name text-truncate" data-display-name="{{ $other?->name ?? __('messages.user') }}">{{ $other?->name ?? __('messages.user') }}</div>
                                                 <div class="thread-time">{{ $latest?->humanTimestamp() }}</div>
                                             </div>
-                                            <div class="small text-muted">{{ $other?->role ?? 'User' }}</div>
+                                            <div class="small text-muted">{{ $roleWord($other?->role) }}</div>
                                             <div class="thread-preview-row">
                                                 <div class="small text-muted text-truncate thread-preview">
-                                                    {{ $latest?->sender_id === $currentUser->id ? 'You: ' : '' }}{{ $latest?->body ?: ($latest?->attachment_name ? 'Attachment: '.$latest->attachment_name : 'No messages yet') }}
+                                                    {{ $latest?->sender_id === $currentUser->id ? __('messages.you_prefix') : '' }}{{ $latest?->body ?: ($latest?->attachment_name ? __('messages.attachment', ['name' => $latest->attachment_name]) : __('messages.no_messages')) }}
                                                 </div>
                                                 @if($unread > 0)
                                                     <span class="unread-badge">{{ $unread > 9 ? '9+' : $unread }}</span>
@@ -311,15 +315,15 @@
                 @if($activeConversation)
                     @php($other = $activeConversation->otherParticipant($currentUser))
                     <div class="msg-head">
-                        <a class="msg-back-link" href="{{ route('messages.index') }}">&larr; Back to Messages</a>
+                        <a class="msg-back-link" href="{{ route('messages.index') }}">&larr; {{ __('messages.back') }}</a>
                         <div class="d-flex gap-2 align-items-center">
                             <div class="avatar-wrap">
                                 <x-user-avatar :user="$other" :size="40" class="avatar" />
                                 <span class="avatar-status {{ $other?->isOnline() ? 'online' : '' }}" id="headerStatusDot"></span>
                             </div>
                             <div>
-                                <h2 class="h5 fw-bold mb-0">{{ $other?->name ?? 'Conversation' }}</h2>
-                                <div class="small text-muted" id="headerStatusText">{{ $other?->role ?? 'User' }} &middot; {{ $other?->isOnline() ? 'Online' : 'Offline' }}</div>
+                                <h2 class="h5 fw-bold mb-0">{{ $other?->name ?? __('messages.conversation') }}</h2>
+                                <div class="small text-muted" id="headerStatusText">{{ $roleWord($other?->role) }} &middot; {{ $other?->isOnline() ? __('messages.online') : __('messages.offline') }}</div>
                             </div>
                         </div>
                     </div>
@@ -335,7 +339,7 @@
                                         <a class="{{ $message->sender_id === $currentUser->id ? 'text-white' : '' }}" href="{{ route('messages.attachment', [$message->conversation_id, $message]) }}" target="_blank" rel="noopener">{{ $message->attachment_name }}</a>
                                     @endif
                                     <div class="msg-meta">
-                                        <span>{{ $message->sender?->name ?? 'User' }} &middot; {{ $message->humanTimestamp() }}</span>
+                                        <span>{{ $message->sender?->name ?? __('messages.user') }} &middot; {{ $message->humanTimestamp() }}</span>
                                         @if($message->sender_id === $currentUser->id)
                                             <span class="msg-check {{ $message->read_at ? 'seen' : '' }}" data-message-id="{{ $message->id }}">{{ $message->read_at ? '✓✓' : '✓' }}</span>
                                         @endif
@@ -402,6 +406,9 @@
     </div>
     <script @nonce>
         document.addEventListener('DOMContentLoaded', () => {
+            // TC-LOC-001 (2026-12-07): the page's words (English or Filipino) for what this script writes.
+            const W = {{ \Illuminate\Support\Js::from(['online' => __('messages.online'), 'offline' => __('messages.offline'), 'user' => __('messages.user'), 'conversation' => __('messages.conversation'), 'roles' => ['farmer' => __('messages.role_farmer'), 'mao' => __('messages.role_mao')]]) }};
+            const roleWord = (role, fallback) => W.roles[String(role || '').toLowerCase()] || fallback || W.user;
             const wrap = document.querySelector('.msg-wrap');
             if (!wrap) return;
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
@@ -556,9 +563,9 @@
                 return safe.replace(new RegExp(`(${escaped})`, 'ig'), '<mark class="msg-highlight">$1</mark>');
             };
 
-            const personLabel = (person) => person.role_label === 'Farmer' && person.barangay
-                ? `Farmer · ${person.barangay}`
-                : (person.role_label || person.role || 'User');
+            const personLabel = (person) => person.role === 'farmer' && person.barangay
+                ? `${roleWord('farmer')} · ${person.barangay}`
+                : roleWord(person.role, person.role_label);
 
             const renderPeople = (people, query, append = false, total = null) => {
                 if (!append) peopleRows = [];
@@ -574,7 +581,7 @@
                         ${rows.map((person) => `
                             <button type="button" class="msg-person-link" data-recipient-id="${person.id}" data-person-name="${escapeHtml(person.name)}">
                                 <div class="avatar-wrap"><div class="avatar">${escapeHtml(person.initial || 'U')}</div><span class="avatar-status ${person.online ? 'online' : ''}"></span></div>
-                                <div class="msg-person-meta"><div class="fw-bold text-truncate">${highlight(person.name, query)}</div><div class="msg-person-status ${person.online ? 'is-online' : ''}">${escapeHtml(personLabel(person))} · ${person.online ? 'Online' : 'Offline'}</div></div>
+                                <div class="msg-person-meta"><div class="fw-bold text-truncate">${highlight(person.name, query)}</div><div class="msg-person-status ${person.online ? 'is-online' : ''}">${escapeHtml(personLabel(person))} · ${person.online ? W.online : W.offline}</div></div>
                             </button>`).join('')}
                     </div>`).join('');
                 peopleCount.textContent = (total ?? peopleRows.length) || '';
@@ -912,7 +919,7 @@
                     if (statusDot) statusDot.classList.toggle('online', Boolean(data.other_online));
                     if (statusText) {
                         const roleText = statusText.textContent.split('·')[0].trim();
-                        statusText.textContent = `${roleText} · ${data.other_online ? 'Online' : 'Offline'}`;
+                        statusText.textContent = `${roleText} · ${data.other_online ? W.online : W.offline}`;
                     }
                 } catch (error) {
                     /* Silent: one failed poll should not stop the loop. Aborted polls are expected on navigation. */
@@ -941,10 +948,10 @@
                 const online = Boolean(other.online);
                 return `
                     <div class="msg-head">
-                        <a class="msg-back-link" href="{{ route('messages.index') }}">&larr; Back to Messages</a>
+                        <a class="msg-back-link" href="{{ route('messages.index') }}">&larr; {{ __('messages.back') }}</a>
                         <div class="d-flex gap-2 align-items-center">
                             <div class="avatar-wrap"><div class="avatar">${escapeHtml((other.name || 'U').charAt(0).toUpperCase())}</div><span class="avatar-status ${online ? 'online' : ''}" id="headerStatusDot"></span></div>
-                            <div><h2 class="h5 fw-bold mb-0">${escapeHtml(other.name || 'Conversation')}</h2><div class="small text-muted" id="headerStatusText">${escapeHtml(other.role || 'User')} &middot; ${online ? 'Online' : 'Offline'}</div></div>
+                            <div><h2 class="h5 fw-bold mb-0">${escapeHtml(other.name || W.conversation)}</h2><div class="small text-muted" id="headerStatusText">${escapeHtml(roleWord(other.role))} &middot; ${online ? W.online : W.offline}</div></div>
                         </div>
                     </div>
                     <div class="small text-muted px-3 pt-2" data-realtime-status role="status" aria-live="polite">Polling updates active</div>
@@ -1169,6 +1176,16 @@
                     try {
                         const response = await fetch(sendUrl, { method: 'POST', headers: { 'Accept': 'application/json' }, body: formData });
                         const data = await response.json().catch(() => ({}));
+                        // TC-FED-005: a file over the limit gets the plain size message, not "Failed to send".
+                        const sizeMessage = !response.ok ? window.iClimateUploadTooLargeMessage?.(response, data) : null;
+                        if (sizeMessage) {
+                            chatWindow?.querySelector(`[data-message-id="${pendingId}"]`)?.remove();
+                            attachmentInput.value = '';
+                            composeFileChip.style.display = 'none';
+                            composeForm.dataset.clientMessageId = '';
+                            if (status) { status.textContent = sizeMessage; status.className = 'small mt-1 ps-2 text-danger'; }
+                            return;
+                        }
                         if (!response.ok || !data.message) throw new Error(data.message || 'Unable to send message');
                         const pending = chatWindow?.querySelector(`[data-message-id="${pendingId}"]`);
                         const liveMessage = chatWindow?.querySelector(`[data-message-id="${data.message.id}"]`);

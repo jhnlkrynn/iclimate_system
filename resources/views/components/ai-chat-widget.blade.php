@@ -648,7 +648,7 @@
     <section class="ic-ai-panel" role="dialog" aria-modal="false" aria-labelledby="icAiTitle">
         <header class="ic-ai-header">
             <div class="ic-ai-head-main">
-                <img src="{{ asset('images/climora-ai-icon.png') }}" alt="" class="ic-ai-logo" loading="lazy" decoding="async">
+                <img src="{{ asset('images/climora-ai-icon-128.webp') }}" alt="" class="ic-ai-logo" loading="lazy" decoding="async">
                 <div class="ic-ai-head-text">
                     <h2 id="icAiTitle" class="ic-ai-title">{{ __('farmer.climora.title', [], $icAiLocale) }}</h2>
                     <p class="ic-ai-subtitle" title="{{ __('farmer.climora.subtitle', [], $icAiLocale) }}">{{ __('farmer.climora.subtitle', [], $icAiLocale) }}</p>
@@ -775,7 +775,7 @@
     </section>
 
     <button type="button" class="ic-ai-toggle" data-ai-open aria-label="{{ __('farmer.climora.open', [], $icAiLocale) }}">
-        <img src="{{ asset('images/climora-ai-icon.png') }}" alt="{{ __('farmer.climora.title', [], $icAiLocale) }}">
+        <img src="{{ asset('images/climora-ai-icon-128.webp') }}" alt="{{ __('farmer.climora.title', [], $icAiLocale) }}">
     </button>
 </div>
 

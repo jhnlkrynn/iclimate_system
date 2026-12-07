@@ -30,9 +30,9 @@
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
         <a class="ic-topbar-brand gov-brand" href="{{ route($user->dashboardRoute()) }}" aria-label="{{ __('farmer.topbar.brand_aria', [], $navLocale ?? 'en') }}">
-            <img class="gov-mao-logo" src="{{ asset('images/mao-lian-seal.png') }}" alt="{{ __('farmer.topbar.office_logo_alt', [], $navLocale ?? 'en') }}" width="46" height="46">
+            <img class="gov-mao-logo" src="{{ asset('images/mao-lian-seal-96.webp') }}" alt="{{ __('farmer.topbar.office_logo_alt', [], $navLocale ?? 'en') }}" width="46" height="46">
             <span class="ic-brand-divider" aria-hidden="true"></span>
-            <img class="gov-app-logo" src="{{ asset('images/iclimate-logo.png') }}" alt="iClimate" width="48" height="38">
+            <img class="gov-app-logo" src="{{ asset('images/iclimate-logo-96.webp') }}" alt="iClimate" width="48" height="38">
             <span class="gov-brand-text">
                 <span class="gov-brand-office">Municipal Agriculture Office</span>
                 <span class="gov-brand-place">Lian, Batangas</span>
@@ -162,7 +162,7 @@
         @if ($showNavBell)
             <a class="ic-icon-btn position-relative" href="{{ route('notifications.index') }}" data-ic-notifications aria-haspopup="dialog"
                 data-feed-url="{{ route('notifications.feed') }}" data-index-url="{{ route('notifications.index') }}" data-mark-all-url="{{ route('notifications.mark-all-read') }}"
-                data-notification-user-id="{{ $user->id }}"
+                data-notification-user-id="{{ $user->id }}" data-page-time="{{ now()->toIso8601String() }}"
                 data-fast-nav-bound="true" data-no-loader aria-label="{{ $navUnread > 0 ? __('farmer.topbar.notifications_unread', ['count' => $navUnread], $navLocale ?? 'en') : __('farmer.topbar.notifications', [], $navLocale ?? 'en') }}">
                 <svg width="24" height="24" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 7.2C5 4.6 6.8 3 9 3s4 1.6 4 4.2c0 3.6 1.3 4.6 1.3 4.6H3.7S5 10.8 5 7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.5 14.5a1.6 1.6 0 0 0 3 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                 <span class="sidebar-badge topbar-bell-badge" data-ic-notif-badge @if ($navUnread <= 0) hidden @endif>{{ $navUnread > 9 ? '9+' : $navUnread }}</span>

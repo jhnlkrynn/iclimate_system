@@ -110,7 +110,7 @@
                                 @if(count($dayEvents) > $perDay)
                                     {{-- "+N more" opens in place: no JavaScript, works with the keyboard. --}}
                                     <details class="fcal-more">
-                                        <summary><span class="fcal-more-closed">+{{ count($dayEvents) - $perDay }} more</span><span class="fcal-more-open">Show fewer</span></summary>
+                                        <summary><span class="fcal-more-closed">{{ __('+:count more', ['count' => count($dayEvents) - $perDay]) }}</span><span class="fcal-more-open">{{ __('Show fewer') }}</span></summary>
                                         @foreach(array_slice($dayEvents, $perDay) as $event)
                                             @include('calendar._event', ['event' => $event, 'kinds' => $kinds])
                                         @endforeach

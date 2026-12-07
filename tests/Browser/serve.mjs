@@ -133,7 +133,7 @@ if (useApache) {
     const fcgiPorts = [0, 1, 2, 3].map((i) => fcgiBase + i);
     for (const fcgi of fcgiPorts) {
         // php-cgi ends itself after 500 requests by default; 0 keeps it serving for the whole run.
-        start(phpCgi, ['-d', 'expose_php=0', '-d', 'upload_max_filesize=64M', '-d', 'post_max_size=64M', '-d', 'memory_limit=256M', '-b', `127.0.0.1:${fcgi}`], `php-cgi-${fcgi}.log`,
+        start(phpCgi, ['-d', 'expose_php=0', '-d', 'display_errors=0', '-d', 'display_startup_errors=0', '-d', 'upload_max_filesize=55M', '-d', 'post_max_size=55M', '-d', 'memory_limit=256M', '-b', `127.0.0.1:${fcgi}`], `php-cgi-${fcgi}.log`,
             { cwd: path.join(root, 'public'), env: { ...env, PHP_FCGI_MAX_REQUESTS: '0' } });
     }
     const fwd = (p) => p.replace(/\\/g, '/');

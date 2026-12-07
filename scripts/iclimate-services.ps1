@@ -1,5 +1,6 @@
 # Starts, stops and reports the background services iClimate needs on a Windows/XAMPP machine:
-#   database (XAMPP MySQL), ML service (uvicorn), web (artisan serve), scheduler (schedule:work), queue (queue:work).
+#   database (XAMPP MySQL), ML service (uvicorn), web (artisan serve), scheduler (schedule:work), queue (queue:work),
+#   and Reverb (reverb:start, live updates) when BROADCAST_CONNECTION=reverb.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\iclimate-services.ps1 start      (also what start-services.bat runs)
 #   ... status | stop | restart | install-autostart | remove-autostart
@@ -51,7 +52,7 @@ $Services = [ordered]@{
 if ($WebServer -eq 'apache') {
     # Each php-cgi process serves one request at a time; Apache shares the requests between the four of them.
     foreach ($port in 9085..9088) {
-        $Services["php$port"] = @{ Command = "`"$PhpCgi`" -d expose_php=0 -d upload_max_filesize=64M -d post_max_size=64M -d memory_limit=256M -b 127.0.0.1:$port"; Match = "php-cgi\.exe.*-b 127\.0\.0\.1:$port"; Log = "php-cgi-$port.log" }
+        $Services["php$port"] = @{ Command = "`"$PhpCgi`" -d expose_php=0 -d display_errors=0 -d display_startup_errors=0 -d upload_max_filesize=55M -d post_max_size=55M -d memory_limit=256M -b 127.0.0.1:$port"; Match = "php-cgi\.exe.*-b 127\.0\.0\.1:$port"; Log = "php-cgi-$port.log" }
     }
     $Services['web'] = @{ Command = "`"$ApacheDir\bin\httpd.exe`" -C `"Define ICLIMATE_ROOT $($Root -replace '\\', '/')`" -C `"Define ICLIMATE_APACHE $($ApacheDir -replace '\\', '/')`" -C `"Define ICLIMATE_PORT $WebPort`" -C `"Define ICLIMATE_BIND $WebBind`" -f `"$ApacheConf`""; Match = 'httpd-iclimate\.conf|artisan serve|resources[\\/]+server\.php'; Log = 'apache-console.log' }
 } else {
@@ -64,6 +65,13 @@ $Services['scheduler'] = @{ Command = "`"$Php`" artisan schedule:work"; Match = 
 # --max-time: the worker ends itself every hour and the supervisor starts a fresh one, so it never runs old code
 # for long. --timeout is the fallback for jobs without their own limit; it stays below retry_after (config/queue.php).
 $Services['queue'] = @{ Command = "`"$Php`" artisan queue:work --queue=analytics,default,broadcasts --tries=2 --timeout=300 --max-time=3600"; Match = 'artisan queue:work'; Log = 'queue.log' }
+# TC-NTF-009 (2026-12-07): live updates (notification pop-up, messages, dashboards) need the Reverb server running.
+# Without it the pages fall back to checking every 10 seconds.
+if ((Get-EnvSetting 'BROADCAST_CONNECTION' 'log').ToLower() -eq 'reverb') {
+    $ReverbHost = Get-EnvSetting 'REVERB_SERVER_HOST' '127.0.0.1'
+    $ReverbPort = Get-EnvSetting 'REVERB_SERVER_PORT' '8080'
+    $Services['reverb'] = @{ Command = "`"$Php`" artisan reverb:start --host=$ReverbHost --port=$ReverbPort"; Match = 'artisan reverb:start'; Log = 'reverb.log' }
+}
 
 function Get-ProjectProcesses([string] $pattern) {
     Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine -match $pattern -and $_.ProcessId -ne $PID }

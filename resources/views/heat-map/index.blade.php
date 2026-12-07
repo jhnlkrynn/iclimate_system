@@ -11,15 +11,17 @@
          page again a few times until it has. --}}
     @php
         $t = fn (string $key, array $replace = []) => trans('farmer.heat_map.'.$key, $replace, $locale);
-        $colors = \App\Services\Risk\HeatMapPanel::colors();   // panel revision 2.1: config/weather_risk.php
+        $colors = \App\Services\Risk\HeatMapPanel::colors() + ['drought_prone' => '#7C2D12'];   // panel revision 2.1: config/weather_risk.php; TC-HMP-004: MAO-marked drought-prone
         $levels = collect($ranges)->map(fn (array $r) => collect($r['barangays'])->map(fn (array $b) => $b['level'])->all())->all();
         $riskLevels = ['low', 'moderate', 'high', 'severe'];   // panel revision 2.1
         $labels = collect([...$riskLevels, 'nodata'])->mapWithKeys(fn (string $l) => [$l => $t('level.'.$l)])->all();
         $hasNoData = collect($ranges)->except($layerKeys ?? [])->contains(fn (array $r) => $r['counts']['nodata'] > 0);   // Manuscript – Naicel: weekly ranges only
-        $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'], 'labels' => $labels, 'yours' => $t('your_barangay')];
+        $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'drought_prone' => '#7C2D12', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'], 'labels' => $labels, 'yours' => $t('your_barangay')];
         $mapData['yieldCopy'] = [
             'card' => $t('layers.yield_lian_card'),
             'note' => $t('layers.yield_lian_note'),
+            'noteBaseline' => $t('layers.yield_lian_note_baseline'),   // TC-HMP-005
+            'noRice' => $t('layers.yield_no_rice'),
             'close' => $t('layers.yield_compare_close'),
             'above' => $t('layers.yield_compare_above'),
             'below' => $t('layers.yield_compare_below'),
@@ -41,6 +43,11 @@
         $mapData['emptyByLayer'] = collect($layerKeys)->mapWithKeys(fn (string $k) => [$k => $t('layers.'.$k.'_empty')])->all();
         $mapData['updatedWord'] = trans('farmer.home.updated', [], $locale);
         $mapData['sourceWord'] = $locale === 'fil' ? 'Pinagmulan' : 'Source';
+        // TC-LOC-001 (2026-12-07): the words heat-map.js writes itself (barangay count, zoom buttons, "updated").
+        $mapData['words'] = trans('farmer.heat_map.layers.map_words', [], $locale) + [
+            'count' => ['one' => trans_choice('farmer.heat_map.layers.count', 1, ['count' => ':count'], $locale), 'many' => trans_choice('farmer.heat_map.layers.count', 2, ['count' => ':count'], $locale)],
+            'noEstimate' => trans('farmer.heat_map.layers.yield_levels.nodata', [], $locale),
+        ];
         // 2026-11 redesign: the page's own words (lang/{en,fil}/redesign.php).
         $rd = fn (string $key, array $replace = []) => trans('redesign.heat_map.'.$key, $replace, $locale);
         $rdUpdated = $ranges[$range]['updated_at'] ?? ($ranges['week']['updated_at'] ?? null);
@@ -76,9 +83,14 @@
                 <p class="rd-title-sub">{{ $showNumbers ? $rd('staff_subtitle', ['count' => count(\App\Support\LianBarangays::all())]) : $rd('subtitle') }}</p>
             </div>
             @if ($rdUpdated)
-                <span class="rd-updated"><span class="rd-live-dot" aria-hidden="true"></span><x-updated-at :at="$rdUpdated" :label="trans('farmer.home.updated', [], $locale)" /></span>
+                {{-- TC-WTH-007 (2026-12-07): no "live" dot on data older than the refresh window. --}}
+                <span @class(['rd-updated', 'is-stale' => \App\Support\WeatherFreshness::isStale($rdUpdated)])>@unless (\App\Support\WeatherFreshness::isStale($rdUpdated))<span class="rd-live-dot" aria-hidden="true"></span>@endunless<x-updated-at :at="$rdUpdated" :label="trans('farmer.home.updated', [], $locale)" /></span>
             @endif
         </header>
+        {{-- TC-WTH-007 (2026-12-07): the same out-of-date rule as the farmer dashboard, as a clear warning above the map. --}}
+        @if ($rdUpdated)
+            <x-stale-weather :at="$rdUpdated" :locale="$locale" variant="banner" message="farmer.home.map_stale" data-heat-map-stale :data-stale-kind="($ranges[$range]['follows_fetch'] ?? false) ? 'barangays' : null" />
+        @endif
 
         {{-- 2026-11 Figma redesign, staff: the municipality overview banner, one per weekly range (heat-map.js shows the one
              for [This Week] or [2 Weeks] and hides them for a map layer). Everything comes from the range's own counts. --}}

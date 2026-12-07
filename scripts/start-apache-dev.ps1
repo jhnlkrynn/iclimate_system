@@ -61,7 +61,7 @@ if ($busy) { throw "Port(s) already in use: $(($busy.LocalPort | Sort-Object -Un
 $env:PHP_FCGI_MAX_REQUESTS = '0'
 foreach ($fcgi in $FcgiPorts) {
     Start-Process -FilePath $Php -WindowStyle Hidden -WorkingDirectory "$Root\public" `
-        -ArgumentList '-d', 'expose_php=0', '-d', 'upload_max_filesize=64M', '-d', 'post_max_size=64M', '-d', 'memory_limit=256M', '-b', "127.0.0.1:$fcgi" `
+        -ArgumentList '-d', 'expose_php=0', '-d', 'display_errors=0', '-d', 'display_startup_errors=0', '-d', 'upload_max_filesize=55M', '-d', 'post_max_size=55M', '-d', 'memory_limit=256M', '-b', "127.0.0.1:$fcgi" `
         -RedirectStandardError (Join-Path $Logs "php-cgi-dev-$fcgi.log") -RedirectStandardOutput (Join-Path $Logs "php-cgi-dev-$fcgi.out.log")
 }
 

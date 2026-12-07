@@ -77,15 +77,32 @@ export function initNotificationsPopup() {
     let fallbackTimer = null;
     let realtimeStateWasConnected = window.iClimateRealtime?.state === 'connected';
     const seenChanges = new Set();
+    // TC-NTF-009 (2026-12-07): the toast must not depend on the live connection. Notifications already there when the
+    // page was made (data-page-time, server clock) never pop up; anything newer that a check finds does, once.
+    let toastSince = Date.parse(bells[0]?.dataset.pageTime || '') || Date.now();
+    const toasted = new Set();
+
+    const toastNewArrivals = (items = []) => {
+        items
+            .filter((note) => !note.is_read && !toasted.has(String(note.id)) && Date.parse(note.created_at || '') >= toastSince)
+            .reverse()                                   // the feed is newest first; show them in the order they came
+            .slice(-3)
+            .forEach((note) => showLivePopup(note));
+    };
 
     const syncAuthoritative = async ({ refreshOpen = false } = {}) => {
-        const url = state.feedUrl || bells[0]?.dataset.feedUrl || '';
-        if (!url) return;
+        const base = state.feedUrl || bells[0]?.dataset.feedUrl || '';
+        if (!base) return;
+        // The newest unread few are enough for the count and for finding what arrived since the last check.
+        const url = new URL(base, window.location.origin);
+        url.searchParams.set('filter', 'unread');
+        url.searchParams.set('per_page', '5');
         try {
             const response = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', loader: false });
             const data = await response.json().catch(() => ({}));
             if (!response.ok || !data.ok) return;
             setBadges(data.unread);
+            if (!modalEl()?.classList.contains('show')) toastNewArrivals(data.items || []);
             if (refreshOpen && state.feedUrl && modalEl()?.classList.contains('show')) await load();
         } catch { /* polling/reconnect recovery is best effort; the next interval retries */ }
     };
@@ -104,6 +121,12 @@ export function initNotificationsPopup() {
     // the bell count). It names the notification, links to it on the Notifications page, closes itself after a few
     // seconds and is announced to screen readers. Never shown while the notifications list itself is open.
     const showLivePopup = (note) => {
+        // Shown once per notification, whether the live push or the fallback check found it first.
+        if (note.id) {
+            if (toasted.has(String(note.id))) return;
+            toasted.add(String(note.id));
+            if (toasted.size > 200) toasted.delete(toasted.values().next().value);
+        }
         const fil = (document.documentElement.lang || '').toLowerCase().startsWith('fil');
         const words = fil
             ? { heading: 'Bagong abiso', view: 'Tingnan', close: 'Isara' }
@@ -145,7 +168,7 @@ export function initNotificationsPopup() {
         if (fallbackTimer) return;
         fallbackTimer = window.setInterval(() => {
             if (!document.hidden && window.iClimateRealtime?.state !== 'connected') void syncAuthoritative({ refreshOpen: true });
-        }, 15000);
+        }, 10000);
     };
 
     const stopFallback = () => {
@@ -153,6 +176,12 @@ export function initNotificationsPopup() {
         window.clearInterval(fallbackTimer);
         fallbackTimer = null;
     };
+
+    // TC-NTF-009: even while connected, a slow check catches a push the server could not send (it pauses pushes for
+    // 30 s after Reverb fails once and only retries them from the queue).
+    window.setInterval(() => {
+        if (!document.hidden && window.iClimateRealtime?.state === 'connected') void syncAuthoritative();
+    }, 60000);
 
     window.addEventListener('iclimate:realtime-state', (event) => {
         const next = event.detail?.state || 'disabled';

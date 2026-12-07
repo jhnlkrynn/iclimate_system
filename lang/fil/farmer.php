@@ -764,6 +764,9 @@ return [
 
     'home' => [
         'weather_stale' => 'Hindi ito ang kasalukuyan: huling naka-save na datos ito, mula :time. Maa-update ito sa susunod na pag-refresh ng panahon.',
+        // TC-WTH-007 (2026-12-07)
+        'data_out_of_date' => 'Luma na ang datos',
+        'map_stale' => 'Ang mapang ito ay mula sa huling naka-save na forecast, mula :time. Maaaring nagbago na ang rating mula noon. Maa-update ito sa susunod na pag-refresh ng panahon.',
         'no_data' => 'Walang datos pa',
         'no_data_note' => 'Lalabas ito pagkatapos ng susunod na update.',
         'updated' => 'Na-update',   // SQA 2026-12-04 (TC-FDB-026, TC-LOC-001): was left in English
@@ -900,6 +903,18 @@ return [
         'none' => 'Wala pang anunsiyo.',
         'by' => 'Municipal Agriculture Office',
         'event' => 'Petsa: :date',
+        // TC-FED-013 (2026-12-07): mga komento sa anunsiyo.
+        'comments' => 'Mga Komento',
+        'comment_count' => '{0} Wala pang komento|{1} 1 komento|[2,*] :count na komento',
+        'comment_label' => 'Sumulat ng komento',
+        'comment_placeholder' => 'Magtanong o sumagot sa opisina...',
+        'comment_submit' => 'I-post ang komento',
+        'comment_hint' => 'Hanggang 2000 titik. Makikita ang inyong pangalan kasama ng komento.',
+        'comment_added' => 'Nai-post na ang inyong komento.',
+        'comment_required' => 'Isulat muna ang inyong komento.',
+        'comment_too_long' => 'Hanggang :max titik lamang ang komento.',
+        'office_badge' => 'MAO',
+        'attachments' => 'Mga kalakip',
         'attachment_unavailable' => [
             'image' => 'Hindi na makikita ang nakalakip na larawan.',
             'video' => 'Hindi na makikita ang nakalakip na video.',
@@ -1164,7 +1179,7 @@ return [
             'drought_empty' => 'Mga barangay na madalas tagtuyot — Wala pang datos',
             'yield_empty' => 'Inaasahang ani — Wala pang datos',
             'flood_levels' => ['high' => 'Madalas bahain', 'moderate' => 'Katamtamang panganib ng baha', 'low' => 'Mababang panganib ng baha', 'nodata' => 'Walang datos'],
-            'drought_levels' => ['high' => 'Madalas tagtuyot', 'moderate' => 'Katamtamang panganib ng tagtuyot', 'low' => 'Mababang panganib ng tagtuyot', 'nodata' => 'Walang datos'],
+            'drought_levels' => ['drought_prone' => 'Madalas tagtuyot (minarkahan ng MAO)', 'high' => 'Mataas na panganib ng tagtuyot', 'moderate' => 'Katamtamang panganib ng tagtuyot', 'low' => 'Mababang panganib ng tagtuyot', 'nodata' => 'Walang datos'],
             'yield_levels' => ['low' => 'Hindi pa beripikadong tantiya — mataas na banda', 'moderate' => 'Hindi pa beripikadong tantiya — gitnang banda', 'high' => 'Hindi pa beripikadong tantiya — mababang banda', 'nodata' => 'Wala pang tantiya'],
             'flood_meaning' => [
                 'high' => 'May sapat na ulan o agos sa taya ng susunod na 14 araw para tumaas ang panganib ng baha sa mababang bukid (:days araw ang nasuri).',
@@ -1199,6 +1214,23 @@ return [
                 'nodata' => 'Ilagay ang petsa ng pagtatanim at laki ng bukid sa Aking Bukid para magkaroon ng tantiya.',
             ],
             'count' => '{0} Walang barangay|[1,*] :count barangay',
+            // TC-LOC-001 (2026-12-07): words the map data and the map itself write.
+            'map_words' => [
+                'zoom_in' => 'Palakihin',
+                'zoom_out' => 'Paliitin',
+                'leaflet' => 'JavaScript library para sa mga interactive na mapa',
+                'updated' => 'na-update',
+                'model_source' => 'Batay sa sinanay na modelo',
+                'weather_source' => 'Datos ng panahon at panganib sa Lian',
+                'forecast_source' => 'Naka-save na taya ng Open-Meteo para sa barangay at profile ng barangay mula sa MAO',
+                'yield_source_model' => 'Tantiya ng ani ngayong season mula sa modelo ng iClimate at lokal na pagsasaayos, sine-save araw-araw.',
+                'unavailable' => 'Walang datos',
+            ],
+            'source_names' => [
+                'iClimate forecast' => 'Taya ng iClimate',
+                'iClimate model' => 'Modelo ng iClimate',
+                'Last saved drought ratings' => 'Huling naka-save na rating ng tagtuyot',
+            ],
             'source' => 'Lokal na pagsusuri ng iClimate para sa lahat ng 19 barangay ng Lian, batay sa pinakamalapit na naka-save na taya ng bawat barangay. Gabay sa pagpaplano, hindi opisyal na babala.',
             'yield_source' => 'Operational output ng iClimate rice-yield model. Hindi pa beripikado ang accuracy; hindi ito siyentipikong napatunayang prediction.',
             'yield_value' => 'Inaasahang ani',
@@ -1206,6 +1238,10 @@ return [
             'yield_model_version' => 'Bersyon ng modelo',
             'yield_data_source' => 'Pinagmulan ng datos',
             'yield_missing' => 'Wala pang tantiya. Kulang na model input: :inputs.',
+            // TC-HMP-005 (2026-12-07)
+            'yield_lian_note_baseline' => 'Wala pang modelo ng ani na sapat ang katumpakan, kaya ito ang average ng mga nakaraang season, hindi hula ng modelo. Kulang sa 3 season ng ganitong uri ang tala ng bawat barangay, kaya ginagamit nila ang average ng Lian para sa uri ng kanilang bukid.',
+            'yield_source_baseline' => 'Baseline na tantiya: average ng huling 5 season ng parehong uri (tala ng MAO), hindi hula ng modelo.',
+            'yield_no_rice' => 'Walang taniman ng palay sa tala',
             'yield_lian_card' => 'Tantiya para sa buong Lian, :season: :value t/ha (:compare)',
             'yield_lian_note' => 'Panahon ng buong Lian ang gamit ng modelo, kaya pareho ang tantiya sa lahat ng barangay. Kailangan ng mas maraming lokal na tala ng ani para sa bawat barangay.',
             'yield_compare_close' => 'malapit sa karaniwang :usual sa Lian',
@@ -1252,6 +1288,10 @@ return [
 
     // Kalendaryo (2026-10): pagpaplano at mga gawain lamang.
     'calendar_page' => [
+        // TC-LOC-001 (2026-12-07): a planting plan's line on the calendar.
+        'plan_summary' => ':season, :farm_type',
+        'season_words' => ['wet' => 'Tag-ulan', 'dry' => 'Tag-araw'],
+        'farm_type_words' => ['irrigated' => 'Patubig', 'rainfed' => 'Sahod-ulan'],
         'kicker' => 'Pagpaplano',
         'title' => 'Kalendaryo',
         'intro' => 'Ang inyong petsa ng pagtatanim, inaasahang petsa ng ani, ang mungkahing panahon ng pagtatanim at mga gawain ng MAO.',
@@ -1371,6 +1411,15 @@ return [
         'expected' => [
             'label' => 'Inaasahang ani ngayong season',
             'note' => ':yield t/ha × :area ha',
+        ],
+        // TC-FDB-009 (2026-12-07): ang naka-save na tantiya ng bukid mula sa pahina ng Taya ng Ani.
+        'stored_yield' => [
+            'label' => 'Inaasahang ani',
+            'season' => ':season · anihan :month',
+            'range' => 'Malamang na saklaw',
+            'method' => 'Paano ito nakuha',
+            'model' => 'Modelo ng ani ng iClimate',
+            'how' => 'Ang pinakahuling naka-save mong tantiya mula sa pahina ng Taya ng Ani para sa bukid na ito. Buksan ang pahinang iyon para gumawa ng bago.',
         ],
         'rain' => [
             'label' => 'Maulang araw, susunod na :days araw',

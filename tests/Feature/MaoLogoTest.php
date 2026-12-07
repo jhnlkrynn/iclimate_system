@@ -13,7 +13,8 @@ class MaoLogoTest extends TestCase
 
     private function assertMaoLogo(string $html, string $page): void
     {
-        $this->assertStringContainsString('images/mao-lian-seal.png', $html, "{$page} does not show the MAO logo");
+        // The 512 px original, or its 96 px display copy in the signed-in header (TC-PER-002, 2026-12-07).
+        $this->assertMatchesRegularExpression('#images/mao-lian-seal(\.png|-96\.webp)#', $html, "{$page} does not show the MAO logo");
         $this->assertStringContainsString('alt="Municipal Agriculture Office logo"', $html, "{$page}: MAO logo has no alt text");
         $this->assertStringNotContainsString('mao-logo.png', $html, "{$page} uses the removed logo asset");
     }
@@ -45,7 +46,8 @@ class MaoLogoTest extends TestCase
         foreach ([User::ROLE_FARMER => 'farmer.dashboard', User::ROLE_MAO => 'mao.dashboard'] as $role => $dashboard) {
             $html = $this->actingAs(User::factory()->create(['role' => $role]))->get(route($dashboard))->assertOk()->getContent();
             $this->assertMaoLogo($html, $dashboard);
-            $this->assertStringContainsString('class="gov-mao-logo" src="'.asset('images/mao-lian-seal.png').'" alt="Municipal Agriculture Office logo" width="46" height="46"', $html);
+            // TC-PER-002 (2026-12-07): the same seal at display size (96 px WebP, 5 KB instead of 58 KB).
+            $this->assertStringContainsString('class="gov-mao-logo" src="'.asset('images/mao-lian-seal-96.webp').'" alt="Municipal Agriculture Office logo" width="46" height="46"', $html);
         }
     }
 }

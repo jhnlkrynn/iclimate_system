@@ -774,6 +774,9 @@ return [
 
     'home' => [
         'weather_stale' => 'Not current: this is the last saved reading, from :time. It updates at the next weather refresh.',
+        // TC-WTH-007 (2026-12-07): the banner heading on the Heat Map (and any page that uses the banner variant).
+        'data_out_of_date' => 'Data is out of date',
+        'map_stale' => 'This map uses the last saved forecast, from :time. Ratings may have changed since. It updates at the next weather refresh.',
         'no_data' => 'No data yet',
         'no_data_note' => 'It appears here after the next update.',
         'updated' => 'Updated',
@@ -910,6 +913,18 @@ return [
         'none' => 'No announcements yet.',
         'by' => 'Municipal Agriculture Office',
         'event' => 'Date: :date',
+        // TC-FED-013 (2026-12-07): comments on an announcement.
+        'comments' => 'Comments',
+        'comment_count' => '{0} No comments yet|{1} 1 comment|[2,*] :count comments',
+        'comment_label' => 'Write a comment',
+        'comment_placeholder' => 'Ask a question or reply to the office...',
+        'comment_submit' => 'Post comment',
+        'comment_hint' => 'Up to 2000 characters. Your name is shown with your comment.',
+        'comment_added' => 'Your comment was posted.',
+        'comment_required' => 'Write your comment first.',
+        'comment_too_long' => 'A comment can have up to :max characters.',
+        'office_badge' => 'MAO',
+        'attachments' => 'Attachments',
         // An attachment whose file is gone: farmers get a short notice (staff see the file name to re-upload it).
         'attachment_unavailable' => [
             'image' => 'The attached image is no longer available.',
@@ -1178,7 +1193,7 @@ return [
             'yield_empty' => 'Expected yield — No data yet',
             'yield_title' => 'Rice-yield estimate this season (t/ha)',
             'flood_levels' => ['high' => 'Flood-prone', 'moderate' => 'Moderate flood risk', 'low' => 'Low flood risk', 'nodata' => 'Data unavailable'],
-            'drought_levels' => ['high' => 'Drought-prone', 'moderate' => 'Moderate drought risk', 'low' => 'Low drought risk', 'nodata' => 'Data unavailable'],
+            'drought_levels' => ['drought_prone' => 'Drought-prone (marked by MAO)', 'high' => 'High drought risk', 'moderate' => 'Moderate drought risk', 'low' => 'Low drought risk', 'nodata' => 'Data unavailable'],
             'yield_levels' => ['low' => 'Estimate — higher band', 'moderate' => 'Estimate — middle band', 'high' => 'Estimate — lower band', 'nodata' => 'No estimate yet'],
             'flood_meaning' => [
                 'high' => 'The next 14 days include enough rain or runoff to make flooding more likely in low fields (:days forecast days covered).',
@@ -1213,6 +1228,23 @@ return [
                 'nodata' => 'Add your planting date and farm size in My Farm so your farm gets an estimate.',
             ],
             'count' => '{0} No barangay|{1} :count barangay|[2,*] :count barangays',
+            // TC-LOC-001 (2026-12-07): words the map data and the map itself write.
+            'map_words' => [
+                'zoom_in' => 'Zoom in',
+                'zoom_out' => 'Zoom out',
+                'leaflet' => 'A JavaScript library for interactive maps',
+                'updated' => 'updated',
+                'model_source' => 'Based on trained model',
+                'weather_source' => 'Lian weather & risk data',
+                'forecast_source' => 'Stored Open-Meteo barangay forecast and MAO barangay profile',
+                'yield_source_model' => 'Season yield estimate from the iClimate model and local adjustment, stored daily.',
+                'unavailable' => 'Unavailable',
+            ],
+            'source_names' => [
+                'iClimate forecast' => 'iClimate forecast',
+                'iClimate model' => 'iClimate model',
+                'Last saved drought ratings' => 'Last saved drought ratings',
+            ],
             'source' => 'iClimate local analysis for all 19 Lian barangays, based on each barangay\'s nearest saved forecast point. A planning guide, not an official warning.',
             'yield_source' => 'Operational iClimate rice-yield model output. Accuracy not verified; this is not a scientifically validated prediction.',
             'yield_value' => 'Predicted yield',
@@ -1221,6 +1253,10 @@ return [
             'yield_data_source' => 'Data source',
             'yield_missing' => 'No estimate yet. Missing model input(s): :inputs.',
             'yield_lian_card' => 'Lian-wide estimate, :season: :value t/ha (:compare)',
+            // TC-HMP-005 (2026-12-07): the labelled baseline (no model passes the accuracy gate).
+            'yield_lian_note_baseline' => 'No yield model is accurate enough yet, so this is the average of past seasons, not a model prediction. Each barangay has fewer than 3 seasons of this type on record, so they use the Lian average for their farm type.',
+            'yield_source_baseline' => 'Baseline estimate: average of the past 5 seasons of the same type (MAO records), not a model prediction.',
+            'yield_no_rice' => 'No rice farms on record',
             'yield_lian_note' => 'The model uses Lian\'s weather, so all barangays share this estimate. Barangay-level estimates need more local harvest records.',
             'yield_compare_close' => 'close to Lian\'s usual :usual',
             'yield_compare_above' => 'above Lian\'s usual :usual',
@@ -1266,6 +1302,10 @@ return [
 
     // Calendar (2026-10): planning and activities only.
     'calendar_page' => [
+        // TC-LOC-001 (2026-12-07): a planting plan's line on the calendar.
+        'plan_summary' => ':season season, :farm_type',
+        'season_words' => ['wet' => 'Wet', 'dry' => 'Dry'],
+        'farm_type_words' => ['irrigated' => 'Irrigated', 'rainfed' => 'Rainfed'],
         'kicker' => 'Planning',
         'title' => 'Calendar',
         'intro' => 'Your planting dates, expected harvest dates, the recommended planting window and MAO activities.',
@@ -1385,6 +1425,15 @@ return [
         'expected' => [
             'label' => 'Expected harvest this season',
             'note' => ':yield t/ha × :area ha',
+        ],
+        // TC-FDB-009 (2026-12-07): the farm's own stored estimate from the Yield Prediction page.
+        'stored_yield' => [
+            'label' => 'Expected yield',
+            'season' => ':season · harvest :month',
+            'range' => 'Likely range',
+            'method' => 'How it was worked out',
+            'model' => 'iClimate yield model',
+            'how' => 'Your latest saved estimate from the Yield Prediction page for this farm. Open that page to make a new one.',
         ],
         'rain' => [
             'label' => 'Rainy days, next :days days',

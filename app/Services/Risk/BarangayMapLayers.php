@@ -63,9 +63,10 @@ class BarangayMapLayers
         $layers['drought'] = $this->layer(
             'drought',
             $locale,
-            fn (string $name): string => isset($prone[$name]) ? 'high' : (string) ($droughtRows[$name]['level'] ?? 'nodata'),
+            // 2026-12-07 (TC-HMP-004): its own level, so it stands out even when the forecast rates every barangay high.
+            fn (string $name): string => isset($prone[$name]) ? 'drought_prone' : (string) ($droughtRows[$name]['level'] ?? 'nodata'),
             fn (string $name, string $level): array => $this->dynamicText('drought', (string) ($droughtRows[$name]['level'] ?? 'nodata'), $droughtRows[$name] ?? ['metrics' => ['days_covered' => 0]], $locale),
-            (string) ($drought['source'] ?? 'iClimate forecast'),
+            (string) (trans('farmer.heat_map.layers.source_names', [], $locale)[(string) ($drought['source'] ?? 'iClimate forecast')] ?? ($drought['source'] ?? 'iClimate forecast')),   // TC-LOC-001
             $drought['updated_at'] ?? $floodUpdated,
             $droughtDays
         );

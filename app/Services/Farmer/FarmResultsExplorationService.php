@@ -244,10 +244,16 @@ class FarmResultsExplorationService
                 ->filter()
                 ->max();
 
+            // 2026-12-07: the labelled baseline (average of past seasons, used while no model passes the gate) is never
+            // called a barangay estimate; since TC-HMP-005 a barangay with registered farms has one too.
+            $baselineOnly = $matchedBarangayEstimates->every(fn (array $row): bool => ($row['basis'] ?? null) === \App\Services\Prediction\YieldBaselineEstimate::METHOD);
+
             return [
                 'state' => 'ok',
-                'source' => 'barangay',
-                'badge' => $fil ? 'Tantiya ng barangay' : 'Barangay estimate',
+                'source' => $baselineOnly ? 'baseline' : 'barangay',
+                'badge' => $baselineOnly
+                    ? ($fil ? 'Average ng nakaraang mga season (hindi prediction ng modelo)' : 'Past-season average (not a model prediction)')
+                    : ($fil ? 'Tantiya ng barangay' : 'Barangay estimate'),
                 'disclaimer' => $disclaimer,
                 't_ha' => $avgTHa,
                 'total_tons' => $totalArea !== null ? round($avgTHa * $totalArea, 2) : null,

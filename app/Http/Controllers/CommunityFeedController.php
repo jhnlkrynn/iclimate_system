@@ -75,16 +75,29 @@ class CommunityFeedController extends Controller
 
     public function comment(Request $request, FeedPost $post): RedirectResponse
     {
+        // An archived post takes no comments, from anyone.
         abort_if($post->archived_at !== null, 403);
 
+        // TC-FED-013 (2026-12-07): Rice Farmers comment too, with the same rules, worded in the farmer's language.
+        $isFarmer = $request->user()->role === User::ROLE_FARMER;
+        $lang = $isFarmer ? \App\Support\FarmerLanguage::resolve($request) : null;
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:2000'],
-        ]);
+        ], $isFarmer ? [
+            'body.required' => __('farmer.announcements.comment_required', [], $lang),
+            'body.string' => __('farmer.announcements.comment_required', [], $lang),
+            'body.max' => __('farmer.announcements.comment_too_long', ['max' => 2000], $lang),
+        ] : []);
 
         $post->comments()->create([
             'user_id' => $request->user()->id,
             'body' => $validated['body'],
         ]);
+
+        if ($isFarmer) {
+            return redirect()->to(route('planting-advisories.index').'#announcement-'.$post->id)
+                ->with('success', __('farmer.announcements.comment_added', [], $lang));
+        }
 
         return back()->with('success', 'Comment added.');
     }
@@ -140,6 +153,9 @@ class CommunityFeedController extends Controller
             'show_on_calendar' => ['nullable', 'boolean'],
             'attachments' => ['nullable', 'array', 'max:6'],
             'attachments.*' => ['file', 'max:51200', 'mimetypes:image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+        ], [
+            // TC-FED-005: plain words instead of "must not be greater than 51200 kilobytes".
+            'attachments.*.max' => \App\Support\UploadSizeMessage::attachmentMessage(),
         ]);
     }
 

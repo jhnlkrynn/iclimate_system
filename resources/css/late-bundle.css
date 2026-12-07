@@ -1,0 +1,7 @@
+/*
+ * TC-PER-002 (2026-12-07): the stylesheets layouts/app.blade.php loads after the inline theme, as one file, in the same
+ * order: the government theme and the phone rules for every account, then (accounts.css) the light account look and the
+ * 2026-11 redesign. Four requests were one round trip each on Slow 3G (2 s) and queued behind each other.
+ */
+@import './gov-theme.css';
+@import './accessibility.css';

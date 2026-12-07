@@ -9,6 +9,12 @@
             if ($msg === '' || str_contains($msg, 'missing:') || preg_match('/\b(rainfall_6m|temp_6m|seasonal_rainfall|seasonal_temp|temp_range|temp_3m|previous_)\b/', $msg) === 1) {
                 return $Y('preparing_weather');
             }
+            // TC-LOC-001 (2026-12-07): a reason the system saved (in whatever language it was then) in the reader's language.
+            foreach (['unavailable_retry', 'model_unreachable', 'gate_reason'] as $savedReason) {
+                if (in_array($msg, [trans('yield_request.'.$savedReason, [], 'en'), trans('yield_request.'.$savedReason, [], 'fil')], true)) {
+                    return $Y($savedReason);
+                }
+            }
 
             return $msg;
         };
@@ -16,7 +22,8 @@
         $areaFmt = fn ($v) => number_format((float) $v, 2);
         $pending = $requests->contains(fn ($r) => $r->status === \App\Models\YieldPredictionRequest::QUEUED && $r->created_at?->gt(now()->subMinutes(3)));
         $levels = __('yield_request.impact_levels');
-        $predictionLabels = ['requested' => $Y('preparing'), 'processing' => $Y('preparing'), 'completed' => 'Completed', 'failed' => $Y('failed')];
+        $predictionLabels = ['requested' => $Y('status_queued'), 'processing' => $Y('status_running'), 'completed' => $Y('status_done'), 'failed' => $Y('failed')];   // TC-MYP-005
+        $stageText = fn (string $status): string => $status === \App\Models\YieldPredictionRequest::PROCESSING ? $Y('status_running') : $Y('status_queued');
         $tz = \App\Support\BusinessClock::timezone();
 
         $farmData = $farms->values()->map(function ($f, $idx) use ($Y, $areaFmt) {
@@ -305,7 +312,7 @@
                         </form>
                     </div>
                 @elseif (in_array($latest->status, ['queued', 'processing'], true))
-                    <p class="text-muted mb-0">{{ $Y('preparing') }}</p>
+                    <p class="text-muted mb-0" data-prediction-status-text data-yield-stage>{{ $stageText($latest->status) }}</p>
                 @else
                     <p class="text-muted mb-3">{{ $friendlyError($latest->error) }}</p>
                     @if ($latest->farm_id)
@@ -359,7 +366,7 @@
                                         <td>{{ $r->total_tons !== null ? $Y('tons', ['value' => number_format((int) round((float) $r->total_tons))]) : '—' }}</td>
                                         <td>@if ($r->impact_level)<span @class(['badge', 'text-bg-success' => $r->impact_level === 'Favorable', 'text-bg-secondary' => $r->impact_level === 'Normal', 'text-bg-danger' => $r->impact_level === 'At Risk'])>{{ $levels[$r->impact_level] ?? $r->impact_level }}</span>@else — @endif</td>
                                     @elseif (in_array($r->status, ['queued', 'processing'], true))
-                                        <td colspan="3" class="text-muted" data-prediction-live-status>{{ $Y('preparing') }}</td>
+                                        <td colspan="3" class="text-muted" data-prediction-live-status data-yield-stage>{{ $stageText($r->status) }}</td>
                                     @else
                                         <td colspan="3" class="text-muted">{{ $Y('failed') }}<div class="small">{{ $friendlyError($r->error) }}</div></td>
                                     @endif
@@ -388,7 +395,7 @@
                                 </div>
                                 @if ($r->isBaseline())<div class="small text-muted" data-baseline-label>{{ \App\Support\YieldBaselineDisplay::label((array) data_get($r->details, 'baseline')) }}</div>@endif
                             @elseif (in_array($r->status, ['queued', 'processing'], true))
-                                <div class="small text-muted">{{ $Y('preparing') }}</div>
+                                <div class="small text-muted" data-yield-stage>{{ $stageText($r->status) }}</div>
                             @else
                                 <div class="small text-muted">{{ $Y('failed') }} — {{ $friendlyError($r->error) }}</div>
                             @endif

@@ -136,9 +136,11 @@ class PlantingAdvisoryController extends Controller
             'isFarmer' => $isFarmer,
             'canManage' => $canManage,
             'locale' => $locale,
-            // Farmers read MAO posts here as read-only Announcements (no reactions, comments or posting).
+            // Farmers read MAO posts here as Announcements and may comment on them (TC-FED-013, 2026-12-07); no
+            // reactions or posting.
             'announcements' => $isFarmer
-                ? \App\Models\FeedPost::query()->with(['author:id,name', 'media'])->whereNull('archived_at')->latest()->take(10)->get()
+                ? \App\Models\FeedPost::query()->with(['author:id,name', 'media', 'comments' => fn ($q) => $q->with('user:id,name,role')->oldest()])
+                    ->whereNull('archived_at')->latest()->take(10)->get()
                 : collect(),
             'analyticsRun' => $this->requestedAnalyticsRun($request),
             'check' => $this->lastCheck(),
@@ -221,19 +223,19 @@ class PlantingAdvisoryController extends Controller
             'level' => $level,
             'level_label' => trans('farmer.heat_map.level.'.$level, [], $locale),
             // An official bulletin keeps its own geographic scope (for example "Batangas Province"): never renamed to Lian.
-            'area' => $advisory->target_barangay ?: (data_get($advisory->metadata, 'scope_name') ?: trans('farmer.advisories_page.all_lian', [], $locale)),
+            'area' => $advisory->target_barangay ?: (filled(data_get($advisory->metadata, 'scope_name')) ? FarmerAdvisoryView::localize((string) data_get($advisory->metadata, 'scope_name'), $locale) : trans('farmer.advisories_page.all_lian', [], $locale)),
             'valid' => match (true) {
                 $from && $until => $from->isSameDay($until) ? $from->localFormat('M j, Y', $locale) : $from->localFormat('M j', $locale).' – '.$until->localFormat('M j, Y', $locale),
                 (bool) $until => trans('farmer.advisories_page.until', ['date' => $until->localFormat('M j, Y', $locale)], $locale),
                 (bool) $from => trans('farmer.advisories_page.from', ['date' => $from->localFormat('M j, Y', $locale)], $locale),
                 default => null,
             },
-            'recommendation' => self::oneSentence($view->farmerEffect()),
+            'recommendation' => FarmerAdvisoryView::localize(self::oneSentence($view->farmerEffect()), $locale),   // TC-LOC-001
             'action' => $view->farmerAction($locale, $cropStage),
             'activity' => filled(data_get($advisory->metadata, 'mao_activity')) ? (string) data_get($advisory->metadata, 'mao_activity') : null,
             'activity_date' => $activityDate?->localFormat('M j, Y', $locale),
             'official' => $view->isPagasa(),
-            'source' => $view->farmerSourceLabel(),
+            'source' => FarmerAdvisoryView::localize($view->farmerSourceLabel(), $locale),
         ];
     }
 

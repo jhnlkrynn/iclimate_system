@@ -1,12 +1,15 @@
 import './bootstrap';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+// TC-PER-002 (2026-12-07): Bootstrap's script (dropdowns, collapse, modals: all through data-bs-* attributes, nothing
+// calls it directly) and Alpine are fetched as their own files the moment this one runs. The page no longer waits for
+// them to show (DOMContentLoaded does not wait for dynamic imports); together they were ~40 KB of this file.
+import('bootstrap/dist/js/bootstrap.bundle.min.js');
 // CSP build: no runtime evaluation, so the Content-Security-Policy needs no 'unsafe-eval' (components in alpine-components.js).
-import Alpine from '@alpinejs/csp';
 import { registerAlpineComponents } from './alpine-components';
 // Shared by the Farmer, MAO, and IT Expert/Admin dashboards so risk-map
 // rendering logic exists in exactly one place. initBarangayRiskMap() itself
 // no-ops on any page without a #barangayRiskMap element.
 import { initUiEnhancements } from './ui-enhancements';
+import { initUploadSizeGuard } from './upload-size-guard';   // TC-FED-005
 import { initTheme, registerChartTheme } from './theme';
 import './app-magic';
 import './mobile-navigation';
@@ -92,8 +95,34 @@ const leafletSelector = '#boundaryMap, #farmMap, #staffBoundaryMap, #barangayRis
 
 // Inline dashboard scripts are parsed before this deferred module executes. Give
 // every consumer one stable promise instead of making it race dynamic imports.
+// TC-PER-002 (2026-12-07): charts and maps load after the first paint, when one is about to come into view (300 px
+// ahead), or, for ones that are not on screen (a closed pop-up, a hidden tab), once the page has finished loading.
+// Chart.js (69 KB) and Leaflet (43 KB + the boundaries) no longer compete with the page's own files on a slow link.
+const whenVisualWanted = (selector) => new Promise((resolve) => {
+    const elements = Array.from(document.querySelectorAll(selector));
+    if (!elements.length) { resolve(false); return; }
+    let done = false;
+    let observer = null;
+    const go = () => {
+        if (done) return;
+        done = true;
+        observer?.disconnect();
+        resolve(true);
+    };
+    if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) go(); }, { rootMargin: '300px' });
+        elements.forEach((element) => observer.observe(element));
+    } else {
+        go();
+    }
+    const afterLoad = () => deferIdle(go);
+    if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad, { once: true });
+});
+
 window.iClimateVisualsReady = (async () => {
-    if (document.querySelector(chartSelector)) {
+    // Charts and maps load side by side (each when it is wanted), not one after the other.
+    const loadCharts = async () => {
+    if (await whenVisualWanted(chartSelector)) {
         try {
             const {
                 Chart,
@@ -142,8 +171,9 @@ window.iClimateVisualsReady = (async () => {
             console.error('iClimate could not load Chart.js.', error);
         }
     }
-
-    if (document.querySelector(leafletSelector)) {
+    };
+    const loadMaps = async () => {
+    if (await whenVisualWanted(leafletSelector)) {
         try {
             const { default: Leaflet } = await import('leaflet');
             window.L = Leaflet;
@@ -153,6 +183,8 @@ window.iClimateVisualsReady = (async () => {
             console.error('iClimate could not load Leaflet.', error);
         }
     }
+    };
+    await Promise.all([loadCharts(), loadMaps()]);
 
     const pageModules = [];
     if (document.getElementById('barangayRiskMap')) pageModules.push(import('./barangay-risk-map'));
@@ -184,10 +216,11 @@ if (!window.__icDataActions) {
     });
 }
 
-registerAlpineComponents(Alpine);
-window.Alpine = Alpine;
-
-Alpine.start();
+import('@alpinejs/csp').then(({ default: Alpine }) => {
+    registerAlpineComponents(Alpine);
+    window.Alpine = Alpine;
+    Alpine.start();
+});
 
 /*
  * iClimate shared front-end helpers.
@@ -210,6 +243,7 @@ function initApp() {
     bindResponsiveCollapse();
     bindChartTabs();
     bindStatDrawers();
+    initUploadSizeGuard();
     initUiEnhancements(document);
     if (document.querySelector('[data-farmer-dashboard], [data-fmf-activity], [data-forecast-survey]')) {
         import('./farmer-dashboard').then(({ initFarmerDashboard }) => initFarmerDashboard());

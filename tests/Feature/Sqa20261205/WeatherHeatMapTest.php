@@ -94,12 +94,14 @@ class WeatherHeatMapTest extends TestCase
         preg_match('/<script type="application\/json" data-heat-map-levels>(.*?)<\/script>/s', $html, $json);
         $map = json_decode(html_entity_decode($json[1]), true);
         $this->assertSame(['Cumba'], $map['prone']['drought']);
-        $this->assertSame('high', $map['levels']['drought']['Cumba'] ?? null, 'the flagged barangay is coloured Drought-prone');
-        $this->assertNotSame('high', $map['levels']['drought']['Balibago'] ?? null);
+        // 2026-12-07: its own level, so it stands out even when the forecast rates other barangays high.
+        $this->assertSame('drought_prone', $map['levels']['drought']['Cumba'] ?? null, 'the flagged barangay is coloured Drought-prone');
+        $this->assertNotSame('drought_prone', $map['levels']['drought']['Balibago'] ?? null);
 
         $api = $this->actingAs($mao)->getJson(route('api.heat-map', ['layer' => 'drought', 'period' => 'week']))->assertOk()->json();
         $cumba = collect($api['barangays'])->firstWhere('name', 'Cumba');
-        $this->assertSame('high', $cumba['level']);
+        $this->assertSame('drought_prone', $cumba['level']);
+        $this->assertSame('Drought-prone (marked by MAO)', $cumba['label']);
         $this->assertContains('MAO drought-prone attribute', $cumba['reasons'] ?? $cumba['drivers'] ?? []);
     }
 

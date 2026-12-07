@@ -1,5 +1,5 @@
-{{-- Read-only Announcements for farmers: the MAO's community posts, newest first. No reactions, comments or posting
-     (the full Community Feed stays with MAO and IT). Worded in the farmer's own language. --}}
+{{-- Announcements for farmers: the MAO's community posts, newest first. Farmers may comment (TC-FED-013, 2026-12-07);
+     no reactions or posting (the full Community Feed stays with MAO and IT). Worded in the farmer's own language. --}}
 @php
     $lang = \App\Support\FarmerLanguage::resolve(request());
     $tz = config('app.timezone', 'Asia/Manila');
@@ -53,7 +53,7 @@
                 $fullBody = trim((string) $post->body);
                 $needsExpand = mb_strlen($fullBody) > 125;
             @endphp
-            <article class="fad-card fad-announcement rd-ann-card is-{{ $tone }}">
+            <article class="fad-card fad-announcement rd-ann-card is-{{ $tone }}" id="announcement-{{ $post->id }}">
                 <div class="rd-ann-top">
                     <span class="rd-ann-icon is-{{ $tone }}" aria-hidden="true">
                         @if ($kind === 'flood')
@@ -82,7 +82,7 @@
                 <p class="fad-body rd-ann-body is-clamped" data-ann-body>{{ $fullBody }}</p>
 
                 @if ($post->media->isNotEmpty())
-                    <div class="fad-announcement-media" aria-label="Attachments">
+                    <div class="fad-announcement-media" aria-label="{{ __('farmer.announcements.attachments', [], $lang) }}">
                         @foreach ($post->media as $media)
                             @php $mediaUrl = $media->url(); @endphp
                             @if ($mediaUrl && $media->media_type === 'image')
@@ -109,6 +109,44 @@
                     <span class="fad-meta rd-ann-meta">{{ __('farmer.announcements.by', [], $lang) }} · {{ __('redesign.advisories.posted_prefix', [], $lang) }} {{ $postedLocal?->locale($lang)->translatedFormat('M j') }}</span>
                     @if ($needsExpand)
                         <button type="button" class="rd-ann-more-btn" data-ann-toggle data-more="{{ __('redesign.advisories.read_more', [], $lang) }}" data-less="{{ __('redesign.advisories.read_less', [], $lang) }}" aria-expanded="false">{{ __('redesign.advisories.read_more', [], $lang) }}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                    @endif
+                </div>
+
+                {{-- TC-FED-013: comments, oldest first, then the farmer's comment box. --}}
+                @php
+                    $comments = $post->relationLoaded('comments') ? $post->comments : collect();
+                    $mine = (string) old('comment_post_id') === (string) $post->id;
+                @endphp
+                <div class="rd-ann-comments" data-ann-comments>
+                    <p class="rd-ann-comments-head">{{ trans_choice('farmer.announcements.comment_count', $comments->count(), ['count' => $comments->count()], $lang) }}</p>
+                    @if ($comments->isNotEmpty())
+                        <ul class="rd-ann-comment-list">
+                            @foreach ($comments as $comment)
+                                <li class="rd-ann-comment" data-comment-id="{{ $comment->id }}">
+                                    <span class="rd-ann-comment-name">{{ $comment->user?->name ?? '—' }}@if ($comment->user && $comment->user->role !== \App\Models\User::ROLE_FARMER) <span class="rd-ann-comment-badge">{{ __('farmer.announcements.office_badge', [], $lang) }}</span>@endif</span>
+                                    <time class="rd-ann-comment-time" datetime="{{ $comment->created_at?->toIso8601String() }}">{{ $comment->created_at?->copy()->timezone($tz)->locale($lang)->translatedFormat('M j, g:i A') }}</time>
+                                    <p class="rd-ann-comment-body">{{ $comment->body }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if ($isFarmerUser)
+                        <form method="POST" action="{{ route('community-feed.comments.store', $post) }}" class="rd-ann-comment-form" data-ann-comment-form>
+                            @csrf
+                            <input type="hidden" name="comment_post_id" value="{{ $post->id }}">
+                            <label class="visually-hidden" for="annComment{{ $post->id }}">{{ __('farmer.announcements.comment_label', [], $lang) }}</label>
+                            <textarea id="annComment{{ $post->id }}" name="body" rows="2" maxlength="2000" required
+                                      class="form-control{{ $mine && $errors->has('body') ? ' is-invalid' : '' }}"
+                                      placeholder="{{ __('farmer.announcements.comment_placeholder', [], $lang) }}"
+                                      aria-describedby="annCommentHint{{ $post->id }}">{{ $mine ? old('body') : '' }}</textarea>
+                            @if ($mine && $errors->has('body'))
+                                <div class="invalid-feedback d-block" role="alert">{{ $errors->first('body') }}</div>
+                            @endif
+                            <div class="rd-ann-comment-actions">
+                                <small class="fad-support" id="annCommentHint{{ $post->id }}">{{ __('farmer.announcements.comment_hint', [], $lang) }}</small>
+                                <button type="submit" class="btn btn-sm btn-success">{{ __('farmer.announcements.comment_submit', [], $lang) }}</button>
+                            </div>
+                        </form>
                     @endif
                 </div>
             </article>

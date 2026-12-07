@@ -1681,6 +1681,21 @@ html body[data-ui="rd"] .fad.adv .rd-ann-card.is-sky .rd-ann-more-btn { color: #
 html body[data-ui="rd"] .fad.adv .rd-ann-card.is-red .rd-ann-more-btn { color: #a8452c; }
 html body[data-ui="rd"] .fad.adv .rd-ann-more-btn[aria-expanded="true"] svg { transform: rotate(-90deg); }
 html body[data-ui="rd"] .fad.adv .rd-ann-more-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* TC-FED-013 (2026-12-07): comments under a farmer's announcement card. */
+html body[data-ui="rd"] .fad.adv .rd-ann-comments { display: grid; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--rd-line-soft); }
+html body[data-ui="rd"] .fad.adv .rd-ann-comments-head { margin: 0; color: var(--rd-muted); font-size: 12px; font-weight: 700; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment { padding: 8px 10px; border-radius: 8px; background: var(--rd-surface-2, #f4f7f2); }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-name { color: var(--rd-ink); font-size: 13px; font-weight: 700; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-badge { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #e3eee0; color: #3a5d42; font-size: 11px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-time { margin-left: 8px; color: var(--rd-muted); font-size: 11px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-body { margin: 2px 0 0; color: var(--rd-ink); font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-form { display: grid; gap: 6px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-form textarea { font-size: 14px; resize: vertical; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+html body[data-ui="rd"] .fad.adv .rd-ann-comment-actions .btn { min-height: 44px; }
+html[data-theme="dark"] body[data-ui="rd"] .fad.adv .rd-ann-comment { background: rgba(255, 255, 255, .06); }
+html[data-theme="dark"] body[data-ui="rd"] .fad.adv .rd-ann-comment-badge { background: rgba(120, 170, 120, .2); color: #cfe6cc; }
 html body[data-ui="rd"] .fad.adv .rd-file-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 1px solid #dce4da; border-radius: 8px; background: #f8faf6; color: #2f4b34; font-size: 13px; font-weight: 600; text-decoration: none; }
 @media (max-width: 640px) {
     html body[data-ui="rd"] .fad.adv .rd-ann-grid { grid-template-columns: 1fr; }
@@ -3836,3 +3851,11 @@ html body[data-ui="rd"] .yp-size-reminder { margin: 0 0 8px; padding: 10px 12px;
 /* SQA 2026-12-05 (TC-WTH-007): a saved weather reading older than the refresh window says so (components/stale-weather). */
 .ic-stale-weather { display: block; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #fff4e0; color: #7a4b00; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
 html[data-theme="dark"] .ic-stale-weather { background: rgba(224, 160, 40, .18); color: #f3c97a; }
+/* TC-WTH-007 (2026-12-07): the page-level "Data is out of date" warning (components/stale-weather variant="banner"). */
+.ic-stale-banner { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #e8b24a; border-left-width: 5px; border-radius: 10px; background: #fff4e0; color: #6b4200; font-size: 14px; line-height: 1.45; }
+.ic-stale-banner strong { font-weight: 700; }
+.ic-stale-banner-icon { flex: 0 0 auto; margin-top: 1px; color: #b26a00; }
+html[data-theme="dark"] .ic-stale-banner { background: rgba(224, 160, 40, .16); border-color: rgba(232, 178, 74, .6); color: #f3c97a; }
+html[data-theme="dark"] .ic-stale-banner-icon { color: #f3c97a; }
+.rd-updated.is-stale { color: #7a4b00; }
+html[data-theme="dark"] .rd-updated.is-stale { color: #f3c97a; }
