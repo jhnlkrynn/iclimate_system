@@ -562,9 +562,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         );
 
 
-        // Farmers read posts as Announcements and cannot post, edit, archive, comment, react or delete. Posting is refused
+        // Farmers read posts as Announcements and cannot post, edit, archive, react or delete. Posting is refused
         // with 403 by CommunityFeedController::store (SQA 2026-12-05, TC-FED-009: not a redirect); the others send a
         // farmer to the Announcements. MAO keeps the full feed.
+        // TC-FED-013 (2026-12-07): Rice Farmers may COMMENT on a post, from the Announcements on the Advisories page.
         Route::post(
             'community-feed',
             [CommunityFeedController::class, 'store']
@@ -597,7 +598,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'community-feed/{post}/comments',
             [CommunityFeedController::class, 'comment']
         )
-            ->middleware(['farmer.redirect:planting-advisories.index,announcements', 'throttle:30,1,post-community-feed-post-comments'])
+            ->middleware(['throttle:30,1,post-community-feed-post-comments'])
             ->name(
                 'community-feed.comments.store'
             );

@@ -900,6 +900,16 @@ class AIOrchestratorService
             return $this->predictionService->answer($user, $question, $farmContext);
         }
 
+        // TC-AI-004 / TC-AI-014 (2026-12-07): a farmer asking about their own expected harvest (no other farm size given)
+        // gets the farm's stored estimate from the Yield Prediction page, the same figure as the dashboard's "Expected
+        // yield" card, or is told there is none yet. No new figure is worked out, for this farm or any other.
+        if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION && $farmContext->isFarmer && ! $this->hasArea($entities)) {
+            $stored = $this->farmerStoredEstimateAnswer($user, $question, $farmContext, $language, $memory, $entities);
+            if ($stored !== null) {
+                return $stored;
+            }
+        }
+
         // No yield model passes the accuracy gate: the labelled baseline estimate (average of past seasons) answers.
         if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION && \App\Services\Prediction\YieldModelGate::usesBaseline()) {
             $baselineAnswer = $this->baselineYieldAnswer($farmContext, $language, $memory, $entities);
@@ -1566,11 +1576,89 @@ class AIOrchestratorService
     }
 
     /**
+     * TC-AI-004 / TC-AI-014: the farm's stored estimate (StoredFarmYieldEstimate, the Yield Prediction page's latest
+     * finished request for the farm being asked about) with its farm, season and t/ha, or a plain "not available" with
+     * no number at all. Reads only; never runs the model or the baseline.
+     *
+     * Order: (1) the Yield Prediction page's estimate for the farm; (2) the dashboard's stored estimate for the same farm
+     * (yield_predictions, iclimate:warm-farmer-yields), never a barangay's or another farm's; (3) neither: a question that
+     * asks to make a new estimate ("predict / estimate my yield") returns null so the usual what-if flow asks for the
+     * area; any other question is told the data is not available.
+     *
+     * @param  array<string, mixed>  $entities
+     * @return array<string, mixed>|null
+     */
+    private function farmerStoredEstimateAnswer(User $user, string $question, FarmerChatContext $farmContext, string $language, array $memory, array $entities): ?array
+    {
+        $tagalog = str_contains($language, 'Tagalog');
+        $locale = $tagalog ? 'fil' : 'en';
+        $season = in_array($entities['season'] ?? null, [RiceSeason::WET, RiceSeason::DRY], true) ? $entities['season'] : null;
+        $farm = $farmContext->activeFarm;
+        $record = rescue(fn () => app(\App\Services\Farmer\StoredFarmYieldEstimate::class)->latest($user, $farm, $season), null, false);
+        $farmName = trim((string) ($record?->farm?->farm_name ?? $farm?->farm_name ?? '')) ?: ($tagalog ? 'iyong bukid' : 'your farm');
+
+        if ($record === null) {
+            $dashboardEstimate = $season === null ? $this->storedYieldAnswer($farmContext, $language, $memory, farmOnly: true) : null;
+            if ($dashboardEstimate !== null) {
+                return $dashboardEstimate;
+            }
+            if (preg_match('/\b(predict|estimate|calculate|compute|forecast|i-?predict|tantyahin|tantiyahin|kalkulahin)\b/iu', $question) === 1) {
+                return null;
+            }
+            $answer = $tagalog
+                ? "Wala pang naka-save na tantiya ng ani para sa {$farmName}".($season ? ' ('.__('yield_request.season_short_'.strtolower($season), [], 'fil').')' : '').', kaya hindi available ang datos na ito at wala akong maibibigay na numero. Buksan ang pahina ng Taya ng Ani para gumawa ng tantiya (nagre-refresh ang mga naka-save na tantiya tuwing 3 oras).'
+                : "There is no saved yield estimate for {$farmName}".($season ? ' ('.__('yield_request.season_short_'.strtolower($season), [], 'en').')' : '').' yet, so this data is not available and I cannot give a number. Open the Yield Prediction page to make an estimate (saved estimates refresh every 3 hours).';
+            $answer = $this->appendIncompleteProfileLine($answer, $farmContext, $tagalog);
+
+            return $this->textResult($answer, IntentClassifierService::RICE_YIELD_PREDICTION, 'Prediction Status', 'iClimate Yield Prediction page', $language, $memory, [
+                'confidence_score' => 0,
+                'prediction_result' => ['unavailable' => true, 'reason' => 'no_stored_estimate', 'farm_id' => $farm?->getKey()],
+                'tool_result' => ['tool' => 'stored_farm_yield_estimate', 'success' => false, 'farm_context' => $farmContext->toArray()],
+            ]);
+        }
+
+        $tHa = number_format((float) $record->predicted_yield, 2);
+        $seasonText = \App\Services\Farmer\StoredFarmYieldEstimate::seasonText($record, $locale);
+        $area = $record->area_hectares !== null ? (float) $record->area_hectares : null;
+        $tons = $record->total_tons !== null ? number_format((float) $record->total_tons, 2) : null;
+        $saved = $record->completed_at !== null ? \App\Support\LocalDate::format($record->completed_at, 'M j, Y', $locale) : null;
+        $method = $record->isBaseline()
+            ? ($tagalog ? 'Ito ang average ng mga nakaraang season, hindi hula ng modelo.' : 'It is the average of past seasons, not a model prediction.')
+            : ($tagalog ? 'Mula ito sa modelo ng ani ng iClimate.' : 'It comes from the iClimate yield model.');
+        // TC-USB-003 (2026-12-07): how far this kind of estimate is usually off, in plain words (no MAE / RMSE).
+        $baselineDetails = $record->isBaseline() ? (array) data_get($record->details, 'baseline', []) : [];
+        $accuracy = $baselineDetails !== [] ? (\App\Support\YieldBaselineDisplay::provenance($baselineDetails, $locale, plain: true)['held_out'] ?? null) : null;
+        if ($accuracy !== null) {
+            $method .= ' '.$accuracy;
+        }
+
+        $answer = $tagalog
+            ? "Ang naka-save mong tantiya para sa {$farmName} ({$seasonText}) ay {$tHa} tonelada bawat ektarya".($tons !== null && $area !== null ? ' (mga '.$tons.' tonelada para sa '.number_format($area, 2).' ektarya)' : '').". {$method}".($saved ? " Na-save noong {$saved}." : '').' Ito rin ang nasa pahina ng Taya ng Ani; buksan ito para gumawa ng bago.'
+            : "Your saved estimate for {$farmName} ({$seasonText}) is {$tHa} t/ha".($tons !== null && $area !== null ? ' (about '.$tons.' t for '.number_format($area, 2).' ha)' : '').". {$method}".($saved ? " Saved on {$saved}." : '').' It is the same figure as on your Yield Prediction page; open that page to make a new one.';
+
+        return $this->textResult($answer, IntentClassifierService::RICE_YIELD_PREDICTION, 'Stored Yield Estimate', 'iClimate Yield Prediction page (saved estimate)', $language, $memory, [
+            'rice_yield_prediction' => [
+                'method' => $record->isBaseline() ? 'baseline' : 'model',
+                'request_id' => $record->getKey(),
+                'farm_id' => $record->farm_id,
+                'farm_name' => $farmName,
+                'predicted_yield' => (float) $record->predicted_yield,
+                'estimated_total_production_tons' => $record->total_tons !== null ? (float) $record->total_tons : null,
+                'farm_area_hectares' => $area,
+                'season' => $record->season,
+                'target_month' => $record->target_month?->format('Y-m'),
+                'saved_at' => $record->completed_at?->toIso8601String(),
+            ],
+            'tool_result' => ['tool' => 'stored_farm_yield_estimate', 'success' => true, 'farm_context' => $farmContext->toArray()],
+        ]);
+    }
+
+    /**
      * Read stored yield_predictions (warm-farmer-yields) and apply YieldFarmTypeAdjustment.
      *
      * @return array<string, mixed>|null
      */
-    private function storedYieldAnswer(FarmerChatContext $farmContext, string $language, array $memory): ?array
+    private function storedYieldAnswer(FarmerChatContext $farmContext, string $language, array $memory, bool $farmOnly = false): ?array
     {
         if ($farmContext->activeFarm !== null && ! $farmContext->activeFarm->isApproved()) {
             return null;
@@ -1592,7 +1680,8 @@ class AIOrchestratorService
                 ->first();
         }
 
-        if ($row === null && $farmContext->barangay !== null) {
+        // TC-AI-004: asked about "my" harvest with a farm known, only that farm's own estimate counts.
+        if ($row === null && $farmContext->barangay !== null && ! ($farmOnly && $farmContext->activeFarm !== null)) {
             $row = YieldPrediction::query()
                 ->where('scope', YieldPrediction::SCOPE_BARANGAY)
                 ->where('barangay', $farmContext->barangay)

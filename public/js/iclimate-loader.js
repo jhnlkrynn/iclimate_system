@@ -41,7 +41,7 @@
     var GESTURE_WINDOW = 1200; // a request this soon after a user action counts as user-started
 
     var DOWNLOAD_PATTERN = /\/(export|download)s?(\/|\?|$)|\/storage\/|\.(csv|xlsx?|pdf|zip|docx?)(\?|#|$)/i;
-    var ACTIONABLE = 'a[href], button, [role="button"], input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"], select, summary';
+    var ACTIONABLE = 'a[href], button, [role="button"], input[type="submit"], input[type="button"], input[type=checkbox], input[type=radio], select, summary';
 
     var overlay = null;
     var textEl = null;
@@ -305,7 +305,9 @@
     }
 
     function recentGesture() {
-        return now() - lastGestureAt <= GESTURE_WINDOW;
+        // Written with the greater-or-equal sign: this file is inlined into every page (PER-002), and a less-than sign
+        // directly before another character reads as the start of a tag to tools that strip tags from the page's text.
+        return GESTURE_WINDOW >= now() - lastGestureAt;
     }
 
     window.addEventListener('click', function (event) {
@@ -319,7 +321,7 @@
         var target = event.target;
         if (!event.isTrusted || !target || !target.matches) return;
         if (target.closest('[data-no-loader]')) return;
-        if (target.matches('select, input[type="checkbox"], input[type="radio"], input[type="file"], input[type="date"], input[type="month"]')) noteGesture();
+        if (target.matches('select, input[type=checkbox], input[type=radio], input[type="file"], input[type="date"], input[type="month"]')) noteGesture();
     }, true);
 
     window.addEventListener('keydown', function (event) {

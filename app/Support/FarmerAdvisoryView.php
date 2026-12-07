@@ -62,6 +62,76 @@ class FarmerAdvisoryView
         'wind' => '/strong wind|gust/i',
     ];
 
+    /**
+     * TC-LOC-001 (2026-12-07): the fixed words the advisory list writes itself (what the weather means for the field,
+     * source names, the area of an official bulletin) in Filipino. The bulletin's own text is PAGASA's and stays as is.
+     */
+    private const FILIPINO = [
+        'Strong wind and heavy rain can damage rice plants and farm structures.' => 'Maaaring masira ng malakas na hangin at ulan ang palay at mga istruktura sa bukid.',
+        'Low-lying fields may flood.' => 'Maaaring bahain ang mabababang bukid.',
+        'Low-lying fields may flood or hold too much water.' => 'Maaaring bahain o sumobra ang tubig sa mabababang bukid.',
+        'Heavy rain can wash away fertilizer or spray.' => 'Maaaring matangay ng malakas na ulan ang pataba o ini-spray.',
+        'Sudden strong rain and lightning are possible.' => 'Maaaring biglang lumakas ang ulan at kumidlat.',
+        'Working in an open field during a thunderstorm is not safe.' => 'Hindi ligtas magtrabaho sa bukas na bukid habang may kulog at kidlat.',
+        'Your field may get extra water from the rain.' => 'Maaaring madagdagan ng tubig ang inyong bukid dahil sa ulan.',
+        'Rain can wash away fertilizer or spray put on just before it falls.' => 'Maaaring matangay ng ulan ang pataba o ini-spray bago ito umulan.',
+        'Hot weather dries the soil and field water faster.' => 'Mas mabilis matuyo ang lupa at tubig sa bukid kapag mainit.',
+        'Heat can stress rice plants and people working in the field.' => 'Nakapapagod sa palay at sa mga nagtatrabaho sa bukid ang matinding init.',
+        'Your field may get less rain than usual, so water may run low.' => 'Maaaring mas kaunti ang ulan sa inyong bukid kaysa karaniwan, kaya maaaring kulangin ang tubig.',
+        'Young rice plants need enough water to grow well.' => 'Kailangan ng batang palay ng sapat na tubig para lumaki nang maayos.',
+        'Strong wind can bend or knock down tall rice plants.' => 'Maaaring baluktutin o ihiga ng malakas na hangin ang matataas na palay.',
+        'MAO Alert' => 'Alerto ng MAO',
+        'MAO-Reviewed Advisory' => 'Payong sinuri ng MAO',
+        'Unverified source' => 'Hindi pa beripikadong pinagmulan',
+        'Open-Meteo + iClimate Local Guidance' => 'Open-Meteo + Lokal na Gabay ng iClimate',
+        'CALABARZON (includes Lian, Batangas)' => 'CALABARZON (kasama ang Lian, Batangas)',
+        'National outlook (includes Lian, Batangas)' => 'Pambansang pananaw (kasama ang Lian, Batangas)',
+        'Lian, Batangas · Province-wide advisory' => 'Lian, Batangas · Payo para sa buong lalawigan',
+        'All Lian Barangays' => 'Lahat ng barangay ng Lian',
+    ];
+
+    /** One of the fixed English phrases above in the reader's language; any other text as it is. */
+    public static function localize(string $text, string $locale): string
+    {
+        return $locale === 'fil' ? (self::FILIPINO[$text] ?? $text) : $text;
+    }
+
+    /** TC-LOC-001: the names of the automatic advisory rules (AdvisoryRuleEngine) and their time spans, in Filipino. */
+    private const RULE_TITLES = [
+        'Heavy Rainfall Warning' => 'Babala sa Malakas na Ulan',
+        'Severe Rainfall and Flooding Risk' => 'Panganib ng Napakalakas na Ulan at Baha',
+        'High Temperature Advisory' => 'Payo sa Matinding Init',
+        'Strong Wind Advisory' => 'Payo sa Malakas na Hangin',
+        'Potentially Favorable Planting Conditions' => 'Maaaring Maganda ang Kondisyon sa Pagtatanim',
+        'Consider Delaying Planting Activities' => 'Pag-isipang Ipagpaliban ang Pagtatanim',
+        'Supplemental Irrigation May Be Needed' => 'Maaaring Kailangan ng Dagdag na Patubig',
+        'Consider Postponing Irrigation' => 'Pag-isipang Ipagpaliban ang Pagpapatubig',
+        'Consider Harvesting Before Expected Rainfall' => 'Pag-isipang Mag-ani Bago ang Inaasahang Ulan',
+        'Delay Harvesting During Hazardous Weather' => 'Ipagpaliban ang Pag-aani Habang Mapanganib ang Panahon',
+        'Lian Weather Watch' => 'Pagbabantay sa Panahon sa Lian',
+    ];
+
+    private const RULE_SPANS = ['Hourly Update' => 'Oras-oras na Update', '24-Hour' => '24 Oras', '7-Day' => '7 Araw', '16-Day' => '16 Araw'];
+
+    /**
+     * The title of an automatic advisory ("24-Hour Supplemental Irrigation May Be Needed") in the reader's language. A
+     * title an MAO typed (or a PAGASA bulletin's) is returned as it is.
+     */
+    public static function localizeTitle(string $title, string $locale): string
+    {
+        if ($locale !== 'fil') {
+            return $title;
+        }
+        foreach (['' => ''] + self::RULE_SPANS as $span => $spanFil) {
+            $rest = $span === '' ? $title : (str_starts_with($title, $span.' ') ? substr($title, strlen($span) + 1) : null);
+            if ($rest !== null && isset(self::RULE_TITLES[$rest])) {
+                return self::RULE_TITLES[$rest].($span === '' ? '' : ' ('.$spanFil.')');
+            }
+        }
+
+        return self::localize($title, $locale);
+    }
+
     public function __construct(private readonly PlantingAdvisory $advisory) {}
 
     public function isPagasa(): bool

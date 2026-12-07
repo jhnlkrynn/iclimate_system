@@ -21,6 +21,7 @@
         <meta name="color-scheme" content="light">
         <meta name="theme-color" content="{{ config('palette.sage.700') }}">
         <script @nonce>(function(){var d=document.documentElement;d.setAttribute('data-theme','light');d.setAttribute('data-bs-theme','light');d.style.colorScheme='light';})();</script>
+        <meta name="iclimate-upload-limit" data-max-kb="{{ \App\Support\UploadSizeMessage::ATTACHMENT_MAX_KB }}" content="{{ \App\Support\UploadSizeMessage::attachmentMessage() }}">{{-- TC-FED-005 --}}
         @vite(['resources/css/app.css', 'resources/css/shell-bundle.css', 'resources/js/app.js'])
         <style>
             :root {
@@ -316,14 +317,14 @@
                 .ic-logout-actions { grid-template-columns: 1fr; }
             }
         </style>
-        {{-- Panel revision 4.5 / 4.3: the government theme and the phone rules, after every other style so they win. --}}
-        @vite(['resources/css/gov-theme.css', 'resources/css/accessibility.css'])
-        {{-- Farmer, MAO and IT accounts: the plain light green look of the landing page, loaded last. --}}
+        {{-- Panel revision 4.5 / 4.3: the government theme and the phone rules, after every other style so they win.
+             Farmer and MAO accounts: then the plain light green look of the landing page and the 2026-11 redesign
+             (tokens, components, menu drawer), last so it wins. TC-PER-002 (2026-12-07): one file each way. --}}
         @php($accountLook = in_array(auth()->user()?->role, [\App\Models\User::ROLE_FARMER, \App\Models\User::ROLE_MAO], true))
         @if ($accountLook)
-            @vite('resources/css/pages/account-light.css')
-            {{-- 2026-11 redesign (tokens, components, menu drawer): last, so it wins. Top bar and Heat Map map untouched. --}}
-            @vite('resources/css/redesign.css')
+            @vite('resources/css/late-bundle-accounts.css')
+        @else
+            @vite('resources/css/late-bundle.css')
         @endif
         @include('partials.global-loader')
     </head>

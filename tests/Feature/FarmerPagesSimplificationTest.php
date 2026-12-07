@@ -129,12 +129,12 @@ class FarmerPagesSimplificationTest extends TestCase
             ['get', route('climate-records.index'), route('farmer.dashboard')],
             ['get', route('climate-records.show', $record), route('farmer.dashboard')],
             ['get', route('climate-records.create'), route('farmer.dashboard')],
-            // Community: reading moves to Announcements; editing, archiving, comments, reactions and deleting too.
-            // (Posting is refused with 403 instead: SQA 2026-12-05, TC-FED-009, checked below.)
+            // Community: reading moves to Announcements; editing, archiving, reactions and deleting too.
+            // (Posting is refused with 403 instead: SQA 2026-12-05, TC-FED-009, checked below. Commenting is allowed
+            // since 2026-12-07, TC-FED-013: tests/Feature/Sqa20261207/FarmerAnnouncementCommentsTest.)
             ['get', route('community-feed.index'), $announcements],
             ['patch', route('community-feed.update', $post), $announcements],
             ['patch', route('community-feed.archive', $post), $announcements],
-            ['post', route('community-feed.comments.store', $post), $announcements],
             ['post', route('community-feed.reactions.store', $post), $announcements],
             ['delete', route('community-feed.destroy', $post), $announcements],
             // Weather forecast feedback.
@@ -171,7 +171,7 @@ class FarmerPagesSimplificationTest extends TestCase
 
     // ------------------------------------------------------------ announcements
 
-    public function test_farmers_read_announcements_on_the_advisories_page_without_reactions_or_comments(): void
+    public function test_farmers_read_announcements_on_the_advisories_page_without_reactions_but_with_comments(): void
     {
         $mao = User::factory()->create(['role' => User::ROLE_MAO]);
         $post = FeedPost::query()->create(['user_id' => $mao->id, 'title' => 'Seed distribution on Friday', 'body' => 'Bring your RSBSA ID.', 'category' => 'Activity', 'visibility' => 'All Farmers']);
@@ -182,11 +182,12 @@ class FarmerPagesSimplificationTest extends TestCase
         $this->assertStringContainsString('id="announcements"', $html);
         $this->assertStringContainsString('Seed distribution on Friday', $html);
         $this->assertStringNotContainsString('community-feed/'.$post->id.'/reactions', $html);
-        $this->assertStringNotContainsString('community-feed/'.$post->id.'/comments', $html);
+        // TC-FED-013 (2026-12-07): a comment box under each announcement.
+        $this->assertStringContainsString('community-feed/'.$post->id.'/comments', $html);
 
-        $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => 'Hi'])->assertRedirect(route('planting-advisories.index').'#announcements');
+        $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => 'Hi'])->assertRedirect(route('planting-advisories.index').'#announcement-'.$post->id);
         $this->actingAs($farmer)->post(route('community-feed.reactions.store', $post), ['type' => 'Like'])->assertRedirect(route('planting-advisories.index').'#announcements');
-        $this->assertDatabaseMissing('feed_comments', ['user_id' => $farmer->id]);
+        $this->assertDatabaseHas('feed_comments', ['user_id' => $farmer->id, 'body' => 'Hi']);
         $this->assertDatabaseMissing('feed_reactions', ['user_id' => $farmer->id]);
     }
 

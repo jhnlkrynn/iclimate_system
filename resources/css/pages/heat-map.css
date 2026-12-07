@@ -233,3 +233,8 @@ html[data-theme="dark"] .hmx-mine.is-low { --tone: #333333; --tone-bg: #171717; 
 html[data-theme="dark"] .hmx-mine.is-moderate { --tone-bg: #29210f; --tone-line: #4a3b18; --tone-ink: #fbe7bd; }
 html[data-theme="dark"] .hmx-mine.is-high { --tone-bg: #2c1513; --tone-line: #522521; --tone-ink: #ffdcd8; }
 html[data-theme="dark"] .hmx-mine-action { background: rgba(0, 0, 0, .22); }
+
+/* TC-HMP-005 (2026-12-07): the Expected yield layer prints each barangay's t/ha on the map. */
+.hmx-value-label { background: none; border: 0; }
+.hmx-value-label span { display: inline-block; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .92); color: #1f2d25; font: 700 12px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+html[data-theme="dark"] .hmx-value-label span { background: rgba(17, 28, 23, .92); color: #e8f2ec; }

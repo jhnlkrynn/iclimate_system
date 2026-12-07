@@ -71,7 +71,9 @@ final class BarangayYieldForecastService
         foreach (LianBarangays::all() as $barangay) {
             /** @var YieldPrediction|null $row */
             $row = $saved->get($barangay);
-            if ($row === null && $baselineOn && LianBarangays::isRiceFarming($barangay)) {
+            // TC-HMP-005 (2026-12-07): also a barangay where farmers registered rice farms (not only the official list).
+            $growsRice = LianBarangays::isRiceFarming($barangay) || $this->hasRegisteredFarms($barangay);
+            if ($row === null && $baselineOn && $growsRice) {
                 $baselineRow = $this->baselineRow($barangay, $period);
                 if ($baselineRow !== null) {
                     $results[$barangay] = $baselineRow;
@@ -105,6 +107,8 @@ final class BarangayYieldForecastService
                 'prediction_timestamp' => $row?->generated_at?->timezone('Asia/Manila')->toIso8601String(),
                 'missing_inputs' => [],
                 'error' => $row === null ? 'No estimate yet.' : null,
+                // No estimate because no rice is grown here on record (not because one is still being prepared).
+                'no_rice_farms' => $row === null && ! $growsRice,
             ];
         }
 
@@ -401,6 +405,21 @@ final class BarangayYieldForecastService
             'missing_inputs' => [],
             'error' => null,
         ];
+    }
+
+    /** @var array<string, true>|null */
+    private ?array $farmBarangays = null;
+
+    /** True when a farmer registered an active farm in this barangay (TC-HMP-005). */
+    private function hasRegisteredFarms(string $barangay): bool
+    {
+        $this->farmBarangays ??= rescue(fn (): array => ActiveFarm::available()
+            ? Farm::query()->active()->whereNotNull('barangay')->distinct()->pluck('barangay')
+                ->map(fn ($name): ?string => LianBarangays::canonicalName((string) $name))->filter()
+                ->mapWithKeys(fn (string $name): array => [$name => true])->all()
+            : [], [], false);
+
+        return isset($this->farmBarangays[$barangay]);
     }
 
     /** Most common farm_type from the farms table for this barangay, else Irrigated. */

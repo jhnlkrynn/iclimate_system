@@ -62,7 +62,8 @@ final class CacheScope
         AdvisoryFeedback::class => ['advisory-feedback'],
         FeedPost::class => ['community-posts'],
         FeedMedia::class => ['community-posts'],
-        FeedComment::class => ['community-activity'],
+        // community-comments: also read by the farmers' Announcements (TC-FED-013); reactions are not shown there.
+        FeedComment::class => ['community-activity', 'community-comments'],
         FeedReaction::class => ['community-activity'],
         // 'notification-reads': who got / read an alert (MAO Send Alert history), joined when the read flag flips too.
         Notification::class => ['notifications', 'notification-rows' => ['created_at'], 'sample-text' => ['title', 'message', 'created_at'], 'notification-reads' => ['is_read', 'read_at']],
@@ -137,8 +138,9 @@ final class CacheScope
         // IT dashboard payload, insights, overview, KPIs: a whole-system view.
         'internal-status' => ['users', 'farmers', 'planting', 'climate', 'rice', 'advisories', 'community-posts', 'notifications',
             'reports', 'field-reports', 'risk', 'weather', 'predictions', 'ml-models', 'analytics'],
-        // Includes the read-only Announcements (community posts) shown to farmers.
-        'advisories-index' => ['users', 'advisories', 'advisory-sources', 'advisory-feedback', 'weather', 'risk', 'analytics', 'typhoon', 'community-posts'],
+        // Includes the Announcements (community posts and their comments) shown to farmers.
+        // community-comments: farmers comment on the Announcements here (TC-FED-013, 2026-12-07).
+        'advisories-index' => ['users', 'advisories', 'advisory-sources', 'advisory-feedback', 'weather', 'risk', 'analytics', 'typhoon', 'community-posts', 'community-comments'],
         'advisories-summary' => ['advisories', 'weather', 'advisory-sources'],
         'calendar' => ['users', 'farmers', 'planting', 'advisories', 'community-posts'],
         'community-feed' => ['users', 'community-posts', 'community-activity'],

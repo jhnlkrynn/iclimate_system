@@ -128,7 +128,10 @@ class Section08YieldBaselineRerunTest extends TestCase
             ->assertSee('Seasons used: WS 2021 3.85, WS 2022 3.40, WS 2023 3.95, WS 2024 1.90, WS 2025 3.80')
             ->assertSee('Data: WS 2021 to WS 2025')
             ->assertSee('Range in those seasons: '.number_format($done->details['low'], 2).'–'.number_format($done->details['high'], 2).' t/ha')
-            ->assertSee('average miss (MAE) '.number_format($held['mae'], 2).' t/ha, RMSE '.number_format($held['rmse'], 2).' t/ha');
+            // TC-USB-003 (2026-12-07): the same held-out figure, in plain words for a Rice Farmer.
+            ->assertSee('this kind of estimate is usually off by about '.number_format($held['mae'], 2).' t/ha.')
+            ->assertDontSee('MAE')
+            ->assertDontSee('RMSE');
     }
 
     public function test_TC_YLD_013(): void

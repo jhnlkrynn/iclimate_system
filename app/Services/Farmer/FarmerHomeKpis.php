@@ -6,6 +6,7 @@ use App\Models\Farm;
 use App\Models\FarmerPlantingSchedule;
 use App\Models\PlantingAdvisory;
 use App\Models\User;
+use App\Models\YieldPredictionRequest;
 use App\Services\Prediction\SeasonYield;
 use App\Support\ActiveFarm;
 use App\Support\FarmSize;
@@ -65,6 +66,7 @@ class FarmerHomeKpis
             rescue(fn (): ?array => $this->farmTile($user, $farm), null, false),
             rescue(fn (): ?array => $this->plantingsTile($user, $onlyFarm, $now), null, false),
             rescue(fn (): ?array => $this->cropTile($user, $onlyFarm, $now), null, false),
+            rescue(fn (): ?array => $this->storedYieldTile($user, $farm), null, false),
             rescue(fn (): ?array => $this->expectedTile($harvest, $area), null, false),
             rescue(fn (): ?array => $this->rainTile($week, (array) ($place['two_weeks'] ?? [])), null, false),
         ]));
@@ -313,6 +315,43 @@ class FarmerHomeKpis
      * @param  array<string, mixed>  $harvest
      * @return array<string, mixed>|null
      */
+    /**
+     * TC-FDB-009 (2026-12-07): "Expected yield" = the farm's own stored estimate, i.e. the latest finished request of
+     * the Yield Prediction page (analysis.yield) for the farm being viewed: its t/ha, season and farm. It is a saved
+     * value (model estimate through the gate, or the labelled baseline); nothing is worked out here. A farmer with no
+     * such request gets no tile (the row then may show the monthly "Yield outlook" instead).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function storedYieldTile(User $user, ?Farm $farm): ?array
+    {
+        $record = app(StoredFarmYieldEstimate::class)->latest($user, $farm);
+        if ($record === null) {
+            return null;
+        }
+
+        $tHa = (float) $record->predicted_yield;
+        $seasonText = StoredFarmYieldEstimate::seasonText($record, app()->getLocale());
+        $farmName = trim((string) ($record->farm?->farm_name ?? $farm?->farm_name ?? ''));
+        $baseline = $record->isBaseline();
+        $note = trim(implode(' · ', array_filter([$farmName, $seasonText])));
+        $low = $record->details['low'] ?? null;
+        $high = $record->details['high'] ?? null;
+
+        return ['key' => 'stored-yield', 'icon' => 'yield', 'href' => route('analysis.yield', array_filter(['farm_id' => $record->farm_id])),
+            'label' => __('farmer.kpis.stored_yield.label'), 'value' => number_format($tHa, 2), 'unit' => 't/ha', 'note' => $note,
+            'request_id' => $record->getKey(), 'baseline' => $baseline,
+            'detail' => $this->detail(__('farmer.kpis.stored_yield.label'), array_filter([
+                __('farmer.kpis.detail.farm_name') => $farmName,
+                __('farmer.kpis.detail.season') => $seasonText,
+                __('farmer.kpis.detail.yield_per_ha') => number_format($tHa, 2).' t/ha',
+                __('farmer.kpis.stored_yield.range') => is_numeric($low) && is_numeric($high) ? number_format((float) $low, 2).'–'.number_format((float) $high, 2).' t/ha' : '',
+                __('farmer.kpis.detail.estimated_tons') => $record->total_tons !== null ? number_format((float) $record->total_tons, 2).' t' : '',
+                __('farmer.kpis.stored_yield.method') => $baseline ? __('yield_request.baseline.badge') : __('farmer.kpis.stored_yield.model'),
+            ], fn (string $v): bool => $v !== ''), __('farmer.kpis.stored_yield.how'), updatedAt: $record->completed_at,
+                link: route('analysis.yield', array_filter(['farm_id' => $record->farm_id])))];
+    }
+
     private function expectedTile(array $harvest, ?float $area): ?array
     {
         if (($harvest['state'] ?? null) !== 'ok' || $area === null || ! is_numeric($harvest['yield'] ?? null)) {

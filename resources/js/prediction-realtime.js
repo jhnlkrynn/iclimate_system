@@ -186,7 +186,9 @@ function renderStatus(element, run) {
         rowText.classList.toggle('text-bg-danger', status === 'failed');
     }
     element.dispatchEvent(new CustomEvent('iclimate:prediction-updated', { bubbles: true, detail: run }));
-    if (status === 'completed' && run.method === 'baseline') void showServerBaseline(element.dataset.predictionReference);
+    // TC-MYP-005: a request that was waiting or running when the page was drawn is redrawn by the server once it ends.
+    const wasWaiting = current === 'requested' || current === 'processing';
+    if ((status === 'completed' || status === 'failed') && (wasWaiting || run.method === 'baseline')) void showServerBaseline(element.dataset.predictionReference);
     else if (status === 'completed') applyYieldCardUpdate(run);
 }
 

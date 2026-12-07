@@ -176,6 +176,10 @@ class NotificationController extends CrudController
             $record->update(['is_read' => true]);
             $this->forgetUnreadCaches($request->user());
         }
+        // TC-LOC-001 (2026-12-07): a system notification in the farmer's language (shown only, never saved).
+        if ($record instanceof UserNotification) {
+            \App\Support\NotificationWords::translate($record, \App\Support\NotificationWords::localeFor($request->user(), $request));
+        }
 
         return $view;
     }
@@ -225,6 +229,8 @@ class NotificationController extends CrudController
             ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_read = ? THEN 1 ELSE 0 END) as unread', [false])
             ->first();
 
+        $noteLocale = \App\Support\NotificationWords::localeFor($request->user(), $request);   // TC-LOC-001
+
         return response()->json([
             'ok' => true,
             'unread' => (int) ($counts?->unread ?? 0),
@@ -239,7 +245,7 @@ class NotificationController extends CrudController
             'store_url' => $canManage ? route('notifications.store') : null,
             'form' => $canManage && $request->boolean('form') ? $this->fields : null,
             'items' => collect($page->items())->map(fn (UserNotification $note): array => array_merge([
-                'id' => $note->id,
+                'id' => \App\Support\NotificationWords::translate($note, $noteLocale)->id,
                 'title' => $note->title,
                 'message' => $note->message,
                 'type' => $note->type,

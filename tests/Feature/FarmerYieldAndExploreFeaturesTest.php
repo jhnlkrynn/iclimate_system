@@ -342,7 +342,10 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         $noHarvestPage->assertSee('Based on 1 farm');
         $noHarvestPage->assertSee('Few farms, so results may vary.');
         $noHarvestPage->assertSee('no harvest recorded yet');
-        $noHarvestPage->assertSee('Estimate not ready yet — updates every 3 hours.');
+        // 2026-12-07 (TC-HMP-005): a barangay with a registered rice farm now has the labelled past-season baseline
+        // (the same figure the Heat Map shows), so the page shows it, named as a baseline, instead of "not ready".
+        $noHarvestPage->assertSee('Past-season average (not a model prediction)');
+        $noHarvestPage->assertDontSee('Barangay estimate');
         $noHarvestPage->assertDontSee('data-explore-no-harvest');
         $noHarvestPage->assertSee('2.50 ha');
         $noHarvestPage->assertSee('NSIC Rc 222');

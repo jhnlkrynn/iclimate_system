@@ -206,5 +206,9 @@ html[data-theme="dark"] .ic-live-notif-kicker { color: #8fb79a; }
 html[data-theme="dark"] .ic-live-notif-message, html[data-theme="dark"] .ic-live-notif-close { color: #b9c7bd; }
 html[data-theme="dark"] .ic-live-notif-link { color: #8ec5da; }
 html[data-theme="dark"] .ic-live-notif-close:hover { background: #2a3630; }
+/* TC-NTF-009 (2026-12-07): page styles for <p> (the farmer pages' 20 px body text) must not resize the toast. */
+#icLiveNotifStack .ic-live-notif-kicker { margin: 0; font-size: 12px; line-height: 1.35; }
+#icLiveNotifStack .ic-live-notif-title { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
+#icLiveNotifStack .ic-live-notif-message { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
 @keyframes icLiveNotifIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ic-live-notif { animation: none; } }

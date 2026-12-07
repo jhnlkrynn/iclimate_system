@@ -157,7 +157,11 @@ class CalendarController extends Controller
                         'title' => $isFarmer
                             ? trans('farmer.calendar_page.'.($harvest ? 'my_harvest' : 'my_planting'), [], $locale)
                             : $what.' – '.($schedule->farmer?->name ?: 'Farmer'),
-                        'summary' => trim(($schedule->barangay ? $schedule->barangay.' · ' : '').$schedule->season.' season, '.$schedule->farm_type),
+                        // TC-LOC-001 (2026-12-07): season and farm type in the reader's language.
+                        'summary' => trim(($schedule->barangay ? $schedule->barangay.' · ' : '').trans('farmer.calendar_page.plan_summary', [
+                            'season' => trans('farmer.calendar_page.season_words', [], $locale)[strtolower((string) $schedule->season)] ?? $schedule->season,
+                            'farm_type' => trans('farmer.calendar_page.farm_type_words', [], $locale)[strtolower((string) $schedule->farm_type)] ?? $schedule->farm_type,
+                        ], $locale)),
                         'url' => $isFarmer
                             ? route('farmer.planting-schedules.edit', $schedule)
                             : route('calendar.index', ['month' => $date->month, 'year' => $date->year]),
@@ -234,7 +238,7 @@ class CalendarController extends Controller
             ->get()
             ->map(fn (PlantingAdvisory $advisory): array => [
                 'date' => $this->lianDay($advisory->published_at),
-                'title' => (string) $advisory->title,
+                'title' => \App\Support\FarmerAdvisoryView::localizeTitle((string) $advisory->title, $locale),   // TC-LOC-001
                 'summary' => $advisory->target_barangay ?: trans('farmer.calendar_page.all_lian', [], $locale),
                 'url' => route('planting-advisories.show', $advisory),
                 'kind' => 'advisory',

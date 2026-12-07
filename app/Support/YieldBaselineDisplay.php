@@ -8,6 +8,8 @@ use App\Services\Prediction\YieldBaselineEstimate;
  * The words shown with a baseline estimate (YieldBaselineEstimate), the same on every page, the heat map and
  * Climora: its label ("Based on the average of past N wet seasons, not a model prediction.") and its source lines
  * (method, seasons used, data dates, range, farm-type adjustment and source, held-out MAE / RMSE).
+ * TC-USB-003 (2026-12-07): Rice Farmers get the held-out check in plain words ("usually off by about 0.52 t/ha");
+ * MAO Staff keep MAE / RMSE.
  */
 final class YieldBaselineDisplay
 {
@@ -21,8 +23,9 @@ final class YieldBaselineDisplay
      * @param  array<string, mixed>  $baseline
      * @return array<string, string> keyed lines: method, level, seasons, data, range, farm_type, held_out
      */
-    public static function provenance(array $baseline, ?string $locale = null): array
+    public static function provenance(array $baseline, ?string $locale = null, ?bool $plain = null): array
     {
+        $plain ??= auth()->user()?->role === \App\Models\User::ROLE_FARMER;
         $t = fn (string $key, array $r = []): string => __('yield_request.baseline.'.$key, $r, $locale);
         $n = fn ($v): string => number_format((float) $v, 2);
         $seasons = array_map(fn (array $s): string => $s['label'].' '.$n($s['t_ha']), (array) ($baseline['seasons_used'] ?? []));
@@ -53,7 +56,14 @@ final class YieldBaselineDisplay
         } elseif (! empty($baseline['farm_type'])) {
             $lines['farm_type'] = $t('farm_type_none');
         }
-        if (is_numeric($held['mae'] ?? null) && is_numeric($held['rmse'] ?? null)) {
+        if ($plain && is_numeric($held['mae'] ?? null)) {
+            $lines['held_out'] = $t('held_out_plain', [
+                'count' => (int) ($held['count'] ?? 0),
+                'from' => (string) ($held['from'] ?? '—'),
+                'to' => (string) ($held['to'] ?? '—'),
+                'mae' => $n($held['mae']),
+            ]);
+        } elseif (is_numeric($held['mae'] ?? null) && is_numeric($held['rmse'] ?? null)) {
             $lines['held_out'] = $t('held_out', [
                 'count' => (int) ($held['count'] ?? 0),
                 'from' => (string) ($held['from'] ?? '—'),

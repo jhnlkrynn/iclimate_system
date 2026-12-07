@@ -45,7 +45,14 @@
             </div>
             @if($records->count())
                 <ul class="frec-notes">
+                    @php
+                        $noteLocale = \App\Support\NotificationWords::localeFor(auth()->user(), request());
+                    @endphp
                     @foreach($records as $note)
+                        {{-- TC-LOC-001: a system notification in the reader's language (shown only, never saved) --}}
+                        @php
+                            \App\Support\NotificationWords::translate($note, $noteLocale);
+                        @endphp
                         @php $when = $note->created_at?->copy()->timezone($tz); @endphp
                         <li @class(['frec-noteitem', 'is-unread' => ! $note->is_read]) data-ic-notif-row>
                             <span class="frec-note-icon" data-type="{{ strtolower((string) $note->type) }}">@include('dashboards.mao.icon', ['name' => $typeIcon[$note->type] ?? 'bell'])</span>

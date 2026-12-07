@@ -102,7 +102,7 @@ class MessagingController extends Controller
             'recipient_id' => ['required', 'exists:users,id'],
             'body' => ['required_without:attachment', 'nullable', 'string', 'max:5000'],
             'attachment' => self::ATTACHMENT_RULES,
-        ]);
+        ], ['attachment.max' => \App\Support\UploadSizeMessage::attachmentMessage()]);   // TC-FED-005
 
         $recipient = User::query()->findOrFail($validated['recipient_id']);
         abort_unless($this->canMessage($request->user(), $recipient), 403);
@@ -147,7 +147,7 @@ class MessagingController extends Controller
             'body' => ['required_without:attachment', 'nullable', 'string', 'max:5000'],
             'attachment' => self::ATTACHMENT_RULES,
             'client_message_id' => ['nullable', 'string', 'max:64'],
-        ]);
+        ], ['attachment.max' => \App\Support\UploadSizeMessage::attachmentMessage()]);   // TC-FED-005
 
         $message = $this->createMessage($request, $conversation, $validated['body'] ?? null, $validated['client_message_id'] ?? null);
 

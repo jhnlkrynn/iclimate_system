@@ -80,6 +80,10 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($exception instanceof \Illuminate\Http\Exceptions\PostTooLargeException) {
                 $limit = \App\Support\UploadSizeMessage::humanSize((int) floor(\App\Support\UploadSizeMessage::serverLimitBytes() / 1024));
                 $message = __('The file is too large. Uploads must not be greater than :size in total. Choose a smaller file and try again.', ['size' => $limit]);
+                // TC-FED-005 (2026-12-07): on the feed and in messages the only thing that big is an attachment.
+                if ($request->is('community-feed*', 'messages*', 'farmer/announcements*')) {
+                    $message = \App\Support\UploadSizeMessage::attachmentMessage();
+                }
 
                 if ($request->is('api/*') || $request->expectsJson()) {
                     return response()->json(['message' => $message, 'errors' => ['file' => [$message]]], 413);

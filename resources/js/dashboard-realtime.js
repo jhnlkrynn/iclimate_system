@@ -40,6 +40,10 @@ export function applyFetchTimes(scope = document) {
             if (clock) clock.textContent = CLOCK.format(new Date(at));
             moved = true;
         });
+        // TC-WTH-007: a fetch that just succeeded makes an "out of date" warning for the same data untrue.
+        scope.querySelectorAll(`[data-stale-banner][data-stale-kind="${kind}"]`).forEach((banner) => {
+            if (at > Date.now() - 10 * 60 * 1000) banner.hidden = true;
+        });
     });
     // live-clock.js rewrites the "x ago" text at once (and keeps it ticking every second).
     if (moved) document.dispatchEvent(new CustomEvent('iclimate:times-changed'));

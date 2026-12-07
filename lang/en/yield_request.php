@@ -37,9 +37,17 @@ return [
     'impact' => 'Outlook',
     'date' => 'Date',
     'preparing' => 'Preparing…',
+    // TC-MYP-005 (2026-12-07): the stages of a requested estimate.
+    'status_queued' => 'Waiting in line: your estimate will start shortly.',
+    'status_running' => 'Working out your estimate now…',
+    'status_done' => 'Done',
     'failed' => 'Not available',
     'preparing_weather' => 'Weather data for this season is still being prepared. Try again in a few minutes.',
     'unavailable_retry' => 'Unable to prepare an estimate right now. Try again in a few minutes.',
+    // TC-LOC-001 (2026-12-07): saved reasons a request failed, shown in the reader's language (same text as
+    // RunYieldPredictionRequest and YieldModelGate::REASON save).
+    'model_unreachable' => 'The rice-yield model could not be reached. Please try again later.',
+    'gate_reason' => 'Harvest estimate not available: the yield model has not been validated for these farm conditions (accuracy not verified).',
     'try_again' => 'Try again',
     'impact_levels' => ['Favorable' => 'Favorable', 'Normal' => 'Normal', 'At Risk' => 'At risk'],
     'impact_help' => 'Favorable: above Lian\'s usual yield for that month. Normal: close to it. At risk: below it.',
@@ -178,6 +186,8 @@ return [
         'farm_type' => ':type adjustment ×:factor from Batangas averages over the same seasons: irrigated :irrigated t/ha vs rainfed :rainfed t/ha (:source). Province figures, not measured in Lian.',
         'farm_type_none' => 'No farm-type adjustment (no Batangas figures for these seasons).',
         'held_out' => 'Checked on :count past seasons (:from to :to), each worked out only from the seasons before it: average miss (MAE) :mae t/ha, RMSE :rmse t/ha.',
+        // TC-USB-003 (2026-12-07): the same check in plain words for Rice Farmers (no MAE / RMSE).
+        'held_out_plain' => 'Checked against :count past seasons (:from to :to): this kind of estimate is usually off by about :mae t/ha.',
         'unavailable' => 'No past seasons of this type are on record, so no average can be shown.',
         'whole_farm' => 'Whole farm (:area ha): about :tons t',
     ],

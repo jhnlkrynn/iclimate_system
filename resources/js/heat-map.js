@@ -51,7 +51,7 @@ export function initHeatMap() {
             color: isSelected ? '#111c17' : prone ? '#9a3412' : name === own ? '#0d47a1' : '#26352f',
             weight: isSelected ? 4 : prone ? 4 : name === own ? 3.5 : hovered ? 3 : 1.4,
             opacity: 1,
-            fillColor: (range === 'yield' && yieldAllClose) ? (data.colors?.neutral || '#7fa890') : (data.colors?.[level] || '#8a939b'),
+            fillColor: data.colors?.[level] || '#8a939b',   // TC-HMP-005: the yield layer is always coloured by value
             fillOpacity: isSelected ? 0.78 : 0.56,
             dashArray: level === 'nodata' ? '4 4' : undefined,
         };
@@ -63,6 +63,7 @@ export function initHeatMap() {
         const dot = `<span class="hmx-tip-dot" style="background:${escapeHtml(data.colors?.[level] || '#9CA3AF')}"></span>`;
         return `<strong>${escapeHtml(displayName(name))}</strong>${name === own ? ` <span class="your-barangay-pill">${escapeHtml(data.yours)}</span>` : ''}`
             + `<br>${dot}<b>${escapeHtml(labelOf(level))}</b>`
+            + (range === 'yield' && yieldValues[name] != null ? `<br><b data-heat-map-tip-value>${escapeHtml(tHa(yieldValues[name]))}</b>` : '')
             + (detail.factor ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.detailLabels?.factor || '')}:</em> ${escapeHtml(detail.factor)}</span>` : '')
             + (detail.impact ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.detailLabels?.impact || '')}:</em> ${escapeHtml(detail.impact)}</span>` : '');
     };
@@ -83,12 +84,31 @@ export function initHeatMap() {
         const isLayer = (data.layers || []).includes(range);
         root.querySelectorAll('[data-heat-map-legend]').forEach((legend) => {
             const matches = legend.dataset.heatMapLegend === (isLayer ? range : 'risk');
-            legend.hidden = !matches || (range === 'yield' && yieldAllClose);
+            legend.hidden = !matches;
         });
         const layerSelect = root.querySelector('[data-heat-map-layer]');
         if (layerSelect) layerSelect.value = isLayer ? range : '';
         layers.forEach((layer, name) => layer.setStyle(styleFor(name)));
         if (selected) layers.get(selected)?.bringToFront();
+        drawValueLabels();
+    };
+    // TC-HMP-005 (2026-12-07): on the Expected yield layer each barangay shows its t/ha on the map itself.
+    let yieldValues = {};
+    let valueLabels = null;
+    let mapRef = null;
+    const drawValueLabels = () => {
+        const Lf = window.L;
+        if (!mapRef || !Lf) return;
+        if (!valueLabels) valueLabels = Lf.layerGroup().addTo(mapRef);
+        valueLabels.clearLayers();
+        if (range !== 'yield') return;
+        layers.forEach((layer, name) => {
+            const value = yieldValues[name];
+            if (value == null) return;
+            const at = typeof layer.getCenter === 'function' ? layer.getCenter() : layer.getBounds().getCenter();
+            Lf.marker(at, { pane: 'hmxLabels', interactive: false, keyboard: false,
+                icon: Lf.divIcon({ className: 'hmx-value-label', html: `<span data-heat-map-value="${escapeHtml(name)}">${escapeHtml(Number(value).toFixed(2))}</span>`, iconSize: null }) }).addTo(valueLabels);
+        });
     };
     let apiController = null;
     let apiSequence = 0;
@@ -101,6 +121,10 @@ export function initHeatMap() {
     // Expected yield for [This Week] / [2 Weeks]: every barangay by its t/ha, highest first (no estimate last), its
     // class beside the number (they are often all Fair), your barangay against the season, and where it comes from.
     const tHa = (value) => `${Number(value).toFixed(2)} t/ha`;
+    // TC-LOC-001: the page's words (English or Filipino) for what this file writes itself.
+    const words = data.words || {};
+    const noEstimate = words.noEstimate || 'No estimate yet';
+    const barangayCount = (count) => ((Number(count) === 1 ? words.count?.one : words.count?.many) || ':count barangays').replace(':count', String(count));
     let yieldAllClose = false;
     const renderYieldPanel = (view, payload) => {
         const rows = (Array.isArray(payload.barangays) ? payload.barangays.slice() : [])
@@ -108,47 +132,50 @@ export function initHeatMap() {
         const title = view.querySelector('.hmx-title')?.textContent || 'Expected rice yield this season (t/ha)';
         const counts = payload.summary?.levels || {};
         const allClose = Boolean(payload.summary?.all_close);
+        const baseline = payload.summary?.basis === 'baseline';
         yieldAllClose = allClose;
+        yieldValues = {};
+        rows.forEach((row) => { const name = canonicalName(row.name); if (name && row.yield?.t_ha != null) yieldValues[name] = row.yield.t_ha; });
         const lianWide = payload.summary?.lian_wide || null;
         const anyEstimate = rows.some((row) => row.yield?.t_ha != null);
         const updated = updatedText(payload.updated_at);
+        const copy = data.yieldCopy || {};
         const mine = own ? rows.find((row) => canonicalName(row.name) === own) : null;
-        const mineCard = mine ? `<button type="button" class="hmx-own" data-heat-map-pick="${escapeHtml(mine.name)}" data-heat-map-yield-mine><span class="hmx-own-label">${escapeHtml(data.yours || 'Your barangay')}</span><strong>${escapeHtml(mine.name)}</strong><span class="hmx-badge is-${escapeHtml(mine.level)}">${escapeHtml(mine.yield?.t_ha != null ? tHa(mine.yield.t_ha) : (mine.label || 'No estimate yet'))}</span></button>` : '';
+        const mineCard = mine ? `<button type="button" class="hmx-own" data-heat-map-pick="${escapeHtml(mine.name)}" data-heat-map-yield-mine><span class="hmx-own-label">${escapeHtml(data.yours || 'Your barangay')}</span><strong>${escapeHtml(mine.name)}</strong><span class="hmx-badge is-${escapeHtml(mine.level)}">${escapeHtml(mine.yield?.t_ha != null ? tHa(mine.yield.t_ha) : (mine.label || noEstimate))}</span></button>` : '';
 
+        // TC-HMP-005: when every barangay has the same figure, one line says why (above the list, not instead of it).
+        let lianHtml = '';
         if (allClose && anyEstimate && lianWide) {
-            const copy = data.yieldCopy || {};
             const cmpKey = lianWide.compare === 'above' ? 'above' : (lianWide.compare === 'below' ? 'below' : 'close');
             const cmpTpl = copy[cmpKey] || `${cmpKey} Lian's usual :usual`;
             const cmpText = lianWide.usual != null ? cmpTpl.replace(':usual', Number(lianWide.usual).toFixed(2)) : '';
-            const cardTpl = copy.card || 'Lian-wide estimate, :season: :value t/ha (:compare)';
-            const cardText = cardTpl
+            const cardText = (copy.card || 'Lian-wide estimate, :season: :value t/ha (:compare)')
                 .replace(':season', lianWide.season || '')
                 .replace(':value', Number(lianWide.t_ha).toFixed(2))
                 .replace(':compare', cmpText);
-            const noteText = copy.note || "The model uses Lian's weather, so all barangays share this estimate. Barangay-level estimates need more local harvest records.";
+            const noteText = baseline
+                ? (copy.noteBaseline || 'This is the average of past seasons, not a model prediction.')
+                : (copy.note || "The model uses Lian's weather, so all barangays share this estimate. Barangay-level estimates need more local harvest records.");
             const split = lianWide.farm_type_split || null;
             let splitHtml = '';
-            if (split) {
-                if (split.active) {
-                    const splitText = (copy.split || 'Rainfed farms: :rainfed t/ha · Irrigated farms: :irrigated t/ha')
-                        .replace(':rainfed', Number(split.rainfed_t_ha).toFixed(1))
-                        .replace(':irrigated', Number(split.irrigated_t_ha).toFixed(1));
-                    splitHtml = `<p class="hmx-hint mt-1 mb-0" data-heat-map-yield-split>${escapeHtml(splitText)}${split.basis ? ` (${escapeHtml(split.basis)})` : ''}</p>`;
-                } else {
-                    const pendingText = (copy.pending || 'Rainfed and irrigated estimates will appear once enough harvests are recorded (rainfed: :count of :min)')
-                        .replace(':count', String(split.rainfed_count ?? 0))
-                        .replace(':min', String(split.min_harvests ?? 10));
-                    splitHtml = `<p class="hmx-hint mt-1 mb-0" data-heat-map-yield-pending>${escapeHtml(pendingText)}</p>`;
-                }
+            if (split && split.active) {
+                const splitText = (copy.split || 'Rainfed farms: :rainfed t/ha · Irrigated farms: :irrigated t/ha')
+                    .replace(':rainfed', Number(split.rainfed_t_ha).toFixed(1))
+                    .replace(':irrigated', Number(split.irrigated_t_ha).toFixed(1));
+                splitHtml = `<p class="hmx-hint mt-1 mb-0" data-heat-map-yield-split>${escapeHtml(splitText)}${split.basis ? ` (${escapeHtml(split.basis)})` : ''}</p>`;
+            } else if (split && !baseline) {
+                const pendingText = (copy.pending || 'Rainfed and irrigated estimates will appear once enough harvests are recorded (rainfed: :count of :min)')
+                    .replace(':count', String(split.rainfed_count ?? 0))
+                    .replace(':min', String(split.min_harvests ?? 10));
+                splitHtml = `<p class="hmx-hint mt-1 mb-0" data-heat-map-yield-pending>${escapeHtml(pendingText)}</p>`;
             }
-            view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2><div class="hmx-summary"><div class="hmx-text" data-heat-map-yield-lian><strong>${escapeHtml(cardText)}</strong>${splitHtml}<p class="hmx-hint mt-1 mb-0">${escapeHtml(noteText)}</p></div>${mineCard}</div><p class="hmx-source" data-heat-map-yield-source>${escapeHtml(payload.source || 'Based on trained model')}${updated ? ` · updated ${escapeHtml(updated)}` : ''}</p>`;
-        } else {
-            const countLines = ['low', 'moderate', 'high', 'unavailable'].filter((level) => Number(counts[level]) > 0).map((level) => `<li class="is-${escapeHtml(level)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[level] || '#9CA3AF')}"></span>${escapeHtml(String(counts[level]))}: ${escapeHtml(rows.find((row) => row.level === level)?.label || level)}</li>`).join('');
-            const season = rows.find((row) => row.yield?.season)?.yield.season;
-            const valueText = (row) => (row.yield?.t_ha != null ? `${tHa(row.yield.t_ha)} · ${row.yield?.basis_label || 'Lian-wide estimate'}` : (row.label || 'No estimate yet'));
-            const list = rows.map((row) => `<li><button type="button" class="hmx-row" data-heat-map-pick="${escapeHtml(row.name)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[row.level] || '#9CA3AF')}"></span><span class="hmx-row-name">${escapeHtml(row.name)}</span><span class="hmx-row-level">${escapeHtml(valueText(row))}</span></button></li>`).join('');
-            view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2>${season ? `<p class="hmx-hint">${escapeHtml(season)}</p>` : ''}${anyEstimate ? '' : '<p class="hmx-text">No estimate yet</p>'}<div class="hmx-summary">${countLines ? `<ul class="hmx-counts">${countLines}</ul>` : ''}${mineCard}<p class="hmx-hint">${rows.length} barangays</p></div><ul class="hmx-list">${list}</ul><p class="hmx-source" data-heat-map-yield-source>${escapeHtml(payload.source || 'Based on trained model')}${updated ? ` · updated ${escapeHtml(updated)}` : ''}</p>`;
+            lianHtml = `<div class="hmx-text" data-heat-map-yield-lian><strong>${escapeHtml(cardText)}</strong>${splitHtml}<p class="hmx-hint mt-1 mb-0">${escapeHtml(noteText)}</p></div>`;
         }
+        const countLines = ['low', 'moderate', 'high', 'unavailable'].filter((level) => Number(counts[level]) > 0).map((level) => `<li class="is-${escapeHtml(level)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[level] || '#9CA3AF')}"></span>${escapeHtml(String(counts[level]))}: ${escapeHtml(level === 'unavailable' ? (rows.find((row) => row.level === level)?.label || noEstimate) : (rows.find((row) => row.level === level)?.label || level))}</li>`).join('');
+        const season = rows.find((row) => row.yield?.season)?.yield.season;
+        const valueText = (row) => (row.yield?.t_ha != null ? tHa(row.yield.t_ha) : (row.label || noEstimate));
+        const list = rows.map((row) => `<li><button type="button" class="hmx-row" data-heat-map-pick="${escapeHtml(row.name)}" data-heat-map-yield-row="${escapeHtml(row.name)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[row.level] || '#9CA3AF')}"></span><span class="hmx-row-name">${escapeHtml(row.name)}</span><span class="hmx-row-level">${escapeHtml(valueText(row))}</span></button></li>`).join('');
+        view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2>${season ? `<p class="hmx-hint">${escapeHtml(season)}</p>` : ''}${anyEstimate ? '' : `<p class="hmx-text">${escapeHtml(noEstimate)}</p>`}<div class="hmx-summary">${lianHtml}${countLines ? `<ul class="hmx-counts">${countLines}</ul>` : ''}${mineCard}<p class="hmx-hint">${escapeHtml(barangayCount(rows.length))}</p></div><ul class="hmx-list">${list}</ul><p class="hmx-source" data-heat-map-yield-source>${escapeHtml(payload.source || words.model_source || 'Based on trained model')}${updated ? ` · ${escapeHtml(words.updated || 'updated')} ${escapeHtml(updated)}` : ''}</p>`;
         views = [...root.querySelectorAll('[data-heat-map-view]')];
     };
     // 2026-11 Figma redesign, staff: the municipality overview banner above the map follows the same map data as the
@@ -192,7 +219,7 @@ export function initHeatMap() {
         if (!view) return;
         if (range === 'yield') return renderYieldPanel(view, payload);
         const rows = Array.isArray(payload.barangays) ? payload.barangays.slice() : [];
-        const order = { flood_prone: 0, severe: 0, high: 0, moderate: 1, low: 2, unavailable: 3 };
+        const order = { drought_prone: -1, flood_prone: 0, severe: 0, high: 0, moderate: 1, low: 2, unavailable: 3 };   // TC-HMP-004: MAO-marked first
         rows.sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9) || String(a.name).localeCompare(String(b.name)));
         const title = data.layerTitles?.[range] || view.querySelector('.hmx-title')?.textContent || (range === 'drought' ? 'Drought-prone barangays' : range === 'flood' ? 'Flood-prone barangays' : 'Heat Map');
         const counts = payload.summary?.levels || {};
@@ -228,7 +255,7 @@ export function initHeatMap() {
         const metaLine = metaParts.length ? `<p class="hmx-source">${escapeHtml(metaParts.join(' · '))}</p>` : '';
         const noDataText = data.emptyByLayer?.[range] || `${title} — No data yet`;
         const noData = available === 0 ? `<p class="hmx-text">${escapeHtml(noDataText)}</p>` : '';
-        view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2>${noData}<div class="hmx-summary"><ul class="hmx-counts">${countLines}</ul><p class="hmx-hint">${total} barangays</p></div><ul class="hmx-list">${list}</ul>${metaLine}`;
+        view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2>${noData}<div class="hmx-summary"><ul class="hmx-counts">${countLines}</ul><p class="hmx-hint">${escapeHtml(barangayCount(total))}</p></div><ul class="hmx-list">${list}</ul>${metaLine}`;
         views = [...root.querySelectorAll('[data-heat-map-view]')];
         if (isStaff && (range === 'week' || range === '2weeks')) updateOverview(range, counts);
     };
@@ -469,13 +496,20 @@ export function initHeatMap() {
     void fetchLayer(range, period);
     const L = window.L;
     // Panel revision 2.1 / 4.3: pinch-zoom and tap work on phones (touchZoom, tap tolerance); the page still scrolls.
-    const map = L.map(canvas, { zoomControl: true, scrollWheelZoom: true, touchZoom: true, tapTolerance: 20, zoomSnap: 0.25, minZoom: 11, maxZoom: 18 });
+    const map = L.map(canvas, { zoomControl: false, scrollWheelZoom: true, touchZoom: true, tapTolerance: 20, zoomSnap: 0.25, minZoom: 11, maxZoom: 18 });
     // OSM base -> opaque mask outside Lian (so only Lian's own place names show) -> the 19 risk polygons.
     map.createPane('hmxBase').style.zIndex = 200;
     const maskPane = map.createPane('hmxOutside');
     maskPane.style.zIndex = 350;
     maskPane.style.pointerEvents = 'none';
     map.createPane('hmxPolygons').style.zIndex = 400;
+    const labelPane = map.createPane('hmxLabels');   // TC-HMP-005: t/ha values above the polygons
+    labelPane.style.zIndex = 450;
+    labelPane.style.pointerEvents = 'none';
+    mapRef = map;
+    // TC-LOC-001: the zoom buttons and the Leaflet credit in the page's language.
+    L.control.zoom({ zoomInTitle: words.zoom_in || 'Zoom in', zoomOutTitle: words.zoom_out || 'Zoom out' }).addTo(map);
+    map.attributionControl?.setPrefix(`<a href="https://leafletjs.com" title="${escapeHtml(words.leaflet || 'A JavaScript library for interactive maps')}">Leaflet</a>`);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { pane: 'hmxBase', attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
     map.setView([14.02, 120.65], 12);
     // A click on the map outside every barangay returns to the municipal summary.

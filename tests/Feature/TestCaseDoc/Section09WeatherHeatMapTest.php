@@ -135,6 +135,12 @@ class Section09WeatherHeatMapTest extends TestCase
     {
         $this->fakeOpenMeteo();
         $this->actingAs($this->farmer())->get(route('farmer.dashboard'))->assertOk()->assertSee('Updated');
+        // 2026-12-07: the Heat Map warns clearly when its saved forecast is older than the refresh window.
+        $old = now()->subHours(3)->format(DATE_ATOM);
+        $records = collect(\App\Support\LianBarangays::all())->mapWithKeys(fn ($b) => [$b => ['barangay' => $b, 'fetched_at' => $old,
+            'daily' => [['date' => now('Asia/Manila')->toDateString(), 'rainfall' => 1.0, 'wind_speed_max' => 8.0, 'temperature_max' => 31.0]]]])->all();
+        \Illuminate\Support\Facades\Cache::put(\App\Services\Weather\LianBarangayWeatherService::STORE_KEY, ['fetched_at' => $old, 'records' => $records], 3600);
+        $this->actingAs($this->farmer())->get(route('heat-map.index'))->assertOk()->assertSee('Data is out of date')->assertSee('data-stale-banner', false);
     }
 
     public function test_TC_HMP_001(): void
@@ -157,11 +163,42 @@ class Section09WeatherHeatMapTest extends TestCase
     public function test_TC_HMP_004(): void
     {
         $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=drought_prone&period=week')->assertOk();
+        // 2026-12-07: the barangays MAO Staff marked drought-prone are highlighted with their own level, even when the
+        // forecast rates every barangay high.
+        foreach (['Balibago', 'Kapito'] as $b) {
+            \App\Models\BarangayProfile::query()->updateOrCreate(['barangay' => $b], ['drought_prone' => true]);
+        }
+        $days = collect(range(0, 6))->map(fn ($i) => ['date' => now('Asia/Manila')->addDays($i)->toDateString(), 'rainfall' => 0.0, 'evapotranspiration_mm' => 6.0, 'soil_moisture' => 0.05, 'temperature_max' => 34.0])->all();
+        \Illuminate\Support\Facades\Cache::put(\App\Services\Weather\LianBarangayWeatherService::STORE_KEY, ['fetched_at' => now()->toIso8601String(),
+            'records' => collect(\App\Support\LianBarangays::all())->mapWithKeys(fn ($b) => [$b => ['barangay' => $b, 'fetched_at' => now()->toIso8601String(), 'daily' => $days]])->all()], 3600);
+        $api = $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=drought&period=week')->assertOk()->json();
+        $levels = collect($api['barangays'])->pluck('level', 'name');
+        $this->assertSame('drought_prone', $levels['Balibago']);
+        $this->assertSame('drought_prone', $levels['Kapito']);
+        $this->assertSame(2, $levels->filter(fn ($l) => $l === 'drought_prone')->count(), 'only the marked barangays');
+        $this->actingAs($this->farmer())->get(route('heat-map.index', ['range' => 'drought']))->assertOk()
+            ->assertSee('Marked drought-prone by the MAO: Balibago, Kapito.')->assertSee('Drought-prone (marked by MAO)');
     }
 
     public function test_TC_HMP_005(): void
     {
         $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=expected_yield&period=week')->assertOk();
+        // 2026-12-07: with no model through the accuracy gate, every rice barangay is coloured by the labelled baseline
+        // estimate and carries its t/ha value; the source never calls it a model estimate.
+        $this->assertTrue(\App\Services\Prediction\YieldModelGate::usesBaseline(), 'no model passes the gate in tests');
+        $json = $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=yield&period=week')->assertOk()->json();
+        $this->assertSame('baseline', $json['summary']['basis']);
+        $this->assertStringContainsString('not a model prediction', $json['source']);
+        $rows = collect($json['barangays'])->keyBy('name');
+        foreach (\App\Support\LianBarangays::all() as $name) {
+            if (\App\Support\LianBarangays::isRiceFarming($name)) {
+                $this->assertIsNumeric($rows[$name]['yield']['t_ha'], $name.' has a t/ha value');
+                $this->assertContains($rows[$name]['level'], ['low', 'moderate', 'high'], $name.' is coloured by its value');
+                $this->assertSame('baseline', $rows[$name]['yield']['basis']);
+            } else {
+                $this->assertSame('No rice farms on record', $rows[$name]['label']);
+            }
+        }
     }
 
     public function test_TC_HMP_006(): void

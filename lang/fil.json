@@ -159,5 +159,14 @@
     "Delete": "Burahin",
     "Delete this schedule?": "Burahin ang iskedyul na ito?",
     "Upcoming Planting": "Paparating na pagtatanim",
-    "Upcoming Harvest": "Paparating na anihan"
+    "Upcoming Harvest": "Paparating na anihan",
+    "File is larger than :size. Choose a smaller file and try again.": "Mas malaki sa :size ang file. Pumili ng mas maliit na file at subukang muli.",
+    "Showing": "Ipinapakita ang",
+    "to": "hanggang",
+    "of": "sa",
+    "results": "resulta",
+    "Pagination Navigation": "Mga pahina",
+    "Go to page :page": "Pumunta sa pahina :page",
+    "+:count more": "+:count pa",
+    "Show fewer": "Ipakita nang mas kaunti"
 }

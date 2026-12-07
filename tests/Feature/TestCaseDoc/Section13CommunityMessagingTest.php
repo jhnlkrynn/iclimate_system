@@ -83,14 +83,16 @@ class Section13CommunityMessagingTest extends TestCase
     {
         Storage::fake('public');
         $mao = $this->mao();
-        $tooBig = UploadedFile::fake()->create('big.pdf', 52000, 'application/pdf');
+        $tooBig = UploadedFile::fake()->create('big.pdf', 60 * 1024, 'application/pdf');   // a 60 MB file
+        $before = \App\Models\FeedPost::count();
         $this->actingAs($mao)->from(route('community-feed.index'))->post(route('community-feed.store'), [
             'title' => 'T',
             'body' => 'B',
             'category' => 'training',
             'visibility' => 'all_farmers',
             'attachments' => [$tooBig],
-        ])->assertSessionHasErrors('attachments.0');
+        ])->assertSessionHasErrors(['attachments.0' => 'File is larger than 50 MB. Choose a smaller file and try again.']);
+        $this->assertSame($before, \App\Models\FeedPost::count(), 'no post is created');
     }
 
     public function test_TC_FED_006(): void
@@ -137,9 +139,10 @@ class Section13CommunityMessagingTest extends TestCase
         $mao = $this->mao();
         $farmer = $this->farmer();
         $post = $this->createPost($mao);
-        $r = $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => 'Farmer comment'])->assertRedirect();
+        // 2026-12-07 (TC-FED-013): farmers may now comment; reacting is still sent back to the Announcements.
+        $r = $this->actingAs($farmer)->post(route('community-feed.reactions.store', $post), ['type' => 'Like'])->assertRedirect();
         $this->assertStringContainsString('/planting-advisories', (string) $r->headers->get('Location'));
-        $this->assertDatabaseMissing('feed_comments', ['body' => 'Farmer comment']);
+        $this->assertDatabaseMissing('feed_reactions', ['user_id' => $farmer->id]);
     }
 
     public function test_TC_FED_010(): void
@@ -175,7 +178,17 @@ class Section13CommunityMessagingTest extends TestCase
     {
         $mao = $this->mao();
         $post = $this->createPost($mao);
-        // Owner decision 2026-12-06 (option B): TC-FED-013 is "MAO Staff comments on a post"; Rice Farmers stay read-only (TC-FED-020).
+        // 2026-12-07: TC-FED-013 is again "Rice Farmers comment on community posts" (reverses the 2026-12-06 option B);
+        // MAO Staff comments keep working.
+        $farmer = $this->farmer();
+        $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
+            ->assertSee('action="'.route('community-feed.comments.store', $post).'"', false);
+        $this->actingAs($farmer)->from(route('planting-advisories.index'))->post(route('community-feed.comments.store', $post), ['body' => 'Kailan po ito?'])
+            ->assertRedirect(route('planting-advisories.index').'#announcement-'.$post->id)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('feed_comments', ['feed_post_id' => $post->id, 'user_id' => $farmer->id, 'body' => 'Kailan po ito?']);
+        $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => ''])->assertSessionHasErrors('body');
+        $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => str_repeat('x', 2001)])->assertSessionHasErrors('body');
+
         $this->actingAs($mao)->from(route('mao.planner.index'))->post(route('community-feed.comments.store', $post), ['body' => 'Salamat po'])
             ->assertRedirect(route('mao.planner.index'))->assertSessionHas('success', 'Comment added.');
         $this->assertDatabaseHas('feed_comments', ['feed_post_id' => $post->id, 'user_id' => $mao->id, 'body' => 'Salamat po']);
