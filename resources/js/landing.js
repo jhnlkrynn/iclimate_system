@@ -1,6 +1,8 @@
 // Public landing page (welcome.blade.php): live weather, nav scroll spy, FAQ and the contact form.
 // The mobile menu lives with its markup in components/public-nav.blade.php.
 
+import './signed-out-back';
+
 // Scroll reveal: [data-reveal] content fades in and rises as it enters the screen, once. Items inside a
 // [data-reveal-group] follow one another 70ms apart (the first six; any after that come with the sixth). The hero
 // plays on load. welcome.blade.php's head only hides content when this can run (motion allowed, IntersectionObserver).

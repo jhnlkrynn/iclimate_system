@@ -149,6 +149,10 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         // Back to the landing page with the sign-in card open, ready for the next person.
-        return redirect(url('/').'#login')->with('success', 'You have logged out successfully.');
+        // The browser drops its saved copies of this site's pages (HTTP and back/forward cache), so Back cannot show a
+        // signed-in page again. Cookies and local settings are kept: the flash message and theme still work.
+        return redirect(url('/').'#login')
+            ->with('success', 'You have logged out successfully.')
+            ->header('Clear-Site-Data', '"cache"');
     }
 }

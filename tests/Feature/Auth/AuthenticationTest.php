@@ -406,6 +406,8 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect(url('/').'#login');
+        // Back after logout must not show the signed-in page from the browser cache.
+        $response->assertHeader('Clear-Site-Data', '"cache"');
     }
 
     public function test_a_guest_sees_the_sign_in_form_on_the_landing_page(): void

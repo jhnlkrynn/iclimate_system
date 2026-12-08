@@ -14,6 +14,7 @@ import { initUploadSizeGuard } from './upload-size-guard';   // TC-FED-005
 import { initTheme, registerChartTheme } from './theme';
 import './app-magic';
 import './mobile-navigation';
+import './signed-out-back';
 
 const deferIdle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 0));
 
