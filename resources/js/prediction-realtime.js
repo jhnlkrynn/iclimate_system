@@ -1,5 +1,7 @@
 // Status-only prediction updates. Authorized HTTP responses remain the source
 // of truth; Reverb never carries inputs, results, or failure details.
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+
 const STATUS_RANK = { requested: 0, pending: 0, queued: 0, processing: 1, completed: 2, failed: 2 };
 
 const normalizeStatus = (status) => status === 'pending' || status === 'queued' ? 'requested' : String(status || '');
@@ -169,11 +171,11 @@ function renderStatus(element, run) {
     element.dataset.predictionStatus = status;
 
     const labels = labelsFor(element);
-    const label = labels[status] || ({ requested: 'Requested', processing: 'Processing', completed: 'Completed', failed: 'Failed' }[status] || status);
+    const label = labels[status] || ({ requested: t('run_requested', 'Requested'), processing: t('run_processing', 'Processing'), completed: t('run_completed', 'Completed'), failed: t('run_failed', 'Failed') }[status] || status);
     const text = element.querySelector('[data-prediction-status-text]');
     if (text) text.textContent = label;
     const detail = element.querySelector('[data-prediction-status-detail]');
-    if (detail) detail.textContent = status === 'failed' ? (run.error || labels.failedDetail || 'The prediction could not be completed.') : (labels[`${status}Detail`] || 'This status is current.');
+    if (detail) detail.textContent = status === 'failed' ? (run.error || labels.failedDetail || t('run_failed_detail', 'The prediction could not be completed.')) : (labels[`${status}Detail`] || t('run_current', 'This status is current.'));
     element.classList.toggle('alert-info', status === 'requested' || status === 'processing');
     element.classList.toggle('alert-success', status === 'completed');
     element.classList.toggle('alert-danger', status === 'failed');

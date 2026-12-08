@@ -212,8 +212,14 @@ class AIOrchestratorService
             'confidence' => $classification['confidence'],
         ]);
 
+        // TC-AI-014 (2026-12-08): a question about a day, month or year is answered for that period, from the forecast
+        // that covers it; a period no forecast covers gets no figures at all.
+        $intent = $this->weatherIntentForPeriod($intent, $entities);
+        $periodAnswer = $this->usualWeatherAnswer($lowerQuestion, $entities, $language, $memory)
+            ?? $this->noForecastForPeriod($intent, $lowerQuestion, $entities, $language, $memory);
+
         try {
-            $result = match ($intent) {
+            $result = $periodAnswer ?? match ($intent) {
                 IntentClassifierService::GREETING => $this->greeting($language, $memory),
                 IntentClassifierService::CURRENT_WEATHER => $this->currentWeather($user, $question, $language, $memory, $entities, $farmContext),
                 IntentClassifierService::WEATHER_FORECAST => $this->weatherForecast($user, $question, $language, $memory, $entities, $farmContext),
@@ -688,7 +694,15 @@ class AIOrchestratorService
      */
     private function weatherForecast(User $user, string $question, string $language, array $memory, array $entities, FarmerChatContext $farmContext): array
     {
+        // TC-AI-014 (2026-12-08): a named day or next week is answered from those days of the daily forecast only.
         $barangay = $this->weatherBarangay($user, $question, $entities, $farmContext);
+        $period = $entities['target_period'] ?? null;
+        $datedForecast = $period === 'tomorrow' && $barangay === null
+            && collect((array) ($this->weather()['forecast'] ?? []))->contains(fn ($day): bool => is_array($day) && filled($day['date'] ?? null));
+        if ($period === 'next_week' || isset($entities['target_day']) || $datedForecast) {
+            return $this->forecastForDays($user, $language, $memory, $entities, $farmContext);
+        }
+
         $barangayWeather = $barangay ? $this->barangayWeather($barangay) : null;
         $weather = $barangayWeather ?? $this->weather();
         $forecast = $barangayWeather ? [[
@@ -810,6 +824,119 @@ class AIOrchestratorService
     }
 
     /**
+     * TC-AI-014 (2026-12-08): tomorrow, next week or a named day, from the Lian daily forecast entries with those dates
+     * only. A day the daily forecast does not reach is never answered with another day's figures: a named day goes to
+     * the monthly forecast (which says whether one exists), tomorrow / next week say there is no forecast yet.
+     *
+     * @param  array<string, mixed>  $entities
+     * @return array<string, mixed>
+     */
+    private function forecastForDays(User $user, string $language, array $memory, array $entities, FarmerChatContext $farmContext): array
+    {
+        $tagalog = str_contains($language, 'Tagalog');
+        $today = BusinessClock::today()->toImmutable();
+        $period = $entities['target_period'] ?? null;
+        if ($period === 'next_week') {
+            $from = $today->startOfWeek(CarbonImmutable::MONDAY)->addWeek();
+            $wanted = array_map(fn (int $i): string => $from->addDays($i)->toDateString(), range(0, 6));
+            $askedEn = 'next week ('.$from->format('M j').'–'.$from->addDays(6)->format('M j').')';
+            $askedTl = 'susunod na linggo ('.$from->locale('fil')->translatedFormat('M j').'–'.$from->addDays(6)->locale('fil')->translatedFormat('M j').')';
+        } else {
+            $day = $this->targetDay($entities) ?? $today->addDay();
+            $wanted = [$day->toDateString()];
+            $askedEn = $day->format('l, F j, Y');
+            $askedTl = $day->locale('fil')->translatedFormat('l, F j, Y');
+        }
+
+        $weather = $this->weather();
+        $dateOf = fn ($entry): ?string => is_array($entry) && filled($entry['date'] ?? null)
+            ? rescue(fn () => CarbonImmutable::parse((string) $entry['date'])->toDateString(), null, false)
+            : null;
+        $days = array_values(array_filter((array) ($weather['forecast'] ?? []), fn ($entry): bool => $dateOf($entry) !== null));
+        $matched = array_values(array_filter($days, fn (array $entry): bool => in_array($dateOf($entry), $wanted, true)));
+        $lastDate = $days === [] ? null : max(array_map($dateOf, $days));
+        $updatedAt = data_get($weather, 'timestamps.server_fetched_at') ?? $weather['fetched_at_label'] ?? null;
+        $available = (bool) ($weather['success'] ?? false) && $days !== [];
+
+        // A named day past the end of the daily forecast: the monthly forecast for its month (or "no forecast").
+        if ($matched === [] && $available && isset($entities['target_day']) && $period !== 'next_week' && $wanted[0] > $lastDate) {
+            return $this->weatherPrediction($user, '', $language, $memory, $entities, $farmContext);
+        }
+
+        $tool = [
+            'tool' => 'weather_forecast',
+            'success' => $matched !== [],
+            'source' => $weather['provider'] ?? $weather['source'] ?? 'Weather forecast service',
+            'location' => $weather['location'] ?? ['name' => 'Lian', 'province' => 'Batangas'],
+            'target_period' => $period ?? ($entities['target_day'] ?? null),
+            'farm_context' => $farmContext->toArray(),
+            'updated_at' => $updatedAt,
+            'stale' => (bool) ($weather['stale'] ?? false),
+            'data' => $matched,
+        ];
+
+        if ($matched === []) {
+            $lastEn = $lastDate ? ' The daily forecast only goes up to '.CarbonImmutable::parse($lastDate)->format('l, M j').'.' : '';
+            $lastTl = $lastDate ? ' Hanggang '.CarbonImmutable::parse($lastDate)->locale('fil')->translatedFormat('l, M j').' lang ang araw-araw na forecast.' : '';
+            $answer = ! $available
+                ? $this->translate($language,
+                    'The weather forecast is temporarily unavailable (weather refreshes every few minutes). I will not guess the forecast.',
+                    'Hindi available ngayon ang weather forecast (nagre-refresh ang panahon tuwing ilang minuto). Hindi ako manghuhula ng forecast.')
+                : $this->translate($language,
+                    "Forecast data for {$askedEn} is not available yet: no daily forecast exists for those days.{$lastEn} I cannot give rain or temperature figures for them and I will not guess. Please ask again closer to the time.",
+                    "Wala pang datos ng forecast para sa {$askedTl}: walang araw-araw na forecast para sa mga araw na iyon.{$lastTl} Hindi ako makapagbibigay ng dami ng ulan o temperatura para rito at hindi ako manghuhula. Magtanong ulit kapag malapit na.");
+
+            return $this->textResult($answer, 'weather_forecast', 'Prediction Status', (string) $tool['source'], $language, $memory, [
+                'confidence_score' => 0,
+                'tool_result' => $tool,
+                'prediction_result' => ['unavailable' => true, 'reason' => $available ? 'outside_daily_forecast' : 'weather_unavailable', 'asked_for' => $askedEn],
+            ]);
+        }
+
+        $lines = array_map(function (array $entry) use ($tagalog, $dateOf): string {
+            $date = CarbonImmutable::parse((string) $dateOf($entry));
+            $label = $tagalog ? $date->locale('fil')->translatedFormat('l, M j') : $date->format('l, M j');
+            $rain = is_numeric($entry['rainfall'] ?? null) ? FarmerAnswerStyle::number($entry['rainfall']).' mm' : null;
+            $high = is_numeric($entry['temperature_max'] ?? null) ? FarmerAnswerStyle::number($entry['temperature_max']).'°C' : null;
+            $chance = is_numeric($entry['precipitation_probability'] ?? null) ? FarmerAnswerStyle::number($entry['precipitation_probability']).'%' : null;
+            $condition = FarmerAnswerStyle::condition(\App\Support\WeatherConditionLabel::display($entry['condition'] ?? null), $tagalog, 'sentence');
+
+            return $tagalog
+                ? "{$label}: {$condition}.".($high ? " Hanggang {$high}." : '').($rain ? " Ulan {$rain}." : '').($chance ? " {$chance} na tsansa ng ulan." : '')
+                : "{$label}: {$condition}.".($high ? " Up to {$high}." : '').($rain ? " Rain {$rain}." : '').($chance ? " Rain chance {$chance}." : '');
+        }, $matched);
+
+        $answer = implode("\n", $lines);
+        $matchedDates = array_map($dateOf, $matched);
+        if ($period === 'next_week' && count($matched) < 7 && $lastDate !== null) {
+            $last = CarbonImmutable::parse($lastDate);
+            $answer .= "\n".$this->translate($language,
+                'The daily forecast only goes up to '.$last->format('l, M j').', so there is no forecast yet for the rest of next week.',
+                'Hanggang '.$last->locale('fil')->translatedFormat('l, M j').' lang ang araw-araw na forecast, kaya wala pang forecast para sa natitirang araw ng susunod na linggo.');
+        }
+        $updated = $this->formatUpdatedAt($updatedAt, $tagalog);
+        if ($updated) {
+            $answer .= ' '.$updated;
+        }
+
+        if ($farmContext->isFarmer) {
+            $first = $matched[0];
+            $answer = $this->appendWhatToDo($answer, $farmContext, [
+                'rainfall_mm' => $first['rainfall'] ?? null,
+                'rain_chance' => $first['precipitation_probability'] ?? null,
+                'temperature_c' => $first['temperature_max'] ?? null,
+                'condition' => $first['condition'] ?? null,
+            ], [], $tagalog);
+            $answer = $this->appendIncompleteProfileLine($answer, $farmContext, $tagalog);
+        }
+        $answer = $this->appendForecastPredictionDisclaimer($answer, $tagalog);
+
+        return $this->textResult($answer, 'weather_forecast', 'Live Weather Forecast', (string) $tool['source'], $language, $memory, [
+            'tool_result' => [...$tool, 'dates' => $matchedDates],
+        ]);
+    }
+
+    /**
      * @param  array<string, mixed>  $entities
      * @return array<string, mixed>
      */
@@ -863,6 +990,14 @@ class AIOrchestratorService
             $data = $tool['data'];
             $memory = [...$memory, 'details' => $answer, 'brief' => true];
             $answer = FarmerAnswerStyle::monthlyWeather((string) $tool['target_month'], $data['rainfall'] ?? null, $data['temperature'] ?? null, $data['humidity'] ?? null, $tagalog);
+        }
+
+        // TC-AI-014 (2026-12-08): a named day past the daily forecast gets the month's forecast, labelled as the month's.
+        if ($tool['success'] && ($day = $this->targetDay($entities)) !== null) {
+            $answer = $this->translate($language,
+                'There is no day-by-day forecast for '.$day->format('F j, Y').' yet. This is the forecast for '.$targetMonth->format('F Y').' as a whole:',
+                'Wala pang araw-araw na forecast para sa '.$day->locale('fil')->translatedFormat('F j, Y').'. Ito ang forecast para sa buong '.$targetMonth->locale('fil')->translatedFormat('F Y').':'
+            )."\n".$answer;
         }
 
         if ($farmContext->isFarmer) {
@@ -920,9 +1055,18 @@ class AIOrchestratorService
 
         // Stored yield_predictions (warm-farmer-yields) with YieldFarmTypeAdjustment for farmer yield questions without manual overrides.
         if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION && $farmContext->isFarmer && ! $this->hasArea($entities) && ! FarmerAnswerStyle::asksForDetails($question)) {
-            $storedYield = $this->storedYieldAnswer($farmContext, $language, $memory);
+            $storedYield = $this->storedYieldAnswer($farmContext, $language, $memory, entities: $entities);
             if ($storedYield !== null) {
                 return $storedYield;
+            }
+        }
+
+        // TC-AI-014 (2026-12-08): the model path estimates the coming season (next month's season by default); a
+        // question about another year gets no number from it.
+        if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION) {
+            $modelTarget = RiceSeason::harvestMonth(\App\Services\Prediction\PredictionDateValidator::defaultTargetDate());
+            if (isset($entities['target_year']) && $this->yieldYearMismatch($entities, $modelTarget)) {
+                return $this->noYieldEstimateForYear($entities, $modelTarget, $farmContext, $language, $memory);
             }
         }
 
@@ -1385,6 +1529,234 @@ class AIOrchestratorService
         return BusinessClock::now()->toImmutable()->addMonthNoOverflow()->startOfMonth();
     }
 
+    /**
+     * TC-AI-014 (2026-12-08): the months Climora may quote a monthly forecast for, the same window as the Heat Map's
+     * forecast months (this month and the next BarangayRiskForecastService::MONTHS_AHEAD). The table may hold later
+     * model outputs (yield inputs need 18 months), but those are not shown to anyone as a forecast.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    private function forecastMonthRange(): array
+    {
+        $start = BusinessClock::now()->toImmutable()->startOfMonth();
+
+        return [$start, $start->addMonthsNoOverflow(\App\Services\Risk\BarangayRiskForecastService::MONTHS_AHEAD)];
+    }
+
+    /** The day a question names (target_day, or tomorrow), or null. */
+    private function targetDay(array $entities): ?CarbonImmutable
+    {
+        if (($entities['target_period'] ?? null) === 'tomorrow') {
+            return BusinessClock::today()->toImmutable()->addDay();
+        }
+
+        return isset($entities['target_day']) && is_string($entities['target_day'])
+            ? rescue(fn () => CarbonImmutable::parse($entities['target_day'], BusinessClock::timezone())->startOfDay(), null, false)
+            : null;
+    }
+
+    /**
+     * TC-AI-014 (2026-12-08): a weather question that names a period goes to the forecast that covers that period:
+     * tomorrow, next week and days inside the daily forecast to the daily forecast; months, later days and years to
+     * the monthly forecast (which says when there is none). Other intents are unchanged.
+     *
+     * @param  array<string, mixed>  $entities
+     */
+    private function weatherIntentForPeriod(string $intent, array $entities): string
+    {
+        if (! in_array($intent, [IntentClassifierService::CURRENT_WEATHER, IntentClassifierService::WEATHER_FORECAST, IntentClassifierService::WEATHER_PREDICTION], true)) {
+            return $intent;
+        }
+
+        $period = $entities['target_period'] ?? null;
+        if (in_array($period, ['tomorrow', 'next_week'], true)) {
+            return IntentClassifierService::WEATHER_FORECAST;
+        }
+
+        if (($day = $this->targetDay($entities)) !== null) {
+            $today = BusinessClock::today()->toImmutable();
+            $days = max(1, (int) config('services.weather.forecast_days', 7));
+
+            return $day->gte($today) && $day->lt($today->addDays($days))
+                ? IntentClassifierService::WEATHER_FORECAST
+                : IntentClassifierService::WEATHER_PREDICTION;
+        }
+
+        if ($period === 'next_month' || isset($entities['target_date']) || isset($entities['target_year'])) {
+            return IntentClassifierService::WEATHER_PREDICTION;
+        }
+
+        return $intent;
+    }
+
+    private function mentionsWeather(string $lowerQuestion): bool
+    {
+        return (bool) preg_match('/\b(weather|rain|rainfall|raining|temperature|forecast|hot|humid|humidity|wind|storm|typhoon|ulan|uulan|umulan|panahon|temperatura|init|mainit|hangin|bagyo|forecast)\b/u', $lowerQuestion);
+    }
+
+    /**
+     * TC-AI-014 (2026-12-08): a weather question (or planting, irrigation or risk advice) about a month, day or year no
+     * forecast covers is answered without any figures: before this month (already past), after the forecast window, or
+     * a whole year. Null when the period is covered or none is named; yield questions are checked by the yield paths.
+     *
+     * @param  array<string, mixed>  $entities
+     * @return array<string, mixed>|null
+     */
+    private function noForecastForPeriod(string $intent, string $lowerQuestion, array $entities, string $language, array $memory): ?array
+    {
+        $weatherIntents = [
+            IntentClassifierService::CURRENT_WEATHER, IntentClassifierService::WEATHER_FORECAST, IntentClassifierService::WEATHER_PREDICTION,
+            IntentClassifierService::PLANTING_RECOMMENDATION, IntentClassifierService::IRRIGATION_RECOMMENDATION, IntentClassifierService::CLIMATE_RISK,
+        ];
+        $unplaced = in_array($intent, [IntentClassifierService::GENERAL_CHAT, IntentClassifierService::UNKNOWN], true);
+        if (! in_array($intent, $weatherIntents, true) && ! ($unplaced && $this->mentionsWeather($lowerQuestion))) {
+            return null;
+        }
+
+        [$first, $last] = $this->forecastMonthRange();
+        $tagalog = str_contains($language, 'Tagalog');
+        $rangeEn = $first->format('F Y').' to '.$last->format('F Y');
+        $rangeTl = $first->locale('fil')->translatedFormat('F Y').' hanggang '.$last->locale('fil')->translatedFormat('F Y');
+        $day = $this->targetDay($entities);
+        $month = $day?->startOfMonth()
+            ?? (($entities['target_period'] ?? null) === 'next_month' || isset($entities['target_date']) ? $this->targetMonth($entities) : null);
+        $year = isset($entities['target_year']) && is_numeric($entities['target_year']) ? (int) $entities['target_year'] : null;
+
+        if ($month === null && $year === null) {
+            return null;
+        }
+
+        $advice = in_array($intent, [IntentClassifierService::PLANTING_RECOMMENDATION, IntentClassifierService::IRRIGATION_RECOMMENDATION, IntentClassifierService::CLIMATE_RISK], true);
+        $adviceEn = $advice ? ' Without a forecast I cannot give weather-based advice for that time either.' : '';
+        $adviceTl = $advice ? ' Kung walang forecast, hindi rin ako makapagbibigay ng payo batay sa panahon para sa panahong iyon.' : '';
+
+        if ($month === null) {
+            $en = "Forecast data for the whole of {$year} is not available: no forecast exists for a whole year. iClimate's monthly forecasts only cover {$rangeEn}, so please ask about one of those months. I will not guess rain or temperature figures.";
+            $tl = "Walang datos ng forecast para sa buong {$year}: walang forecast para sa isang buong taon. Ang buwanang forecast ng iClimate ay para lang sa {$rangeTl}, kaya magtanong tungkol sa isa sa mga buwang iyon. Hindi ako manghuhula ng dami ng ulan o temperatura.";
+            $reason = 'whole_year';
+            $label = (string) $year;
+        } else {
+            $isPastDay = $day !== null && $day->lt(BusinessClock::today()->toImmutable());
+            // Compared as Y-m: the asked month may be parsed in another timezone than the window.
+            if (! $isPastDay && $month->format('Y-m') >= $first->format('Y-m') && $month->format('Y-m') <= $last->format('Y-m')) {
+                return null;
+            }
+            $labelEn = $day !== null ? $day->format('F j, Y') : $month->format('F Y');
+            $labelTl = $day !== null ? $day->locale('fil')->translatedFormat('F j, Y') : $month->locale('fil')->translatedFormat('F Y');
+            $label = $labelEn;
+            [$unitEn, $unitTl] = $day !== null ? ['date', 'petsang'] : ['month', 'buwang'];
+            if ($isPastDay || $month->format('Y-m') < $first->format('Y-m')) {
+                $en = "Forecast data for {$labelEn} is not available: that {$unitEn} has already passed, so no forecast exists for it. I will not guess its rain or temperature figures.";
+                $tl = "Walang datos ng forecast para sa {$labelTl}: lumipas na ang {$unitTl} iyon, kaya walang forecast para rito. Hindi ako manghuhula ng dami ng ulan o temperatura nito.";
+                $reason = 'past';
+            } else {
+                $en = "Forecast data for {$labelEn} is not available yet: no forecast exists for that {$unitEn}. iClimate's monthly forecasts only cover {$rangeEn}, so I cannot give rain or temperature figures for {$labelEn}. I will not guess. Please ask again closer to the time.";
+                $tl = "Wala pang datos ng forecast para sa {$labelTl}: walang forecast para sa {$unitTl} iyon. Ang buwanang forecast ng iClimate ay para lang sa {$rangeTl}, kaya hindi ako makapagbibigay ng dami ng ulan o temperatura para sa {$labelTl}. Hindi ako manghuhula. Magtanong ulit kapag malapit na ang petsa.";
+                $reason = 'outside_forecast_range';
+            }
+        }
+
+        return $this->textResult(($tagalog ? $tl.$adviceTl : $en.$adviceEn), 'no_forecast', 'Prediction Status', 'iClimate monthly forecast', $language, [...$memory, 'pending_intent' => null], [
+            'confidence_score' => 0,
+            'prediction_result' => [
+                'unavailable' => true,
+                'reason' => $reason,
+                'asked_for' => $label,
+                'forecast_months' => [$first->format('Y-m'), $last->format('Y-m')],
+                'asked_intent' => $intent,
+            ],
+        ]);
+    }
+
+    /**
+     * TC-AI-014 (2026-12-08): "What is the usual rainfall in June?" is answered with the long-term average of that
+     * calendar month from the verified Ambulong station record, labelled "usual for this month, not a forecast", with
+     * the years it covers. Only when the question asks for the usual / average weather of a named month.
+     *
+     * @param  array<string, mixed>  $entities
+     * @return array<string, mixed>|null
+     */
+    private function usualWeatherAnswer(string $lowerQuestion, array $entities, string $language, array $memory): ?array
+    {
+        if (! isset($entities['target_date']) || ! $this->mentionsWeather($lowerQuestion)
+            || ! preg_match('/\b(usual|usually|normal|normally|average|typical|typically|karaniwan|karaniwang|kadalasan|kadalasang|average na)\b/u', $lowerQuestion)) {
+            return null;
+        }
+
+        $month = $this->targetMonth($entities);
+        $rows = (\App\Support\ClimateHistory::stationMonths() ?? collect())->filter(fn (object $row): bool => (int) substr((string) $row->record_date, 5, 2) === (int) $month->month);
+        $tagalog = str_contains($language, 'Tagalog');
+        $nameEn = $month->format('F');
+        $nameTl = $month->locale('fil')->translatedFormat('F');
+
+        if ($rows->count() < 3) {
+            return $this->textResult($tagalog
+                ? "Walang sapat na lumang datos para malaman ang karaniwang panahon tuwing {$nameTl}, kaya wala akong maibibigay na numero."
+                : "There are not enough past records to tell the usual weather for {$nameEn}, so I cannot give a figure.", 'usual_weather', 'Prediction Status', 'Ambulong station record', $language, $memory, [
+                    'confidence_score' => 0,
+                    'prediction_result' => ['unavailable' => true, 'reason' => 'no_history'],
+                ]);
+        }
+
+        $years = $rows->map(fn (object $row): int => (int) substr((string) $row->record_date, 0, 4));
+        $rain = FarmerAnswerStyle::number(round((float) $rows->avg('rainfall'), 1));
+        $temp = FarmerAnswerStyle::number(round((float) $rows->avg('temperature'), 1));
+        $span = $years->min().'–'.$years->max();
+        $count = $rows->count();
+
+        $text = $tagalog
+            ? "Karaniwan tuwing {$nameTl}, hindi forecast: mga {$rain} mm na ulan at {$temp}°C (average ng {$count} taon, {$span}, sa Ambulong weather station ng PAGASA). Hindi nito sinasabi kung ano ang mangyayari sa {$month->locale('fil')->translatedFormat('F Y')}."
+            : "Usual for {$nameEn}, not a forecast: about {$rain} mm of rain and {$temp}°C (average of {$count} years, {$span}, at PAGASA's Ambulong station). It does not say what {$month->format('F Y')} will bring.";
+
+        return $this->textResult($text, 'usual_weather', 'Long-term Average', 'PAGASA Ambulong station record', $language, $memory, [
+            'confidence_score' => 70,
+            'prediction_result' => ['long_term_average' => true, 'not_a_forecast' => true, 'month' => $month->month, 'years' => $span, 'count' => $count],
+        ]);
+    }
+
+    /**
+     * TC-AI-014 (2026-12-08): a yield question that names a year ("2028 dry season") is answered only by an estimate
+     * whose season touches that year. True when the asked year is outside the season around $targetMonth.
+     *
+     * @param  array<string, mixed>  $entities
+     */
+    private function yieldYearMismatch(array $entities, ?\Carbon\CarbonInterface $targetMonth): bool
+    {
+        $year = isset($entities['target_year']) && is_numeric($entities['target_year']) ? (int) $entities['target_year'] : null;
+        if ($year === null && isset($entities['target_date']) && is_string($entities['target_date'])) {
+            $year = (int) substr($entities['target_date'], 0, 4);
+        }
+        if ($year === null || $targetMonth === null) {
+            return false;
+        }
+        $window = RiceSeason::window($targetMonth);
+
+        return $year < $window['start']->year || $year > $window['end']->year;
+    }
+
+    /** @return array<string, mixed> */
+    private function noYieldEstimateForYear(array $entities, ?\Carbon\CarbonInterface $available, FarmerChatContext $farmContext, string $language, array $memory): array
+    {
+        $tagalog = str_contains($language, 'Tagalog');
+        $year = (int) ($entities['target_year'] ?? substr((string) ($entities['target_date'] ?? ''), 0, 4));
+        $season = in_array($entities['season'] ?? null, [RiceSeason::WET, RiceSeason::DRY], true) ? $entities['season'] : null;
+        $askedEn = ($season ? __('yield_request.season_short_'.strtolower($season), [], 'en').' ' : '').$year;
+        $askedTl = ($season ? __('yield_request.season_short_'.strtolower($season), [], 'fil').' ' : '').$year;
+        $availEn = $available !== null ? ' Estimates are only made for the coming season (harvest '.$available->format('M Y').').' : '';
+        $availTl = $available !== null ? ' Ginagawa lang ang tantiya para sa susunod na season (anihan '.\App\Support\LocalDate::format($available, 'M Y', 'fil').').' : '';
+
+        $answer = $tagalog
+            ? "Walang tantiya ng ani para sa {$askedTl}, kaya wala akong maibibigay na numero para rito.{$availTl} Hindi ako manghuhula."
+            : "There is no yield estimate for {$askedEn}, so I cannot give a number for it.{$availEn} I will not guess.";
+        $answer = $this->appendIncompleteProfileLine($answer, $farmContext, $tagalog);
+
+        return $this->textResult($answer, IntentClassifierService::RICE_YIELD_PREDICTION, 'Prediction Status', 'iClimate Yield Prediction page', $language, $memory, [
+            'confidence_score' => 0,
+            'prediction_result' => ['unavailable' => true, 'reason' => 'no_estimate_for_year', 'asked_year' => $year],
+            'tool_result' => ['tool' => 'stored_farm_yield_estimate', 'success' => false, 'farm_context' => $farmContext->toArray()],
+        ]);
+    }
+
     private function translate(string $language, string $english, string $tagalog): string
     {
         return str_contains($language, 'Tagalog') ? $tagalog : $english;
@@ -1529,6 +1901,10 @@ class AIOrchestratorService
             ? $entities['season']
             : RiceSeason::forMonth((int) now(\App\Support\BusinessClock::timezone())->month);
         $target = \App\Models\YieldPredictionRequest::targetMonthFor($season);
+        // TC-AI-014 (2026-12-08): the baseline is worked out for the coming season only, never for another year.
+        if ($this->yieldYearMismatch($entities, $target)) {
+            return $this->noYieldEstimateForYear($entities, $target, $farmContext, $language, $memory);
+        }
         $area = $this->hasArea($entities) && is_numeric($entities['area']) ? (float) $entities['area'] : $farmContext->farmArea;
         $farmType = in_array($farmContext->farmType, ['Irrigated', 'Rainfed'], true) ? $farmContext->farmType : null;
         $baseline = rescue(fn () => app(\App\Services\Prediction\YieldBaselineEstimate::class)
@@ -1598,7 +1974,7 @@ class AIOrchestratorService
         $farmName = trim((string) ($record?->farm?->farm_name ?? $farm?->farm_name ?? '')) ?: ($tagalog ? 'iyong bukid' : 'your farm');
 
         if ($record === null) {
-            $dashboardEstimate = $season === null ? $this->storedYieldAnswer($farmContext, $language, $memory, farmOnly: true) : null;
+            $dashboardEstimate = $season === null ? $this->storedYieldAnswer($farmContext, $language, $memory, farmOnly: true, entities: $entities) : null;
             if ($dashboardEstimate !== null) {
                 return $dashboardEstimate;
             }
@@ -1615,6 +1991,11 @@ class AIOrchestratorService
                 'prediction_result' => ['unavailable' => true, 'reason' => 'no_stored_estimate', 'farm_id' => $farm?->getKey()],
                 'tool_result' => ['tool' => 'stored_farm_yield_estimate', 'success' => false, 'farm_context' => $farmContext->toArray()],
             ]);
+        }
+
+        // TC-AI-014 (2026-12-08): the saved estimate is for one season; another year asked about has no estimate.
+        if ($this->yieldYearMismatch($entities, $record->target_month)) {
+            return $this->noYieldEstimateForYear($entities, $record->target_month, $farmContext, $language, $memory);
         }
 
         $tHa = number_format((float) $record->predicted_yield, 2);
@@ -1658,7 +2039,7 @@ class AIOrchestratorService
      *
      * @return array<string, mixed>|null
      */
-    private function storedYieldAnswer(FarmerChatContext $farmContext, string $language, array $memory, bool $farmOnly = false): ?array
+    private function storedYieldAnswer(FarmerChatContext $farmContext, string $language, array $memory, bool $farmOnly = false, array $entities = []): ?array
     {
         if ($farmContext->activeFarm !== null && ! $farmContext->activeFarm->isApproved()) {
             return null;
@@ -1670,6 +2051,10 @@ class AIOrchestratorService
         }
 
         $seasonStart = $store->seasonStart();
+        // TC-AI-014 (2026-12-08): this season's stored figure never answers a question about another year.
+        if ($this->yieldYearMismatch($entities, CarbonImmutable::parse($seasonStart))) {
+            return null;
+        }
         $row = null;
         if ($farmContext->activeFarm !== null) {
             $row = YieldPrediction::query()

@@ -1062,6 +1062,9 @@ return [
 
     // Heat Map (2026-10): the map with one panel beside it. Staff read these in English.
     'heat_map' => [
+        // TC-LOC-001 (2026-12-08)
+        'standing_crops' => 'Standing crops in flood-prone barangays: :ha ha',
+        'how_rated' => 'How this is rated: :note',
         'title' => 'Heat Map',
         'map_label' => 'Map of the 19 barangays of Lian, coloured by farm risk',
         'this_week' => 'This Week',

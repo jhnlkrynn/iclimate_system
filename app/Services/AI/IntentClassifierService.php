@@ -495,14 +495,88 @@ class IntentClassifierService
 
         if (str_contains($text, 'next month') || str_contains($text, 'susunod na buwan')) {
             $entities['target_period'] = 'next_month';
+        } elseif (preg_match('/\b(next week|susunod na linggo|sa isang linggo)\b/u', $text)) {
+            // TC-AI-014 (2026-12-08): "next week" is answered from next week's days only, never from today.
+            $entities['target_period'] = 'next_week';
         } elseif (str_contains($text, 'tomorrow') || str_contains($text, 'bukas')) {
             $entities['target_period'] = 'tomorrow';
+        } elseif (($day = self::namedDay($text)) !== null) {
+            // TC-AI-014 (2026-12-08): "December 25, 2026" is answered for that day (or says there is no forecast for it).
+            $entities['target_day'] = $day;
+            $entities['target_date'] = substr($day, 0, 8).'01';
         } elseif (($named = self::namedMonth($text)) !== null) {
             // SQA 2026-12-05 (TC-AI-014): "June 2027" / "Hunyo" is answered for that month, never for next month.
             $entities['target_date'] = $named;
+        } elseif (($ahead = self::monthsAhead($text)) !== null) {
+            // TC-AI-014 (2026-12-08): "in 3 months" is that month, not next month.
+            $entities['target_date'] = \App\Support\BusinessClock::now()->toImmutable()->startOfMonth()->addMonthsNoOverflow($ahead)->format('Y-m-01');
+        } elseif (($year = self::namedYear($text)) !== null) {
+            // TC-AI-014 (2026-12-08): a whole year ("2028", "next year") has no single monthly figure.
+            $entities['target_year'] = $year;
         }
 
         return Arr::where($entities, fn ($value) => $value !== null && $value !== '');
+    }
+
+    /**
+     * A calendar day named in the question ("December 25, 2026", "25 December", "Hunyo 5"), as Y-m-d, or null. Without
+     * a year it is the next such day (today counts).
+     */
+    public static function namedDay(string $text): ?string
+    {
+        $months = 'january|enero|february|pebrero|march|marso|april|abril|may|mayo|june|hunyo|july|hulyo|august|agosto|september|setyembre|october|oktubre|november|nobyembre|december|disyembre';
+        $day = $name = $year = null;
+        if (preg_match('/\b('.$months.')\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4}))?/iu', $text, $m)) {
+            [$name, $day, $year] = [$m[1], (int) $m[2], isset($m[3]) && $m[3] !== '' ? (int) $m[3] : null];
+        } elseif (preg_match('/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:(?:of|ng)\s+)?('.$months.')\b(?:,?\s+(\d{4}))?/iu', $text, $m)) {
+            [$name, $day, $year] = [$m[2], (int) $m[1], isset($m[3]) && $m[3] !== '' ? (int) $m[3] : null];
+        }
+        if ($name === null || $day < 1 || $day > 31) {
+            return null;
+        }
+        $month = self::namedMonth(mb_strtolower($name).' '.($year ?? ''));
+        if ($month === null) {
+            return null;
+        }
+        $first = \Carbon\CarbonImmutable::parse($month);
+        if ($day > $first->daysInMonth) {
+            return null;
+        }
+        $date = $first->setDay($day);
+        if ($year === null && $date->lessThan(\App\Support\BusinessClock::today())) {
+            $date = $date->addYearNoOverflow();
+        }
+
+        return $date->format('Y-m-d');
+    }
+
+    /** "in 3 months" / "3 months from now" / "pagkalipas ng 3 buwan" / "sa loob ng 3 buwan" as 3, or null. */
+    public static function monthsAhead(string $text): ?int
+    {
+        if (preg_match('/\b(?:in|after)\s+(\d{1,2})\s+months?\b|\b(\d{1,2})\s+months?\s+(?:from now|ahead|later)\b|\b(?:pagkalipas ng|sa loob ng|makalipas ang)\s+(\d{1,2})\s+buwan\b/iu', $text, $m)) {
+            $n = (int) ($m[1] ?: ($m[2] ?? '') ?: ($m[3] ?? 0));
+
+            return $n > 0 ? $n : null;
+        }
+
+        return null;
+    }
+
+    /** A year asked about without a month ("in 2028", "next year", "susunod na taon"), or null. */
+    public static function namedYear(string $text): ?int
+    {
+        $now = \App\Support\BusinessClock::now()->toImmutable();
+        if (preg_match('/\b(next year|susunod na taon|sa isang taon|sa susunod na taon)\b/u', $text)) {
+            return $now->year + 1;
+        }
+        if (preg_match('/\b(this year|ngayong taon)\b/u', $text)) {
+            return $now->year;
+        }
+        if (preg_match('/\b(20\d{2})\b/', $text, $m)) {
+            return (int) $m[1];
+        }
+
+        return null;
     }
 
     /**

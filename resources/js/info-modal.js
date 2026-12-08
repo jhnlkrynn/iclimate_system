@@ -10,6 +10,8 @@
 //   <form data-ic-confirm="Delete this record?">            asks first (Delete / Archive / Publish …)
 //   window.iClimateModal.open({ title, description, icon, kicker, body, actions, note, size, trigger })
 
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Same strokes as resources/views/dashboards/mao/icon.blade.php, for content built in JavaScript.
@@ -60,7 +62,7 @@ function build() {
     });
 }
 
-function frame({ title, description = '', kicker = '', iconName = 'info', tone = '', closeLabel = 'Close' }) {
+function frame({ title, description = '', kicker = '', iconName = 'info', tone = '', closeLabel = t('close', 'Close') }) {
     return `<header class="fad-m-head ic-m-head">
             <span class="ic-m-icon ${tone ? `is-${tone}` : ''}" aria-hidden="true">${icon(iconName)}</span>
             <div class="fad-m-head-text">
@@ -68,7 +70,7 @@ function frame({ title, description = '', kicker = '', iconName = 'info', tone =
                 <h2 id="icModalTitle" tabindex="-1">${escapeHtml(title)}</h2>
                 ${description ? `<p class="ic-m-desc" id="icModalDesc">${escapeHtml(description)}</p>` : ''}
             </div>
-            <button type="button" class="fad-m-x" data-ic-close aria-label="Close ${escapeHtml(title)}">${CLOSE_ICON}</button>
+            <button type="button" class="fad-m-x" data-ic-close aria-label="${escapeHtml(t('close_thing', 'Close :thing', { thing: title }))}">${CLOSE_ICON}</button>
         </header>
         <div class="fad-m-scroll" data-ic-body></div>
         <footer class="fad-m-foot ic-m-foot">
@@ -131,9 +133,9 @@ export function update({ body, actions, note, title } = {}) {
     }
 }
 
-export const loadingBody = () => '<div class="ic-m-loading" aria-busy="true" role="status"><span class="fad-skel is-wide"></span><span class="fad-skel"></span><span class="fad-skel is-short"></span><span class="fad-skel is-block"></span><span class="ic-sr">Loading…</span></div>';
+export const loadingBody = () => `<div class="ic-m-loading" aria-busy="true" role="status"><span class="fad-skel is-wide"></span><span class="fad-skel"></span><span class="fad-skel is-short"></span><span class="fad-skel is-block"></span><span class="ic-sr">${escapeHtml(t('loading', 'Loading…'))}</span></div>`;
 
-export const errorBody = (message = 'Please check your connection and try again.') => `<div class="fad-m-note is-danger" role="alert"><strong>Unable to load this information.</strong><span>${escapeHtml(message)}</span></div>`;
+export const errorBody = (message = t('check_connection', 'Please check your connection and try again.')) => `<div class="fad-m-note is-danger" role="alert"><strong>${escapeHtml(t('unable_to_load', 'Unable to load this information.'))}</strong><span>${escapeHtml(message)}</span></div>`;
 
 /** Shows the loading state, runs loader(); on failure shows the error with Retry. loader returns { body, actions?, note?, title? }. */
 export async function openAsync(options, loader) {
@@ -148,7 +150,7 @@ export async function openAsync(options, loader) {
             focusTitle();
         } catch (error) {
             if (current !== request || modal.hidden) return;
-            update({ body: errorBody(error?.userMessage), actions: '<button type="button" class="fad-btn" data-ic-retry>Retry</button>' });
+            update({ body: errorBody(error?.userMessage), actions: `<button type="button" class="fad-btn" data-ic-retry>${escapeHtml(t('retry', 'Retry'))}</button>` });
             dialog.querySelector('[data-ic-retry]')?.focus();
         }
     };
@@ -166,7 +168,7 @@ const modalUrl = (href) => {
  * Opens a page inside the pop-up. A page with its own pop-up version (?modal=1 answering with .fad-m-head) is shown
  * as is; any other page is reduced to its main content, its page header becoming the pop-up title.
  */
-export function openUrl(href, { trigger, select, size = 'wide', title = 'Details', kicker = '' } = {}) {
+export function openUrl(href, { trigger, select, size = 'wide', title = t('details', 'Details'), kicker = '' } = {}) {
     show(trigger, size);
     const request = { id: Symbol('url') };
     current = request;
@@ -174,11 +176,11 @@ export function openUrl(href, { trigger, select, size = 'wide', title = 'Details
     const fail = () => {
         if (current !== request) return;
         dialog.innerHTML = frame({ title, kicker });
-        update({ body: errorBody(), actions: '<button type="button" class="fad-btn" data-ic-retry>Retry</button>' });
+        update({ body: errorBody(), actions: `<button type="button" class="fad-btn" data-ic-retry>${escapeHtml(t('retry', 'Retry'))}</button>` });
         dialog.querySelector('[data-ic-retry]')?.focus();
     };
     const run = async () => {
-        dialog.innerHTML = frame({ title: `Loading ${title.toLowerCase()}…`, kicker });
+        dialog.innerHTML = frame({ title: t('loading_thing', 'Loading :thing…', { thing: title.toLowerCase() }), kicker });
         update({ body: loadingBody() });
         focusTitle();
         try {
@@ -215,7 +217,7 @@ export function openUrl(href, { trigger, select, size = 'wide', title = 'Details
                 const body = dialog.querySelector('[data-ic-body]');
                 body.classList.add('ic-m-page');
                 body.append(...(part === root && root.childNodes ? Array.from(root.childNodes) : [part]));
-                dialog.querySelector('[data-ic-actions]').innerHTML = `<a class="fad-btn is-quiet" href="${escapeHtml(href)}" data-ic-full>Open full page</a>`;
+                dialog.querySelector('[data-ic-actions]').innerHTML = `<a class="fad-btn is-quiet" href="${escapeHtml(href)}" data-ic-full>${escapeHtml(t('open_full_page', 'Open full page'))}</a>`;
             }
             dialog.scrollTop = 0;
             // Links inside the pop-up that open another record keep working, inside the pop-up.
@@ -246,7 +248,7 @@ export function setBusy(value) {
 }
 
 /** A confirmation in the same pop-up. Resolves true when the person confirms. */
-export function confirmAction({ title = 'Please confirm', message, confirmLabel = 'Confirm', danger = false, trigger } = {}) {
+export function confirmAction({ title = t('please_confirm', 'Please confirm'), message, confirmLabel = t('confirm', 'Confirm'), danger = false, trigger } = {}) {
     return new Promise((resolve) => {
         let answered = false;
         const finish = (value) => {
@@ -262,7 +264,7 @@ export function confirmAction({ title = 'Please confirm', message, confirmLabel 
             tone: danger ? 'danger' : '',
             size: 'compact',
             trigger,
-            closeLabel: 'Cancel',
+            closeLabel: t('cancel', 'Cancel'),
             body: `<p class="fad-m-body">${escapeHtml(message)}</p>`,
             actions: `<button type="button" class="fad-btn ${danger ? 'is-destructive' : ''}" data-ic-confirm-yes>${escapeHtml(confirmLabel)}</button>`,
         });
@@ -275,7 +277,7 @@ export function confirmAction({ title = 'Please confirm', message, confirmLabel 
 
 const confirmLabelFor = (message) => {
     const verb = String(message).match(/^(Delete|Remove|Archive|Publish|Make|Get|Retry|Restore|Approve)\b/i)?.[1];
-    if (!verb) return 'Confirm';
+    if (!verb) return t('confirm', 'Confirm');
     return verb.toLowerCase() === 'make' ? 'Yes, make active' : verb.charAt(0).toUpperCase() + verb.slice(1).toLowerCase();
 };
 
@@ -288,7 +290,7 @@ export function initInfoModal() {
         if (link && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
             event.preventDefault();
             event.stopPropagation();
-            openUrl(link.href, { trigger: link, select: link.dataset.icSelect, title: link.dataset.icTitle || 'Details', kicker: link.dataset.icKicker || '', size: link.dataset.icSize || 'wide' });
+            openUrl(link.href, { trigger: link, select: link.dataset.icSelect, title: link.dataset.icTitle || t('details', 'Details'), kicker: link.dataset.icKicker || '', size: link.dataset.icSize || 'wide' });
             return;
         }
         // A small "i" with one explanation: the same pop-up, compact. Works by tap as well as by keyboard.
@@ -297,7 +299,7 @@ export function initInfoModal() {
             event.preventDefault();
             event.stopPropagation();
             open({
-                title: info.dataset.icTitle || 'About this',
+                title: info.dataset.icTitle || t('about_this', 'About this'),
                 kicker: info.dataset.icKicker || '',
                 icon: 'info',
                 size: 'compact',
@@ -312,13 +314,13 @@ export function initInfoModal() {
             if (!template) return;
             event.preventDefault();
             open({
-                title: button.dataset.icTitle || 'Details',
+                title: button.dataset.icTitle || t('details', 'Details'),
                 description: button.dataset.icDescription || '',
                 kicker: button.dataset.icKicker || '',
                 icon: button.dataset.icIcon || 'info',
                 size: button.dataset.icSize || 'normal',
                 note: button.dataset.icNote ? escapeHtml(button.dataset.icNote) : '',
-                actions: button.dataset.icHref ? `<a class="fad-btn" href="${escapeHtml(button.dataset.icHref)}">${escapeHtml(button.dataset.icHrefLabel || 'Open page')}</a>` : '',
+                actions: button.dataset.icHref ? `<a class="fad-btn" href="${escapeHtml(button.dataset.icHref)}">${escapeHtml(button.dataset.icHrefLabel || t('open_page', 'Open page'))}</a>` : '',
                 body: template.content.cloneNode(true),
                 trigger: button,
                 closeLabel: button.dataset.icCloseLabel || undefined,
@@ -334,7 +336,7 @@ export function initInfoModal() {
         event.stopImmediatePropagation();
         const message = form.dataset.icConfirm;
         const ok = await confirmAction({
-            title: form.dataset.icConfirmTitle || 'Please confirm',
+            title: form.dataset.icConfirmTitle || t('please_confirm', 'Please confirm'),
             message,
             confirmLabel: form.dataset.icConfirmLabel || confirmLabelFor(message),
             danger: /delete|remove|archive/i.test(message),

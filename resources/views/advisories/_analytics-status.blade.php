@@ -1,6 +1,6 @@
 @if (($analyticsRun ?? null) && in_array($analyticsRun->status, ['pending', 'processing'], true))
-    <div class="alert alert-info border" data-analytics-run="{{ route('analytics-runs.show', $analyticsRun) }}" data-prediction-realtime data-prediction-labels='{"requested":"Advisories requested","processing":"Preparing your advisories…","completed":"Advisories ready","failed":"Advisories failed"}'>
-        <strong data-prediction-status-text>Preparing your advisories&hellip;</strong> <span data-prediction-status-detail>Your saved advisories are still available below.</span>
+    <div class="alert alert-info border" data-analytics-run="{{ route('analytics-runs.show', $analyticsRun) }}" data-prediction-realtime data-prediction-labels="{{ json_encode(['requested' => __('Advisories requested'), 'processing' => __('Preparing your advisories…'), 'completed' => __('Advisories ready'), 'failed' => __('Advisories failed')], JSON_UNESCAPED_UNICODE) }}">
+        <strong data-prediction-status-text>{{ __('Preparing your advisories…') }}</strong> <span data-prediction-status-detail>{{ __('Your saved advisories are still available below.') }}</span>
     </div>
     <script @nonce>
         (() => {
@@ -25,13 +25,13 @@
         $created = (int) ($runResult['advisories_created'] ?? count((array) ($runResult['advisories'] ?? [])));
     @endphp
     <div class="alert alert-success border" role="status" data-advisory-run-result="{{ $created }}">
-        <strong>Advisories regenerated from the latest forecast.</strong>
+        <strong>{{ __('Advisories regenerated from the latest forecast.') }}</strong>
         @if ($created > 0)
-            {{ $created }} new {{ \Illuminate\Support\Str::plural('advisory', $created) }} {{ $created === 1 ? 'is' : 'are' }} waiting for your review below.
+            {{ $created === 1 ? __('1 new advisory is waiting for your review below.') : __(':count new advisories are waiting for your review below.', ['count' => $created]) }}
         @else
-            The current forecast needs no new advisory right now; the advisories below stay as they are.
+            {{ __('The current forecast needs no new advisory right now; the advisories below stay as they are.') }}
         @endif
     </div>
 @elseif (($analyticsRun ?? null)?->status === 'failed')
-    <div class="alert alert-danger border"><strong>Advisories could not be prepared.</strong> Please try again later.</div>
+    <div class="alert alert-danger border"><strong>{{ __('Advisories could not be prepared.') }}</strong> {{ __('Please try again later.') }}</div>
 @endif

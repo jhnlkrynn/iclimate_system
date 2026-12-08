@@ -282,7 +282,7 @@
                             </div>
                         @endif
 
-                        <p class="rd-yp-range-small" data-yield-range>{{ $Y('footnote_sacks_range', ['low' => $lowSacks, 'high' => $highSacks]) }} · {{ $yieldRange }} t/ha (80% range, preliminary)</p>
+                        <p class="rd-yp-range-small" data-yield-range>{{ $Y('footnote_sacks_range', ['low' => $lowSacks, 'high' => $highSacks]) }} · {{ $yieldRange }} t/ha ({{ __('80% range, preliminary') }})</p>
                     </div>
 
                     <div class="rd-yp-secondary">

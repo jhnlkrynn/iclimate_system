@@ -3,7 +3,7 @@
      when the person was typing. --}}
 @props(['for'])
 
-<button type="button" {{ $attributes }} data-password-toggle aria-controls="{{ $for }}" aria-label="Show password" aria-pressed="false">
+<button type="button" {{ $attributes }} data-password-toggle aria-controls="{{ $for }}" aria-label="{{ __('Show password') }}" data-label-show="{{ __('Show password') }}" data-label-hide="{{ __('Hide password') }}" aria-pressed="false">
     <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8C2.5 4.5 5 3 8 3s5.5 1.5 7 5c-1.5 3.5-4 5-7 5S2.5 11.5 1 8z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/><path class="pwd-toggle-slash" d="M2.5 2.5l11 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" hidden/></svg>
 </button>
 
@@ -27,7 +27,7 @@
                 const { selectionStart, selectionEnd } = input;
                 const show = input.type === 'password';
                 input.type = show ? 'text' : 'password';
-                button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                button.setAttribute('aria-label', show ? (button.dataset.labelHide || 'Hide password') : (button.dataset.labelShow || 'Show password'));
                 button.setAttribute('aria-pressed', String(show));
                 button.querySelector('.pwd-toggle-slash').toggleAttribute('hidden', ! show);
                 if (typing) {

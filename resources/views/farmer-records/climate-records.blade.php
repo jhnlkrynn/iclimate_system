@@ -157,5 +157,5 @@
 
     {{-- "View" opens the record here, in the same pop-up as the Advisories page (farmer-advisories.js); the list, its
          filters and the scroll position stay as they are. Without JavaScript the link opens the record's own page. --}}
-    @include('partials.fad-modal-shell', ['label' => 'Climate Record', 'thing' => 'climate record'])
+    @include('partials.fad-modal-shell', ['label' => __('Climate Record'), 'thing' => __('climate record')])
 </x-app-layout>

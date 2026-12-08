@@ -51,7 +51,7 @@
         <p>{{ $R('none_advisories') }}</p>
     @else
         <table class="mr-table">
-            <thead><tr><th>{{ $R('published') }}</th><th>Advisory</th><th>{{ $R('severity') }}</th><th>{{ $R('action') }}</th></tr></thead>
+            <thead><tr><th>{{ $R('published') }}</th><th>{{ $R('advisory') }}</th><th>{{ $R('severity') }}</th><th>{{ $R('action') }}</th></tr></thead>
             <tbody>
                 @foreach ($advisories as $a)
                     <tr><td>{{ $a->published_at?->copy()->timezone($tz)->localFormat('M j, Y') }}</td><td>{{ $a->title }}@if ($a->target_barangay) ({{ $a->target_barangay }})@endif</td><td>{{ ucfirst((string) $a->severity) }}</td><td>{{ $a->recommended_action }}</td></tr>

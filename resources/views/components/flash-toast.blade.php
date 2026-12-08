@@ -40,7 +40,7 @@
                     <h2 id="flashToastTitle" class="flash-toast-title">{{ $flashTitle }}</h2>
                     <p class="flash-toast-message">{{ $flashMessage }}</p>
                 </div>
-                <button type="button" class="flash-toast-close" data-flash-toast-close aria-label="Dismiss">&times;</button>
+                <button type="button" class="flash-toast-close" data-flash-toast-close aria-label="{{ __('Dismiss') }}">&times;</button>
             </div>
             <div class="flash-toast-timer" aria-hidden="true"><span></span></div>
         </div>
