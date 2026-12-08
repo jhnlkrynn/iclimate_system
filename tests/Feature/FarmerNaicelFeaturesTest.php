@@ -167,6 +167,16 @@ class FarmerNaicelFeaturesTest extends TestCase
         $this->assertSame(40.0, $chart['rain'][4]);
     }
 
+    public function test_weather_chart_returns_nodata_instead_of_flat_monthly_estimates(): void
+    {
+        $today = CarbonImmutable::now('Asia/Manila')->startOfDay();
+        $days = array_map(fn (int $i): array => ['kind' => 'estimate', 'date' => $today->addDays($i), 'high' => 30.0, 'avg' => 27.0, 'chance' => null], range(0, 13));
+
+        $chart = app(FarmerHomeCharts::class)->weatherFrom(['state' => 'ok', 'location' => 'Lian, Batangas', 'updated_at' => null, 'days' => $days, 'estimated' => 14]);
+
+        $this->assertSame('nodata', $chart['state']);
+    }
+
     // ------------------------------------------------------------ 3. missing information goes to the bell
 
     public function test_missing_information_becomes_one_notification_each_and_is_never_duplicated(): void

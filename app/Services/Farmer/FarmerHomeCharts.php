@@ -164,15 +164,17 @@ class FarmerHomeCharts
         $rain = [];
         $icons = [];
         foreach ($forecast['days'] as $i => $day) {
+            $isForecast = ($day['kind'] ?? null) === 'forecast';
             // The day's weather icon (sun, rain, cloud …), the same rule as the dashboard's 7 day cards.
             $icon = $day['icon'] ?? null;
             $icons[] = $icon === 'rain' && ($day['rain_key'] ?? null) === 'none' ? 'sun' : $icon;
             $labels[] = $i === 0 ? __('farmer.predictions.today') : $day['date']->locale(app()->getLocale())->translatedFormat('D j');
-            $high = $day['high'] ?? $day['avg'] ?? null;
+            // Never plot constant monthly-estimate fallbacks as a 14-day daily temperature line.
+            $high = $isForecast ? ($day['high'] ?? null) : null;
             $temperature[] = is_numeric($high) ? round((float) $high) : null;
-            $rain[] = is_numeric($day['chance'] ?? null) ? round((float) $day['chance']) : null;
+            $rain[] = $isForecast && is_numeric($day['chance'] ?? null) ? round((float) $day['chance']) : null;
         }
-        // A chart needs a line: at least two days with a temperature.
+        // A chart needs a real forecast line: at least two forecast days with a temperature.
         if (count(array_filter($temperature, fn ($v): bool => $v !== null)) < 2) {
             return ['state' => 'nodata'];
         }

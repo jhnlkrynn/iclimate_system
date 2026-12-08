@@ -70,32 +70,34 @@
                 </strong></p>
             <i aria-hidden="true"><b style="width: {{ $ycLastYield !== null ? round($ycLastYield / $ycMax * 100) : 0 }}%"></b></i></div>
     </div>
-    <div @class(['rd-yc-note', 'is-needs-size' => $ycNeedsSize]) @if ($ycNeedsSize) data-size-reminder @endif @if ($ycState === 'loading') role="status" @endif><strong>{{ $ycLine }}</strong>
-        @if ($ycNeedsSize)
-            <a class="rd-yc-size-link" href="{{ ! empty($ycH['farm_id']) && \Illuminate\Support\Facades\Route::has('farmer.farms.edit') ? route('farmer.farms.edit', $ycH['farm_id']) : route('farmer.my-farm') }}">{{ __('redesign.dashboard.add_size') }}</a>
-        @elseif ($ycHasEstimate && $ycDiff !== null)
-            <span>{{ __('redesign.dashboard.yc_note') }}</span>
-        @elseif ($ycState !== 'loading' && ! filled($ycH['reason'] ?? null))
-            <span>{{ __('redesign.dashboard.yc_none_note') }}</span>
-        @endif
-    </div>
-    @php($ycSeason = $f['expected_yield']['season_comparison'] ?? [])
-    @if (! empty($ycSeason['summary_line']) || ! empty($ycSeason['empty_message']))
-        {{-- The estimate against the farmer's own same-season harvests (or the barangay's), SeasonYieldComparisonService. --}}
-        <div class="rd-yc-season" data-season-comparison>
-            @if (! empty($ycSeason['summary_line']))
-                <p class="rd-yc-season-line">{{ $ycSeason['summary_line'] }}
-                    @if (! empty($ycSeason['status_label']))<span class="rd-yc-season-status is-{{ $ycSeason['status'] ?? 'same' }}" data-season-comparison-status>{{ $ycSeason['status_label'] }}</span>@endif
-                </p>
-                @if (! empty($ycSeason['comparison_insight']))<p class="fh-muted mb-0">{{ $ycSeason['comparison_insight'] }}</p>@endif
-            @else
-                <p class="fh-muted mb-0" data-season-comparison-empty>{{ $ycSeason['empty_message'] }}</p>
+    <div class="rd-yc-summary">
+        <div @class(['rd-yc-note', 'is-needs-size' => $ycNeedsSize]) @if ($ycNeedsSize) data-size-reminder @endif @if ($ycState === 'loading') role="status" @endif><strong>{{ $ycLine }}</strong>
+            @if ($ycNeedsSize)
+                <a class="rd-yc-size-link" href="{{ ! empty($ycH['farm_id']) && \Illuminate\Support\Facades\Route::has('farmer.farms.edit') ? route('farmer.farms.edit', $ycH['farm_id']) : route('farmer.my-farm') }}">{{ __('redesign.dashboard.add_size') }}</a>
+            @elseif ($ycHasEstimate && $ycDiff !== null)
+                <span>{{ __('redesign.dashboard.yc_note') }}</span>
+            @elseif ($ycState !== 'loading' && ! filled($ycH['reason'] ?? null))
+                <span>{{ __('redesign.dashboard.yc_none_note') }}</span>
             @endif
         </div>
-    @endif
-    @if ($ycHasEstimate)
-        @if (! empty($ycH['size_note']))<p class="fh-muted mt-2 mb-0">{{ $ycH['size_note'] }}</p>@endif
-        <x-updated-at :at="$ycH['ran_at'] ?? null" :label="__('farmer.home.updated')" class="rd-yc-updated" />
-    @endif
+        @php($ycSeason = $f['expected_yield']['season_comparison'] ?? [])
+        @if (! empty($ycSeason['summary_line']) || ! empty($ycSeason['empty_message']))
+            {{-- The estimate against the farmer's own same-season harvests (or the barangay's), SeasonYieldComparisonService. --}}
+            <div class="rd-yc-season" data-season-comparison>
+                @if (! empty($ycSeason['summary_line']))
+                    <p class="rd-yc-season-line">{{ $ycSeason['summary_line'] }}
+                        @if (! empty($ycSeason['status_label']))<span class="rd-yc-season-status is-{{ $ycSeason['status'] ?? 'same' }}" data-season-comparison-status>{{ $ycSeason['status_label'] }}</span>@endif
+                    </p>
+                    @if (! empty($ycSeason['comparison_insight']))<p class="fh-muted mb-0">{{ $ycSeason['comparison_insight'] }}</p>@endif
+                @else
+                    <p class="fh-muted mb-0" data-season-comparison-empty>{{ $ycSeason['empty_message'] }}</p>
+                @endif
+            </div>
+        @endif
+        @if ($ycHasEstimate)
+            @if (! empty($ycH['size_note']))<p class="fh-muted mt-2 mb-0">{{ $ycH['size_note'] }}</p>@endif
+            <x-updated-at :at="$ycH['ran_at'] ?? null" :label="__('farmer.home.updated')" class="rd-yc-updated" />
+        @endif
+    </div>
 </section>
 @endif

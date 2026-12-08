@@ -3846,6 +3846,15 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status { displ
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-higher { background: #e4f1e4; color: #2f5a34; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-lower { background: #f8ecd9; color: #6b5420; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-updated { display: block; margin-top: 10px; color: #4f5b53; font-size: 13px; }
+@media (min-width: 1024px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .mfd-slot[data-slot="harvest"]:not([hidden]) { grid-column: 1 / -1; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; padding: 30px 32px; border-radius: 16px; position: relative; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc > .fh-kicker,
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc > .fh-muted { grid-column: 1 / -1; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc > .rd-yc-rows { grid-column: 1; margin-top: 28px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc > .rd-yc-summary { grid-column: 2; margin-top: 28px; }
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc > .rd-yc-summary > .rd-yc-note { margin-top: 0; }
+}
 html body[data-ui="rd"] .yp-size-reminder { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: #f8f3e6; color: #6b5420; font-weight: 600; }
 
 /* SQA 2026-12-05 (TC-WTH-007): a saved weather reading older than the refresh window says so (components/stale-weather). */
