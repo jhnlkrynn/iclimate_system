@@ -248,7 +248,7 @@ class Section03AuthTest extends TestCase
     public function test_TC_AUTH_015(): void
     {
         $f = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
-        $this->actingAs($f)->post('/logout')->assertRedirect(url('/').'#login');
+        $this->actingAs($f)->post('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
         $this->get('/farmer/dashboard')->assertRedirect('/login');
     }

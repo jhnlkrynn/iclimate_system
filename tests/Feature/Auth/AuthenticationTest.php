@@ -405,9 +405,27 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect(url('/').'#login');
-        // Back after logout must not show the signed-in page from the browser cache.
-        $response->assertHeader('Clear-Site-Data', '"cache"');
+        $response->assertRedirect(route('login'));
+        // No Clear-Site-Data: Chrome can hold the redirect for seconds while it clears its cache.
+        $response->assertHeaderMissing('Clear-Site-Data');
+    }
+
+    public function test_logout_responds_within_one_second_and_redirects_to_login(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/')->assertOk(); // the app is booted and the session started, as in a browser
+
+        $started = hrtime(true);
+        $response = $this->post('/logout');
+        $elapsedMs = (hrtime(true) - $started) / 1e6;
+
+        $response->assertRedirect(route('login'));
+        $this->assertSame(url('/login'), $response->headers->get('Location'));
+        $this->assertGuest();
+        $this->assertLessThan(1000, $elapsedMs, "POST /logout took {$elapsedMs} ms");
+
+        // The sign-in page still shows the message.
+        $this->followRedirects($response)->assertOk()->assertSee('You have logged out successfully.');
     }
 
     public function test_a_guest_sees_the_sign_in_form_on_the_landing_page(): void
@@ -425,7 +443,8 @@ class AuthenticationTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect();
         $this->get('/')->assertSee('data-go-dashboard', false)->assertSee('data-landing-logout', false);
 
-        $this->post('/logout')->assertRedirect(url('/').'#login');
+        $this->post('/logout')->assertRedirect(route('login'));
+        $this->get(route('login'))->assertRedirect(url('/').'#login');
 
         $this->assertGuest();
         $this->get('/')->assertOk()
