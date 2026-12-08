@@ -12,6 +12,65 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property string $password
+ * @property bool $must_change_password
+ * @property string $role
+ * @property string|null $position
+ * @property string|null $station_type
+ * @property string|null $area_covered_ha
+ * @property bool $is_mao_head
+ * @property string|null $contact_number
+ * @property string|null $address
+ * @property string|null $barangay
+ * @property string|null $avatar_path
+ * @property string $status
+ * @property string|null $preferred_language
+ * @property string|null $ai_language
+ * @property \Illuminate\Support\Carbon|null $last_active_at
+ * @property string|null $remember_token
+ * @property \Illuminate\Support\Carbon|null $privacy_agreed_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $last_login_at
+ * @property \Illuminate\Support\Carbon|null $approved_at
+ * @property int|null $approved_by
+ * @property string|null $rejection_reason
+ * @property string|null $deleted_reason
+ * @property string|null $deleted_reason_other
+ * @property string|null $deleted_note_internal
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property int|null $deleted_by
+ * @property string|null $status_before_delete
+ * @property string|null $association_prompt_snoozed_until
+ * @property int $registration_revision
+ * @property \Illuminate\Support\Carbon|null $reviewed_at
+ * @property int|null $reviewed_by
+ * @property string|null $resubmission_note
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, MaoUserBarangay> $maoBarangays
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, FarmerAccountReview> $accountReviews
+ * @property-read AssociationChairmanAssignment|null $associationChairmanAssignment
+ * @property-read FarmerProfile|null $farmerProfile
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Farm> $farms
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, FarmerPlantingSchedule> $plantingSchedules
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, PlantingAdvisory> $plantingAdvisories
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Announcement> $announcements
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Notification> $userNotifications
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, TyphoonSafetyResponse> $typhoonSafetyResponses
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Report> $reports
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, SystemLog> $systemLogs
+ * @property-read mixed $status_display
+ * @property-read User|null $accountReviewer
+ * @property-read User|null $approver
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $unreadNotifications
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $readNotifications
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

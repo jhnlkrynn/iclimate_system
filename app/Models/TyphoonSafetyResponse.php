@@ -6,6 +6,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $event_key
+ * @property string $event_title
+ * @property string $status
+ * @property string|null $note
+ * @property \Illuminate\Support\Carbon $responded_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read User|null $farmer
+ */
 class TyphoonSafetyResponse extends Model
 {
     use \App\Models\Concerns\KeepsDatabaseClockColumns;

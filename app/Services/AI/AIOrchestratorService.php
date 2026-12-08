@@ -837,7 +837,7 @@ class AIOrchestratorService
         $today = BusinessClock::today()->toImmutable();
         $period = $entities['target_period'] ?? null;
         if ($period === 'next_week') {
-            $from = $today->startOfWeek(CarbonImmutable::MONDAY)->addWeek();
+            $from = $today->startOfWeek(\Carbon\Constants\UnitValue::MONDAY)->addWeek();
             $wanted = array_map(fn (int $i): string => $from->addDays($i)->toDateString(), range(0, 6));
             $askedEn = 'next week ('.$from->format('M j').'–'.$from->addDays(6)->format('M j').')';
             $askedTl = 'susunod na linggo ('.$from->locale('fil')->translatedFormat('M j').'–'.$from->addDays(6)->locale('fil')->translatedFormat('M j').')';
@@ -1899,7 +1899,7 @@ class AIOrchestratorService
         $locale = $tagalog ? 'fil' : 'en';
         $season = in_array($entities['season'] ?? null, [RiceSeason::WET, RiceSeason::DRY], true)
             ? $entities['season']
-            : RiceSeason::forMonth((int) now(\App\Support\BusinessClock::timezone())->month);
+            : RiceSeason::forMonth((int) now(BusinessClock::timezone())->month);
         $target = \App\Models\YieldPredictionRequest::targetMonthFor($season);
         // TC-AI-014 (2026-12-08): the baseline is worked out for the coming season only, never for another year.
         if ($this->yieldYearMismatch($entities, $target)) {
@@ -2027,7 +2027,7 @@ class AIOrchestratorService
                 'estimated_total_production_tons' => $record->total_tons !== null ? (float) $record->total_tons : null,
                 'farm_area_hectares' => $area,
                 'season' => $record->season,
-                'target_month' => $record->target_month?->format('Y-m'),
+                'target_month' => ($month = $record->target_month) instanceof \DateTimeInterface ? $month->format('Y-m') : null,
                 'saved_at' => $record->completed_at?->toIso8601String(),
             ],
             'tool_result' => ['tool' => 'stored_farm_yield_estimate', 'success' => true, 'farm_context' => $farmContext->toArray()],
