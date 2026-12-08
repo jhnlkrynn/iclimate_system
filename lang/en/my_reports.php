@@ -32,6 +32,8 @@ return [
     'advisory_note' => 'Advisories for :barangay and for all of Lian in the last 90 days.',
     'advisory_note_lian' => 'Advisories for all of Lian in the last 90 days.',
     'none_advisories' => 'No advisory in the last 90 days.',
+    // TC-LOC-001 (2026-12-08): the pop-up's loading / error states and the last fixed words.
+    'advisory' => 'Advisory',
     'published' => 'Published',
     'severity' => 'Severity',
     'action' => 'What to do',

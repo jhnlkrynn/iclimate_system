@@ -11,7 +11,7 @@
             <h1 class="ic-privacy-title">{{ __('privacy.consent_title', [], $locale) }}</h1>
             <p class="ic-privacy-intro">{{ __($showConsent ? 'privacy.consent_intro' : 'privacy.notice_intro', [], $locale) }}</p>
         </div>
-        <div class="ic-privacy-flags" role="group" aria-label="Language">
+        <div class="ic-privacy-flags" role="group" aria-label="{{ __('Language') }}">
             @foreach (['en' => 'English', 'fil' => 'Filipino'] as $langCode => $langName)
                 <a href="{{ route($routeName, ['lang' => $langCode]) }}"
                    class="ic-privacy-flag-btn"

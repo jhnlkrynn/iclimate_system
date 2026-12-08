@@ -9,6 +9,47 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $title
+ * @property string $content
+ * @property string|null $summary
+ * @property string|null $message
+ * @property string|null $recommended_action
+ * @property string $severity
+ * @property int $priority
+ * @property string $type
+ * @property string|null $advisory_type
+ * @property string|null $target_barangay
+ * @property int|null $target_barangay_id
+ * @property string $target_scope
+ * @property string|null $source
+ * @property string|null $source_url
+ * @property int|null $weather_data_id
+ * @property int|null $advisory_rule_id
+ * @property string|null $generation_key
+ * @property bool $generated_automatically
+ * @property bool $requires_review
+ * @property \Illuminate\Support\Carbon|null $valid_from
+ * @property \Illuminate\Support\Carbon|null $valid_until
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property int|null $approved_by
+ * @property \Illuminate\Support\Carbon|null $approved_at
+ * @property string|null $rejection_reason
+ * @property array|null $metadata
+ * @property int $posted_by
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $scheduled_for
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property-read User|null $postedBy
+ * @property-read User|null $approvedBy
+ * @property-read ExternalWeatherData|null $weatherData
+ * @property-read AdvisoryRule|null $rule
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, AdvisoryFeedback> $feedback
+ */
 class PlantingAdvisory extends Model
 {
     use HasFactory, \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by

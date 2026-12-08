@@ -1,4 +1,5 @@
 import './bootstrap';
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
 // TC-PER-002 (2026-12-07): Bootstrap's script (dropdowns, collapse, modals: all through data-bs-* attributes, nothing
 // calls it directly) and Alpine are fetched as their own files the moment this one runs. The page no longer waits for
 // them to show (DOMContentLoaded does not wait for dynamic imports); together they were ~40 KB of this file.
@@ -523,7 +524,7 @@ function bindPasswordToggles() {
         toggle.addEventListener('click', () => {
             const hidden = input.type === 'password';
             input.type = hidden ? 'text' : 'password';
-            toggle.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+            toggle.setAttribute('aria-label', hidden ? t('hide_password', 'Hide password') : t('show_password', 'Show password'));
         });
     });
 }
@@ -583,7 +584,7 @@ function bindLogoutConfirmations() {
         form.dataset.logoutConfirmed = 'true';
         modal?.classList.remove('show');
         confirmButton.disabled = true;
-        confirmButton.textContent = 'Logging out...';
+        confirmButton.textContent = t('logging_out', 'Logging out...');
         // form.submit() is covered by the global loader ("Logging out...").
         HTMLFormElement.prototype.submit.call(form);
     });
@@ -602,7 +603,7 @@ function bindLogoutConfirmations() {
 
             if (modal) {
                 open(form);
-            } else if (window.confirm(form.dataset.logoutConfirm || 'Are you sure you want to log out?')) {
+            } else if (window.confirm(form.dataset.logoutConfirm || t('logout_confirm', 'Are you sure you want to log out?'))) {
                 form.dataset.logoutConfirmed = 'true';
                 HTMLFormElement.prototype.submit.call(form);
             }
@@ -741,7 +742,7 @@ function bindDeleteConfirmations() {
         element.dataset.confirmBound = 'true';
 
         element.addEventListener('click', (event) => {
-            const message = element.dataset.confirm || 'Are you sure you want to continue?';
+            const message = element.dataset.confirm || t('continue_confirm', 'Are you sure you want to continue?');
             if (!window.confirm(message)) event.preventDefault();
         });
     });

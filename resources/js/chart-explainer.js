@@ -16,6 +16,8 @@
  *   or data-chart-* attributes on the <canvas> (data-chart-source, data-chart-type, ...).
  */
 
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): the explainer's own words in the page's language
+
 const ROLE_BY_LABEL = { 'Farmer': 'farmer', 'MAO Personnel': 'mao', farmer: 'farmer', mao: 'mao' };
 
 const DATA_TYPES = {
@@ -316,7 +318,7 @@ function chartTitle(chart) {
         : '';
     const explicit = chart.options?.plugins?.icInfo?.title || chart.canvas.dataset.chartTitle;
     // Prefer the card's own heading (it can differ per role/page) over the registry default.
-    return explicit || headingText || entry.title || chart.canvas.getAttribute('aria-label') || 'Chart';
+    return explicit || headingText || entry.title || chart.canvas.getAttribute('aria-label') || t('chart', 'Chart');
 }
 
 // Which unit applies to a dataset: explicit > registry > "Label (unit)" > axis title.
@@ -355,12 +357,12 @@ function describeSeries(chart, datasetIndex, isCategoryShare) {
         const total = points.reduce((s, p) => s + p.value, 0);
         if (total <= 0) return null;
         const pct = Math.round((max.value / total) * 100);
-        return `${max.label} is the largest group with ${fmt(max.value)}${unit ? ` ${unit}` : ''} (${pct}% of ${fmt(total)}).`;
+        return t('chart_largest', ':label is the largest group with :value (:pct% of :total).', { label: max.label, value: `${fmt(max.value)}${unit ? ` ${unit}` : ''}`, pct, total: fmt(total) });
     }
-    if (max.value === min.value) return `${name || 'The values'} stayed the same (${withUnit(max.value, unit)}) across all ${points.length} points.`;
+    if (max.value === min.value) return t('chart_same', ':name stayed the same (:value) across all :count points.', { name: name || t('chart_the_values', 'The values'), value: withUnit(max.value, unit), count: points.length });
 
     const prefix = name ? `${name}: ` : '';
-    let text = `${prefix}highest at ${max.label} (${withUnit(max.value, unit)}) and lowest at ${min.label} (${withUnit(min.value, unit)}).`;
+    let text = t('chart_high_low', ':prefixhighest at :max (:maxValue) and lowest at :min (:minValue).', { prefix, maxValue: withUnit(max.value, unit), minValue: withUnit(min.value, unit), max: max.label, min: min.label });
 
     // Direction only for ordered (line) data with enough points, and only if the change is meaningful.
     if (chart.config.type === 'line' && points.length >= 3) {
@@ -368,7 +370,9 @@ function describeSeries(chart, datasetIndex, isCategoryShare) {
         const range = max.value - min.value;
         const change = last.value - first.value;
         if (Math.abs(change) >= range * 0.15 && Math.abs(change) > 0) {
-            text += ` From ${first.label} to ${last.label} the values went ${change > 0 ? 'up' : 'down'} by ${withUnit(Math.abs(change), unit)}.`;
+            text += change > 0
+                ? t('chart_went_up', ' From :from to :to the values went up by :change.', { from: first.label, to: last.label, change: withUnit(Math.abs(change), unit) })
+                : t('chart_went_down', ' From :from to :to the values went down by :change.', { from: first.label, to: last.label, change: withUnit(Math.abs(change), unit) });
         }
     }
     return text;
@@ -381,7 +385,7 @@ function noticeFor(chart) {
     chart.data.datasets.forEach((ds, i) => {
         if (chart.getDatasetMeta(i)?.hidden) return;
         const s = describeSeries(chart, i, share);
-        if (s) notes.push(isForecastSeries(ds) ? `${s.replace(/^([^:]+): /, '$1 (forecast): ')} (this part is a forecast, not a record)` : s);
+        if (s) notes.push(isForecastSeries(ds) ? t('chart_forecast_part', ':text (this part is a forecast, not a record)', { text: s.replace(/^([^:]+): /, `$1${t('chart_forecast_suffix', ' (forecast)')}: `) }) : s);
     });
     return notes;
 }
@@ -392,10 +396,10 @@ function periodFor(chart) {
     const cfgSub = chart.canvas.closest('[data-chart-card]')?.querySelector('.dash-chart-sub')?.textContent?.trim();
     const labels = (chart.data.labels || []).map(plainLabel).filter(Boolean);
     const year = cfgSub && /\b(19|20)\d{2}\b/.exec(cfgSub)?.[0];
-    const span = labels.length > 1 ? `${labels[0]} to ${labels[labels.length - 1]}` : labels[0] || '';
+    const span = labels.length > 1 ? t('chart_span', ':from to :to', { from: labels[0], to: labels[labels.length - 1] }) : labels[0] || '';
     if (year && labels.length && /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(labels[0])) return `${year} (${span})`;
     if (cfgSub && /last \d+ (days|months)|this week|current/i.test(cfgSub)) return `${cfgSub.match(/last \d+ (days|months)|this week|current/i)[0]} (${span})`;
-    return span ? `${span} (as shown on the chart)` : 'Not stated for this chart';
+    return span ? t('chart_period_shown', ':span (as shown on the chart)', { span }) : t('chart_period_unknown', 'Not stated for this chart');
 }
 
 function dataTypeFor(chart) {
@@ -404,7 +408,7 @@ function dataTypeFor(chart) {
     const hasActual = chart.data.datasets.some((d) => !isForecastSeries(d));
     let key = entry.type || (hasForecast ? (hasActual ? 'mixed' : 'predicted') : 'historical');
     if (key === 'mixed' && !hasForecast) key = 'historical'; // no forecast series actually present
-    return { key, text: DATA_TYPES[key] || key };
+    return { key, text: t(`chart_types.${key}`, DATA_TYPES[key] || key) };
 }
 
 function recordCount(chart) {
@@ -426,10 +430,10 @@ function buildModal() {
                     <span class="ic-chartinfo__badge" id="icChartInfoBadge"></span>
                     <h2 id="icChartInfoTitle"></h2>
                 </div>
-                <button type="button" class="ic-chartinfo__x" data-close aria-label="Close explanation">&times;</button>
+                <button type="button" class="ic-chartinfo__x" data-close aria-label="${escapeHtml(t('chart_close', 'Close explanation'))}">&times;</button>
             </header>
             <div class="ic-chartinfo__body" id="icChartInfoBody"></div>
-            <footer class="ic-chartinfo__foot"><button type="button" class="ic-chartinfo__close" data-close>Close</button></footer>
+            <footer class="ic-chartinfo__foot"><button type="button" class="ic-chartinfo__close" data-close>${escapeHtml(t('close', 'Close'))}</button></footer>
         </div>`;
     document.body.appendChild(modal);
     modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeInfo(); });
@@ -458,11 +462,11 @@ function contentFor(chart, picked) {
 
     // Units: distinct across the visible datasets.
     const units = [...new Set(chart.data.datasets.map((d) => unitFor(chart, d)).filter(Boolean))];
-    const unitText = units.length ? units.join(', ') : 'No unit (values are plain numbers)';
+    const unitText = units.length ? units.join(', ') : t('chart_no_unit', 'No unit (values are plain numbers)');
 
     const generic = {
-        shows: 'The values plotted on this chart, drawn from the data stored in iClimate.',
-        read: 'Taller bars, larger slices or higher points mean bigger values. Hover or tap a point to see its exact value.',
+        shows: t('chart_generic_shows', 'The values plotted on this chart, drawn from the data stored in iClimate.'),
+        read: t('chart_generic_read', 'Taller bars, larger slices or higher points mean bigger values. Hover or tap a point to see its exact value.'),
     };
     const shows = pick(entry.shows, role) || generic.shows;
     const read = pick(entry.read, role) || generic.read;
@@ -471,30 +475,31 @@ function contentFor(chart, picked) {
     const seriesList = chart.data.datasets.length > 1 || (chart.data.datasets[0] && chart.config.type !== 'doughnut')
         ? chart.data.datasets.filter((d) => (d.data || []).some((v) => v !== null && v !== undefined)).map((d) => {
             const tag = isForecastSeries(d) ? 'forecast' : 'recorded';
-            return `<li><strong>${escapeHtml(String(d.label ?? 'Series'))}</strong> <span class="ic-chartinfo__tag is-${tag}">${tag}</span></li>`;
+            const tagWord = tag === 'forecast' ? t('chart_tag_forecast', 'forecast') : t('chart_tag_recorded', 'recorded');
+            return `<li><strong>${escapeHtml(String(d.label ?? t('chart_series', 'Series')))}</strong> <span class="ic-chartinfo__tag is-${tag}">${escapeHtml(tagWord)}</span></li>`;
         }).join('')
         : '';
 
     let selected = '';
     if (picked && picked.value !== null) {
-        selected = `<p class="ic-chartinfo__picked">You selected: <strong>${escapeHtml(picked.label)}</strong> — ${escapeHtml(picked.series ? `${picked.series}: ` : '')}<strong>${escapeHtml(withUnit(picked.value, picked.unit))}</strong></p>`;
+        selected = `<p class="ic-chartinfo__picked">${escapeHtml(t('chart_selected', 'You selected:'))} <strong>${escapeHtml(picked.label)}</strong> — ${escapeHtml(picked.series ? `${picked.series}: ` : '')}<strong>${escapeHtml(withUnit(picked.value, picked.unit))}</strong></p>`;
     }
 
     const noticeHtml = notes.length
         ? `<ul>${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>`
-        : '<p class="ic-chartinfo__muted">There are not enough data points yet to describe a pattern, so nothing is claimed here. Come back once more records are available.</p>';
+        : `<p class="ic-chartinfo__muted">${escapeHtml(t('chart_not_enough', 'There are not enough data points yet to describe a pattern, so nothing is claimed here. Come back once more records are available.'))}</p>`;
 
     let noteText = entry.note || '';
-    if (dt.key === 'predicted' || dt.key === 'mixed') noteText = `${noteText} Predicted values are estimates from a forecast or model — they can change and are not measured results.`.trim();
-    else if (dt.key === 'historical') noteText = `${noteText} This shows past records; it does not predict what will happen next.`.trim();
-    else if (dt.key === 'calculated') noteText = `${noteText} These values are calculated from stored records, not measured directly.`.trim();
-    else if (dt.key === 'count') noteText = `${noteText} This counts records stored in iClimate; it does not measure quality or amounts.`.trim();
+    if (dt.key === 'predicted' || dt.key === 'mixed') noteText = `${noteText} ${t('chart_note_predicted', 'Predicted values are estimates from a forecast or model — they can change and are not measured results.')}`.trim();
+    else if (dt.key === 'historical') noteText = `${noteText} ${t('chart_note_historical', 'This shows past records; it does not predict what will happen next.')}`.trim();
+    else if (dt.key === 'calculated') noteText = `${noteText} ${t('chart_note_calculated', 'These values are calculated from stored records, not measured directly.')}`.trim();
+    else if (dt.key === 'count') noteText = `${noteText} ${t('chart_note_count', 'This counts records stored in iClimate; it does not measure quality or amounts.')}`.trim();
 
     const facts = [
-        row('Unit', escapeHtml(unitText)),
-        row('Period', escapeHtml(periodFor(chart))),
-        row('Source', escapeHtml(entry.source || 'iClimate stored records (source not specified for this chart)')),
-        row('Data type', escapeHtml(dt.text)),
+        row(t('chart_unit', 'Unit'), escapeHtml(unitText)),
+        row(t('chart_period', 'Period'), escapeHtml(periodFor(chart))),
+        row(t('chart_source', 'Source'), escapeHtml(entry.source || t('chart_source_unknown', 'iClimate stored records (source not specified for this chart)'))),
+        row(t('chart_data_type', 'Data type'), escapeHtml(dt.text)),
     ];
     if (role === 'it') {
         facts.push(row('Data points', `${points} plotted value${points === 1 ? '' : 's'} across ${chart.data.datasets.length} series`));
@@ -507,12 +512,12 @@ function contentFor(chart, picked) {
 
     return `
         ${selected}
-        ${section('What does this show?', `<p>${escapeHtml(shows)}</p>`)}
-        ${section('How to read it', `<p>${escapeHtml(read)}</p>${seriesList ? `<ul class="ic-chartinfo__series">${seriesList}</ul>` : ''}`)}
-        ${section(role === 'farmer' ? 'What does it mean for my farm?' : 'What does it mean?', meaning ? `<p>${escapeHtml(meaning)}</p>` : '')}
-        ${section('What should I notice?', noticeHtml, ' ic-chartinfo__sec--notice')}
+        ${section(t('chart_shows', 'What does this show?'), `<p>${escapeHtml(shows)}</p>`)}
+        ${section(t('chart_read', 'How to read it'), `<p>${escapeHtml(read)}</p>${seriesList ? `<ul class="ic-chartinfo__series">${seriesList}</ul>` : ''}`)}
+        ${section(role === 'farmer' ? t('chart_meaning_farmer', 'What does it mean for my farm?') : t('chart_meaning', 'What does it mean?'), meaning ? `<p>${escapeHtml(meaning)}</p>` : '')}
+        ${section(t('chart_notice', 'What should I notice?'), noticeHtml, ' ic-chartinfo__sec--notice')}
         <dl class="ic-chartinfo__facts">${facts.join('')}</dl>
-        ${noteText ? `<p class="ic-chartinfo__note"><strong>Important:</strong> ${escapeHtml(noteText)}</p>` : ''}`;
+        ${noteText ? `<p class="ic-chartinfo__note"><strong>${escapeHtml(t('chart_important', 'Important:'))}</strong> ${escapeHtml(noteText)}</p>` : ''}`;
 }
 
 function pickedPoint(chart, event) {
@@ -534,7 +539,7 @@ export function openInfo(chart, event, trigger) {
     modal.querySelector('#icChartInfoTitle').textContent = chartTitle(chart);
     const dt = dataTypeFor(chart);
     const badge = modal.querySelector('#icChartInfoBadge');
-    badge.textContent = dt.key === 'mixed' ? 'Historical + Predicted' : dt.key.charAt(0).toUpperCase() + dt.key.slice(1);
+    badge.textContent = dt.key === 'mixed' ? t('chart_badge_mixed', 'Historical + Predicted') : t(`chart_badges.${dt.key}`, dt.key.charAt(0).toUpperCase() + dt.key.slice(1));
     badge.dataset.kind = dt.key;
     modal.querySelector('#icChartInfoBody').innerHTML = contentFor(chart, pickedPoint(chart, event));
     modal.hidden = false;
@@ -573,10 +578,10 @@ function attachLearnMore(chart) {
     const textOnly = canvas.dataset.chartInfoStyle === 'text';
     btn.classList.toggle('is-icon', iconOnly);
     btn.innerHTML = iconOnly
-        ? '<span aria-hidden="true">ⓘ</span><span class="visually-hidden">About this chart: ' + escapeHtml(title) + '</span>'
+        ? '<span aria-hidden="true">ⓘ</span><span class="visually-hidden">' + escapeHtml(t('chart_about_chart', 'About this chart: ')) + escapeHtml(title) + '</span>'
         : textOnly
-            ? escapeHtml(canvas.dataset.chartInfoLabel || 'Learn more') + '<span class="visually-hidden"> about ' + escapeHtml(title) + '</span>'
-            : '<span aria-hidden="true">ⓘ</span> Learn More<span class="visually-hidden"> about ' + escapeHtml(title) + '</span>';
+            ? escapeHtml(canvas.dataset.chartInfoLabel || t('chart_learn_more', 'Learn more')) + '<span class="visually-hidden">' + escapeHtml(t('chart_about', ' about :title', { title })) + '</span>'
+            : '<span aria-hidden="true">ⓘ</span> ' + escapeHtml(t('chart_learn_more', 'Learn more')) + '<span class="visually-hidden">' + escapeHtml(t('chart_about', ' about :title', { title })) + '</span>';
     btn.addEventListener('click', (e) => { e.stopPropagation(); openInfo(chart, null, btn); });
 
     const heading = findHeading(canvas);
@@ -616,7 +621,7 @@ function installTooltipDefaults(Chart) {
     cb.label = (ctx) => {
         const isShare = ctx.chart.config.type === 'doughnut' || ctx.chart.config.type === 'pie';
         const raw = isShare ? ctx.parsed : (ctx.chart.options.indexAxis === 'y' ? ctx.parsed.x : ctx.parsed.y);
-        if (raw === null || raw === undefined) return `${ctx.dataset.label ?? ''}: no data`;
+        if (raw === null || raw === undefined) return t('chart_no_data', ':label: no data', { label: ctx.dataset.label ?? '' });
         const unit = unitFor(ctx.chart, ctx.dataset);
         const label = isShare ? plainLabel(ctx.label) : String(ctx.dataset.label ?? '').replace(/\s*\([^)]*\)\s*$/, '');
         const suffix = isShare ? ` (${Math.round((raw / (ctx.dataset.data.reduce((s, v) => s + (num(v) || 0), 0) || 1)) * 100)}%)` : '';

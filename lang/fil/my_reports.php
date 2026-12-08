@@ -32,6 +32,8 @@ return [
     'advisory_note' => 'Mga abiso para sa :barangay at sa buong Lian sa nakaraang 90 araw.',
     'advisory_note_lian' => 'Mga abiso para sa buong Lian sa nakaraang 90 araw.',
     'none_advisories' => 'Walang abiso sa nakaraang 90 araw.',
+    // TC-LOC-001 (2026-12-08): the pop-up's loading / error states and the last fixed words.
+    'advisory' => 'Payo',
     'published' => 'Inilabas',
     'severity' => 'Tindi',
     'action' => 'Gawin',

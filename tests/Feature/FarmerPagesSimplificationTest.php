@@ -62,7 +62,7 @@ class FarmerPagesSimplificationTest extends TestCase
         $farmer->forceFill(['preferred_language' => 'fil'])->save();
         $html = $this->actingAs($farmer)->get(route('farmer.my-farm'))->getContent();
         preg_match_all('/<span class="sidebar-label">([^<]+)<\/span>/', substr($html, strpos($html, 'class="ic-sidebar'), 8000), $m);
-        $this->assertSame(['Home', 'Mapa ng Panganib', 'Payo', 'Taya ng Ani', 'Aking Bukid', 'Suriin ang ani ng mga bukid', 'Mga Binhi ng Palay'], array_slice($m[1], 0, 7));
+        $this->assertSame(['Tahanan', 'Mapa ng Panganib', 'Payo', 'Taya ng Ani', 'Aking Bukid', 'Suriin ang ani ng mga bukid', 'Mga Binhi ng Palay'], array_slice($m[1], 0, 7));
         $this->assertNotContains('Pagsusuri ng Panahon', $m[1]);
     }
 

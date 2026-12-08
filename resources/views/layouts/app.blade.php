@@ -327,6 +327,8 @@
             @vite('resources/css/late-bundle.css')
         @endif
         @include('partials.global-loader')
+        {{-- TC-LOC-001 (2026-12-08): the words the scripts show, in this page's language (lang/*/js.php, resources/js/i18n.js). --}}
+        <script type="application/json" id="icJsText">@json(\Illuminate\Support\Arr::dot((array) trans('js')))</script>
     </head>
     <body @if ($accountLook) data-ui="rd" @endif data-user-id="{{ auth()->id() }}" data-user-role="{{ auth()->user()?->role }}" data-server-now="{{ now('Asia/Manila')->format('Y-m-d\\TH:i:s.vP') }}" @class(['is-farmer-dashboard' => request()->routeIs('farmer.dashboard'), 'is-mao-dashboard' => request()->routeIs('mao.dashboard')])>
         <a class="visually-hidden-focusable" href="#main-content" style="position:fixed;top:8px;left:8px;z-index:2000;background:#fff;color:#111;padding:10px 16px;border-radius:8px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2);">{{ __('Skip to main content') }}</a>
@@ -341,19 +343,19 @@
             <main class="page-shell" id="main-content" tabindex="-1">
                 @if (session('success'))
                     <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" data-auto-dismiss="5000">
-                        <strong>Success.</strong> {{ session('success') }}
+                        <strong>{{ __('Success.') }}</strong> {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('farmer.topbar.close') }}"></button>
                     </div>
                 @endif
                 @if (session('error'))
                     <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                        <strong>Error.</strong> {{ session('error') }}
+                        <strong>{{ __('Error.') }}</strong> {{ session('error') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('farmer.topbar.close') }}"></button>
                     </div>
                 @endif
                 @if ($errors->any())
                     <div class="alert alert-danger shadow-sm">
-                        <strong>Please check the form.</strong>
+                        <strong>{{ __('Please check the form.') }}</strong>
                         <ul class="mb-0 mt-2">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>

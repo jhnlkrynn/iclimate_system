@@ -5,6 +5,7 @@
 // swaps in the panel, legend and colours once a forecast is there.
 
 import { canonicalName, displayName } from './barangay-risk-map';
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
 import { initLiveRefresh } from './live-page';
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -264,7 +265,7 @@ export function initHeatMap() {
         apiController?.abort();
         apiController = new AbortController();
         const sequence = ++apiSequence;
-        if (apiStatus) { apiStatus.hidden = false; apiStatus.textContent = 'Loading map data…'; }
+        if (apiStatus) { apiStatus.hidden = false; apiStatus.textContent = t('map_loading', 'Loading map data…'); }
         try {
             const url = new URL(canvas.dataset.layerApiUrl, window.location.origin);
             url.searchParams.set('layer', key === 'week' || key === '2weeks' ? 'weather_risk' : key);
@@ -284,7 +285,7 @@ export function initHeatMap() {
         } catch (error) {
             if (error.name === 'AbortError') return;
             console.error('iClimate heat-map API request failed.', error);
-            if (apiStatus) { apiStatus.hidden = false; apiStatus.textContent = 'Map data could not be loaded. Please try again.'; }
+            if (apiStatus) { apiStatus.hidden = false; apiStatus.textContent = t('map_failed', 'Map data could not be loaded. Please try again.'); }
         }
     };
     // The Expected yield detail follows [This Week] / [2 Weeks] (?period=); the other ranges ignore it.
@@ -293,7 +294,8 @@ export function initHeatMap() {
         .replace('__BARANGAY__', encodeURIComponent(name)) + (key === 'yield' ? `?period=${encodeURIComponent(period)}` : '');
     const detailLoading = () => {
         if (!detailContainer) return;
-        detailContainer.innerHTML = '<section class="hmx-view"><p class="hmx-text" role="status">Loading details…</p></section>';
+        detailContainer.innerHTML = '<section class="hmx-view"><p class="hmx-text" role="status"></p></section>';
+        detailContainer.querySelector('.hmx-text').textContent = t('map_details_loading', 'Loading details…');
         detailContainer.hidden = false;
     };
     const loadDetail = async (name) => {
@@ -327,7 +329,8 @@ export function initHeatMap() {
             detailContainer.hidden = false;
         } catch (error) {
             if (!controller.signal.aborted && sequence === detailSequence && selected === name) {
-                detailContainer.innerHTML = '<section class="hmx-view"><p class="hmx-text" role="status">Unable to load this barangay’s details.</p></section>';
+                detailContainer.innerHTML = '<section class="hmx-view"><p class="hmx-text" role="status"></p></section>';
+                detailContainer.querySelector('.hmx-text').textContent = t('map_details_failed', 'Unable to load this barangay’s details.');
             }
         } finally {
             if (detailController === controller) detailController = null;

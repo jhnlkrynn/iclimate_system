@@ -327,7 +327,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="small text-muted px-3 pt-2" data-realtime-status role="status" aria-live="polite">Polling updates active</div>
+                    <div class="small text-muted px-3 pt-2" data-realtime-status role="status" aria-live="polite">{{ __("messages.live.polling") }}</div>
                     <div class="chat-window" id="chatWindow">
                         @foreach($messages as $message)
                             <div class="bubble-row {{ $message->sender_id === $currentUser->id ? 'mine' : '' }}" data-message-id="{{ $message->id }}">
@@ -348,34 +348,34 @@
                                         <form class="msg-actions" method="POST" action="{{ route('messages.destroy-message', [$activeConversation, $message]) }}" data-unsend-form>
                                             @csrf
                                             @method('DELETE')
-                                            <button class="msg-unsend" type="submit">Unsend</button>
+                                            <button class="msg-unsend" type="submit">{{ __('messages.live.unsend') }}</button>
                                         </form>
                                     @endif
                                 </div>
                             </div>
                         @endforeach
                     </div>
-                    <div class="msg-typing" id="typingIndicator">{{ $other?->name ?? 'They' }} is typing...</div>
+                    <div class="msg-typing" id="typingIndicator">{{ __('messages.live.typing', ['name' => $other?->name ?? __('messages.live.they')]) }}</div>
                     <div class="msg-compose-wrap">
                         <div id="composeFileChip" class="compose-file-chip" style="display:none;">
                             <span id="composeFileName"></span>
-                            <button type="button" class="compose-file-remove" id="composeFileRemove" aria-label="Remove attachment">&times;</button>
+                            <button type="button" class="compose-file-remove" id="composeFileRemove" aria-label="{{ __('messages.live.remove_attachment') }}">&times;</button>
                         </div>
                         <form class="msg-compose" id="composeForm" method="POST" action="{{ route('messages.reply', $activeConversation) }}" enctype="multipart/form-data">
                             @csrf
                             <input type="file" name="attachment" id="attachmentInput" class="d-none">
-                            <button type="button" class="compose-icon-btn" id="attachTrigger" title="Attach a file" aria-label="Attach a file">📎</button>
-                            <button type="button" class="compose-icon-btn" id="emojiTrigger" title="Emoji" aria-label="Emoji">🙂</button>
+                            <button type="button" class="compose-icon-btn" id="attachTrigger" title="{{ __('messages.live.attach_file') }}" aria-label="{{ __('messages.live.attach_file') }}">📎</button>
+                            <button type="button" class="compose-icon-btn" id="emojiTrigger" title="{{ __('messages.live.emoji') }}" aria-label="{{ __('messages.live.emoji') }}">🙂</button>
                             <div class="emoji-popover" id="emojiPopover">
                                 @foreach(['😀','😂','😍','👍','🙏','🌾','🌧️','☀️','😢','😡','🎉','❤️'] as $emoji)
                                     <button type="button" class="emoji-option">{{ $emoji }}</button>
                                 @endforeach
                             </div>
-                            <textarea name="body" id="composeInput" class="compose-input" rows="1" placeholder="Type a message..."></textarea>
-                            <button class="compose-send" id="composeSend" type="submit" aria-label="Send">➤</button>
+                            <textarea name="body" id="composeInput" class="compose-input" rows="1" placeholder="{{ __('messages.live.type_message') }}"></textarea>
+                            <button class="compose-send" id="composeSend" type="submit" aria-label="{{ __('messages.live.send') }}">➤</button>
                         </form>
                         <div class="small mt-1 ps-2" id="composeStatus" role="status" aria-live="polite"></div>
-                        <div class="small text-muted mt-1 ps-2">Press Enter to send &middot; Shift + Enter for a new line</div>
+                        <div class="small text-muted mt-1 ps-2">{{ __('messages.live.enter_hint') }}</div>
                     </div>
                 @else
                     <div class="msg-empty text-center text-muted">
@@ -407,6 +407,7 @@
     <script @nonce>
         document.addEventListener('DOMContentLoaded', () => {
             // TC-LOC-001 (2026-12-07): the page's words (English or Filipino) for what this script writes.
+            const MW = {{ \Illuminate\Support\Js::from(trans('messages.live')) }}; // TC-LOC-001 (2026-12-08)
             const W = {{ \Illuminate\Support\Js::from(['online' => __('messages.online'), 'offline' => __('messages.offline'), 'user' => __('messages.user'), 'conversation' => __('messages.conversation'), 'roles' => ['farmer' => __('messages.role_farmer'), 'mao' => __('messages.role_mao')]]) }};
             const roleWord = (role, fallback) => W.roles[String(role || '').toLowerCase()] || fallback || W.user;
             const wrap = document.querySelector('.msg-wrap');
@@ -472,7 +473,7 @@
                 const state = document.createElement('div');
                 state.dataset.conversationLoadState = 'true';
                 state.className = `msg-load-state${error ? ' is-error' : ''}`;
-                state.innerHTML = `<span>${escapeHtml(message)}</span>${retry ? '<button type="button">Retry</button>' : ''}${fallbackUrl ? `<a href="${escapeHtml(fallbackUrl)}">Open normally</a>` : ''}`;
+                state.innerHTML = `<span>${escapeHtml(message)}</span>${retry ? `<button type="button">${escapeHtml(MW.retry)}</button>` : ''}${fallbackUrl ? `<a href="${escapeHtml(fallbackUrl)}">${escapeHtml(MW.open_normally)}</a>` : ''}`;
                 if (retry) state.querySelector('button')?.addEventListener('click', retry, { once: true });
                 conversationPanel?.append(state);
             };
@@ -586,7 +587,7 @@
                     </div>`).join('');
                 peopleCount.textContent = (total ?? peopleRows.length) || '';
                 peopleEmpty.classList.toggle('d-none', peopleRows.length > 0);
-                if (!peopleRows.length) peopleEmpty.textContent = query ? `No people found for "${query}"` : 'No people found.';
+                if (!peopleRows.length) peopleEmpty.textContent = query ? MW.no_people_for.split(':query').join(query) : MW.no_people;
                 peopleLoadMore.classList.toggle('d-none', !peopleHasMore);
                 focusedPerson = -1;
             };
@@ -620,7 +621,7 @@
                     renderPeople(Array.isArray(data.people) ? data.people : [], query, append, data.meta?.total ?? null);
                 } catch (error) {
                     if (controller.signal.aborted || requestId !== peopleRequestSequence) return;
-                    peopleGroups.innerHTML = '<div class="msg-search-empty">Unable to load people. Try again.</div>';
+                    peopleGroups.innerHTML = `<div class="msg-search-empty">${escapeHtml(MW.people_failed)}</div>`;
                     peopleLoadMore.classList.add('d-none');
                 }
             };
@@ -652,7 +653,7 @@
                         throw new Error('Conversation redirect was missing');
                     }
                 } catch (error) {
-                    showConversationLoadState('Unable to start conversation.', {
+                    showConversationLoadState(MW.unable_start, {
                         error: true,
                         retry: () => void openConversationWith(recipientId, rowEl),
                         fallbackUrl: '{{ route('messages.index') }}',
@@ -753,7 +754,7 @@
                     bubbleRow?.remove();
                     closeUnsendModal();
                 } catch (error) {
-                    form.querySelector('.msg-unsend')?.setAttribute('aria-label', 'Unsend failed; try again');
+                    form.querySelector('.msg-unsend')?.setAttribute('aria-label', MW.unsend_failed);
                 }
             });
 
@@ -779,7 +780,7 @@
                 const isMine = Number(message.sender_id) === currentUserId;
                 const bodyHtml = message.body ? `<div style="white-space:pre-line;">${escapeHtml(message.body)}</div>` : '';
                 const attachmentHtml = message.attachment_url
-                    ? `<a class="${isMine ? 'text-white' : ''}" href="${message.attachment_url}" target="_blank" rel="noopener">${escapeHtml(message.attachment_name || 'Attachment')}</a>`
+                    ? `<a class="${isMine ? 'text-white' : ''}" href="${message.attachment_url}" target="_blank" rel="noopener">${escapeHtml(message.attachment_name || MW.attachment)}</a>`
                     : '';
                 const checkHtml = isMine
                     ? `<span class="msg-check ${message.read_at ? 'seen' : ''}" data-message-id="${message.id}">${message.read_at ? '✓✓' : '✓'}</span>`
@@ -788,12 +789,12 @@
                     ? `<form class="msg-actions" method="POST" action="${unsendUrlBase.replace(/\/0$/, '/' + message.id)}" data-unsend-form>
                             <input type="hidden" name="_token" value="${csrfToken}">
                             <input type="hidden" name="_method" value="DELETE">
-                            <button class="msg-unsend" type="submit">Unsend</button>
+                            <button class="msg-unsend" type="submit">{{ __('messages.live.unsend') }}</button>
                        </form>`
                     : '';
 
                 const pendingClass = message.pending ? ' pending' : (message.failed ? ' failed' : '');
-                const pendingStatus = message.pending ? '<span class="msg-send-state">Sending...</span>' : (message.failed ? '<span class="msg-send-state">Failed to send — press Send to retry</span>' : '');
+                const pendingStatus = message.pending ? `<span class="msg-send-state">${escapeHtml(MW.sending)}</span>` : (message.failed ? `<span class="msg-send-state">${escapeHtml(MW.failed_send)}</span>` : '');
                 return `<div class="bubble-row ${isMine ? 'mine' : ''}${pendingClass}" data-message-id="${message.id}">
                     <div class="bubble">
                         ${bodyHtml}
@@ -850,14 +851,14 @@
                 const status = document.querySelector('[data-realtime-status]');
                 if (!status) return;
                 const labels = {
-                    connected: 'Live updates on',
-                    connecting: 'Connecting to live updates...',
-                    reconnecting: 'Reconnecting — polling remains active',
-                    unavailable: 'Live updates unavailable — polling remains active',
-                    failed: 'Live updates unavailable — polling remains active',
-                    disabled: 'Polling updates active',
+                    connected: MW.live_on,
+                    connecting: MW.connecting,
+                    reconnecting: MW.reconnecting,
+                    unavailable: MW.unavailable,
+                    failed: MW.unavailable,
+                    disabled: MW.polling,
                 };
-                status.textContent = labels[state] || 'Polling updates active';
+                status.textContent = labels[state] || MW.polling;
                 status.dataset.state = state;
             };
 
@@ -954,22 +955,22 @@
                             <div><h2 class="h5 fw-bold mb-0">${escapeHtml(other.name || W.conversation)}</h2><div class="small text-muted" id="headerStatusText">${escapeHtml(roleWord(other.role))} &middot; ${online ? W.online : W.offline}</div></div>
                         </div>
                     </div>
-                    <div class="small text-muted px-3 pt-2" data-realtime-status role="status" aria-live="polite">Polling updates active</div>
+                    <div class="small text-muted px-3 pt-2" data-realtime-status role="status" aria-live="polite">{{ __("messages.live.polling") }}</div>
                     <div class="chat-window" id="chatWindow">${(data.messages || []).map(renderMessage).join('')}</div>
-                    <div class="msg-typing" id="typingIndicator">${escapeHtml(other.name || 'They')} is typing...</div>
+                    <div class="msg-typing" id="typingIndicator">${escapeHtml(MW.typing.split(':name').join(other.name || MW.they))}</div>
                     <div class="msg-compose-wrap">
-                        <div id="composeFileChip" class="compose-file-chip" style="display:none;"><span id="composeFileName"></span><button type="button" class="compose-file-remove" id="composeFileRemove" aria-label="Remove attachment">&times;</button></div>
+                        <div id="composeFileChip" class="compose-file-chip" style="display:none;"><span id="composeFileName"></span><button type="button" class="compose-file-remove" id="composeFileRemove" aria-label="${escapeHtml(MW.remove_attachment)}">&times;</button></div>
                         <form class="msg-compose" id="composeForm" method="POST" enctype="multipart/form-data">
                             <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
                             <input type="file" name="attachment" id="attachmentInput" class="d-none">
-                            <button type="button" class="compose-icon-btn" id="attachTrigger" title="Attach a file" aria-label="Attach a file">📎</button>
-                            <button type="button" class="compose-icon-btn" id="emojiTrigger" title="Emoji" aria-label="Emoji">🙂</button>
+                            <button type="button" class="compose-icon-btn" id="attachTrigger" title="${escapeHtml(MW.attach_file)}" aria-label="${escapeHtml(MW.attach_file)}">📎</button>
+                            <button type="button" class="compose-icon-btn" id="emojiTrigger" title="${escapeHtml(MW.emoji)}" aria-label="${escapeHtml(MW.emoji)}">🙂</button>
                             <div class="emoji-popover" id="emojiPopover">${['😀','😂','😍','👍','🙏','🌾','🌧️','☀️','😢','😡','🎉','❤️'].map((emoji) => `<button type="button" class="emoji-option">${emoji}</button>`).join('')}</div>
-                            <textarea name="body" id="composeInput" class="compose-input" rows="1" placeholder="Type a message..."></textarea>
-                            <button class="compose-send" id="composeSend" type="submit" aria-label="Send">➤</button>
+                            <textarea name="body" id="composeInput" class="compose-input" rows="1" placeholder="${escapeHtml(MW.type_message)}"></textarea>
+                            <button class="compose-send" id="composeSend" type="submit" aria-label="${escapeHtml(MW.send)}">➤</button>
                         </form>
                         <div class="small mt-1 ps-2" id="composeStatus" role="status" aria-live="polite"></div>
-                        <div class="small text-muted mt-1 ps-2">Press Enter to send &middot; Shift + Enter for a new line</div>
+                        <div class="small text-muted mt-1 ps-2">${escapeHtml(MW.enter_hint)}</div>
                     </div>`;
             };
 
@@ -1018,7 +1019,7 @@
                 navigationController = controller;
                 activeLink?.classList.add('is-loading');
                 stopPolling();
-                showConversationLoadState('Loading conversation...');
+                showConversationLoadState(MW.loading_conversation);
 
                 try {
                     const data = await loadConversationUrl(url, controller.signal);
@@ -1031,7 +1032,7 @@
                     return true;
                 } catch (error) {
                     if (controller.signal.aborted || requestId !== navigationSequence) return false;
-                    showConversationLoadState('Unable to load conversation.', {
+                    showConversationLoadState(MW.unable_conversation, {
                         error: true,
                         retry: () => void navigateToConversation(url, activeLink, { historyMode: 'none' }),
                         fallbackUrl: url,
@@ -1167,8 +1168,8 @@
                     const pendingId = `pending-${clientMessageId}`;
                     const status = document.getElementById('composeStatus');
                     composeSend.disabled = true;
-                    if (status) { status.textContent = 'Sending...'; status.className = 'small mt-1 ps-2 text-muted'; }
-                    chatWindow?.insertAdjacentHTML('beforeend', renderMessage({ id: pendingId, sender_id: currentUserId, sender_name: 'You', body, attachment_name: attachmentInput?.files?.[0]?.name, pending: true }));
+                    if (status) { status.textContent = MW.sending; status.className = 'small mt-1 ps-2 text-muted'; }
+                    chatWindow?.insertAdjacentHTML('beforeend', renderMessage({ id: pendingId, sender_id: currentUserId, sender_name: MW.you, body, attachment_name: attachmentInput?.files?.[0]?.name, pending: true }));
                     scrollToBottom(true);
 
                     const formData = new FormData(composeForm);
@@ -1203,8 +1204,8 @@
                         const pending = chatWindow?.querySelector(`[data-message-id="${pendingId}"]`);
                         pending?.classList.remove('pending');
                         pending?.classList.add('failed');
-                        pending?.querySelector('.msg-send-state')?.replaceChildren(document.createTextNode('Failed to send — press Send to retry'));
-                        if (status) { status.textContent = 'Failed to send — your message is still here. Press Send to retry.'; status.className = 'small mt-1 ps-2 text-danger'; }
+                        pending?.querySelector('.msg-send-state')?.replaceChildren(document.createTextNode(MW.failed_send));
+                        if (status) { status.textContent = MW.failed_send_status; status.className = 'small mt-1 ps-2 text-danger'; }
                     } finally {
                         composeSend.disabled = false;
                     }

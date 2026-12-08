@@ -27,13 +27,13 @@
         <h2 id="fadModalTitle" tabindex="-1">{{ $advisory->title }}</h2>
         <p class="fad-m-meta">
             @if ($issued)<span>{{ __('advisory_modal.issued') }}: {{ $issued->locale(app()->getLocale())->translatedFormat('F j, Y') }}</span>@endif
-            <span>For: {{ $displayArea }}</span>
+            <span>{{ __('advisory_modal.for', ['area' => $displayArea]) }}</span>
         </p>
         @if ($alert)
             <p class="fad-m-alert is-{{ $alert['tone'] }}">@include('dashboards.mao.icon', ['name' => 'alert'])<span>{{ $alert['label'] }}</span></p>
         @endif
     </div>
-    <button type="button" class="fad-m-x" data-fad-close aria-label="Close advisory">
+    <button type="button" class="fad-m-x" data-fad-close aria-label="{{ __('advisory_modal.shell_close', ['thing' => __('advisory_modal.shell_thing')]) }}">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
 </header>
@@ -84,7 +84,7 @@
                     </div>
                 @endforeach
             </dl>
-            <p class="fad-m-small">Weather forecast for {{ $wx['location'] }}, {{ $wx['period'] }}.</p>
+            <p class="fad-m-small">{{ __('advisory_modal.weather_for', ['place' => $wx['location'], 'period' => $wx['period']]) }}</p>
             @foreach ($weatherNotes as $note)
                 <p class="fad-m-small">{{ $note }}</p>
             @endforeach
@@ -151,7 +151,7 @@
                     <button type="submit" name="is_helpful" value="1" class="fad-btn is-vote is-yes" aria-pressed="{{ $myFeedback?->is_helpful === true ? 'true' : 'false' }}">{{ __('advisory_modal.yes') }}</button>
                     <button type="submit" name="is_helpful" value="0" class="fad-btn is-vote is-no" aria-pressed="{{ $myFeedback && $myFeedback->is_helpful === false ? 'true' : 'false' }}">{{ __('advisory_modal.no') }}</button>
                 </div>
-                <p class="fad-m-saved" role="status" aria-live="polite" data-fad-feedback-status>@if($myFeedback)Your answer is saved. You can change it.@endif</p>
+                <p class="fad-m-saved" role="status" aria-live="polite" data-fad-feedback-status>@if($myFeedback){{ __('advisory_modal.answer_saved') }}@endif</p>
             </form>
             @if ($myFeedback?->mao_response)
                 <div class="fad-m-note is-good"><strong>{{ __('advisory_modal.reply') }}:</strong> <span>{{ $myFeedback->mao_response }}</span></div>

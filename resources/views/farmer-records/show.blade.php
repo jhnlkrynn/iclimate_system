@@ -50,7 +50,7 @@
         </header>
 
         <section class="frec-panel" aria-labelledby="frecDetailTitle">
-            <div class="frec-panel-head"><h2 id="frecDetailTitle">Details</h2></div>
+            <div class="frec-panel-head"><h2 id="frecDetailTitle">{{ __('Details') }}</h2></div>
             @if($routeName === 'notifications' && $record->message)
                 <p class="frec-message">{{ $record->message }}</p>
                 {{-- Farmer – Naicel: a missing-info notification opens the page where it is added. --}}

@@ -690,10 +690,10 @@
                             {{ $chat->answer }}
                             @if($chat->weather_prediction || $chat->rice_yield_prediction || $chat->planting_recommendation || $chat->irrigation_recommendation)
                                 <div class="ic-ai-results">
-                                    <div class="ic-ai-card"><div class="ic-ai-card-label">Weather</div><div class="ic-ai-card-value">{{ data_get($chat->weather_prediction, 'predicted_weather', 'N/A') }}</div></div>
-                                    <div class="ic-ai-card"><div class="ic-ai-card-label">Yield</div><div class="ic-ai-card-value">{{ data_get($chat->rice_yield_prediction, 'predicted_yield') !== null && (data_get($chat->rice_yield_prediction, 'method') === 'baseline' || \App\Services\Prediction\YieldModelGate::showsStoredEstimate()) ? \App\Support\YieldRangeFormatter::format((float) data_get($chat->rice_yield_prediction, 'predicted_yield'), data_get($chat->rice_yield_prediction, 'low'), data_get($chat->rice_yield_prediction, 'high')) : 'Not available yet' }}</div>@if (data_get($chat->rice_yield_prediction, 'method') === 'baseline')<div class="small text-muted" data-baseline-label>{{ data_get($chat->rice_yield_prediction, 'label') }}</div>@endif</div>
-                                    <div class="ic-ai-card"><div class="ic-ai-card-label">Planting</div><div class="ic-ai-card-value">{{ data_get($chat->planting_recommendation, 'recommendation', data_get($chat->planting_recommendation, 'action', 'N/A')) }}</div></div>
-                                    <div class="ic-ai-card"><div class="ic-ai-card-label">Irrigation</div><div class="ic-ai-card-value">{{ data_get($chat->irrigation_recommendation, 'recommendation', 'N/A') }}</div></div>
+                                    <div class="ic-ai-card"><div class="ic-ai-card-label">{{ __('Weather') }}</div><div class="ic-ai-card-value">{{ data_get($chat->weather_prediction, 'predicted_weather', 'N/A') }}</div></div>
+                                    <div class="ic-ai-card"><div class="ic-ai-card-label">{{ __('Yield') }}</div><div class="ic-ai-card-value">{{ data_get($chat->rice_yield_prediction, 'predicted_yield') !== null && (data_get($chat->rice_yield_prediction, 'method') === 'baseline' || \App\Services\Prediction\YieldModelGate::showsStoredEstimate()) ? \App\Support\YieldRangeFormatter::format((float) data_get($chat->rice_yield_prediction, 'predicted_yield'), data_get($chat->rice_yield_prediction, 'low'), data_get($chat->rice_yield_prediction, 'high')) : 'Not available yet' }}</div>@if (data_get($chat->rice_yield_prediction, 'method') === 'baseline')<div class="small text-muted" data-baseline-label>{{ data_get($chat->rice_yield_prediction, 'label') }}</div>@endif</div>
+                                    <div class="ic-ai-card"><div class="ic-ai-card-label">{{ __('Planting') }}</div><div class="ic-ai-card-value">{{ data_get($chat->planting_recommendation, 'recommendation', data_get($chat->planting_recommendation, 'action', 'N/A')) }}</div></div>
+                                    <div class="ic-ai-card"><div class="ic-ai-card-label">{{ __('Irrigation') }}</div><div class="ic-ai-card-value">{{ data_get($chat->irrigation_recommendation, 'recommendation', 'N/A') }}</div></div>
                                 </div>
                             @endif
                             @php
@@ -715,7 +715,7 @@
                             @endphp
                             @if($widgetYieldFeatureRows->isNotEmpty())
                                 <details class="ic-collapse mt-2">
-                                    <summary><span class="ic-collapse-title">Why this yield estimate</span></summary>
+                                    <summary><span class="ic-collapse-title">{{ __('Why this yield estimate') }}</span></summary>
                                     <div class="ai-feature-list mt-2">
                                         @foreach($widgetYieldFeatureRows as $row)
                                             <div class="ai-feature-row">
@@ -936,7 +936,7 @@
 
             if (!rows) return '';
 
-            return `<details class="ic-collapse mt-2"><summary><span class="ic-collapse-title">Why this yield estimate</span></summary><div class="ai-feature-list mt-2">${rows}</div></details>`;
+            return `<details class="ic-collapse mt-2"><summary><span class="ic-collapse-title">{{ __('Why this yield estimate') }}</span></summary><div class="ai-feature-list mt-2">${rows}</div></details>`;
         };
         const relevantPredictionCards = (chat) => {
             // A short farmer answer already says what to do; the raw result cards would repeat it in engine wording.

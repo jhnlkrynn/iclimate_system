@@ -301,8 +301,8 @@
                             <p class="hmx-source" data-heat-map-delayed>{{ $t('delayed') }}</p>
                         @endif
                         <p class="hmx-source">{{ $r['source'] ?? $t('source') }}</p>{{-- Manuscript – Naicel: a layer names its own source --}}
-                        @if ($key === 'flood' && isset($r['api_summary']['standing_crop_hectares']))<p class="hmx-source">Standing crops in flood-prone barangays: {{ number_format((float) $r['api_summary']['standing_crop_hectares'], 2) }} ha</p>@endif
-                        @if ($key === 'flood')<p class="hmx-source">How this is rated: {{ config('weather_risk.flood_layer.note') }}</p>@endif
+                        @if ($key === 'flood' && isset($r['api_summary']['standing_crop_hectares']))<p class="hmx-source">{{ $t('standing_crops', ['ha' => number_format((float) $r['api_summary']['standing_crop_hectares'], 2)]) }}</p>@endif
+                        @if ($key === 'flood')<p class="hmx-source">{{ $t('how_rated', ['note' => config('weather_risk.flood_layer.note_'.$locale, config('weather_risk.flood_layer.note'))]) }}</p>@endif
                     @endif
                 </section>
 

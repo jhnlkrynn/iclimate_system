@@ -7,7 +7,32 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Manuscript – Naicel (2026-10-08), Phase 5: one requested rice-yield prediction and its result (see the migration). */
+/**
+ * Manuscript – Naicel (2026-10-08), Phase 5: one requested rice-yield prediction and its result (see the migration).
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $farm_id
+ * @property string $scope
+ * @property string|null $barangay
+ * @property string $season
+ * @property string $farm_type
+ * @property string|null $area_hectares
+ * @property \Illuminate\Support\Carbon $target_month
+ * @property string $status
+ * @property string|null $predicted_yield
+ * @property string|null $total_tons
+ * @property string|null $historical_average
+ * @property string|null $impact_level
+ * @property string|null $error
+ * @property array|null $details
+ * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property bool|null $useful
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read User|null $user
+ * @property-read Farm|null $farm
+ */
 class YieldPredictionRequest extends Model
 {
     public const SCOPE_FARM = 'farm';

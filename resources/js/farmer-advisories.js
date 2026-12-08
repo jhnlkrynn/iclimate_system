@@ -4,6 +4,7 @@
 // The list, its filters and the scroll position are never touched, so closing returns the farmer to the same place.
 
 import { initLiveRefresh } from './live-page.js';
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
 
 // The data the Advisories page shows (CacheScope areas): its list, chips, announcements and the weather check.
 const LIVE_AREAS = ['advisories', 'advisory-feedback', 'community-posts', 'weather', 'typhoon'];
@@ -74,12 +75,12 @@ export function initAdvisoryModal() {
         form.dataset.refreshing = 'true';
         const button = form.querySelector('button');
         const original = button?.innerHTML;
-        if (button) { button.disabled = true; button.textContent = 'Refreshing…'; }
+        if (button) { button.disabled = true; button.textContent = t('adv_refreshing', 'Refreshing…'); }
         const showStatus = (message) => {
             const status = document.querySelector('[data-fad-refresh-status]');
             if (status) { status.hidden = false; status.textContent = message; }
         };
-        showStatus('Checking PAGASA and local weather sources…');
+        showStatus(t('adv_checking', 'Checking PAGASA and local weather sources…'));
         try {
             const body = new FormData(form);
             const response = await fetch(form.action, {
@@ -89,9 +90,9 @@ export function initAdvisoryModal() {
                 loader: false,
             });
             const result = await response.json().catch(() => ({}));
-            if (!response.ok && response.status !== 503) throw new Error(result.message || 'Could not refresh advisories.');
-            if (!(await reloadPage())) throw new Error('Advisories refreshed, but the page could not be updated.');
-            showStatus(result.message || 'Advisories refreshed.');
+            if (!response.ok && response.status !== 503) throw new Error(result.message || t('adv_refresh_failed', 'Could not refresh advisories.'));
+            if (!(await reloadPage())) throw new Error(t('adv_refreshed_not_updated', 'Advisories refreshed, but the page could not be updated.'));
+            showStatus(result.message || t('adv_refreshed', 'Advisories refreshed.'));
         } catch (error) {
             window.dispatchEvent(new CustomEvent('fad-refresh-error', { detail: error.message }));
             showStatus(error.message);
@@ -99,7 +100,7 @@ export function initAdvisoryModal() {
         } finally {
             refreshing = false;
             form.dataset.refreshing = 'false';
-            if (button) { button.disabled = false; button.innerHTML = original || 'Refresh Advisories'; }
+            if (button) { button.disabled = false; button.innerHTML = original; }
         }
     }, true); // Intercept before the shared form-navigation handler locks/leaves the page.
     // First/stale visit starts one backend refresh. Ordinary page reads use
@@ -218,7 +219,7 @@ export function initAdvisoryModal() {
 
         saving = true;
         votes.forEach((vote) => { vote.disabled = true; });
-        status.textContent = 'Saving your answer…';
+        status.textContent = t('adv_saving', 'Saving your answer…');
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
@@ -227,9 +228,9 @@ export function initAdvisoryModal() {
                 credentials: 'same-origin',
             });
             const data = await response.json().catch(() => ({}));
-            if (!response.ok || !data.ok) throw new Error(data.message || 'Your answer was not saved. Please try again.');
+            if (!response.ok || !data.ok) throw new Error(data.message || t('adv_not_saved', 'Your answer was not saved. Please try again.'));
             votes.forEach((vote) => vote.setAttribute('aria-pressed', String(vote === button)));
-            status.textContent = 'Thanks — your feedback was saved.';
+            status.textContent = t('adv_saved', 'Thanks — your feedback was saved.');
             if (currentUrl) cache.delete(currentUrl); // reopening shows the saved answer
         } catch (error) {
             status.textContent = error.message;

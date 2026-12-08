@@ -744,7 +744,7 @@ return [
     // ------------------------------------------------------------------ 2026-10 simpleng mga pahina ng magsasaka (Phase 2)
     'nav' => [
         'association_reports' => 'Mga ulat ng samahan',
-        'home' => 'Home', // UAT Form A (2026-11-30) chose "Home" for both languages; kept as a loanword (TC-LOC-001)
+        'home' => 'Tahanan', // TC-LOC-001 (2026-12-08): the owner asked for Filipino here (was the UAT Form A loanword "Home")
         'forecast' => 'Taya ng Panahon',
         'heat_map' => 'Mapa ng Panganib',
         'advisories' => 'Payo',
@@ -1048,6 +1048,9 @@ return [
 
     // Heat Map (2026-10): ang mapa at isang panel sa tabi nito.
     'heat_map' => [
+        // TC-LOC-001 (2026-12-08)
+        'standing_crops' => 'Nakatanim na palay sa mga barangay na bahain: :ha ha',
+        'how_rated' => 'Paano ito nire-rate: :note',
         'title' => 'Mapa ng Panganib',
         'map_label' => 'Mapa ng 19 na barangay ng Lian, may kulay ayon sa panganib sa bukid',
         'this_week' => 'Ngayong Linggo',
@@ -1745,7 +1748,7 @@ return [
     'mobile_menu' => [
         'group_daily' => 'Araw-araw na gamit',
         'group_support' => 'Suporta at account',
-        'home' => 'Home',
+        'home' => 'Tahanan',
         'home_desc' => 'Panahon ngayon at iyong bukid',
         'my_farm_desc' => 'Iyong mga bukid, tanim at ani',
         'advisories_desc' => 'Mga babala sa panahon at dapat gawin',

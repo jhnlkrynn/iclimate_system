@@ -9,11 +9,15 @@
 // new tab, or with scripts off, works as before.
 
 import { open, update, escapeHtml, icon } from './info-modal';
+import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
 
 const TYPE_ICON = { Advisory: 'advisory', Warning: 'alert', Announcement: 'bell' };
 const TYPE_TONE = { Advisory: 'is-info', Warning: 'is-watch', Announcement: 'is-muted' };
 const PAGE_SIZE = 10;                 // the Notifications page lists ten per page too
+// [key, English fallback]; the label shown comes from lang/<language>/js.php (TC-LOC-001).
 const TABS = { recent: [['all', 'All'], ['unread', 'Unread']], all: [['all', 'All'], ['unread', 'Unread'], ['read', 'Read']] };
+const tabLabel = (key, fallback) => t(`notif_tab_${key}`, fallback);
+const typeName = (type) => t(`notif_types.${type}`, type);
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 const jsonHeaders = (extra = {}) => ({ Accept: 'application/json', 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', ...extra });
@@ -25,7 +29,7 @@ function setBadges(count) {
         badge.hidden = count <= 0;
     });
     document.querySelectorAll('[data-ic-notifications]').forEach((bell) => {
-        bell.setAttribute('aria-label', count > 0 ? `Notifications, ${count} unread` : 'Notifications');
+        bell.setAttribute('aria-label', count > 0 ? t('notif_bell_unread', 'Notifications, :count unread', { count }) : t('notif_title', 'Notifications'));
     });
 }
 
@@ -48,8 +52,8 @@ async function syncAfterListOpen(link) {
     if (!row) return;
     row.classList.remove('is-unread');
     row.querySelectorAll('form[action*="mark-read"]').forEach((form) => form.remove());
-    row.querySelectorAll('.fad-badge.is-good').forEach((badge) => { badge.className = 'fad-badge is-muted'; badge.textContent = 'Read'; });
-    row.querySelectorAll('.badge.text-bg-warning').forEach((badge) => { badge.className = 'badge text-bg-success'; badge.textContent = 'Read'; });
+    row.querySelectorAll('.fad-badge.is-good').forEach((badge) => { badge.className = 'fad-badge is-muted'; badge.textContent = t('notif_read', 'Read'); });
+    row.querySelectorAll('.badge.text-bg-warning').forEach((badge) => { badge.className = 'badge text-bg-success'; badge.textContent = t('notif_read', 'Read'); });
 }
 
 export function initNotificationsPopup() {
@@ -72,7 +76,7 @@ export function initNotificationsPopup() {
     const modalEl = () => document.getElementById('icInfoModal');
     const isAll = () => state.mode === 'all';
     const find = (id) => state.items.find((candidate) => String(candidate.id) === String(id));
-    const typeBadge = (note) => (note.type ? `<span class="fad-badge ${TYPE_TONE[note.type] || 'is-muted'}">${escapeHtml(note.type)}</span>` : '');
+    const typeBadge = (note) => (note.type ? `<span class="fad-badge ${TYPE_TONE[note.type] || 'is-muted'}">${escapeHtml(typeName(note.type))}</span>` : '');
     const userId = Number(bells[0].dataset.notificationUserId || 0);
     let fallbackTimer = null;
     let realtimeStateWasConnected = window.iClimateRealtime?.state === 'connected';
@@ -127,10 +131,7 @@ export function initNotificationsPopup() {
             toasted.add(String(note.id));
             if (toasted.size > 200) toasted.delete(toasted.values().next().value);
         }
-        const fil = (document.documentElement.lang || '').toLowerCase().startsWith('fil');
-        const words = fil
-            ? { heading: 'Bagong abiso', view: 'Tingnan', close: 'Isara' }
-            : { heading: 'New notification', view: 'View', close: 'Close' };
+        const words = { heading: t('notif_new', 'New notification'), view: t('notif_view', 'View'), close: t('close', 'Close') };
         let stack = document.getElementById('icLiveNotifStack');
         if (!stack) {
             stack = document.createElement('div');
@@ -145,7 +146,7 @@ export function initNotificationsPopup() {
         card.setAttribute('role', 'status');
         card.dataset.icLiveNotif = String(note.id || '');
         card.innerHTML = `<div class="ic-live-notif-text">
-                <p class="ic-live-notif-kicker">${escapeHtml(words.heading)}${note.type ? ` · ${escapeHtml(note.type)}` : ''}</p>
+                <p class="ic-live-notif-kicker">${escapeHtml(words.heading)}${note.type ? ` · ${escapeHtml(typeName(note.type))}` : ''}</p>
                 <p class="ic-live-notif-title">${escapeHtml(note.title || '')}</p>
                 ${note.message ? `<p class="ic-live-notif-message">${escapeHtml(String(note.message).slice(0, 160))}</p>` : ''}
                 <a class="ic-live-notif-link" href="${escapeHtml(indexUrl)}${note.id ? `#notification-${encodeURIComponent(note.id)}` : ''}">${escapeHtml(words.view)}</a>
@@ -201,8 +202,9 @@ export function initNotificationsPopup() {
     if (realtimeStateWasConnected) stopFallback(); else startFallback();
 
     // ---------------------------------------------------------------- list
-    const tabsMarkup = () => `<div class="ic-notif-tabs" role="tablist" aria-label="Show notifications">
-        ${TABS[state.mode].map(([key, label]) => {
+    const tabsMarkup = () => `<div class="ic-notif-tabs" role="tablist" aria-label="${escapeHtml(t('notif_tabs', 'Show notifications'))}">
+        ${TABS[state.mode].map(([key, fallback]) => {
+            const label = escapeHtml(tabLabel(key, fallback));
             const count = { all: state.total, unread: state.unread, read: Math.max(0, state.total - state.unread) }[key];
             return `<button type="button" role="tab" class="ic-notif-tab" data-ic-notif-filter="${key}" aria-selected="${state.filter === key}">${label}<span class="ic-notif-tab-count">${count}</span></button>`;
         }).join('')}
@@ -210,31 +212,31 @@ export function initNotificationsPopup() {
 
     const toolsMarkup = () => `<form class="ic-notif-tools" data-ic-notif-search role="search">
         <div class="fad-field is-search">
-            <label class="fad-label" for="icNotifSearch">Search</label>
-            <input class="fad-input" id="icNotifSearch" type="search" name="search" value="${escapeHtml(state.search)}" placeholder="Search titles and messages">
+            <label class="fad-label" for="icNotifSearch">${escapeHtml(t('notif_search', 'Search'))}</label>
+            <input class="fad-input" id="icNotifSearch" type="search" name="search" value="${escapeHtml(state.search)}" placeholder="${escapeHtml(t('notif_search_placeholder', 'Search titles and messages'))}">
         </div>
         <div class="fad-field">
-            <label class="fad-label" for="icNotifType">Type</label>
+            <label class="fad-label" for="icNotifType">${escapeHtml(t('notif_type', 'Type'))}</label>
             <select class="fad-input" id="icNotifType" name="type">
-                <option value="">All</option>
-                ${state.types.map((type) => `<option value="${escapeHtml(type)}" ${state.type === type ? 'selected' : ''}>${escapeHtml(type)}</option>`).join('')}
+                <option value="">${escapeHtml(t('notif_type_all', 'All'))}</option>
+                ${state.types.map((type) => `<option value="${escapeHtml(type)}" ${state.type === type ? 'selected' : ''}>${escapeHtml(typeName(type))}</option>`).join('')}
             </select>
         </div>
         <div class="ic-notif-tools-actions">
-            <button type="submit" class="fad-btn is-compact">Apply</button>
-            ${state.search || state.type ? '<button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-reset>Reset</button>' : ''}
+            <button type="submit" class="fad-btn is-compact">${escapeHtml(t('notif_apply', 'Apply'))}</button>
+            ${state.search || state.type ? `<button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-reset>${escapeHtml(t('notif_reset', 'Reset'))}</button>` : ''}
         </div>
     </form>`;
 
     const rowMarkup = (note) => {
-        const main = `<button type="button" class="ic-notif-item ${note.is_read ? '' : 'is-unread'}" data-ic-notif-open="${note.id}" aria-label="${escapeHtml(`${note.is_read ? '' : 'Unread: '}${note.title}`)}">
+        const main = `<button type="button" class="ic-notif-item ${note.is_read ? '' : 'is-unread'}" data-ic-notif-open="${note.id}" aria-label="${escapeHtml(`${note.is_read ? '' : t('notif_unread_prefix', 'Unread: ')}${note.title}`)}">
                 <span class="ic-notif-icon" data-type="${escapeHtml(String(note.type || '').toLowerCase())}">${icon(TYPE_ICON[note.type] || 'bell')}</span>
                 <span class="ic-notif-main">
                     <span class="ic-notif-title">${escapeHtml(note.title)}</span>
                     ${note.message ? `<span class="ic-notif-text">${escapeHtml(note.message)}</span>` : ''}
                     <span class="ic-notif-meta">${typeBadge(note)}${isAll() ? `<time datetime="${escapeHtml(note.created_at || '')}">${escapeHtml(note.time || '')}</time> · ` : ''}<time datetime="${escapeHtml(note.created_at || '')}" data-relative-time>${escapeHtml(note.ago || '')}</time></span>
                 </span>
-                ${note.is_read ? '<span class="ic-notif-state">Read</span>' : '<span class="ic-notif-dot" aria-hidden="true"></span>'}
+                ${note.is_read ? `<span class="ic-notif-state">${escapeHtml(t('notif_read', 'Read'))}</span>` : '<span class="ic-notif-dot" aria-hidden="true"></span>'}
             </button>`;
         if (!isAll()) return `<li>${main}</li>`;
         if (String(state.confirmId) === String(note.id)) {
@@ -248,7 +250,7 @@ export function initNotificationsPopup() {
         }
         return `<li class="ic-notif-row">${main}
             <div class="ic-notif-row-actions">
-                ${note.is_read ? '' : `<button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-read="${note.id}">Mark as read</button>`}
+                ${note.is_read ? '' : `<button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-read="${note.id}">${escapeHtml(t('notif_mark_read', 'Mark as read'))}</button>`}
                 ${state.canManage ? `<button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-edit="${note.id}">Edit</button>
                     <button type="button" class="fad-btn is-quiet is-compact is-danger-text" data-ic-notif-delete="${note.id}">Delete</button>` : ''}
             </div>
@@ -256,38 +258,38 @@ export function initNotificationsPopup() {
     };
 
     const pagerMarkup = () => `<div class="ic-notif-pager">
-        <p class="fad-support" role="status">Showing ${state.from}–${state.to} of ${state.filtered}</p>
+        <p class="fad-support" role="status">${escapeHtml(t('notif_showing', 'Showing :from–:to of :total', { from: state.from, to: state.to, total: state.filtered }))}</p>
         ${state.lastPage > 1 ? `<div class="ic-notif-pager-buttons">
-            <button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>Previous</button>
-            <span class="fad-support">Page ${state.page} of ${state.lastPage}</span>
-            <button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-page="${state.page + 1}" ${state.page >= state.lastPage ? 'disabled' : ''}>Next</button>
+            <button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>${escapeHtml(t('notif_previous', 'Previous'))}</button>
+            <span class="fad-support">${escapeHtml(t('notif_page', 'Page :page of :last', { page: state.page, last: state.lastPage }))}</span>
+            <button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-page="${state.page + 1}" ${state.page >= state.lastPage ? 'disabled' : ''}>${escapeHtml(t('notif_next', 'Next'))}</button>
         </div>` : ''}
     </div>`;
 
     const listMarkup = () => {
         const head = `${state.flash ? `<div class="fad-m-note is-good" role="status"><strong>${escapeHtml(state.flash)}</strong></div>` : ''}${tabsMarkup()}${isAll() ? toolsMarkup() : ''}`;
-        if (state.loading) return `${head}<div class="ic-m-loading" role="status" aria-busy="true"><span class="fad-skel is-wide"></span><span class="fad-skel"></span><span class="fad-skel is-short"></span><span class="ic-sr">Loading notifications…</span></div>`;
-        if (state.error) return `${head}<div class="fad-m-note is-danger" role="alert"><strong>Notifications could not be loaded.</strong><span>Please check your connection and try again.</span><button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-retry>Retry</button></div>`;
+        if (state.loading) return `${head}<div class="ic-m-loading" role="status" aria-busy="true"><span class="fad-skel is-wide"></span><span class="fad-skel"></span><span class="fad-skel is-short"></span><span class="ic-sr">${escapeHtml(t('notif_loading', 'Loading notifications…'))}</span></div>`;
+        if (state.error) return `${head}<div class="fad-m-note is-danger" role="alert"><strong>${escapeHtml(t('notif_load_failed', 'Notifications could not be loaded.'))}</strong><span>${escapeHtml(t('check_connection', 'Please check your connection and try again.'))}</span><button type="button" class="fad-btn is-quiet is-compact" data-ic-notif-retry>${escapeHtml(t('retry', 'Retry'))}</button></div>`;
         if (!state.items.length) {
             const filtering = isAll() && (state.search || state.type);
-            const [lead, text] = filtering ? ['No notifications match.', 'Try another tab, type or search.']
-                : state.filter === 'unread' ? ['You are all caught up.', 'There are no unread notifications.']
-                    : state.filter === 'read' ? ['Nothing read yet.', 'Notifications you have opened will appear here.']
-                        : ['No notifications yet.', 'Announcements, advisories and warnings sent to you will appear here.'];
+            const [lead, text] = filtering ? [t('notif_none_match', 'No notifications match.'), t('notif_none_match_hint', 'Try another tab, type or search.')]
+                : state.filter === 'unread' ? [t('notif_caught_up', 'You are all caught up.'), t('notif_caught_up_hint', 'There are no unread notifications.')]
+                    : state.filter === 'read' ? [t('notif_none_read', 'Nothing read yet.'), t('notif_none_read_hint', 'Notifications you have opened will appear here.')]
+                        : [t('notif_none', 'No notifications yet.'), t('notif_none_hint', 'Announcements, advisories and warnings sent to you will appear here.')];
             return `${head}<div class="fad-m-note is-good" role="status"><strong>${lead}</strong><span>${text}</span></div>`;
         }
         return `${head}<ul class="ic-notif-list ${isAll() ? 'is-full' : ''}">${state.items.map(rowMarkup).join('')}</ul>${isAll() ? pagerMarkup() : ''}`;
     };
 
     const footer = () => {
-        const markAll = state.unread > 0 ? '<button type="button" class="fad-btn is-quiet" data-ic-notif-all>Mark all as read</button>' : '';
-        if (!isAll()) return `${markAll}<a class="fad-btn" href="${escapeHtml(state.indexUrl)}" data-ic-notif-viewall>View all</a>`;
+        const markAll = state.unread > 0 ? `<button type="button" class="fad-btn is-quiet" data-ic-notif-all>${escapeHtml(t('notif_mark_all', 'Mark all as read'))}</button>` : '';
+        if (!isAll()) return `${markAll}<a class="fad-btn" href="${escapeHtml(state.indexUrl)}" data-ic-notif-viewall>${escapeHtml(t('notif_view_all', 'View all'))}</a>`;
         return `${markAll}${state.canManage ? `<button type="button" class="fad-btn" data-ic-notif-new>Send notification</button>` : ''}`;
     };
 
     const renderList = () => {
         modalEl()?.classList.toggle('is-notif-all', isAll());
-        update({ body: listMarkup(), actions: footer(), title: isAll() ? 'All Notifications' : 'Notifications' });
+        update({ body: listMarkup(), actions: footer(), title: isAll() ? t('notif_all_title', 'All Notifications') : t('notif_title', 'Notifications') });
     };
 
     let ticket = 0;      // only the newest request may fill the list: a slow earlier answer is dropped
@@ -344,14 +346,14 @@ export function initNotificationsPopup() {
 
     function showOne(note) {
         update({
-            title: isAll() ? 'All Notifications' : 'Notifications',
-            body: `<button type="button" class="ic-notif-back" data-ic-notif-back>${icon('back')}Back to notifications</button>
+            title: isAll() ? t('notif_all_title', 'All Notifications') : t('notif_title', 'Notifications'),
+            body: `<button type="button" class="ic-notif-back" data-ic-notif-back>${icon('back')}${escapeHtml(t('notif_back', 'Back to notifications'))}</button>
                 <article class="ic-notif-detail">
                     <div class="ic-notif-detail-tags">${typeBadge(note)}</div>
                     <h3>${escapeHtml(note.title)}</h3>
                     <p class="fad-m-meta"><time datetime="${escapeHtml(note.created_at || '')}">${escapeHtml(note.time || '')}</time> · <time datetime="${escapeHtml(note.created_at || '')}" data-relative-time>${escapeHtml(note.ago || '')}</time></p>
                     <div class="fad-m-body ic-notif-message">${escapeHtml(note.message || '').replace(/\n/g, '<br>')}</div>
-                    ${note.link_url ? `<p><a class="fad-btn is-primary" href="${escapeHtml(note.link_url)}" data-ic-notif-link>${escapeHtml(note.link_label || 'Open')}</a></p>` : ''}
+                    ${note.link_url ? `<p><a class="fad-btn is-primary" href="${escapeHtml(note.link_url)}" data-ic-notif-link>${escapeHtml(note.link_label || t('notif_open', 'Open'))}</a></p>` : ''}
                 </article>`,
             actions: isAll() && state.canManage ? `<button type="button" class="fad-btn is-quiet" data-ic-notif-edit="${note.id}">Edit</button>` : footer(),
         });
@@ -386,14 +388,14 @@ export function initNotificationsPopup() {
         update({ title: note ? 'Edit Notification' : 'Send Notification', body: '<div class="ic-m-loading" role="status" aria-busy="true"><span class="fad-skel is-wide"></span><span class="fad-skel"></span><span class="ic-sr">Loading the form…</span></div>', actions: '' });
         let fields;
         try { fields = await formFields(); } catch {
-            update({ body: `<button type="button" class="ic-notif-back" data-ic-notif-back>${icon('back')}Back to notifications</button><div class="fad-m-note is-danger" role="alert"><strong>The form could not be loaded.</strong><span>Please check your connection and try again.</span></div>` });
+            update({ body: `<button type="button" class="ic-notif-back" data-ic-notif-back>${icon('back')}${escapeHtml(t('notif_back', 'Back to notifications'))}</button><div class="fad-m-note is-danger" role="alert"><strong>The form could not be loaded.</strong><span>Please check your connection and try again.</span></div>` });
             return;
         }
         // Sending picks who receives it; editing changes one notification that already has its recipient.
         const shown = fields.filter((field) => (note ? field.name !== 'recipient_scope' : true));
         const values = note ? { user_id: note.user_id, title: note.title, message: note.message, type: note.type, category: note.category || 'general' } : { recipient_scope: 'all', type: 'Announcement', category: 'general' };
         update({
-            body: `<button type="button" class="ic-notif-back" data-ic-notif-back>${icon('back')}Back to notifications</button>
+            body: `<button type="button" class="ic-notif-back" data-ic-notif-back>${icon('back')}${escapeHtml(t('notif_back', 'Back to notifications'))}</button>
                 <form class="ic-notif-form" data-ic-notif-form data-url="${escapeHtml(note ? note.update_url : state.storeUrl)}" data-method="${note ? 'PUT' : 'POST'}" novalidate>
                     <div class="fad-m-note is-danger" role="alert" data-ic-notif-form-error hidden></div>
                     ${shown.map((field) => fieldMarkup(field, values[field.name])).join('')}
@@ -493,7 +495,7 @@ export function initNotificationsPopup() {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
             event.preventDefault();
             state = { ...fresh(), feedUrl: bell.dataset.feedUrl, indexUrl: bell.dataset.indexUrl || bell.getAttribute('href'), markAllUrl: bell.dataset.markAllUrl };
-            open({ title: 'Notifications', description: 'Announcements, advisories and warnings sent to you.', icon: 'bell', size: 'normal', trigger: bell, body: '' });
+            open({ title: t('notif_title', 'Notifications'), description: t('notif_subtitle', 'Announcements, advisories and warnings sent to you.'), icon: 'bell', size: 'normal', trigger: bell, body: '' });
             modalEl()?.addEventListener('ic-modal-closed', () => modalEl()?.classList.remove('is-notif-all'), { once: true });
             load();
             return;
@@ -571,7 +573,7 @@ export function initNotificationsPopup() {
         const all = hit('[data-ic-notif-all]');
         if (all && !all.disabled) {
             all.disabled = true;
-            all.textContent = 'Marking…';
+            all.textContent = t('notif_marking', 'Marking…');
             try {
                 const response = await fetch(state.markAllUrl, { method: 'POST', headers: jsonHeaders(), credentials: 'same-origin', loader: false });
                 const data = await response.json().catch(() => ({}));
@@ -584,7 +586,7 @@ export function initNotificationsPopup() {
                 renderList();
             } catch {
                 all.disabled = false;
-                all.textContent = 'Could not update — try again';
+                all.textContent = t('notif_mark_failed', 'Could not update — try again');
             }
         }
     });

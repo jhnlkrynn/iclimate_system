@@ -19,8 +19,8 @@
             <div class="rd-risk-info">
                 <p class="fh-words rd-risk-headline">{{ $r['meaning'] }}</p>
                 <div class="rd-risk-chips">
-                    @if (! empty($r['flood']))<span class="rd-risk-chip">Flood: {{ $r['flood'] }}</span>@endif
-                    @if (! empty($r['drought']))<span class="rd-risk-chip">Drought: {{ $r['drought'] }}</span>@endif
+                    @if (! empty($r['flood']))<span class="rd-risk-chip">{{ __('Flood') }}: {{ $r['flood'] }}</span>@endif
+                    @if (! empty($r['drought']))<span class="rd-risk-chip">{{ __('Drought') }}: {{ $r['drought'] }}</span>@endif
                     <span class="rd-risk-chip is-{{ $r['tone'] }}">{{ __('redesign.dashboard.overall') }}: {{ $r['label'] }}</span>
                 </div>
                 <a class="fh-link rd-risk-map-btn" href="{{ route('heat-map.index') }}">{{ __('farmer.home.risk.view') }} →</a>

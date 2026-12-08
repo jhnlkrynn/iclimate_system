@@ -51,8 +51,8 @@
                     <label class="fad-label" for="expSeason">{{ __('farmer.explore_results.season', [], $locale) }}</label>
                     <select id="expSeason" name="season" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_seasons', [], $locale) }}</option>
-                        <option value="Wet" @selected($result['season'] === 'Wet')>Wet</option>
-                        <option value="Dry" @selected($result['season'] === 'Dry')>Dry</option>
+                        <option value="Wet" @selected($result['season'] === 'Wet')>{{ __('Wet', [], $locale) }}</option>
+                        <option value="Dry" @selected($result['season'] === 'Dry')>{{ __('Dry', [], $locale) }}</option>
                     </select>
                 </div>
                 <div>
