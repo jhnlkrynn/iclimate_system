@@ -84,9 +84,9 @@ class WeatherPredictionController extends Controller
                 'type' => $profile->farm_type ? __('farmer.my_farm.water.'.strtolower((string) $profile->farm_type)) : null,
             ] : null,
             'technical' => null,
-            // SQA 2026-12-05 (TC-WPR-001): staff see the monthly rainfall and temperature outlook, labelled as a prediction.
+            // Staff see the monthly rainfall and temperature outlook, labelled as a prediction.
             ...($role === User::ROLE_MAO ? $this->monthlyOutlook() : ['weatherCalendar' => null, 'monthlyOutlook' => null]),
-            // Farmer – Naicel (2026-10): yesterday's forecast to ask the farmer about, once; null when answered or not saved.
+            // Yesterday's forecast to ask the farmer about, once; null when answered or not saved.
             'forecastSurvey' => $role === User::ROLE_FARMER ? rescue(fn () => app(\App\Services\Weather\WeatherFeedbackService::class)->pendingDailyPrompt($user), null, false) : null,
         ]);
     }

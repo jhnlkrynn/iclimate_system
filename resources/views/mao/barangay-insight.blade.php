@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>{{ $displayName }} insight</x-slot:title>
-    {{-- SQA 2026-12-05 (TC-BRG-001): BarangayInsightController::show. One barangay: registered farmers and farm area, the
+    {{-- BarangayInsightController::show. One barangay: registered farmers and farm area, the
          current weekly risk (the Heat Map's rating, BarangayWeekRiskService) and the yield history from Rice Production
          records. Stored data only. --}}
     @php

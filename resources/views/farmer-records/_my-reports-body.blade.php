@@ -1,4 +1,4 @@
-{{-- Manuscript – Naicel (2026-10-08), Phase 7: the body of My Reports, shared by the page and the PDF. --}}
+{{-- The body of My Reports, shared by the page and the PDF. --}}
 @php
     $R = fn (string $key, array $replace = []) => __('my_reports.'.$key, $replace);
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.');

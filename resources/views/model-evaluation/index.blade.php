@@ -571,7 +571,7 @@
     </div>
     </details>
 
-    {{-- MAO/IT – Kaye: predicted against actual yield from farmers' harvest records. Shown only; nothing retrains by itself. --}}
+    {{-- Predicted against actual yield from farmers' harvest records. Shown only; nothing retrains by itself. --}}
     @php $retraining = $retraining ?? ['count' => 0, 'rows' => collect()]; @endphp
     <section class="card border-0 shadow-sm mt-4" aria-labelledby="meRetrainTitle" data-retraining-data>
         <div class="card-body">

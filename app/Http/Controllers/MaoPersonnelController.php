@@ -18,7 +18,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
- * Panel revision 4.4: MAO personnel accounts. Every MAO user can see who covers which barangay; only the Municipal
+ * MAO personnel accounts. Every MAO user can see who covers which barangay; only the Municipal
  * Agriculturist (head) adds accounts, edits positions, area covered and barangay assignments.
  * Also the assigned / municipal view switch of the field personnel (App\Support\MaoScope).
  */

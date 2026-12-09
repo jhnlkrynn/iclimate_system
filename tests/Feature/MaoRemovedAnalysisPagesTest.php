@@ -22,7 +22,7 @@ class MaoRemovedAnalysisPagesTest extends TestCase
             '/analysis/impact',
             '/analysis/forecast',
             '/analysis/model-evaluation',
-            // SQA 2026-12-05 (TC-RPT-020): Harvest Training and its CSV export are back.
+            // Harvest Training and its CSV export are back.
             '/analysis/harvest-training',
             '/analysis/harvest-training/export',
         ] as $url) {

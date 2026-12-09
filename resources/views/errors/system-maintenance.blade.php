@@ -1,4 +1,4 @@
-{{-- Manuscript – Naicel (2026-10-08), Phase 8: the page everyone but IT sees while Maintenance mode is on. --}}
+{{-- The page everyone but IT sees while Maintenance mode is on. --}}
 @php
     $code = '503';
     $title = 'Under maintenance';

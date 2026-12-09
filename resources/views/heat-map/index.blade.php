@@ -11,16 +11,16 @@
          page again a few times until it has. --}}
     @php
         $t = fn (string $key, array $replace = []) => trans('farmer.heat_map.'.$key, $replace, $locale);
-        $colors = \App\Services\Risk\HeatMapPanel::colors() + ['drought_prone' => '#7C2D12'];   // panel revision 2.1: config/weather_risk.php; TC-HMP-004: MAO-marked drought-prone
+        $colors = \App\Services\Risk\HeatMapPanel::colors() + ['drought_prone' => '#7C2D12'];   // config/weather_risk.php; MAO-marked drought-prone
         $levels = collect($ranges)->map(fn (array $r) => collect($r['barangays'])->map(fn (array $b) => $b['level'])->all())->all();
-        $riskLevels = ['low', 'moderate', 'high', 'severe'];   // panel revision 2.1
+        $riskLevels = ['low', 'moderate', 'high', 'severe'];
         $labels = collect([...$riskLevels, 'nodata'])->mapWithKeys(fn (string $l) => [$l => $t('level.'.$l)])->all();
-        $hasNoData = collect($ranges)->except($layerKeys ?? [])->contains(fn (array $r) => $r['counts']['nodata'] > 0);   // Manuscript – Naicel: weekly ranges only
+        $hasNoData = collect($ranges)->except($layerKeys ?? [])->contains(fn (array $r) => $r['counts']['nodata'] > 0);   // Weekly ranges only
         $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'drought_prone' => '#7C2D12', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'], 'labels' => $labels, 'yours' => $t('your_barangay')];
         $mapData['yieldCopy'] = [
             'card' => $t('layers.yield_lian_card'),
             'note' => $t('layers.yield_lian_note'),
-            'noteBaseline' => $t('layers.yield_lian_note_baseline'),   // TC-HMP-005
+            'noteBaseline' => $t('layers.yield_lian_note_baseline'),
             'noRice' => $t('layers.yield_no_rice'),
             'close' => $t('layers.yield_compare_close'),
             'above' => $t('layers.yield_compare_above'),
@@ -29,21 +29,21 @@
             'pending' => trans('farmer.yield_farm_type.pending', [], $locale),
         ];
         $mapData['versions'] = collect($ranges)->mapWithKeys(fn (array $r, string $key) => [$key => $r['updated_at'] ?? null])->all();
-        // Panel revision 2.1: what the map tooltip / tap shows besides the name and level.
+        // What the map tooltip / tap shows besides the name and level.
         $mapData['details'] = collect($ranges)->map(fn (array $r) => collect($r['barangays'])->map(fn (array $b) => ['factor' => $b['factor'] ?? null, 'impact' => $b['impact'] ?? null])->all())->all();
         $mapData['detailLabels'] = ['factor' => $t('factor_title'), 'impact' => $t('impact_title')];
-        // Manuscript – Naicel (2026-10-08): the layer ranges (flood / drought / yield) carry their own level names.
+        // The layer ranges (flood / drought / yield) carry their own level names.
         $layerKeys = $layerKeys ?? [];
         $mapData['layers'] = $layerKeys;
         $mapData['labelsByRange'] = collect($ranges)->only($layerKeys)->map(fn (array $r) => $r['labels'] ?? [])->all();
-        // SQA 2026-12-05 (TC-HMP-004): the barangays the MAO marked drought-prone, outlined on the drought layer.
+        // The barangays the MAO marked drought-prone, outlined on the drought layer.
         $mapData['prone'] = collect($ranges)->only($layerKeys)->map(fn (array $r) => $r['prone'] ?? [])->filter()->all();
         $mapData['proneLegend'] = $t('layers.drought_marked_legend');
         $mapData['layerTitles'] = collect($layerKeys)->mapWithKeys(fn (string $k) => [$k => $t('layers.'.$k.'_title')])->all();
         $mapData['emptyByLayer'] = collect($layerKeys)->mapWithKeys(fn (string $k) => [$k => $t('layers.'.$k.'_empty')])->all();
         $mapData['updatedWord'] = trans('farmer.home.updated', [], $locale);
         $mapData['sourceWord'] = $locale === 'fil' ? 'Pinagmulan' : 'Source';
-        // TC-LOC-001 (2026-12-07): the words heat-map.js writes itself (barangay count, zoom buttons, "updated").
+        // The words heat-map.js writes itself (barangay count, zoom buttons, "updated").
         $mapData['words'] = trans('farmer.heat_map.layers.map_words', [], $locale) + [
             'count' => ['one' => trans_choice('farmer.heat_map.layers.count', 1, ['count' => ':count'], $locale), 'many' => trans_choice('farmer.heat_map.layers.count', 2, ['count' => ':count'], $locale)],
             'noEstimate' => trans('farmer.heat_map.layers.yield_levels.nodata', [], $locale),
@@ -83,11 +83,11 @@
                 <p class="rd-title-sub">{{ $showNumbers ? $rd('staff_subtitle', ['count' => count(\App\Support\LianBarangays::all())]) : $rd('subtitle') }}</p>
             </div>
             @if ($rdUpdated)
-                {{-- TC-WTH-007 (2026-12-07): no "live" dot on data older than the refresh window. --}}
+                {{-- No "live" dot on data older than the refresh window. --}}
                 <span @class(['rd-updated', 'is-stale' => \App\Support\WeatherFreshness::isStale($rdUpdated)])>@unless (\App\Support\WeatherFreshness::isStale($rdUpdated))<span class="rd-live-dot" aria-hidden="true"></span>@endunless<x-updated-at :at="$rdUpdated" :label="trans('farmer.home.updated', [], $locale)" /></span>
             @endif
         </header>
-        {{-- TC-WTH-007 (2026-12-07): the same out-of-date rule as the farmer dashboard, as a clear warning above the map. --}}
+        {{-- The same out-of-date rule as the farmer dashboard, as a clear warning above the map. --}}
         @if ($rdUpdated)
             <x-stale-weather :at="$rdUpdated" :locale="$locale" variant="banner" message="farmer.home.map_stale" data-heat-map-stale :data-stale-kind="($ranges[$range]['follows_fetch'] ?? false) ? 'barangays' : null" />
         @endif
@@ -222,14 +222,14 @@
                 @if ($hasNoData)
                     <span class="hmx-legend-item"><span class="hmx-dot" style="--hmx-color: {{ $colors['nodata'] }}"></span>{{ $labels['nodata'] }}</span>
                 @endif
-                {{-- UAT Form A items 6 and 23 (2026-11-30): Drought-prone beside the levels; it opens the Drought layer. --}}
+                {{-- Drought-prone beside the levels; it opens the Drought layer. --}}
                 @if (in_array('drought', $layerKeys, true))
                     <a class="hmx-legend-item rd-hm-drought-chip" href="{{ route('heat-map.index', ['range' => 'drought']) }}" data-heat-map-drought-chip>
                         <span class="hmx-dot" aria-hidden="true"></span>{{ $t('layers.drought') }}
                     </a>
                 @endif
             </div>
-            {{-- Manuscript – Naicel (2026-10-08): one legend per map layer, shown with its layer. --}}
+            {{-- One legend per map layer, shown with its layer. --}}
             @foreach ($layerKeys as $layerKey)
                 <div class="hmx-legend" role="group" aria-label="{{ $t('layers.'.$layerKey) }}" data-heat-map-legend="{{ $layerKey }}" @if ($range !== $layerKey) hidden @endif>
                     <span class="hmx-legend-title">{{ $t('layers.'.$layerKey) }}</span>
@@ -300,7 +300,7 @@
                         @if ($r['delayed'])
                             <p class="hmx-source" data-heat-map-delayed>{{ $t('delayed') }}</p>
                         @endif
-                        <p class="hmx-source">{{ $r['source'] ?? $t('source') }}</p>{{-- Manuscript – Naicel: a layer names its own source --}}
+                        <p class="hmx-source">{{ $r['source'] ?? $t('source') }}</p>{{-- A layer names its own source --}}
                         @if ($key === 'flood' && isset($r['api_summary']['standing_crop_hectares']))<p class="hmx-source">{{ $t('standing_crops', ['ha' => number_format((float) $r['api_summary']['standing_crop_hectares'], 2)]) }}</p>@endif
                         @if ($key === 'flood')<p class="hmx-source">{{ $t('how_rated', ['note' => config('weather_risk.flood_layer.note_'.$locale, config('weather_risk.flood_layer.note'))]) }}</p>@endif
                     @endif

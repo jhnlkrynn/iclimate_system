@@ -1,12 +1,12 @@
 <?php
 
-// MAO/IT – Kaye: mga salita sa mga pahina ng MAO na sumusunod sa wikang pinili ng MAO.
+// Mga salita sa mga pahina ng MAO na sumusunod sa wikang pinili ng MAO.
 return [
     'planner' => ['title' => 'Planner ng MAO'],
 
-    // MAO Dashboard – Naicel (2026-10-08): ang menu ng MAO at ang MAO Dashboard sa wikang pinili ng MAO (App\Support\MaoLanguage).
+    // Ang menu ng MAO at ang MAO Dashboard sa wikang pinili ng MAO (App\Support\MaoLanguage).
     // Dapat pareho ang mga key sa lang/en/mao.php (MaoDashboardLanguageTest).
-    // MAO – Naicel (2026-10-09): notification sa kampana para sa sign-up ng magsasaka na naghihintay ng pag-apruba.
+    // Notification sa kampana para sa sign-up ng magsasaka na naghihintay ng pag-apruba.
     'approval' => [
         'title' => 'Bagong sign-up ng magsasaka na aaprubahan: :name',
         'message' => 'Nagrehistro si :name ng :barangay at naghihintay ng iyong pag-apruba.',
@@ -52,7 +52,7 @@ return [
         'language_apply' => 'Ilapat',
         'key_figures' => 'Mga pangunahing bilang',
         'more' => '+:count pa',
-        // SQA 2026-12-05 (TC-MDB-004): the notice naming the climate months the models still need.
+        // The notice naming the climate months the models still need.
         'climate_gaps' => [
             'title' => 'Kulang na datos ng klima',
             'missing' => 'Wala pang climate record para sa :months.',
@@ -126,7 +126,7 @@ return [
             'low' => 'Mababa',
             'moderate' => 'Katamtaman',
             'high' => 'Mataas',
-            'severe' => 'Matindi',   // panel revision 2.1
+            'severe' => 'Matindi',
         ],
         'charts' => [
             'yield' => [
@@ -177,7 +177,6 @@ return [
                 'sub' => 'Hati ng :count barangay na may rating ayon sa panganib sa bukid.',
                 'center' => 'mababa ang panganib',
             ],
-            // Panel revision 4.2
             'accuracy' => [
                 'title' => 'Tinaya at Aktuwal na Ani – Bayan ng Lian',
                 'sub' => 'Ang tinaya ng modelo laban sa naitalang ani ng buong Lian, sa tonelada bawat ektarya.',
@@ -216,7 +215,6 @@ return [
                 'tip' => 'magsasaka|magsasaka',
             ],
         ],
-        // Panel revisions 3.1 / 3.2
         'filter' => [
             'title' => 'Saklaw ng taon at panahon',
             'applies' => 'Para sa mga tsart ng ani, ulan at tinaya sa ibaba.',
@@ -269,9 +267,8 @@ return [
             'strong_wind' => 'Malakas na hangin ang inaasahan :when sa Lian. Paalalahanan ang mga magsasaka na itali ang matataas na tanim.',
         ],
     ],
-    // end MAO Dashboard – Naicel
 
-    // MAO/IT – Naicel (2026-10-07): mga notification sa kampana para sa datos na hindi pa naidaragdag (MaoMissingDataNotifier).
+    // Mga notification sa kampana para sa datos na hindi pa naidaragdag (MaoMissingDataNotifier).
     'missing' => [
         'open' => 'Magdagdag',
         'climate_month' => [

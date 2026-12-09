@@ -13,7 +13,7 @@ import { initDashboardRealtime } from './dashboard-realtime';
 const HARVEST_CHECKS_MS = [4000, 6000, 10000, 15000, 20000, 30000, 45000, 60000, 60000];
 
 export function initFarmerDashboard() {
-    // Farmer – Naicel: the other farmer pages' scripts start here too, so the shared app.js needs no change.
+    // The other farmer pages' scripts start here too, so the shared app.js needs no change.
     initFarmerMyFarm();
     initForecastSurvey();
 

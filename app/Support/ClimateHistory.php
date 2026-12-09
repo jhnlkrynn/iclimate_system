@@ -15,7 +15,7 @@ use Throwable;
  * The models work in months (they were trained on monthly station data), so the history is always monthly:
  * entries of Climate Records are averaged per calendar month, the same way both forecast models bucket them.
  *
- * Rule: the plausible, non-sample entries of Climate Records that the MAO has validated (SQA 2026-12-05, TC-VAL-001)
+ * Rule: the plausible, non-sample entries of Climate Records that the MAO has validated
  * are used when they cover at least six different months. Otherwise the verified Ambulong station record is used on its own, never mixed with the entered rows.
  * Nothing is invented: when neither source is enough, the models are given what exists and report the
  * missing inputs themselves.
@@ -89,7 +89,7 @@ class ClimateHistory
     }
 
     /**
-     * Entered Climate Records a model may read: validated by the MAO (SQA 2026-12-05, TC-VAL-001: an entry that has
+     * Entered Climate Records a model may read: validated by the MAO (an entry that has
      * not been checked yet is not used), physically plausible, and never the seeded sample rows (database seeder /
      * factory data), which are not observations.
      *

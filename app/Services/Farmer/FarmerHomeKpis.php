@@ -17,10 +17,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Farmer Home's key figures and its yield comparison (2026-10-08, Farmer – Naicel), from the farmer's own saved records
+ * Farmer Home's key figures and its yield comparison, from the farmer's own saved records
  * and the parts the page already shows. No provider is called and no model is run.
  *
- * Five tiles (2026-10-09). The farmer's own figures come first, each only when it exists (a missing one is asked for
+ * Five tiles. The farmer's own figures come first, each only when it exists (a missing one is asked for
  * in the notification bell):
  *   - farm:     the size of the farm being viewed (a known size in hectares, or the estimate the farmer picked);
  *   - crop:     days until planting, or days until harvest with how far the crop is, from the current planting plan;
@@ -72,8 +72,8 @@ class FarmerHomeKpis
         ]));
 
         // Fill the row with the figures about the farmer's place, in this order, until there are MAX_TILES.
-        // UAT Form A item 10 (2026-11-30): advisories in effect and the hottest day come first; risk has its own card.
-        // Live UAT check (2026-11-30): advisories and the hottest day are always added (the UAT form names them; the
+        // Advisories in effect and the hottest day come first; risk has its own card.
+        // Advisories and the hottest day are always added (they are required figures; the
         // crop figure is shown in the dashboard hero, not as a card), then the rest fill up to MAX_TILES.
         if ($place !== null) {
             foreach (['advisoriesTile', 'hotTile', 'riskTile', 'seasonTile', 'usualTile'] as $filler) {
@@ -194,7 +194,7 @@ class FarmerHomeKpis
     }
 
     /**
-     * TC-FDB-009: how many plantings are active, i.e. have a planting date and no harvest recorded yet (growing now or
+     * How many plantings are active, i.e. have a planting date and no harvest recorded yet (growing now or
      * planned). Left out when there are none, like every other tile.
      *
      * @return array<string, mixed>|null
@@ -316,7 +316,7 @@ class FarmerHomeKpis
      * @return array<string, mixed>|null
      */
     /**
-     * TC-FDB-009 (2026-12-07): "Expected yield" = the farm's own stored estimate, i.e. the latest finished request of
+     * "Expected yield" = the farm's own stored estimate, i.e. the latest finished request of
      * the Yield Prediction page (analysis.yield) for the farm being viewed: its t/ha, season and farm. It is a saved
      * value (model estimate through the gate, or the labelled baseline); nothing is worked out here. A farmer with no
      * such request gets no tile (the row then may show the monthly "Yield outlook" instead).

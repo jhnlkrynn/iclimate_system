@@ -716,7 +716,7 @@ body.is-it-dashboard .mfd h2 { font-family: var(--mfd-serif) !important; font-va
     .mfd[data-farmer-dashboard] .fh-message-text { font-size: 1.25rem; }
 }
 
-/* Farmer – Naicel (2026-10-07): from 768px the fixed sidebar takes 216-248px, so up to 1199px seven cells in a row would
+/* From 768px the fixed sidebar takes 216-248px, so up to 1199px seven cells in a row would
    split "Thunderstorm" too; the days wrap into rows of whole cells instead. */
 @media (min-width: 768px) and (max-width: 1199.98px) {
     .mfd[data-farmer-dashboard] .fh-days { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
@@ -733,7 +733,7 @@ body.is-it-dashboard .mfd h2 { font-family: var(--mfd-serif) !important; font-va
 /* "Ngayon:" / "Buong araw:" before a weather word, so the current condition and today's rain never read as a conflict. */
 .mfd[data-farmer-dashboard] .fh-when { font-weight: 600; color: var(--muted); }
 
-/* ------------------------------------------------------------------ Farmer – Naicel (2026-10)
+/* ------------------------------------------------------------------
  * Farmer Home only (scoped to .mfd[data-farmer-dashboard], so the IT and MAO dashboards are untouched):
  * the greeting as one short line in a slim strip (no big banner), the farm selector, and the two charts. */
 .mfd[data-farmer-dashboard] .fh-header { padding: 12px 18px; gap: 8px 16px; align-items: center; }
@@ -762,7 +762,7 @@ body.is-it-dashboard .mfd h2 { font-family: var(--mfd-serif) !important; font-va
     .mfd[data-farmer-dashboard] .fh-header .mfd-header-side > .mfd-btn { flex: 1 1 100%; justify-content: center; }
 }
 
-/* Farmer – Naicel (2026-10-08): the key figures row (up to four tiles; fewer simply share the row) and the yield
+/* The key figures row (up to four tiles; fewer simply share the row) and the yield
    comparison, which is the third chart and takes the full row under the other two. */
 .mfd[data-farmer-dashboard] .fh-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: var(--gap, 16px); min-width: 0; }
 .mfd[data-farmer-dashboard] .fh-kpi { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink) !important; text-decoration: none; }
@@ -781,7 +781,7 @@ body.is-it-dashboard .mfd h2 { font-family: var(--mfd-serif) !important; font-va
     .mfd[data-farmer-dashboard] .fh-kpi-value { font-size: 1.75rem; }
 }
 
-/* Dashboard redesign – Naicel (2026-10-09), after the reference design: rounder cards, the first figure as a green lead
+/* Rounder cards, the first figure as a green lead
    card with a round "open" chip, the week's chance of rain as pill bars and the crop progress as a half-donut. */
 .mfd[data-farmer-dashboard] .fh-card, .mfd[data-farmer-dashboard] .fh-kpi { border-radius: 18px; }
 .mfd[data-farmer-dashboard] .fh-kpi { position: relative; transition: transform .15s ease, box-shadow .15s ease; }
@@ -810,9 +810,8 @@ body.is-it-dashboard .mfd h2 { font-family: var(--mfd-serif) !important; font-va
 .mfd[data-farmer-dashboard] .fh-pill-legend i.is-low { background: #a7d9bd; }
 .mfd[data-farmer-dashboard] .fh-gauge-note { text-align: center; font-weight: 600; }
 @media (max-width: 479.98px) { .mfd[data-farmer-dashboard] .fh-pills { gap: 6px; } .mfd[data-farmer-dashboard] .fh-pill-track { height: 120px; } .mfd[data-farmer-dashboard] .fh-pill-label, .mfd[data-farmer-dashboard] .fh-pill-value { font-size: .75rem; } }
-/* ------------------------------------------------------------------ end Farmer – Naicel */
 
-/* Farmer – Naicel (2026-11-22): cards open a summary panel on the page (the script in dashboards/farmer.blade.php).
+/* Cards open a summary panel on the page (the script in dashboards/farmer.blade.php).
    The key-figure tiles are <button>s: the browser's button look is reset so they look exactly as the old links did.
    The Weather, Barangay Risk and Expected Yield cards get one invisible button over the whole card (links inside them
    stay on top and keep working) and the same hover/focus ring as the tiles. */

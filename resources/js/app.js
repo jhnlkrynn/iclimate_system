@@ -1,8 +1,8 @@
 // First: wraps fetch/XHR so logging out can abort what is still in flight (logout-leave.js).
 import { leaveForLogout } from './logout-leave';
 import './bootstrap';
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
-// TC-PER-002 (2026-12-07): Bootstrap's script (dropdowns, collapse, modals: all through data-bs-* attributes, nothing
+import { t } from './i18n.js'; // Words in the page's language
+// Bootstrap's script (dropdowns, collapse, modals: all through data-bs-* attributes, nothing
 // calls it directly) and Alpine are fetched as their own files the moment this one runs. The page no longer waits for
 // them to show (DOMContentLoaded does not wait for dynamic imports); together they were ~40 KB of this file.
 import('bootstrap/dist/js/bootstrap.bundle.min.js');
@@ -12,7 +12,7 @@ import { registerAlpineComponents } from './alpine-components';
 // rendering logic exists in exactly one place. initBarangayRiskMap() itself
 // no-ops on any page without a #barangayRiskMap element.
 import { initUiEnhancements } from './ui-enhancements';
-import { initUploadSizeGuard } from './upload-size-guard';   // TC-FED-005
+import { initUploadSizeGuard } from './upload-size-guard';
 import { initTheme, registerChartTheme } from './theme';
 import './app-magic';
 import './mobile-navigation';
@@ -99,7 +99,7 @@ const leafletSelector = '#boundaryMap, #farmMap, #staffBoundaryMap, #barangayRis
 
 // Inline dashboard scripts are parsed before this deferred module executes. Give
 // every consumer one stable promise instead of making it race dynamic imports.
-// TC-PER-002 (2026-12-07): charts and maps load after the first paint, when one is about to come into view (300 px
+// Charts and maps load after the first paint, when one is about to come into view (300 px
 // ahead), or, for ones that are not on screen (a closed pop-up, a hidden tab), once the page has finished loading.
 // Chart.js (69 KB) and Leaflet (43 KB + the boundaries) no longer compete with the page's own files on a slow link.
 const whenVisualWanted = (selector) => new Promise((resolve) => {

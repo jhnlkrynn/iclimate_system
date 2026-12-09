@@ -17,8 +17,8 @@ use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
- * Calendar (2026-10): planting dates, expected harvest dates, the recommended planting window and MAO activities.
- * SQA 2026-12-05 (TC-CAL-001, TC-CAL-004): published advisories and announcements are on the day they came out, and
+ * Calendar: planting dates, expected harvest dates, the recommended planting window and MAO activities.
+ * Published advisories and announcements are on the day they came out, and
  * the coming days carry the saved forecast's icon (stored data only). A farmer sees only their own dates and the MAO activities for their barangay; MAO and IT see every
  * farmer's dates and can pick one barangay.
  */
@@ -79,7 +79,7 @@ class CalendarController extends Controller
                 $eventsByDay[$event['date']->toDateString()][] = $event;
             }
         }
-        // TC-CAL-001: published advisories and MAO announcements, on the Lian day they came out.
+        // Published advisories and MAO announcements, on the Lian day they came out.
         foreach ($this->advisoryEvents($isFarmer, $barangay, $gridStart, $gridEnd, $locale)->concat($this->announcementEvents($isFarmer, $gridStart, $gridEnd, $locale)) as $event) {
             $eventsByDay[$event['date']->toDateString()][] = $event;
         }
@@ -106,7 +106,7 @@ class CalendarController extends Controller
             'eventsByDay' => $eventsByDay,
             // The days of the shown month that fall inside a recommended planting window.
             'windowDays' => $this->windowDays($windows, $gridStart, $gridEnd),
-            // TC-CAL-004: the saved daily forecast for today and the coming days (stored data only, no provider call).
+            // The saved daily forecast for today and the coming days (stored data only, no provider call).
             'forecastByDay' => $this->forecastDays($isFarmer ? $barangay : null, $today, $gridEnd),
             'upcoming' => $this->upcoming($user, $isFarmer, $barangay, $today, $schedulesReady, $locale),
             'previousMonth' => $previous->month,
@@ -157,7 +157,7 @@ class CalendarController extends Controller
                         'title' => $isFarmer
                             ? trans('farmer.calendar_page.'.($harvest ? 'my_harvest' : 'my_planting'), [], $locale)
                             : $what.' – '.($schedule->farmer?->name ?: 'Farmer'),
-                        // TC-LOC-001 (2026-12-07): season and farm type in the reader's language.
+                        // Season and farm type in the reader's language.
                         'summary' => trim(($schedule->barangay ? $schedule->barangay.' · ' : '').trans('farmer.calendar_page.plan_summary', [
                             'season' => trans('farmer.calendar_page.season_words', [], $locale)[strtolower((string) $schedule->season)] ?? $schedule->season,
                             'farm_type' => trans('farmer.calendar_page.farm_type_words', [], $locale)[strtolower((string) $schedule->farm_type)] ?? $schedule->farm_type,
@@ -238,7 +238,7 @@ class CalendarController extends Controller
             ->get()
             ->map(fn (PlantingAdvisory $advisory): array => [
                 'date' => $this->lianDay($advisory->published_at),
-                'title' => \App\Support\FarmerAdvisoryView::localizeTitle((string) $advisory->title, $locale),   // TC-LOC-001
+                'title' => \App\Support\FarmerAdvisoryView::localizeTitle((string) $advisory->title, $locale),
                 'summary' => $advisory->target_barangay ?: trans('farmer.calendar_page.all_lian', [], $locale),
                 'url' => route('planting-advisories.show', $advisory),
                 'kind' => 'advisory',

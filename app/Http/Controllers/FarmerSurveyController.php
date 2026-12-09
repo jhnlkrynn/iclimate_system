@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Farmer Survey & Model Feedback – Naicel (2026-10-09): the farmer's short survey. Three questions (useful, accurate,
+ * The farmer's short survey. Three questions (useful, accurate,
  * helpful; 1 to 5) about a yield prediction, the weather forecast, an advisory or the system, with an optional
  * comment. Opened from Home, from an advisory ("?advisory=ID") and from Yield Prediction ("?prediction=ID"), so the
  * answer is saved with the advisory or prediction it is about. The server operator reads the answers on Settings → Model Feedback.

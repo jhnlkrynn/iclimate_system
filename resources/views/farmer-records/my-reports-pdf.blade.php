@@ -1,5 +1,5 @@
 <!doctype html>
-{{-- Manuscript – Naicel (2026-10-08), Phase 7: My Reports as a PDF (dompdf). Inline styles only. --}}
+{{-- My Reports as a PDF (dompdf). Inline styles only. --}}
 <html lang="{{ app()->getLocale() === 'fil' ? 'fil' : 'en' }}">
 <head>
     <meta charset="utf-8">

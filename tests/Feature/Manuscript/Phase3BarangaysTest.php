@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Manuscript – Naicel (2026-10-08), Phase 3: Barangays page and the Heat Map's flood / drought / yield layers. */
+/** Barangays page and the Heat Map's flood / drought / yield layers. */
 class Phase3BarangaysTest extends TestCase
 {
     use RefreshDatabase;

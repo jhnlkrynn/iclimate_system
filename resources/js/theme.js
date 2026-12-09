@@ -1,5 +1,5 @@
 /*
- * Appearance for Farmer, MAO and IT. Panel revision 4.5: locked to the white (light) government theme.
+ * Appearance for Farmer, MAO and IT. Locked to the white (light) government theme.
  *
  * The choice lives in localStorage ('iclimate-theme') on this device. An inline script at the top of
  * layouts/app.blade.php applies it to <html> (data-theme + Bootstrap's data-bs-theme) before any stylesheet loads, so
@@ -16,7 +16,7 @@ export function currentTheme() {
 }
 
 export function applyTheme(theme, { save = true } = {}) {
-    // Panel revision 4.5: the app has one appearance, the white government theme. Any request lands on light.
+    // The app has one appearance, the white government theme. Any request lands on light.
     const value = 'light';
     const root = document.documentElement;
     root.setAttribute('data-theme', value);
@@ -124,7 +124,7 @@ const chartThemePlugin = {
 // Called by app.js right after Chart.js loads, before any page draws a chart.
 export function registerChartTheme(Chart) {
     Chart.register(chartThemePlugin);
-    // Panel revision 4.5: charts on white: dark-grey text, light gridlines, the government font, white tooltips.
+    // Charts on white: dark-grey text, light gridlines, the government font, white tooltips.
     Chart.defaults.color = '#374151';
     Chart.defaults.borderColor = '#E5E7EB';
     Chart.defaults.font.family = "'Inter', 'Roboto', system-ui, sans-serif";

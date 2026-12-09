@@ -1,4 +1,4 @@
-// SQA 2026-12-05 (TC-PER-002): main content is usable within 10 s on Chrome DevTools' "Slow 3G" preset
+// Main content is usable within 10 s on Chrome DevTools' "Slow 3G" preset
 // (2,000 ms latency, 400 kbit/s down and up), with an empty cache: the sign-in page, the Rice Farmer dashboard and the
 // MAO Staff dashboard (the three pages the 2026-12-05 run measured).
 // It measures the server it is pointed at (PLAYWRIGHT_PORT): the deployed site's own speed also depends on its
@@ -31,7 +31,7 @@ async function signIn(page, email) {
     await Promise.all([page.waitForURL((url) => !url.hash.includes('login') && !url.pathname.endsWith('/login'), { timeout: 30_000 }), page.locator('[data-login-form] button[type=submit]').click()]);
 }
 
-test('TC-PER-002 the sign-in form is usable within 10 s on Slow 3G', async ({ page, context }) => {
+test('the sign-in form is usable within 10 s on Slow 3G', async ({ page, context }) => {
     test.setTimeout(180_000);
     await throttle(page, context);
 
@@ -48,7 +48,7 @@ test('TC-PER-002 the sign-in form is usable within 10 s on Slow 3G', async ({ pa
 });
 
 for (const [label, email, url] of [['Rice Farmer dashboard', 'farmer@browser.test', '/farmer/dashboard'], ['MAO Staff dashboard', 'mao@browser.test', '/mao/dashboard']]) {
-    test(`TC-PER-002 the ${label} main content is usable within 10 s on Slow 3G`, async ({ page, context }) => {
+    test(`the ${label} main content is usable within 10 s on Slow 3G`, async ({ page, context }) => {
         test.setTimeout(240_000);
         await signIn(page, email);           // signed in at full speed; the page itself is loaded on Slow 3G
         await throttle(page, context);

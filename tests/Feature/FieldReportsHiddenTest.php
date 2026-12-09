@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * MAO/IT – Naicel (2026-10-07): Field Reports is hidden from the interface (FIELD_REPORTS_UI=false by default), like
+ * Field Reports is hidden from the interface (FIELD_REPORTS_UI=false by default), like
  * Chatbot Knowledge. Its addresses send MAO and IT to their own dashboard; the table, data, model and controller stay.
  */
 class FieldReportsHiddenTest extends TestCase

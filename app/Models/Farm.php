@@ -18,6 +18,43 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * The size keeps how it is known: an exact entry and a size measured from the farm map are numbers
  * (farm_size_hectares); an estimate keeps the range the farmer picked (farm_size_estimate_range) and is always shown
  * as "Estimated"; "unknown" has neither. See modelArea() for what the rice-yield estimate uses for each.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property string $farm_name
+ * @property string|null $barangay
+ * @property string|null $location_description
+ * @property string $location_method
+ * @property string|null $latitude
+ * @property string|null $longitude
+ * @property string|null $farm_size_hectares
+ * @property string $farm_size_method
+ * @property string|null $farm_size_estimate_range
+ * @property string|null $farm_size_unit
+ * @property string|null $farm_type
+ * @property bool $is_primary
+ * @property \Illuminate\Support\Carbon|null $archived_at
+ * @property int|null $farmer_organization_id
+ * @property string|null $association_status
+ * @property string|null $association_other_name
+ * @property string|null $association_note
+ * @property string|null $association_joined_on
+ * @property string|null $association_set_by
+ * @property int|null $association_set_by_user_id
+ * @property string|null $association_set_at
+ * @property string $verification_status
+ * @property int|null $verified_by
+ * @property \Illuminate\Support\Carbon|null $verified_at
+ * @property string|null $rejection_reason
+ * @property string|null $expected_yield_t_ha
+ * @property string|null $expected_yield_season
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read User $user
+ * @property-read User|null $verifier
+ * @property-read FarmerOrganization|null $organization
+ * @property-read FarmBoundary|null $boundary
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, FarmerPlantingSchedule> $plantingSchedules
  */
 class Farm extends Model
 {

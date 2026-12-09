@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>MAO Activity Log</x-slot:title>
-    {{-- Panel revision 4.4 D (MaoActivityLogController). The Municipal Agriculturist sees every MAO user; others their own. --}}
+    {{-- MaoActivityLogController. The Municipal Agriculturist sees every MAO user; others their own. --}}
     @php
         $actionTone = ['created' => 'is-green', 'edited' => 'is-blue', 'verified' => 'is-green', 'approved' => 'is-green', 'rejected' => 'is-red', 'deleted' => 'is-red', 'other' => 'is-gray'];
     @endphp

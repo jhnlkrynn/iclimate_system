@@ -1,18 +1,18 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\FarmerProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-RPT-019 (user list print), TC-RPT-020 (Harvest Training CSV, covered in HarvestTrainingPageTest too). */
+/** User list print, and the Harvest Training CSV (also covered in HarvestTrainingPageTest). */
 class ReportsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_TC_RPT_019_the_user_list_prints_every_user_matching_the_current_filters(): void
+    public function test_the_user_list_prints_every_user_matching_the_current_filters(): void
     {
         $head = User::factory()->maoPersonnel()->create(['name' => 'Head Staff', 'status' => User::STATUS_ACTIVE, 'is_mao_head' => true, 'privacy_agreed_at' => now()]);
         foreach (['Ana Cumba', 'Ben Cumba', 'Carl Cumba'] as $name) {

@@ -174,7 +174,7 @@ class CacheDependencyTest extends TestCase
         $this->assertSame(['kept'], Cache::get('dashboard:mao-action-items'), 'figures that do not read climate records stay');
     }
 
-    /** SQA 2026-12-04 (CSV import): a batch of writes retires the same caches, once, when the batch ends. */
+    /** A batch of writes retires the same caches, once, when the batch ends. */
     public function test_a_batch_of_records_retires_the_caches_once_at_the_end(): void
     {
         Cache::put('reports:source-stats', ['climate_records' => 0], 300);

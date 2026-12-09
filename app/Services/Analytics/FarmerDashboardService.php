@@ -167,7 +167,7 @@ final class FarmerDashboardService
         $advisoryCount = rescue(fn (): int => PlantingAdvisory::query()->published()->count(), 0, false);
         // With two or more farms the farmer's records are read for the farm being viewed; otherwise all of them.
         $onlyFarm = ActiveFarm::farms($user)->count() > 1 ? $farm : null;
-        // Farmer – Naicel (2026-10-08): the key figures and the yield comparison, from the parts above and saved records.
+        // The key figures and the yield comparison, from the parts above and saved records.
         $charts = app(\App\Services\Farmer\FarmerHomeCharts::class)->for($user, $onlyFarm, $barangay);
         $figures = app(\App\Services\Farmer\FarmerHomeKpis::class)->for($user, $farm, $onlyFarm, $harvest, $week, $now,
             ['risk' => $risk, 'barangay' => $barangay, 'forecast' => $charts['weather'],
@@ -196,14 +196,14 @@ final class FarmerDashboardService
             'harvest' => $harvest,
             'expected_yield' => $expectedYield,
             'week' => $week,
-            // UAT Form A item 7 (2026-11-30): the same plain weekly summary as the Forecast page ("Rain most days this
+            // The same plain weekly summary as the Forecast page ("Rain most days this
             // week. Good for planting."), for the farmer's barangay (Lian-wide when the barangay has no forecast).
             'weekly' => rescue(fn (): ?array => (($w = \App\Http\Controllers\WeatherPredictionController::plainForecast(
                 app(\App\Services\Weather\DailyForecastService::class)->forLocation($barangay, 7))['answer'])['key'] ?? 'none') === 'none' ? null : $w, null, false),
             'advisory' => $advisory,
             'advisory_count' => $advisoryCount,
             'typhoon' => $typhoon,
-            // Farmer – Naicel (2026-10): the two Home charts; one farm's harvests when the farmer has two or more farms.
+            // The two Home charts; one farm's harvests when the farmer has two or more farms.
             'charts' => $charts,
             'kpis' => $figures['tiles'],
             'compare' => $figures['compare'],
@@ -317,7 +317,7 @@ final class FarmerDashboardService
                 'rain_words' => $words['rain'],
                 'icon' => $this->iconFor($condition, true),
                 'rain_key' => $rainKey,
-                // TC-FDB-004: each day card shows its temperature range and rain chance (null when the forecast lacks it).
+                // Each day card shows its temperature range and rain chance (null when the forecast lacks it).
                 'temp_min' => is_numeric($day['temperature_min'] ?? null) ? (float) $day['temperature_min'] : null,
                 'temp_max' => is_numeric($day['temperature_max'] ?? null) ? (float) $day['temperature_max'] : null,
                 'rain_chance' => $chance,
@@ -471,7 +471,7 @@ final class FarmerDashboardService
 
             return ['state' => 'nodata'];
         }
-        $key = in_array($week['level'] ?? null, ['low', 'moderate', 'high', 'severe'], true) ? $week['level'] : null;   // panel revision 2.1: + severe
+        $key = in_array($week['level'] ?? null, ['low', 'moderate', 'high', 'severe'], true) ? $week['level'] : null;   // includes severe
         if ($key === null) {
             return ['state' => 'nodata'];
         }
@@ -827,7 +827,7 @@ final class FarmerDashboardService
     }
 
     /**
-     * Farmer – Naicel (2026-10-09): without an estimate of their own the Yield comparison card still shows Lian's usual
+     * Without an estimate of their own the Yield comparison card still shows Lian's usual
      * yield for this month from past records (an estimate already carries its own). Shared by Home and the card's own
      * refresh (?retry=harvest-check), so both render the same card.
      *

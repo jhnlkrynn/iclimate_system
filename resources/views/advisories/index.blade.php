@@ -12,7 +12,7 @@
             $change,
         ), fn ($v) => $v !== null && $v !== ''));
         $views = ['active' => 'Active', 'pending' => 'To approve or publish', 'all' => 'All'];
-        $statusTone = ['published' => 'good', 'pending_review' => 'watch', 'expired' => 'muted', 'rejected' => 'danger', 'archived' => 'muted', 'scheduled' => 'watch'];   // Manuscript – Naicel: + scheduled alerts
+        $statusTone = ['published' => 'good', 'pending_review' => 'watch', 'expired' => 'muted', 'rejected' => 'danger', 'archived' => 'muted', 'scheduled' => 'watch'];   // includes scheduled alerts
     @endphp
 
     {{-- data-adv-live: the list refreshes itself when an advisory, announcement or weather check changes (Reverb
@@ -68,7 +68,7 @@
                 @if ($canManage)
                     <div class="fad-hero-actions">
                         <a class="fad-btn is-light" href="{{ route('planting-advisories.create', array_filter(['barangay' => $barangay])) }}">@include('dashboards.mao.icon', ['name' => 'plus'])<span>New Advisory</span></a>
-                        {{-- Manuscript – Naicel (2026-10-08): typhoon / flood / drought / heat alerts, now or scheduled, with read counts. --}}
+                        {{-- Typhoon / flood / drought / heat alerts, now or scheduled, with read counts. --}}
                         @if (\Illuminate\Support\Facades\Route::has('mao.alerts.index'))
                             <a class="fad-btn is-light" href="{{ route('mao.alerts.index') }}" data-send-alert>@include('dashboards.mao.icon', ['name' => 'plus'])<span>Send Alert</span></a>
                         @endif
@@ -107,7 +107,7 @@
         @endif
 
         {{-- What the last scheduled check found. An unreachable source is said so, never shown as "no advisories". --}}
-        {{-- Farmer – Naicel (2026-10): a farmer with no advisories sees only the page title: no "No data yet", no empty box. --}}
+        {{-- A farmer with no advisories sees only the page title: no "No data yet", no empty box. --}}
         @if ($check['state'] === 'unchecked' && $isFarmer)
         @elseif ($check['state'] === 'unchecked')
             {{-- Nothing has been checked yet: the same calm "no data yet" as every other page. --}}
@@ -218,7 +218,7 @@
                                         @if ($a->status === \App\Models\PlantingAdvisory::STATUS_PENDING_REVIEW)
                                             <a class="fad-btn is-primary is-compact" href="{{ route('planting-advisories.edit', $a) }}">Review and approve</a>
                                         @elseif ($a->status === \App\Models\PlantingAdvisory::STATUS_APPROVED)
-                                            {{-- SQA 2026-12-05 (TC-PAD-008): an approved advisory is published as its own step. --}}
+                                            {{-- An approved advisory is published as its own step. --}}
                                             <form method="POST" action="{{ route('management.advisories.publish', $a) }}" class="d-inline" data-loading="true" data-advisory-publish>
                                                 @csrf
                                                 <button type="submit" class="fad-btn is-primary is-compact" data-loading-text="Publishing...">Publish</button>

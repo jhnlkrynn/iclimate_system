@@ -168,7 +168,7 @@ class MaoDashboardHomeTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertStringStartsWith('Registered farmers 0', $this->tile($html, 'farmers'));   // a real count of zero
-        // MAO/IT – Naicel (2026-10-07): a figure that cannot be worked out is not shown at all (no "Walang datos pa" card);
+        // A figure that cannot be worked out is not shown at all (no "Walang datos pa" card);
         // what the MAO can add is asked for in the bell instead (MaoMissingDataNotificationTest).
         foreach (['area', 'risk', 'plans', 'harvests', 'production'] as $key) {
             $this->assertStringNotContainsString('data-kpi="'.$key.'"', $html, $key);

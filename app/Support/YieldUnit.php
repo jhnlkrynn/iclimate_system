@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Panel revision 1.2: every yield is tons per hectare (t/ha), two decimals. A harvest entered as total tons, kilograms or
+ * Every yield is tons per hectare (t/ha), two decimals. A harvest entered as total tons, kilograms or
  * sacks is converted with config/yield.php:
  *
  *     yield (t/ha) = total harvest in tons ÷ area harvested in hectares

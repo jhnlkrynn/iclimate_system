@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * SQA 2026-12-04 (TC-SRV-009, owner decision): MAO Staff read the farmers' survey answers, read-only. Averages of the
+ * MAO Staff read the farmers' survey answers, read-only. Averages of the
  * three questions (1 to 5) per subject (yield prediction, weather forecast, advisories, iClimate as a whole) and the
  * written comments, newest first, over ModelFeedbackService::WINDOW_DAYS. Staff assigned to barangays see only theirs.
  * IT keeps reviewing and deciding on the same answers (ModelFeedbackService); nothing is changed here.

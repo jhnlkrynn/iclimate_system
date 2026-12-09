@@ -1,6 +1,6 @@
 <?php
 
-// TC-LOC-001 (2026-12-08): words the page scripts show (resources/js/i18n.js t()). layouts/app.blade.php prints the
+// Words the page scripts show (resources/js/i18n.js t()). layouts/app.blade.php prints the
 // current language's copy as <script id="icJsText">. Same keys in lang/fil/js.php.
 
 return [

@@ -1,4 +1,4 @@
-{{-- Panel revision 1.2: enter a harvest in t/ha, total tons, kilograms or sacks; the t/ha field ($target, a CSS
+{{-- Enter a harvest in t/ha, total tons, kilograms or sacks; the t/ha field ($target, a CSS
      selector inside the same form) is filled as total tons ÷ area harvested (the $area field). The server stores t/ha.
      $converterWrap / $converterInput / $converterHelp: the form's own classes. --}}
 @php

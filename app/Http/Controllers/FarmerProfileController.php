@@ -27,21 +27,21 @@ class FarmerProfileController extends CrudController
     protected bool $printable = true;
 
     // MAO list (2026-10): no contact number or address; total_farm_area and account_status are FarmerProfile accessors.
-    // Panel revision 1.1: + Organizations (every organization the farmer belongs to).
+    // Includes Organizations (every organization the farmer belongs to).
     protected array $columns = ['full_name' => 'Name', 'barangay' => 'Barangay', 'farm_type' => 'Farm Type', 'total_farm_area' => 'Total Farm Area', 'account_status' => 'Status'];
 
-    // Panel revision 1.4: + RSBSA no. (the farmer ID); organization names and the record no. are searched in extraSearch().
+    // Includes the RSBSA no. (the farmer ID); organization names and the record no. are searched in extraSearch().
     protected array $searchable = ['full_name', 'contact_number', 'address', 'barangay', 'farm_type', 'rsbsa_no'];
 
-    // Panel revision 1.1: the organization filter matches ANY of the farmer's organizations.
+    // The organization filter matches ANY of the farmer's organizations.
     protected array $customFilters = ['farmer_organization_id'];
 
-    /** Organization ids from the form, saved after the profile itself (panel revision 1.1). */
+    /** Organization ids from the form, saved after the profile itself. */
     private ?array $pendingOrganizationIds = null;
 
     protected bool $farmerOwnRecordsOnly = true;
 
-    // Panel revision 4.4 B: technologists see and change the farmers of their own barangays.
+    // Technologists see and change the farmers of their own barangays.
     protected ?string $barangayColumn = 'barangay';
 
     public function __construct()
@@ -56,7 +56,7 @@ class FarmerProfileController extends CrudController
         $this->fields = [
             ['name' => 'user_id', 'label' => 'User', 'type' => 'select', 'options' => $this->userOptions([User::ROLE_FARMER])],
             ['name' => 'farmer_organization_id', 'label' => 'Primary Farmer Organization', 'type' => 'select', 'options' => $this->farmerOrganizationOptions()],
-            // Panel revision 1.1: every organization the farmer is registered under.
+            // Every organization the farmer is registered under.
             ['name' => 'farmer_organization_ids', 'label' => 'All Farmer Organizations (tick every one)', 'type' => 'checkboxes', 'options' => $this->farmerOrganizationOptions()],
             ['name' => 'full_name', 'label' => 'Full Name'],
             ['name' => 'contact_number', 'label' => 'Contact Number'],
@@ -153,7 +153,7 @@ class FarmerProfileController extends CrudController
         return $response;
     }
 
-    /** Panel revision 1.1: the organization ticks are not a column; they are kept aside and saved as memberships. */
+    /** The organization ticks are not a column; they are kept aside and saved as memberships. */
     protected function prepareData(Request $request, array $data): array
     {
         $data = parent::prepareData($request, $data);
@@ -172,7 +172,7 @@ class FarmerProfileController extends CrudController
         }
     }
 
-    /** Panel revision 1.1 / 1.4: search also matches organization names and the record no. */
+    /** Search also matches organization names and the record no. */
     protected function extraSearch(Builder $builder, string $search): void
     {
         $builder->orWhereHas('organizations', fn (Builder $q) => $q->where('farmer_organizations.name', 'like', "%{$search}%"))
@@ -182,7 +182,7 @@ class FarmerProfileController extends CrudController
         }
     }
 
-    /** Panel revision 1.1: a farmer is listed under every organization they belong to. */
+    /** A farmer is listed under every organization they belong to. */
     protected function applyCustomFilter(Builder $query, string $field, string $value): void
     {
         if ($field === 'farmer_organization_id') {

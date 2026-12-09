@@ -94,7 +94,7 @@ class YieldBaselineFallbackTest extends TestCase
         $this->assertStringContainsString('WS 2021 to WS 2025', $provenance['data']);
         $this->assertStringContainsString('Irrigated adjustment', $provenance['farm_type']);
         $this->assertStringContainsString('PSA OpenSTAT', $provenance['farm_type']);
-        // TC-USB-003 (2026-12-07): a Rice Farmer gets the held-out check in plain words, not MAE / RMSE.
+        // A Rice Farmer gets the held-out check in plain words, not MAE / RMSE.
         $this->assertStringContainsString('usually off by about', $provenance['held_out']);
         $this->assertStringNotContainsString('MAE', $provenance['held_out']);
         $this->assertStringNotContainsString('RMSE', $provenance['held_out']);
@@ -119,7 +119,7 @@ class YieldBaselineFallbackTest extends TestCase
             ->assertSee('Whole farm (1.20 ha): about '.number_format($expected['total_tons'], 2).' t')
             ->assertSee('Method: baseline (average of past seasons, no model)')
             ->assertSee('Seasons used: WS 2021 3.85')
-            ->assertSee('this kind of estimate is usually off by about')   // TC-USB-003: plain words for farmers
+            ->assertSee('this kind of estimate is usually off by about')   // Plain words for farmers
             ->assertDontSee('MAE')
             ->assertDontSee('RMSE')
             ->assertDontSee(__('farmer.home.harvest.unvalidated'));
@@ -191,14 +191,14 @@ class YieldBaselineFallbackTest extends TestCase
         [$farmer] = $this->farmerWithFarm(2.0, 'Irrigated', 'Prenza');
         $expected = $this->expected(\App\Support\RiceSeason::forMonth((int) now('Asia/Manila')->month), 'Prenza', 'Irrigated', 2.0);
 
-        // 2026-12-07 (TC-AI-004 / TC-AI-014): "my expected yield" with no saved estimate is now "not available" (no
-        // number, see Sqa20261207/ClimoraStoredYieldTest); asking Climora to estimate still gives the labelled baseline.
+        // "my expected yield" with no saved estimate is now "not available" (no
+        // number, see Regression/ClimoraStoredYieldTest); asking Climora to estimate still gives the labelled baseline.
         $answer = (string) $this->actingAs($farmer)->postJson(route('ai-chat.message'), ['question' => 'Estimate my yield'])->assertOk()->json('chat.answer');
 
         $this->assertStringContainsString(number_format($expected['t_ha'], 2).' tons per hectare', $answer);
         $this->assertStringContainsString('not a model prediction', $answer);
         $this->assertStringContainsString('Range in those seasons', $answer);
-        // TC-USB-003 (2026-12-07): plain words for a farmer, not MAE / RMSE.
+        // Plain words for a farmer, not MAE / RMSE.
         $this->assertStringContainsString('usually off by about', $answer);
         $this->assertStringNotContainsString('MAE', $answer);
         $this->assertStringNotContainsString('RMSE', $answer);

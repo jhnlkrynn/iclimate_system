@@ -52,7 +52,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PlantingAdvisory extends Model
 {
-    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     public const TYPE_CLIMATE = 'climate';
 
@@ -64,7 +64,7 @@ class PlantingAdvisory extends Model
 
     public const STATUS_PENDING_REVIEW = 'pending_review';
 
-    /** SQA 2026-12-05 (TC-PAD-008): reviewed and approved by the MAO, not yet published (farmers do not see it yet). */
+    /** Reviewed and approved by the MAO, not yet published (farmers do not see it yet). */
     public const STATUS_APPROVED = 'approved';
 
     public const STATUS_PUBLISHED = 'published';
@@ -75,7 +75,7 @@ class PlantingAdvisory extends Model
 
     public const STATUS_ARCHIVED = 'archived';
 
-    /** Manuscript – Naicel (2026-10-08): an MAO alert waiting for its scheduled_for time (iclimate:publish-scheduled-alerts). */
+    /** An MAO alert waiting for its scheduled_for time (iclimate:publish-scheduled-alerts). */
     public const STATUS_SCHEDULED = 'scheduled';
 
     public const SEVERITY_INFORMATION = 'information';
@@ -123,7 +123,7 @@ class PlantingAdvisory extends Model
         'metadata',
         'posted_by',
         'status',
-        'scheduled_for',   // Manuscript – Naicel (2026-10-08)
+        'scheduled_for',
     ];
 
     protected $casts = [
@@ -134,7 +134,7 @@ class PlantingAdvisory extends Model
         'valid_until' => 'datetime',
         'published_at' => 'datetime',
         'approved_at' => 'datetime',
-        'scheduled_for' => 'datetime',   // Manuscript – Naicel
+        'scheduled_for' => 'datetime',
     ];
 
     public function postedBy(): BelongsTo

@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\User;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: Roles & Permissions. Each module is a group of pages (route names) with
+ * Roles & Permissions. Each module is a group of pages (route names) with
  * the roles the system supports for it — the manuscript's access matrix. IT can take a module away from a role on the
  * Roles & Permissions page (SystemSettings 'permissions'); it cannot give a role a module the system does not support
  * for it, and IT always keeps the IT modules. Nothing is restricted until IT changes something.

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Farmer – Naicel (2026-10): the farmer's answer to "Ano ang tunay mong ani?" after a harvest, kept next to the yield
+ * The farmer's answer to "Ano ang tunay mong ani?" after a harvest, kept next to the yield
  * that was predicted for it. Stored data only, for a future retraining of the rice-yield model: nothing reads this
  * table to train or change a model automatically. The predicted_* columns are a snapshot taken when the farmer answers.
  */

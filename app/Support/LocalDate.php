@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
- * SQA 2026-12-05 (TC-LOC-002): the one date formatter for pages a farmer reads. In Filipino the month and day names are
+ * The one date formatter for pages a farmer reads. In Filipino the month and day names are
  * Filipino ("Dis 5, 2026", "Biyernes, Disyembre 5"); AM/PM stays as written (that is how times are read in Lian, and
  * Carbon's "N.U./N.H." is not). In English the result is exactly PHP's format().
  *

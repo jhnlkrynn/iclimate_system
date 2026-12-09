@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\BarangayProfile;
 use App\Models\Farm;
@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-WPR-001, TC-WTH-007, TC-HMP-004, TC-BRG-001. */
+/** Monthly outlook for staff, out-of-date weather warnings, MAO-marked drought-prone barangays and the barangay page. */
 class WeatherHeatMapTest extends TestCase
 {
     use RefreshDatabase;
@@ -26,7 +26,7 @@ class WeatherHeatMapTest extends TestCase
         return User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now(), 'is_mao_head' => true]);
     }
 
-    public function test_TC_WPR_001_forecasts_page_shows_the_monthly_outlook_labelled_prediction(): void
+    public function test_forecasts_page_shows_the_monthly_outlook_labelled_prediction(): void
     {
         $month = CarbonImmutable::now('Asia/Manila')->startOfMonth();
         MonthlyWeatherPrediction::query()->create(['prediction_year' => $month->year, 'prediction_month' => $month->month, 'weather_model' => MonthlyWeatherRandomForest::MODEL_VERSION,
@@ -43,7 +43,7 @@ class WeatherHeatMapTest extends TestCase
         $this->assertStringContainsString('27.7', $html, 'monthly temperature');
     }
 
-    public function test_TC_WPR_001_without_a_prepared_month_the_outlook_says_so_and_never_trains_a_model(): void
+    public function test_without_a_prepared_month_the_outlook_says_so_and_never_trains_a_model(): void
     {
         \Illuminate\Support\Facades\Queue::fake();
         $html = $this->actingAs($this->mao())->get(route('weather-predictions.index'))->assertOk()->getContent();
@@ -57,7 +57,7 @@ class WeatherHeatMapTest extends TestCase
         $this->actingAs($farmer)->followingRedirects()->get(route('weather-predictions.index'))->assertOk()->assertDontSee('data-wpx-monthly-outlook', false);
     }
 
-    public function test_TC_WTH_007_weather_older_than_the_refresh_window_is_shown_with_its_time_not_as_current(): void
+    public function test_weather_older_than_the_refresh_window_is_shown_with_its_time_not_as_current(): void
     {
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago', 'privacy_agreed_at' => now(), 'preferred_language' => 'en']);
         FarmerProfile::create(['user_id' => $farmer->id, 'full_name' => $farmer->name, 'barangay' => 'Balibago', 'farm_type' => 'Irrigated']);
@@ -80,7 +80,7 @@ class WeatherHeatMapTest extends TestCase
         $this->assertStringContainsString('Updated:', $html, 'the reading keeps its "last updated" time');
     }
 
-    public function test_TC_HMP_004_drought_layer_uses_the_mao_drought_prone_flag(): void
+    public function test_drought_layer_uses_the_mao_drought_prone_flag(): void
     {
         $mao = $this->mao();
         BarangayProfile::query()->where('drought_prone', true)->update(['drought_prone' => false]);
@@ -94,7 +94,7 @@ class WeatherHeatMapTest extends TestCase
         preg_match('/<script type="application\/json" data-heat-map-levels>(.*?)<\/script>/s', $html, $json);
         $map = json_decode(html_entity_decode($json[1]), true);
         $this->assertSame(['Cumba'], $map['prone']['drought']);
-        // 2026-12-07: its own level, so it stands out even when the forecast rates other barangays high.
+        // Its own level, so it stands out even when the forecast rates other barangays high.
         $this->assertSame('drought_prone', $map['levels']['drought']['Cumba'] ?? null, 'the flagged barangay is coloured Drought-prone');
         $this->assertNotSame('drought_prone', $map['levels']['drought']['Balibago'] ?? null);
 
@@ -105,7 +105,7 @@ class WeatherHeatMapTest extends TestCase
         $this->assertContains('MAO drought-prone attribute', $cumba['reasons'] ?? $cumba['drivers'] ?? []);
     }
 
-    public function test_TC_BRG_001_barangay_insight_page_shows_farmers_area_risk_and_yield_history(): void
+    public function test_barangay_insight_page_shows_farmers_area_risk_and_yield_history(): void
     {
         $mao = $this->mao();
         foreach ([2.0, 1.5] as $i => $size) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261208;
+namespace Tests\Feature\Regression;
 
 use App\Models\Farm;
 use App\Models\FarmerProfile;
@@ -16,7 +16,7 @@ use Tests\Concerns\PreparesPredictions;
 use Tests\TestCase;
 
 /**
- * TC-AI-014 (2026-12-08): Climora never gives numbers when data is missing. A month after the forecast window
+ * Climora never gives numbers when data is missing. A month after the forecast window
  * (this month + 5, the Heat Map's forecast months), a passed month, a whole year, a day the daily forecast does not
  * reach, or a yield question for another year: no mm, °C or t/ha figures, and the reply says no forecast/estimate
  * exists. Months inside the window keep their figures; a long-term average is labelled "usual ..., not a forecast".
@@ -73,7 +73,7 @@ class ClimoraNoDataTest extends TestCase
         });
     }
 
-    public function test_TC_AI_014_june_2027_is_after_the_forecast_window_so_no_figures_for_farmer_and_mao(): void
+    public function test_june_2027_is_after_the_forecast_window_so_no_figures_for_farmer_and_mao(): void
     {
         $questions = ['Will it rain in June 2027?', 'How much rain in June 2027?', 'What is the temperature in June 2027?', 'Weather forecast for December 2027'];
         foreach ([$this->farmer(), $this->mao()] as $user) {
@@ -87,7 +87,7 @@ class ClimoraNoDataTest extends TestCase
         }
     }
 
-    public function test_TC_AI_014_filipino_reply_also_has_no_figures(): void
+    public function test_filipino_reply_also_has_no_figures(): void
     {
         $answer = $this->ask($this->farmer('Tagalog'), 'Uulan ba sa Hunyo 2027?');
 
@@ -96,7 +96,7 @@ class ClimoraNoDataTest extends TestCase
         $this->assertDoesNotMatchRegularExpression(self::FIGURES, $answer);
     }
 
-    public function test_TC_AI_014_months_inside_the_window_keep_their_own_figures(): void
+    public function test_months_inside_the_window_keep_their_own_figures(): void
     {
         $farmer = $this->farmer();
         foreach (['How much rain in May 2027?' => 'May 2027', 'Rain forecast for next month' => 'January 2027', 'Will it rain in 3 months?' => 'March 2027'] as $question => $month) {
@@ -105,7 +105,7 @@ class ClimoraNoDataTest extends TestCase
         }
     }
 
-    public function test_TC_AI_014_whole_years_and_past_months_get_no_figures(): void
+    public function test_whole_years_and_past_months_get_no_figures(): void
     {
         $farmer = $this->farmer();
 
@@ -120,7 +120,7 @@ class ClimoraNoDataTest extends TestCase
         $this->assertDoesNotMatchRegularExpression(self::FIGURES, $answer);
     }
 
-    public function test_TC_AI_014_planting_irrigation_and_risk_advice_for_june_2027_has_no_figures_or_advice(): void
+    public function test_planting_irrigation_and_risk_advice_for_june_2027_has_no_figures_or_advice(): void
     {
         $farmer = $this->farmer();
         foreach (['Should I plant in June 2027?', 'Do I need to irrigate in June 2027?', 'Is there climate risk in June 2027?'] as $question) {
@@ -132,7 +132,7 @@ class ClimoraNoDataTest extends TestCase
         }
     }
 
-    public function test_TC_AI_014_daily_questions_use_only_the_days_asked_about(): void
+    public function test_daily_questions_use_only_the_days_asked_about(): void
     {
         $this->dailyForecast();
         $farmer = $this->farmer();
@@ -159,7 +159,7 @@ class ClimoraNoDataTest extends TestCase
         $this->assertDoesNotMatchRegularExpression(self::FIGURES, $far);
     }
 
-    public function test_TC_AI_014_the_usual_weather_is_labelled_not_a_forecast(): void
+    public function test_the_usual_weather_is_labelled_not_a_forecast(): void
     {
         $answer = $this->ask($this->farmer(), 'What is the usual rainfall in June?');
 
@@ -168,7 +168,7 @@ class ClimoraNoDataTest extends TestCase
         $this->assertStringNotContainsString('226.4', $answer, 'not the stored June 2027 model output');
     }
 
-    public function test_TC_AI_014_yield_for_another_year_has_no_number(): void
+    public function test_yield_for_another_year_has_no_number(): void
     {
         $farmer = $this->farmer();
         $farm = Farm::query()->where('user_id', $farmer->id)->firstOrFail();
@@ -189,7 +189,7 @@ class ClimoraNoDataTest extends TestCase
         $this->assertStringContainsString('4.35 t/ha', $this->ask($farmer, 'What is my expected yield for the 2027 dry season?'));
     }
 
-    public function test_TC_AI_014_staff_yield_question_for_another_year_has_no_number(): void
+    public function test_staff_yield_question_for_another_year_has_no_number(): void
     {
         $answer = $this->ask($this->mao(), 'What is the expected yield for the 2028 wet season?');
 
@@ -197,7 +197,7 @@ class ClimoraNoDataTest extends TestCase
         $this->assertDoesNotMatchRegularExpression(self::FIGURES, $answer);
     }
 
-    public function test_TC_AI_014_periods_are_read_from_the_question(): void
+    public function test_periods_are_read_from_the_question(): void
     {
         $this->assertSame('2026-12-25', IntentClassifierService::namedDay('will it rain on december 25, 2026?'));
         $this->assertSame('2027-06-15', IntentClassifierService::namedDay('ulan sa 15 hunyo 2027'));

@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot:title>Yield Forecast</x-slot:title>
     @vite('resources/css/pages/weather-predictions.css')
-    {{-- Manuscript – Naicel (2026-10-08), Phase 5: YieldPredictionController::mao. A tab of Predictions. Run a forecast
+    {{-- YieldPredictionController::mao. A tab of Predictions. Run a forecast
          for a barangay or all of Lian; the model runs after the response and the row fills in. --}}
     @php
         $num = fn ($v, string $unit = '') => $v === null ? '—' : rtrim(rtrim(number_format((float) $v, 2), '0'), '.').$unit;

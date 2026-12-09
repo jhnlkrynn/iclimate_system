@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>Account Requests</x-slot:title>
-    {{-- Manuscript – Naicel (2026-10-08), Phase 1: FarmerApprovalController. Farmer sign-ups wait here as Pending until the
+    {{-- FarmerApprovalController. Farmer sign-ups wait here as Pending until the
          MAO approves them (they can then log in) or rejects them with a reason. --}}
     <div class="mfd itd itp">
         {{-- 2026-11 Figma "Dashboard Redesign": registry hero, then one panel with tiles, filters and the requests. --}}

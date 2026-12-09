@@ -54,7 +54,7 @@
         </style>
 
         <section class="page-hero">
-            {{-- SQA 2026-12-05 (TC-LOC-001): in Filipino for a farmer who reads Filipino (lang/fil.json). --}}
+            {{-- In Filipino for a farmer who reads Filipino (lang/fil.json). --}}
             <div class="eyebrow mb-2">{{ __('Farmer Calendar') }}</div>
             <h1 class="h2 fw-bold mb-2">{{ $schedule->exists ? __('Edit My Planting Plan') : __('Add My Planting Plan') }}</h1>
             <p class="mb-0" style="color:var(--ic-ink-mid)">{{ __('Record your field plan. Unusual dates show a warning, but you can still save them.') }}</p>

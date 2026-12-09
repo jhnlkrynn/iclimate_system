@@ -1,6 +1,6 @@
 <?php
 
-// Advisory detail window (resources/views/advisories/_modal.blade.php). UAT Form A item 20 (2026-11-30).
+// Advisory detail window (resources/views/advisories/_modal.blade.php).
 
 return [
     'issued' => 'Inilabas',
@@ -36,7 +36,7 @@ return [
     'no' => 'Hindi nakatulong',
     'reply' => 'Sagot ng MAO',
     'open_full' => 'Buksan ang buong pahina',
-    // TC-LOC-001 (2026-12-08): the pop-up's loading / error states and the last fixed words.
+    // The pop-up's loading / error states and the last fixed words.
     'shell_label' => 'Payo',
     'shell_thing' => 'payo',
     'shell_loading' => 'Nilo-load ang mga detalye ng :thing…',

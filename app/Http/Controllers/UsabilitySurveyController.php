@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
- * System Usability Scale survey (SQA 2026-12-05, TC-SRV-010; restored from before commit 0ee4fc7c): every signed-in
+ * System Usability Scale survey (restored from before commit 0ee4fc7c): every signed-in
  * user answers the ten SUS items once (a resubmission updates it); MAO staff see the scores and can download them.
  */
 class UsabilitySurveyController extends Controller

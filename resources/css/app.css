@@ -1666,6 +1666,6 @@ html[data-theme="dark"] .ic-tab.is-active { background: var(--sage-600); border-
     body, .page-shell { background: #fff !important; }
 }
 
-/* UAT Form A item 20 (2026-11-30): Show / Hide on the collapsible sections in Filipino. */
+/* Show / Hide on the collapsible sections in Filipino. */
 html[lang="fil"] .ic-collapse > summary::after { content: "Ipakita"; }
 html[lang="fil"] .ic-collapse[open] > summary::after { content: "Itago"; }

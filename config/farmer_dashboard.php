@@ -126,6 +126,6 @@ return [
         'cache_minutes' => 180,
     ],
     // Explore farm results: the fewest approved farms a result is shown for (a group average, never one farmer's own
-    // harvest). UAT Form A item 17.
+    // harvest).
     'explore_min_farms' => (int) env('FARMER_EXPLORE_MIN_FARMS', 3),
 ];

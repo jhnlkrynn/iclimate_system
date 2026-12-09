@@ -29,7 +29,7 @@ final class HeatMapLayerService
     /** @return array<string, mixed> */
     public function get(string $layer, string $period, ?\App\Models\User $user = null, string $locale = 'en'): array
     {
-        $locale = $locale === 'fil' ? 'fil' : 'en';   // TC-LOC-001
+        $locale = $locale === 'fil' ? 'fil' : 'en';
         $layer = in_array($layer, ['weather_risk', 'flood', 'drought', 'yield'], true) ? $layer : 'weather_risk';
         $period = $period === '2weeks' ? '2weeks' : 'week';
         $scope = MaoScope::barangays($user);
@@ -38,7 +38,7 @@ final class HeatMapLayerService
         // shown at once, not after the 10-minute reuse (2026-11-11: the open Heat Map now re-reads on those changes).
         $key = self::CACHE_PREFIX.Cache::get(self::VERSION_KEY, 1).':'.\App\Support\CacheScope::token('heat-map-layers').':'.$layer.':'.$period.':'.$scopeKey.':'.$locale;
 
-        // SQA 2026-12-04 (TC-FDB-006): the risk colours are the weekly rating itself, read fresh like the detail panel
+        // The risk colours are the weekly rating itself, read fresh like the detail panel
         // and the farmer dashboard, so a 10-minute-old copy can never show another level than they do.
         if ($layer === 'weather_risk') {
             return $this->build($layer, $period, $scope, $locale);
@@ -58,7 +58,7 @@ final class HeatMapLayerService
         $data = ['updated_at' => null, 'barangays' => []];
         $map = ['generated_at' => null, 'barangays' => []];
         if ($layer === 'weather_risk') {
-            // SQA 2026-12-04 (TC-FDB-006): the same rating as the barangay detail panel and the farmer dashboard
+            // The same rating as the barangay detail panel and the farmer dashboard
             // (BarangayWeekRiskService, This Week / 2 Weeks). Before, the colours came from the stored agricultural-risk
             // snapshot, so the map could say Moderate while the panel and the dashboard said Low (or Severe).
             $week = app(BarangayWeekRiskService::class)->forRange($period);
@@ -73,7 +73,7 @@ final class HeatMapLayerService
             }
         } elseif ($layer === 'yield') {
             [$rows, $data['updated_at'], $allClose, $lianWide] = $this->yieldRows($names, $period, $locale);
-            // TC-HMP-005: the labelled baseline is never described as a model estimate.
+            // The labelled baseline is never described as a model estimate.
             $source = $this->yieldBaseline
                 ? trans('farmer.heat_map.layers.yield_source_baseline', [], $locale)
                 : $words('yield_source_model');
@@ -94,7 +94,7 @@ final class HeatMapLayerService
                 $profile = $profiles->get($name);
                 if ($layer === 'flood' && $profile?->flood_prone) $level = 'flood_prone';
                 if ($layer === 'flood' && $level === 'high') $level = 'flood_prone';
-                // TC-HMP-004 (2026-12-07): a barangay the MAO marked drought-prone has its own level on the drought layer.
+                // A barangay the MAO marked drought-prone has its own level on the drought layer.
                 if ($layer === 'drought' && ! empty($e['prone'])) $level = 'drought_prone';
                 if ($level === 'nodata') $level = 'unavailable';
                 $stored = $storedFlood->get($name);
@@ -174,7 +174,7 @@ final class HeatMapLayerService
                 ? (int) substr($p['target_month'], 5, 2)
                 : (int) now('Asia/Manila')->month;
 
-            // TC-HMP-005 (2026-12-07): every barangay with a value is coloured by it (above / near / below Lian's usual
+            // Every barangay with a value is coloured by it (above / near / below Lian's usual
             // yield), also when all values are the same; all_close only adds a note that they share one figure.
             if ($value === null) {
                 $class = 'none';

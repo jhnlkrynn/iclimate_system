@@ -9,8 +9,8 @@ use App\Support\LocalDate;
 
 /**
  * The farm's own stored yield estimate: the latest finished request of the Yield Prediction page (analysis.yield) for
- * one farm. One lookup for the farmer dashboard's "Expected yield" card (TC-FDB-009) and Climora's answer to "What is
- * my expected harvest?" (TC-AI-004), so they always name the same figure. Nothing is worked out here: a request that
+ * one farm. One lookup for the farmer dashboard's "Expected yield" card and Climora's answer to "What is
+ * my expected harvest?", so they always name the same figure. Nothing is worked out here: a request that
  * did not finish, or a model estimate the accuracy gate does not show, is never returned.
  */
 final class StoredFarmYieldEstimate

@@ -1,6 +1,6 @@
 /*
- * Panel revision 4.5: the white, government-style (LGU) theme for every signed-in page: Farmer, MAO and IT.
- * Panel revision 4.3: the phone rules that go with it (tap targets, input size, stacked tables, one-column forms).
+ * The white, government-style (LGU) theme for every signed-in page: Farmer, MAO and IT.
+ * The phone rules that go with it (tap targets, input size, stacked tables, one-column forms).
  *
  * Every colour is a token in :root below, so the palette can be changed in one place. This file loads LAST (after the
  * layout's own <style>), and its selectors start with `html body` so they win over the older theme layers.
@@ -261,7 +261,7 @@ html body ::placeholder { color: #8A94A6; opacity: 1; }
 html body .form-check-input:checked { background-color: var(--gov-primary); border-color: var(--gov-primary); }
 html body :is(.invalid-feedback, .field-error, .fmf-error) { color: var(--gov-danger) !important; }
 
-/* Panel revision 1.1: list of ticks (organizations): large tap targets, one column on a phone */
+/* List of ticks (organizations): large tap targets, one column on a phone */
 html body .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 html body .check-tile {
     display: flex; align-items: flex-start; gap: 10px; min-height: var(--gov-tap); padding: 10px 12px; margin: 0;
@@ -295,7 +295,7 @@ html body .alert-danger { background: var(--gov-danger-soft); border-color: #F5C
 html body .alert-warning { background: var(--gov-warning-soft); border-color: #FDE68A; color: #78350F; }
 html body .alert-info { background: var(--gov-info-soft); border-color: #C7D4F0; color: var(--gov-blue-dark); }
 
-/* ----------------------------------------------------------------- panel revision components */
+/* ----------------------------------------------------------------- shared components */
 /* 4.4 C: record history */
 html body .record-stamps { list-style: none; margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--gov-border); border-left: 4px solid var(--gov-blue); border-radius: 8px; background: var(--gov-surface-2); display: grid; gap: 4px; font-size: .92rem; }
 html body .record-stamp-label { color: var(--gov-label); font-weight: 600; }

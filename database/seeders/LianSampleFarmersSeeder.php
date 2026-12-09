@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Panel revision 4.1: realistic SAMPLE farmers across Lian's 19 barangays, for testing the dashboards (Total Farmers KPI,
+ * Realistic SAMPLE farmers across Lian's 19 barangays, for testing the dashboards (Total Farmers KPI,
  * MAO coverage filters, organizations, harvest timing, predicted vs actual by barangay).
  *
  * Opt-in only (not part of DatabaseSeeder) and refused outside local/testing:
@@ -115,7 +115,7 @@ class LianSampleFarmersSeeder extends Seeder
                     'farm_area' => $hectares, 'farm_type' => $farmType,
                     'rsbsa_no' => sprintf('04-10-13-%03d-%05d', array_search($barangay, LianBarangays::all(), true) + 1, 20000 + $i),
                 ]);
-                // Panel revision 1.1: about one in six farmers belongs to a second organization.
+                // About one in six farmers belongs to a second organization.
                 if ($primary && $allOrgIds !== [] && mt_rand(1, 100) <= 17) {
                     $second = $allOrgIds[mt_rand(0, count($allOrgIds) - 1)];
                     $profile->syncOrganizations([$primary->id, $second], $primary->id);

@@ -14,7 +14,7 @@
             <span class="fad-count" aria-label="{{ trans_choice(':count active filter|:count active filters', $activeFilterCount) }}">{{ $activeFilterCount }}</span>
         @endif
     </summary>
-    {{-- Panel revision 1.4: results update as you type (resources/js/panel-revisions.js, data-live-filter). --}}
+    {{-- Results update as you type (resources/js/panel-revisions.js, data-live-filter). --}}
     <form class="fad-filter-form frec-filter-form" method="GET" action="{{ route($routeName.'.index') }}" data-live-filter data-text-none="{{ __('farmer.search.no_results') }}">
         <div class="fad-field is-search">
             <label class="fad-label" for="frecSearch">{{ __('Search') }}</label>

@@ -169,19 +169,19 @@ TC-PLS-015,tests/Feature/FarmerPlantingHarvestCalendarTest.php::test_farmer_can_
 TC-PLS-016,tests/Feature/FarmerPlantingHarvestCalendarTest.php::test_farmer_cannot_change_another_farmers_schedule,fully,
 TC-ACT-001,tests/Feature/ActivityVarietyPlantingTest.php::test_planted_activity_requires_variety_and_saves_variety_and_expected_harvest,fully,
 TC-ACT-002,tests/Feature/ActivityVarietyPlantingTest.php::test_planted_activity_requires_variety_and_saves_variety_and_expected_harvest,fully,
-TC-ACT-003,tests/Feature/FarmerNaicelFeaturesTest.php::test_the_calendar_records_planted_and_harvested_on_the_existing_planting_records,fully,
-TC-ACT-004,tests/Feature/ActivityVarietyPlantingTest.php::test_enforces_no_future_planting_and_no_overlap_per_farm ; tests/Feature/FarmerNaicelFeaturesTest.php::test_the_calendar_refuses_what_it_cannot_record,fully,
+TC-ACT-003,tests/Feature/FarmerFeaturesTest.php::test_the_calendar_records_planted_and_harvested_on_the_existing_planting_records,fully,
+TC-ACT-004,tests/Feature/ActivityVarietyPlantingTest.php::test_enforces_no_future_planting_and_no_overlap_per_farm ; tests/Feature/FarmerFeaturesTest.php::test_the_calendar_refuses_what_it_cannot_record,fully,
 TC-ACT-005,,no,
-TC-ACT-006,tests/Feature/FarmerNaicelFeaturesTest.php::test_after_a_harvest_the_farmer_is_asked_for_the_actual_yield_next_to_the_predicted_one,partly,Saved to the schedule; MAO data not checked
+TC-ACT-006,tests/Feature/FarmerFeaturesTest.php::test_after_a_harvest_the_farmer_is_asked_for_the_actual_yield_next_to_the_predicted_one,partly,Saved to the schedule; MAO data not checked
 TC-ACT-007,,no,
 TC-ACT-008,,no,
-TC-ACT-009,tests/Feature/FarmerNaicelFeaturesTest.php::test_the_calendar_refuses_what_it_cannot_record,fully,
+TC-ACT-009,tests/Feature/FarmerFeaturesTest.php::test_the_calendar_refuses_what_it_cannot_record,fully,
 TC-CAL-001,tests/Feature/CalendarPageTest.php::test_advisories_and_weather_are_not_on_the_calendar ; tests/Feature/CalendarPageTest.php::test_a_farmers_own_dates_show_on_the_calendar_in_upcoming_and_in_the_records_list,partly,CONFLICT: advisories are not on the calendar; by name
 TC-CAL-002,,no,
 TC-CAL-003,,no,
 TC-CAL-004,,no,NO MATCHING FEATURE: The calendar shows no weather (CalendarController comment; CalendarPageTest)
 TC-CAL-005,,no,
-TC-SRV-001,tests/Feature/FarmerNaicelFeaturesTest.php::test_the_forecast_page_asks_once_about_yesterday_and_saves_the_answer,fully,
+TC-SRV-001,tests/Feature/FarmerFeaturesTest.php::test_the_forecast_page_asks_once_about_yesterday_and_saves_the_answer,fully,
 TC-SRV-002,,no,
 TC-SRV-003,,no,
 TC-SRV-004,tests/Feature/FarmerSurveyFeedbackTest.php::test_a_farmer_answers_the_survey_and_it_is_saved_with_the_date_farmer_and_related_item,partly,Advisory and prediction only

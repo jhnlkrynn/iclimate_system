@@ -60,7 +60,7 @@
                 <x-input-error class="mt-2" :messages="$errors->get('barangay')" />
             </div>
 
-            {{-- Panel revision 1.1: a farmer can be registered under more than one farmer organization. --}}
+            {{-- A farmer can be registered under more than one farmer organization. --}}
             @php
                 $orgChoices = \App\Models\FarmerOrganization::query()->orderBy('name')->get(['id', 'name', 'barangay']);
                 $orgTicked = array_map('strval', (array) old('farmer_organization_ids', $user->farmerProfile?->farmer_organization_ids ?? []));

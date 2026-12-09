@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261207;
+namespace Tests\Feature\Regression;
 
 use App\Models\Farm;
 use App\Models\MonthlyWeatherPrediction;
@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * TC-AI-004: "What is my expected harvest?" is answered with the farmer's stored estimate (farm, season, t/ha); no new
- * figure is worked out, for this farm or another. TC-AI-014: when the data is missing, Climora says it is not
+ * "What is my expected harvest?" is answered with the farmer's stored estimate (farm, season, t/ha); no new
+ * figure is worked out, for this farm or another. When the data is missing, Climora says it is not
  * available and shows no number.
  */
 class ClimoraStoredYieldTest extends TestCase
@@ -62,7 +62,7 @@ class ClimoraStoredYieldTest extends TestCase
         Http::assertNotSent(fn (HttpRequest $r): bool => str_starts_with($r->url(), rtrim((string) config('services.farming_ai.url'), '/')));
     }
 
-    public function test_TC_AI_004_answers_with_the_farms_stored_estimate_farm_season_and_t_ha(): void
+    public function test_answers_with_the_farms_stored_estimate_farm_season_and_t_ha(): void
     {
         [$farmer, $main] = $this->farmerWithTwoFarms();
         $this->stored($farmer, $main, 3.78);
@@ -78,7 +78,7 @@ class ClimoraStoredYieldTest extends TestCase
         $this->assertNoModelOrNewEstimate($before);
     }
 
-    public function test_TC_AI_004_never_uses_or_computes_a_figure_for_a_different_farm(): void
+    public function test_never_uses_or_computes_a_figure_for_a_different_farm(): void
     {
         [$farmer, , $second] = $this->farmerWithTwoFarms();
         $this->stored($farmer, $second, 2.91);              // only the OTHER farm has an estimate
@@ -96,7 +96,7 @@ class ClimoraStoredYieldTest extends TestCase
         $this->assertStringContainsString('2.91 t/ha', $this->ask($farmer, 'What is my expected harvest on farm 2?'));
     }
 
-    public function test_TC_AI_014_no_stored_estimate_means_no_number(): void
+    public function test_no_stored_estimate_means_no_number(): void
     {
         [$farmer] = $this->farmerWithTwoFarms();
 
@@ -107,7 +107,7 @@ class ClimoraStoredYieldTest extends TestCase
         $this->assertNoModelOrNewEstimate(0);
     }
 
-    public function test_TC_AI_014_no_forecast_six_months_ahead_means_no_number(): void
+    public function test_no_forecast_six_months_ahead_means_no_number(): void
     {
         [$farmer] = $this->farmerWithTwoFarms();
         $month = now('Asia/Manila')->startOfMonth()->addMonths(6);

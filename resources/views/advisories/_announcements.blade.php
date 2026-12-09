@@ -1,4 +1,4 @@
-{{-- Announcements for farmers: the MAO's community posts, newest first. Farmers may comment (TC-FED-013, 2026-12-07);
+{{-- Announcements for farmers: the MAO's community posts, newest first. Farmers may comment;
      no reactions or posting (the full Community Feed stays with MAO and IT). Worded in the farmer's own language. --}}
 @php
     $lang = \App\Support\FarmerLanguage::resolve(request());
@@ -17,7 +17,7 @@
             && $post->event_date->copy()->timezone($tz)->startOfDay()->lessThan($todayStart);
     });
 @endphp
-{{-- Farmer – Naicel (2026-10): with no announcements the section is left out (no "none yet" box). --}}
+{{-- With no announcements the section is left out (no "none yet" box). --}}
 @if ($announcements->isNotEmpty())
 <section class="fad-list fad-announcements" id="announcements" aria-labelledby="fadAnnouncementsTitle">
     {{-- 2026-11 redesign (second design version): eyebrow + title on the left, the intro on the right, then one grid of
@@ -112,7 +112,7 @@
                     @endif
                 </div>
 
-                {{-- TC-FED-013: comments, oldest first, then the farmer's comment box. --}}
+                {{-- Comments, oldest first, then the farmer's comment box. --}}
                 @php
                     $comments = $post->relationLoaded('comments') ? $post->comments : collect();
                     $mine = (string) old('comment_post_id') === (string) $post->id;

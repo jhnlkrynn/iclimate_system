@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 2: the MAO validates climate and production records (verified_at /
+ * The MAO validates climate and production records (verified_at /
  * verified_by), and a production record keeps the area harvested next to the area planted.
  */
 return new class extends Migration

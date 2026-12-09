@@ -8,6 +8,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property string $report_type
+ * @property string $title
+ * @property int $generated_by
+ * @property array|null $payload
+ * @property bool $is_generated
+ * @property string $status
+ * @property int $version
+ * @property string|null $series_key
+ * @property string|null $published_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read User $generatedBy
+ */
 class Report extends Model
 {
     use HasFactory;
@@ -18,14 +33,14 @@ class Report extends Model
         'farmer_registration' => 'Farmer Registration Report',
         'advisory' => 'Advisory Report',
         'community_feed' => 'Community Feed Report',
-        // Manuscript – Naicel (2026-10-08): built in PHP from stored data (App\Services\Reports\ManuscriptReportBuilder).
+        // Built in PHP from stored data (App\Services\Reports\ManuscriptReportBuilder).
         'seasonal_production' => 'Seasonal Production Report',
         'yield_prediction' => 'Yield Prediction Summary',
         'climate_trend' => 'Climate Trend Report',
         'barangay_risk' => 'Barangay Risk Report',
     ];
 
-    // Manuscript – Naicel (2026-10-08): Draft / Published, and a version per type + filters.
+    // Draft / Published, and a version per type + filters.
     public const STATUS_DRAFT = 'draft';
 
     public const STATUS_PUBLISHED = 'published';
@@ -79,7 +94,6 @@ class Report extends Model
             $report->status ??= self::STATUS_DRAFT;
         });
     }
-    // End Manuscript – Naicel
 
     /** Record Type values in a climate report: the two groups are summarised separately, never together. */
     public const CLIMATE_HISTORICAL = 'Historical Weather';
@@ -92,14 +106,14 @@ class Report extends Model
         'generated_by',
         'payload',
         'is_generated',
-        'status',          // Manuscript – Naicel
+        'status',
         'published_at',
     ];
 
     protected $casts = [
         'payload' => 'array',
         'is_generated' => 'boolean',
-        'published_at' => 'datetime',   // Manuscript – Naicel
+        'published_at' => 'datetime',
     ];
 
     public function scopeRealGenerated(Builder $query): Builder
@@ -198,7 +212,7 @@ class Report extends Model
                 ['label' => 'Posts Published', 'value' => (string) $rows->count()],
                 ['label' => 'Categories Used', 'value' => (string) $rows->pluck('category')->filter()->unique()->count()],
             ],
-            // Manuscript – Naicel: the new report types save their own summary with the report.
+            // The new report types save their own summary with the report.
             default => array_values((array) data_get($this->payload, 'summary', [])),
         };
     }

@@ -55,7 +55,7 @@ class RegisteredUserController extends Controller
                 'role' => User::ROLE_FARMER,
                 'password' => Hash::make($validated['password']),
                 'barangay' => null,
-                // Manuscript – Naicel: Pending until the MAO approves the sign-up (config iclimate.farmer_approval).
+                // Pending until the MAO approves the sign-up (config iclimate.farmer_approval).
                 'status' => User::STATUS_PENDING,
             ];
             if (\App\Support\SchemaCache::hasColumn('users', 'privacy_agreed_at')) {
@@ -75,10 +75,10 @@ class RegisteredUserController extends Controller
         });
 
         event(new Registered($user));
-        // MAO – Naicel (2026-10-09): a sign-up that waits for approval goes to every MAO's notification bell.
+        // A sign-up that waits for approval goes to every MAO's notification bell.
         rescue(fn () => app(\App\Services\Mao\FarmerApprovalNotifier::class)->sync(), null, false);
 
-        // Manuscript – Naicel: a sign-up that waits for approval is told so.
+        // A sign-up that waits for approval is told so.
         return redirect('/')
             ->with('success', $user->status === User::STATUS_PENDING
                 ? 'Account created. The Municipal Agriculture Office will review it; you can log in once it is approved.'

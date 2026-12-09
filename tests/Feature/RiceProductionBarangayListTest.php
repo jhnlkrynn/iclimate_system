@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA 2026-12-04 (TC-BRG-002): the rice production form offers Lian's 19 barangays; old names stay on their rows. */
+/** The rice production form offers Lian's 19 barangays; old names stay on their rows. */
 class RiceProductionBarangayListTest extends TestCase
 {
     use RefreshDatabase;

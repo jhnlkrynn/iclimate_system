@@ -140,7 +140,7 @@ class AnalyticsPayloadFactory
     private function dataset(array $input): array
     {
         return $input + [
-            // Only validated records go to the models (SQA 2026-12-05, TC-VAL-001).
+            // Only validated records go to the models.
             'climate_records' => ClimateRecord::query()->validated()->orderBy('record_date')->get()->toArray(),
             'rice_productions' => RiceProduction::query()->orderBy('year')->get()->toArray(),
         ];

@@ -1,4 +1,4 @@
-{{-- Manuscript – Naicel (2026-10-08), Phase 7: Excel and PDF downloads, Draft / Published status and the version of
+{{-- Excel and PDF downloads, Draft / Published status and the version of
      the shown report (ReportExtrasController). Only the MAO publishes. --}}
 @php $published = ($report->status ?? 'published') === \App\Models\Report::STATUS_PUBLISHED; @endphp
 <a class="btn btn-sm fw-bold report-white-action" href="{{ route('reports.export.xlsx', ['report' => $report->id]) }}" data-export-xlsx>Download Excel</a>

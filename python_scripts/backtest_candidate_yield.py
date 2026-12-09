@@ -1,5 +1,5 @@
 """
-Panel revision 4.2: predicted vs. actual rice yield for the whole municipality of Lian.
+Predicted vs. actual rice yield for the whole municipality of Lian.
 
 Runs the candidate rice-yield model (storage/models/rice_yield_model_candidate.pkl) on every month of the project's
 modeling dataset (storage/datasets/iClimate_Modeling_Ready_TimeAware.csv) and writes, for each month, the model's

@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\Database\Query\Builder;
 
 /**
- * Panel revision 4.4 B: which barangays the signed-in MAO user is working on.
+ * Which barangays the signed-in MAO user is working on.
  *
  *  - The Municipal Agriculturist (head) always sees all of Lian.
  *  - An Agricultural Technologist / Extension Worker sees their assigned barangays by default ("assigned" view), and can

@@ -113,7 +113,7 @@ class Section15ReportsTest extends TestCase
     {
         $mao = $this->mao();
         $id = $this->generateReport($mao, 'climate_trend');
-        // SQA 2026-12-04 (TC-RPT-010): header, date and the MAO logo.
+        // Header, date and the MAO logo.
         $this->actingAs($mao)->get(route('reports.print', ['report' => $id]))->assertOk()
             ->assertSee('images/mao-lian-seal.png', false)->assertSee('Municipal Agriculture Office')->assertSee('Generated');
     }
@@ -170,7 +170,7 @@ class Section15ReportsTest extends TestCase
 
     public function test_TC_RPT_020(): void
     {
-        // SQA 2026-12-05: the export is back; MAO clicks Export on Harvest Training and a CSV downloads.
+        // The export is back; MAO clicks Export on Harvest Training and a CSV downloads.
         $mao = $this->mao();
         $this->actingAs($mao)->get(route('analysis.harvest-training'))->assertOk()->assertSee(route('analysis.harvest-training.export'), false);
         $response = $this->actingAs($mao)->get(route('analysis.harvest-training.export'))->assertOk()->assertDownload();

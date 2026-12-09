@@ -93,7 +93,7 @@ class Section11ClimoraAiTest extends TestCase
         $before = YieldPredictionRequest::count();
         $answer = (string) $this->actingAs($farmer)->postJson(route('ai-chat.message'), ['question' => 'What is my expected harvest?'])->assertOk()->json('chat.answer');
         $this->assertSame($before, YieldPredictionRequest::count());
-        // 2026-12-07: the stored estimate itself: farm, season and t/ha.
+        // The stored estimate itself: farm, season and t/ha.
         $this->assertStringContainsString('Cumba Farm', $answer);
         $this->assertStringContainsString('Dry season', $answer);
         $this->assertStringContainsString('4.20 t/ha', $answer);
@@ -164,7 +164,7 @@ class Section11ClimoraAiTest extends TestCase
         [$farmer] = $this->setupUsers();
         $this->fakeGroq('Weather data is not available right now.');
         $this->actingAs($farmer)->postJson(route('ai-chat.message'), ['question' => "What is today's weather?"])->assertOk();
-        // 2026-12-07: no stored estimate -> "not available" and no number.
+        // No stored estimate -> "not available" and no number.
         $answer = (string) $this->actingAs($farmer)->postJson(route('ai-chat.message'), ['question' => 'What is my expected harvest?'])->assertOk()->json('chat.answer');
         $this->assertStringContainsString('not available', $answer);
         $this->assertDoesNotMatchRegularExpression('/\d+(\.\d+)?\s*(t\/ha|tons?)/i', $answer);

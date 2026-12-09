@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\FarmerProfile;
 use App\Models\Notification;
@@ -9,12 +9,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-PAD-008. Approve sets Approved; publishing is a separate step. */
+/** Approve sets Approved; publishing is a separate step. */
 class AdvisoryApprovalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_TC_PAD_008_approve_sets_approved_and_publish_is_a_separate_step(): void
+    public function test_approve_sets_approved_and_publish_is_a_separate_step(): void
     {
         $mao = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Cumba', 'privacy_agreed_at' => now()]);

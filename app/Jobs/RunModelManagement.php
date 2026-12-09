@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: Compare models / Retrain from ML Model Management, run by the queue worker
+ * Compare models / Retrain from ML Model Management, run by the queue worker
  * (training never runs inside a page). The outcome shows on the page and in Maintenance Records.
  */
 class RunModelManagement implements ShouldQueue

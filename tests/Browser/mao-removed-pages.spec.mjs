@@ -40,7 +40,7 @@ test('mao nav includes restored analysis pages; harvest-training opens again but
         expect(resp.status()).toBe(200);
     }
 
-    // SQA 2026-12-05 (TC-RPT-020): the Harvest Training page and its CSV are back for MAO Staff (it used to redirect).
+    // The Harvest Training page and its CSV are back for MAO Staff (it used to redirect).
     const harvest = await page.goto('/analysis/harvest-training');
     expect(harvest.status()).toBe(200);
     expect(new URL(page.url()).pathname).toBe('/analysis/harvest-training');

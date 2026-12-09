@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
- * Farmer Survey & Model Feedback – Naicel (2026-10-09): Farmer → Survey → IT Expert → Model Evaluation → Maintain or
+ * Farmer → Survey → IT Expert → Model Evaluation → Maintain or
  * Retrain → Updated Insights. The system recommends from the answers; only the IT Expert decides, and a retraining
  * never replaces the model in use.
  */

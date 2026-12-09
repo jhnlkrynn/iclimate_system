@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
  */
 class FarmResultsExplorationService
 {
-    // UAT Form A item 17 (2026-11-30): a result is a group average only, so never fewer than three farms (one or two
+    // A result is a group average only, so never fewer than three farms (one or two
     // farms would show a person's own harvest).
     public const MIN_FARMS = 3;
 
@@ -244,8 +244,8 @@ class FarmResultsExplorationService
                 ->filter()
                 ->max();
 
-            // 2026-12-07: the labelled baseline (average of past seasons, used while no model passes the gate) is never
-            // called a barangay estimate; since TC-HMP-005 a barangay with registered farms has one too.
+            // The labelled baseline (average of past seasons, used while no model passes the gate) is never
+            // called a barangay estimate; a barangay with registered farms has one too.
             $baselineOnly = $matchedBarangayEstimates->every(fn (array $row): bool => ($row['basis'] ?? null) === \App\Services\Prediction\YieldBaselineEstimate::METHOD);
 
             return [

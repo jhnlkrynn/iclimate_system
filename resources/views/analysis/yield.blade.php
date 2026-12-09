@@ -9,7 +9,7 @@
             if ($msg === '' || str_contains($msg, 'missing:') || preg_match('/\b(rainfall_6m|temp_6m|seasonal_rainfall|seasonal_temp|temp_range|temp_3m|previous_)\b/', $msg) === 1) {
                 return $Y('preparing_weather');
             }
-            // TC-LOC-001 (2026-12-07): a reason the system saved (in whatever language it was then) in the reader's language.
+            // A reason the system saved (in whatever language it was then) in the reader's language.
             foreach (['unavailable_retry', 'model_unreachable', 'gate_reason'] as $savedReason) {
                 if (in_array($msg, [trans('yield_request.'.$savedReason, [], 'en'), trans('yield_request.'.$savedReason, [], 'fil')], true)) {
                     return $Y($savedReason);
@@ -22,7 +22,7 @@
         $areaFmt = fn ($v) => number_format((float) $v, 2);
         $pending = $requests->contains(fn ($r) => $r->status === \App\Models\YieldPredictionRequest::QUEUED && $r->created_at?->gt(now()->subMinutes(3)));
         $levels = __('yield_request.impact_levels');
-        $predictionLabels = ['requested' => $Y('status_queued'), 'processing' => $Y('status_running'), 'completed' => $Y('status_done'), 'failed' => $Y('failed')];   // TC-MYP-005
+        $predictionLabels = ['requested' => $Y('status_queued'), 'processing' => $Y('status_running'), 'completed' => $Y('status_done'), 'failed' => $Y('failed')];
         $stageText = fn (string $status): string => $status === \App\Models\YieldPredictionRequest::PROCESSING ? $Y('status_running') : $Y('status_queued');
         $tz = \App\Support\BusinessClock::timezone();
 
@@ -113,7 +113,7 @@
 
                     <div class="col-12" data-missing-size-wrap @if ($activeFarmData['has_size']) hidden @endif>
                         <div class="yp-missing-size">
-                            {{-- UAT Form A item 16: say why the size is asked before an estimate is made. --}}
+                            {{-- Say why the size is asked before an estimate is made. --}}
                             <p class="yp-size-reminder" role="note" data-size-reminder>{{ __('farms.yield.needs_size') }}</p>
                             <label class="form-label fw-semibold" for="ypArea">{{ $Y('area') }}</label>
                             <input class="form-control yp-area-input" id="ypArea" name="area_hectares" type="number" step="0.01" min="0.01" max="1000" value="{{ old('area_hectares') }}" @if (! $activeFarmData['has_size']) required @else disabled @endif>

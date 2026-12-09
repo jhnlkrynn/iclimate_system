@@ -1,4 +1,4 @@
-{{-- Farmer – Naicel (2026-10): the small forecast survey. Asked once for yesterday, can be skipped, never blocks the
+{{-- The small forecast survey. Asked once for yesterday, can be skipped, never blocks the
      page. $survey = ['date' => 'Y-m-d', 'condition' => the forecast in the survey's words].
      $rd (Farmer dashboard, 2026-11-30 Figma): longer answer words, the forecast in the question, icons on "What really
      happened?" and a short time note. The Forecast page keeps the plain version. --}}

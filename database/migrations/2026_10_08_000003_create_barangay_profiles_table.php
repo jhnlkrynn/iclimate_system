@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 3: what the MAO knows about each of Lian's 19 barangays (location, rice
+ * What the MAO knows about each of Lian's 19 barangays (location, rice
  * area, risk classification, flood- and drought-prone). The heat map's Flood-prone / Drought-prone / MAO
  * classification layers read it. One row per barangay, made here with the official coordinates.
  */

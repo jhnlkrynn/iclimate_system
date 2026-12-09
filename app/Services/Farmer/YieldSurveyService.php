@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * "Ano ang tunay mong ani?" (2026-10, Farmer – Naicel): after a harvest is recorded the farmer is asked for the actual
+ * "Ano ang tunay mong ani?": after a harvest is recorded the farmer is asked for the actual
  * yield in t/ha, shown next to the predicted one. The answer is saved on the planting record (actual_yield) and, with a
  * snapshot of the prediction, in yield_prediction_feedback, linked to the farm and the season.
  *

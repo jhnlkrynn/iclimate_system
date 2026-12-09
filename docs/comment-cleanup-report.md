@@ -1,0 +1,401 @@
+# Comment cleanup: per-file changes
+
+397 files. Counts are comments touched in each file.
+
+- `.env.example`: 1 SQA/test-case references removed
+- `app/Console/Commands/ImportYieldBacktest.php`: 1 panel-revision tags removed
+- `app/Console/Commands/PublishScheduledAlerts.php`: 1 author tags (names/dates) removed
+- `app/Events/NotificationChanged.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/AdvisoryAlertController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/Api/HeatMapController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/Api/MobileAuthController.php`: 5 author tags (names/dates) removed; 3 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `app/Http/Controllers/Auth/AuthenticatedSessionController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/Auth/PasswordController.php`: 1 panel-revision tags removed
+- `app/Http/Controllers/Auth/RegisteredUserController.php`: 3 author tags (names/dates) removed
+- `app/Http/Controllers/BarangayInsightController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/BarangayProfileController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/CalendarController.php`: 5 SQA/test-case references removed; 1 marker/reference-only comments deleted
+- `app/Http/Controllers/ClimateRecordController.php`: 6 author tags (names/dates) removed; 1 panel-revision tags removed; 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `app/Http/Controllers/CommunityFeedController.php`: 2 SQA/test-case references removed
+- `app/Http/Controllers/CrudController.php`: 5 panel-revision tags removed; 1 author tags (names/dates) removed
+- `app/Http/Controllers/DashboardController.php`: 9 author tags (names/dates) removed; 3 panel-revision tags removed; 2 SQA/test-case references removed; 1 marker/reference-only comments deleted
+- `app/Http/Controllers/FarmBoundaryController.php`: 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `app/Http/Controllers/FarmController.php`: 2 SQA/test-case references removed; 1 marker/reference-only comments deleted
+- `app/Http/Controllers/FarmerActivityController.php`: 1 author tags (names/dates) removed; 1 panel-revision tags removed; 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `app/Http/Controllers/FarmerApprovalController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/FarmerDashboardSetupController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/FarmerForecastSurveyController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/FarmerMyFarmController.php`: 4 marker/reference-only comments deleted; 4 panel-revision tags removed; 2 author tags (names/dates) removed
+- `app/Http/Controllers/FarmerPlantingScheduleController.php`: 4 marker/reference-only comments deleted; 3 author tags (names/dates) removed; 2 panel-revision tags removed
+- `app/Http/Controllers/FarmerProfileController.php`: 9 panel-revision tags removed
+- `app/Http/Controllers/FarmerReportController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/FarmerSearchController.php`: 1 panel-revision tags removed
+- `app/Http/Controllers/FarmerSurveyController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/FirstPasswordController.php`: 1 panel-revision tags removed
+- `app/Http/Controllers/Mao/SurveyResultsController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/MaoActivityLogController.php`: 1 panel-revision tags removed
+- `app/Http/Controllers/MaoPersonnelController.php`: 1 panel-revision tags removed
+- `app/Http/Controllers/MaoPlannerController.php`: 2 panel-revision tags removed
+- `app/Http/Controllers/MessagingController.php`: 2 marker/reference-only comments deleted; 2 SQA/test-case references removed
+- `app/Http/Controllers/ModelEvaluationController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/NotificationController.php`: 4 author tags (names/dates) removed; 2 SQA/test-case references removed; 2 marker/reference-only comments deleted
+- `app/Http/Controllers/PlantingAdvisoryController.php`: 5 SQA/test-case references removed; 1 marker/reference-only comments deleted
+- `app/Http/Controllers/ProfileController.php`: 1 panel-revision tags removed; 1 SQA/test-case references removed
+- `app/Http/Controllers/RecordImportController.php`: 1 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `app/Http/Controllers/RecordValidationController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/ReportController.php`: 2 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `app/Http/Controllers/ReportExtrasController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/RiceProductionController.php`: 9 author tags (names/dates) removed; 7 marker/reference-only comments deleted; 6 panel-revision tags removed; 4 SQA/test-case references removed
+- `app/Http/Controllers/UsabilitySurveyController.php`: 1 SQA/test-case references removed
+- `app/Http/Controllers/UserManagementController.php`: 4 SQA/test-case references removed; 3 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `app/Http/Controllers/UserPasswordResetController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/WeatherAnalysisController.php`: 1 author tags (names/dates) removed
+- `app/Http/Controllers/WeatherPredictionController.php`: 1 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `app/Http/Controllers/YieldPredictionController.php`: 1 author tags (names/dates) removed
+- `app/Http/Middleware/CheckModuleAccess.php`: 1 author tags (names/dates) removed
+- `app/Http/Middleware/EnsureAccountIsActive.php`: 1 author tags (names/dates) removed
+- `app/Http/Middleware/EnsurePasswordChanged.php`: 1 panel-revision tags removed
+- `app/Http/Middleware/FieldReportsUi.php`: 1 author tags (names/dates) removed
+- `app/Http/Middleware/SystemMaintenanceMode.php`: 1 author tags (names/dates) removed
+- `app/Http/Requests/Auth/LoginRequest.php`: 3 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `app/Http/Requests/ProfileUpdateRequest.php`: 1 panel-revision tags removed
+- `app/Jobs/RunDatabaseMaintenance.php`: 1 author tags (names/dates) removed
+- `app/Jobs/RunModelManagement.php`: 1 author tags (names/dates) removed
+- `app/Jobs/RunYieldPredictionRequest.php`: 3 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `app/Models/BarangayProfile.php`: 1 author tags (names/dates) removed; 1 panel-revision tags removed
+- `app/Models/ClimateRecord.php`: 2 panel-revision tags removed; 2 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `app/Models/Concerns/RecordsAuthor.php`: 1 panel-revision tags removed
+- `app/Models/FarmerOrganization.php`: 2 panel-revision tags removed
+- `app/Models/FarmerPlantingSchedule.php`: 4 panel-revision tags removed; 2 marker/reference-only comments deleted
+- `app/Models/FarmerProfile.php`: 3 panel-revision tags removed; 1 marker/reference-only comments deleted
+- `app/Models/FarmerSurveyResponse.php`: 1 author tags (names/dates) removed
+- `app/Models/MaintenanceRecord.php`: 1 author tags (names/dates) removed
+- `app/Models/MaoActivity.php`: 1 panel-revision tags removed
+- `app/Models/MaoActivityLog.php`: 1 panel-revision tags removed
+- `app/Models/MaoUserBarangay.php`: 1 panel-revision tags removed
+- `app/Models/ModelFeedbackDecision.php`: 1 author tags (names/dates) removed
+- `app/Models/MunicipalYieldPrediction.php`: 1 panel-revision tags removed
+- `app/Models/Notification.php`: 3 author tags (names/dates) removed; 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `app/Models/PlantingAdvisory.php`: 3 author tags (names/dates) removed; 2 marker/reference-only comments deleted; 1 panel-revision tags removed; 1 SQA/test-case references removed
+- `app/Models/Report.php`: 6 author tags (names/dates) removed; 3 marker/reference-only comments deleted
+- `app/Models/RiceProduction.php`: 3 author tags (names/dates) removed; 2 marker/reference-only comments deleted; 1 panel-revision tags removed
+- `app/Models/RiceVariety.php`: 1 SQA/test-case references removed
+- `app/Models/User.php`: 5 panel-revision tags removed; 4 marker/reference-only comments deleted; 3 author tags (names/dates) removed; 1 SQA/test-case references removed; 1 commented-out code line deleted
+- `app/Models/WeatherForecastFeedback.php`: 1 author tags (names/dates) removed
+- `app/Models/WeatherImpactAnalysis.php`: 1 author tags (names/dates) removed
+- `app/Models/YieldPredictionRequest.php`: 1 author tags (names/dates) removed
+- `app/Providers/AppServiceProvider.php`: 7 author tags (names/dates) removed; 2 SQA/test-case references removed; 2 marker/reference-only comments deleted
+- `app/Services/AI/AIOrchestratorService.php`: 21 SQA/test-case references removed
+- `app/Services/AI/IntentClassifierService.php`: 5 SQA/test-case references removed
+- `app/Services/Accounts/AccountDeletion.php`: 2 SQA/test-case references removed
+- `app/Services/Accounts/PasswordChange.php`: 1 SQA/test-case references removed
+- `app/Services/Advisories/AdvisoryAlertService.php`: 1 author tags (names/dates) removed
+- `app/Services/Advisories/AdvisoryPublishedNotifier.php`: 3 author tags (names/dates) removed
+- `app/Services/Analytics/AnalyticsPayloadFactory.php`: 1 SQA/test-case references removed
+- `app/Services/Analytics/DashboardKpiService.php`: 1 author tags (names/dates) removed
+- `app/Services/Analytics/FarmerDashboardService.php`: 3 author tags (names/dates) removed; 1 UAT form references removed; 1 SQA/test-case references removed; 1 panel-revision tags removed
+- `app/Services/Analytics/MaoDashboardService.php`: 1 author tags (names/dates) removed
+- `app/Services/Analytics/MaoHomeService.php`: 8 panel-revision tags removed; 5 author tags (names/dates) removed; 4 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `app/Services/Analytics/MaoYieldAnalytics.php`: 1 panel-revision tags removed
+- `app/Services/Climate/WeatherAnalysisService.php`: 1 author tags (names/dates) removed
+- `app/Services/DatabaseRestoreService.php`: 1 author tags (names/dates) removed
+- `app/Services/Farmer/FarmResultsExplorationService.php`: 1 UAT form references removed; 1 dated change-log prefixes removed
+- `app/Services/Farmer/FarmerHomeCharts.php`: 1 author tags (names/dates) removed
+- `app/Services/Farmer/FarmerHomeKpis.php`: 2 UAT form references removed; 2 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `app/Services/Farmer/FarmerMissingInfoNotifier.php`: 1 author tags (names/dates) removed
+- `app/Services/Farmer/StoredFarmYieldEstimate.php`: 1 SQA/test-case references removed
+- `app/Services/Farmer/YieldSurveyService.php`: 1 author tags (names/dates) removed
+- `app/Services/FarmerOrganizationSummaryService.php`: 1 panel-revision tags removed
+- `app/Services/Feedback/ModelFeedbackService.php`: 1 author tags (names/dates) removed
+- `app/Services/MachineLearning/ModelEvaluationService.php`: 1 SQA/test-case references removed
+- `app/Services/MachineLearning/ModelManagementService.php`: 1 author tags (names/dates) removed
+- `app/Services/Mao/FarmerApprovalNotifier.php`: 1 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `app/Services/Mao/MaoActivityLogger.php`: 1 panel-revision tags removed
+- `app/Services/Mao/MaoMissingDataNotifier.php`: 2 author tags (names/dates) removed
+- `app/Services/Prediction/BarangayYieldForecastService.php`: 2 SQA/test-case references removed
+- `app/Services/Reports/ManuscriptReportBuilder.php`: 1 author tags (names/dates) removed
+- `app/Services/Risk/AgriculturalRiskScorer.php`: 1 SQA/test-case references removed
+- `app/Services/Risk/BarangayMapLayers.php`: 3 SQA/test-case references removed; 1 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `app/Services/Risk/BarangayWeekRiskService.php`: 7 panel-revision tags removed; 1 author tags (names/dates) removed
+- `app/Services/Risk/DroughtRiskService.php`: 1 SQA/test-case references removed
+- `app/Services/Risk/HeatMapLayerService.php`: 6 SQA/test-case references removed; 1 marker/reference-only comments deleted
+- `app/Services/Risk/HeatMapPanel.php`: 3 panel-revision tags removed
+- `app/Services/SystemAuditLogger.php`: 1 panel-revision tags removed
+- `app/Services/Weather/WeatherFeedbackService.php`: 2 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `app/Support/CacheScope.php`: 3 SQA/test-case references removed
+- `app/Support/ClimateHistory.php`: 2 SQA/test-case references removed
+- `app/Support/FarmerAdvisoryView.php`: 2 SQA/test-case references removed
+- `app/Support/HarvestTiming.php`: 1 panel-revision tags removed
+- `app/Support/LocalDate.php`: 1 SQA/test-case references removed
+- `app/Support/MaoScope.php`: 1 panel-revision tags removed
+- `app/Support/MaoStamp.php`: 1 panel-revision tags removed
+- `app/Support/ModuleAccess.php`: 1 author tags (names/dates) removed
+- `app/Support/NotificationWords.php`: 1 SQA/test-case references removed
+- `app/Support/RecordDuplicates.php`: 1 SQA/test-case references removed
+- `app/Support/ReportTypeCatalog.php`: 1 author tags (names/dates) removed
+- `app/Support/RiceVarieties/VarietyDetails.php`: 1 SQA/test-case references removed
+- `app/Support/SimpleXlsx.php`: 1 author tags (names/dates) removed
+- `app/Support/SystemSettings.php`: 1 author tags (names/dates) removed
+- `app/Support/UploadSizeMessage.php`: 1 SQA/test-case references removed
+- `app/Support/WeatherFreshness.php`: 1 SQA/test-case references removed
+- `app/Support/YieldBaselineDisplay.php`: 1 SQA/test-case references removed
+- `app/Support/YieldUnit.php`: 1 panel-revision tags removed
+- `bootstrap/app.php`: 2 author tags (names/dates) removed; 1 panel-revision tags removed; 1 SQA/test-case references removed
+- `config/farm_calendar.php`: 1 panel-revision tags removed
+- `config/farmer_dashboard.php`: 1 UAT form references removed
+- `config/iclimate.php`: 2 author tags (names/dates) removed; 1 panel-revision tags removed
+- `config/prediction.php`: 1 SQA/test-case references removed
+- `config/sanctum.php`: 2 SQA/test-case references removed
+- `config/weather_risk.php`: 1 panel-revision tags removed; 1 SQA/test-case references removed
+- `config/yield.php`: 1 panel-revision tags removed
+- `database/factories/ClimateRecordFactory.php`: 1 SQA/test-case references removed
+- `database/migrations/2026_10_07_100001_create_yield_prediction_feedback_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000001_add_approval_and_last_login_to_users_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000002_add_validation_to_climate_and_production_records.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000003_create_barangay_profiles_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000004_create_weather_impact_analyses_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000005_create_yield_prediction_requests_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000006_add_alert_tracking_to_notifications_and_advisories.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000007_add_status_and_version_to_reports_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_08_000008_create_maintenance_records_table.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_09_000001_create_farmer_survey_and_model_feedback_tables.php`: 1 author tags (names/dates) removed
+- `database/migrations/2026_10_10_000001_add_mao_personnel_fields_to_users_table.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000002_create_mao_user_barangays_table.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000003_create_mao_activity_logs_table.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000004_add_author_columns_to_record_tables.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000005_create_farmer_organization_members_table.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000006_add_harvest_timing_to_farmer_planting_schedules_table.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000007_create_municipal_yield_predictions_table.php`: 1 panel-revision tags removed
+- `database/migrations/2026_10_10_000008_add_must_change_password_to_users_table.php`: 1 panel-revision tags removed
+- `database/seeders/DatabaseSeeder.php`: 1 panel-revision tags removed
+- `database/seeders/LianSampleFarmersSeeder.php`: 2 panel-revision tags removed
+- `database/seeders/MaoPersonnelSeeder.php`: 1 panel-revision tags removed
+- `deploy/apache/httpd-iclimate.conf`: 2 SQA/test-case references removed; 1 dated change-log prefixes removed
+- `deploy/hostinger/nginx-iclimate.conf`: 1 SQA/test-case references removed
+- `deploy/nginx/iclimate.conf`: 1 SQA/test-case references removed
+- `lang/en/advisory_modal.php`: 1 UAT form references removed; 1 SQA/test-case references removed
+- `lang/en/farmer.php`: 10 SQA/test-case references removed; 9 marker/reference-only comments deleted; 4 panel-revision tags removed; 4 author tags (names/dates) removed; 1 dated change-log prefixes removed
+- `lang/en/farms.php`: 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `lang/en/js.php`: 1 SQA/test-case references removed
+- `lang/en/mao.php`: 5 author tags (names/dates) removed; 4 panel-revision tags removed; 3 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `lang/en/messages.php`: 2 SQA/test-case references removed
+- `lang/en/my_reports.php`: 1 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `lang/en/pagination.php`: 1 SQA/test-case references removed
+- `lang/en/rice_varieties.php`: 1 SQA/test-case references removed
+- `lang/en/weather_analysis.php`: 1 author tags (names/dates) removed
+- `lang/en/yield_request.php`: 3 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `lang/fil/advisory_modal.php`: 1 UAT form references removed; 1 SQA/test-case references removed
+- `lang/fil/farmer.php`: 14 marker/reference-only comments deleted; 12 SQA/test-case references removed; 4 panel-revision tags removed; 4 author tags (names/dates) removed; 1 UAT form references removed; 1 dated change-log prefixes removed
+- `lang/fil/farms.php`: 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `lang/fil/js.php`: 1 SQA/test-case references removed
+- `lang/fil/mao.php`: 5 author tags (names/dates) removed; 4 marker/reference-only comments deleted; 3 panel-revision tags removed; 1 SQA/test-case references removed
+- `lang/fil/messages.php`: 2 SQA/test-case references removed
+- `lang/fil/my_reports.php`: 1 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `lang/fil/pagination.php`: 1 SQA/test-case references removed
+- `lang/fil/weather_analysis.php`: 1 author tags (names/dates) removed
+- `lang/fil/yield_request.php`: 2 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `python_scripts/backtest_candidate_yield.py`: 1 panel-revision tags removed
+- `python_scripts/model_management.py`: 1 author tags (names/dates) removed
+- `resources/css/accessibility.css`: 1 dated change-log prefixes removed
+- `resources/css/app.css`: 1 UAT form references removed
+- `resources/css/farmer-calendar.css`: 2 SQA/test-case references removed
+- `resources/css/farmer-dashboard.css`: 6 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `resources/css/farmer-predictions.css`: 2 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `resources/css/farmer-records.css`: 2 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `resources/css/gov-theme.css`: 2 panel-revision tags removed
+- `resources/css/info-modal.css`: 2 SQA/test-case references removed
+- `resources/css/it-dashboard.css`: 1 author tags (names/dates) removed
+- `resources/css/landing.css`: 1 dated change-log prefixes removed
+- `resources/css/late-bundle-accounts.css`: 1 SQA/test-case references removed
+- `resources/css/late-bundle.css`: 1 SQA/test-case references removed
+- `resources/css/mao-dashboard.css`: 3 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `resources/css/pages/heat-map.css`: 2 author tags (names/dates) removed; 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `resources/css/redesign.css`: 3 SQA/test-case references removed; 3 UAT form references removed; 1 dated change-log prefixes removed
+- `resources/css/shell-bundle.css`: 1 SQA/test-case references removed
+- `resources/js/app.js`: 4 SQA/test-case references removed; 1 marker/reference-only comments deleted
+- `resources/js/bootstrap.js`: 2 SQA/test-case references removed
+- `resources/js/chart-explainer.js`: 1 SQA/test-case references removed
+- `resources/js/dashboard-realtime.js`: 1 SQA/test-case references removed
+- `resources/js/farmer-advisories.js`: 1 SQA/test-case references removed
+- `resources/js/farmer-dashboard.js`: 1 author tags (names/dates) removed
+- `resources/js/farmer-forecast-survey.js`: 1 author tags (names/dates) removed
+- `resources/js/farmer-home-charts.js`: 2 author tags (names/dates) removed
+- `resources/js/farmer-my-farm.js`: 1 author tags (names/dates) removed
+- `resources/js/heat-map.js`: 9 SQA/test-case references removed; 4 author tags (names/dates) removed; 2 panel-revision tags removed
+- `resources/js/i18n.js`: 1 SQA/test-case references removed
+- `resources/js/info-modal.js`: 1 SQA/test-case references removed
+- `resources/js/notifications-popup.js`: 5 SQA/test-case references removed
+- `resources/js/prediction-realtime.js`: 2 SQA/test-case references removed
+- `resources/js/theme.js`: 3 panel-revision tags removed
+- `resources/js/ui-enhancements.js`: 1 SQA/test-case references removed
+- `resources/js/upload-size-guard.js`: 1 SQA/test-case references removed
+- `resources/views/advisories/_analytics-status.blade.php`: 2 SQA/test-case references removed
+- `resources/views/advisories/_announcements.blade.php`: 2 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `resources/views/advisories/form.blade.php`: 1 SQA/test-case references removed
+- `resources/views/advisories/index.blade.php`: 3 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `resources/views/advisories/show.blade.php`: 2 UAT form references removed; 1 author tags (names/dates) removed
+- `resources/views/analysis/forecast.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/analysis/impact.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/analysis/yield.blade.php`: 2 SQA/test-case references removed; 1 UAT form references removed; 1 marker/reference-only comments deleted
+- `resources/views/auth/first-password.blade.php`: 1 panel-revision tags removed
+- `resources/views/auth/login.blade.php`: 2 panel-revision tags removed
+- `resources/views/calendar/index.blade.php`: 1 SQA/test-case references removed
+- `resources/views/components/ai-chat-widget.blade.php`: 2 SQA/test-case references removed
+- `resources/views/components/stale-weather.blade.php`: 1 SQA/test-case references removed
+- `resources/views/components/updated-at.blade.php`: 1 SQA/test-case references removed
+- `resources/views/crud/form.blade.php`: 1 panel-revision tags removed
+- `resources/views/crud/index.blade.php`: 5 author tags (names/dates) removed; 3 panel-revision tags removed; 1 marker/reference-only comments deleted
+- `resources/views/crud/show.blade.php`: 3 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `resources/views/dashboards/farmer.blade.php`: 4 author tags (names/dates) removed; 1 panel-revision tags removed
+- `resources/views/dashboards/farmer/_hero.blade.php`: 2 UAT form references removed; 1 SQA/test-case references removed
+- `resources/views/dashboards/farmer/charts.blade.php`: 3 author tags (names/dates) removed
+- `resources/views/dashboards/farmer/harvest.blade.php`: 2 UAT form references removed
+- `resources/views/dashboards/farmer/header.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/dashboards/farmer/kpis.blade.php`: 2 SQA/test-case references removed; 1 author tags (names/dates) removed; 1 UAT form references removed
+- `resources/views/dashboards/farmer/week.blade.php`: 2 UAT form references removed
+- `resources/views/dashboards/mao.blade.php`: 11 panel-revision tags removed; 5 author tags (names/dates) removed; 4 marker/reference-only comments deleted; 2 SQA/test-case references removed
+- `resources/views/errors/system-maintenance.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/farmer-profiles/_modal.blade.php`: 1 panel-revision tags removed
+- `resources/views/farmer-records/_activity.blade.php`: 2 panel-revision tags removed; 1 author tags (names/dates) removed
+- `resources/views/farmer-records/_filters.blade.php`: 1 panel-revision tags removed
+- `resources/views/farmer-records/_my-reports-body.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/farmer-records/my-farm.blade.php`: 2 author tags (names/dates) removed; 2 panel-revision tags removed; 1 marker/reference-only comments deleted
+- `resources/views/farmer-records/my-reports-pdf.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/farmer-records/my-reports.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/farmer-records/notifications.blade.php`: 2 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `resources/views/farmer-records/show.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/farmer-records/survey.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/heat-map/_controls.blade.php`: 2 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `resources/views/heat-map/detail.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/heat-map/index.blade.php`: 6 SQA/test-case references removed; 4 author tags (names/dates) removed; 3 panel-revision tags removed; 2 marker/reference-only comments deleted; 1 UAT form references removed
+- `resources/views/landing/features.blade.php`: 1 SQA/test-case references removed
+- `resources/views/layouts/app.blade.php`: 4 SQA/test-case references removed; 2 panel-revision tags removed; 1 marker/reference-only comments deleted
+- `resources/views/layouts/sidebar.blade.php`: 7 author tags (names/dates) removed; 1 panel-revision tags removed; 1 marker/reference-only comments deleted
+- `resources/views/mao/_personnel-fields.blade.php`: 1 panel-revision tags removed
+- `resources/views/mao/activity-log.blade.php`: 1 panel-revision tags removed
+- `resources/views/mao/alerts.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/mao/barangay-insight.blade.php`: 1 SQA/test-case references removed
+- `resources/views/mao/barangays.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/mao/farmer-approval-conflict.blade.php`: 1 SQA/test-case references removed
+- `resources/views/mao/farmer-approvals.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/mao/personnel.blade.php`: 1 panel-revision tags removed
+- `resources/views/mao/survey-results.blade.php`: 1 SQA/test-case references removed
+- `resources/views/messages/index.blade.php`: 4 SQA/test-case references removed; 1 author tags (names/dates) removed; 1 marker/reference-only comments deleted
+- `resources/views/model-evaluation/index.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/partials/fad-modal-shell.blade.php`: 1 SQA/test-case references removed
+- `resources/views/partials/farmer-mao-contact.blade.php`: 1 panel-revision tags removed; 1 UAT form references removed
+- `resources/views/partials/global-loader.blade.php`: 1 SQA/test-case references removed
+- `resources/views/partials/half-donut.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/partials/harvest-timing-fields.blade.php`: 1 panel-revision tags removed
+- `resources/views/partials/live-search.blade.php`: 1 panel-revision tags removed
+- `resources/views/partials/manuscript-tabs.blade.php`: 1 author tags (names/dates) removed; 1 panel-revision tags removed; 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `resources/views/partials/record-stamps.blade.php`: 1 panel-revision tags removed
+- `resources/views/partials/yield-converter.blade.php`: 1 panel-revision tags removed
+- `resources/views/planting-schedules/_form.blade.php`: 2 panel-revision tags removed
+- `resources/views/planting-schedules/form.blade.php`: 1 SQA/test-case references removed
+- `resources/views/profile/edit.blade.php`: 2 panel-revision tags removed; 1 marker/reference-only comments deleted; 1 SQA/test-case references removed
+- `resources/views/profile/partials/update-profile-information-form.blade.php`: 1 panel-revision tags removed
+- `resources/views/records/import.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/reports/_manuscript-actions.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/reports/index.blade.php`: 1 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `resources/views/reports/pdf.blade.php`: 1 author tags (names/dates) removed
+- `resources/views/reports/print.blade.php`: 1 SQA/test-case references removed
+- `resources/views/usability-survey/create.blade.php`: 1 SQA/test-case references removed
+- `resources/views/weather-predictions/index.blade.php`: 2 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `resources/views/weather-predictions/partials/forecast-survey.blade.php`: 1 author tags (names/dates) removed
+- `routes/api.php`: 1 SQA/test-case references removed
+- `routes/console.php`: 1 author tags (names/dates) removed
+- `routes/manuscript.php`: 2 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `routes/panel.php`: 1 panel-revision tags removed
+- `routes/web.php`: 7 author tags (names/dates) removed; 6 SQA/test-case references removed; 2 marker/reference-only comments deleted; 1 panel-revision tags removed
+- `scripts/iclimate-services.ps1`: 1 SQA/test-case references removed
+- `tests/Browser/TestCaseDoc/run-remaining.mjs`: 4 SQA/test-case references removed (step headings now describe the check)
+- `tests/Browser/mao-removed-pages.spec.mjs`: 1 SQA/test-case references removed
+- `tests/Browser/realtime-live.spec.mjs`: 1 SQA/test-case references removed
+- `tests/Browser/slow3g-login.spec.mjs`: 1 SQA/test-case references removed
+- `tests/Feature/AdvisoriesListTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/AdvisoryFeedbackTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Auth/RegistrationTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/BarangayVerificationTest.php`: 1 dated change-log prefixes removed
+- `tests/Feature/CacheDependencyTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/CalendarPageTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/CommunicationPlatformTest.php`: 2 SQA/test-case references removed
+- `tests/Feature/DeploymentReadinessTest.php`: 2 SQA/test-case references removed
+- `tests/Feature/EvaluationEvidenceTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/FarmerApprovalAlreadyReviewedTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/FarmerApprovalNotificationTest.php`: 1 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `tests/Feature/FarmerDashboardPopupsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/FarmerHomeKpisTest.php`: 2 SQA/test-case references removed; 2 UAT form references removed; 1 author tags (names/dates) removed
+- `tests/Feature/FarmerHomeTest.php`: 2 author tags (names/dates) removed; 1 UAT form references removed
+- `tests/Feature/FarmerNaicelFeaturesTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/FarmerPagesSimplificationTest.php`: 3 SQA/test-case references removed
+- `tests/Feature/FarmerSurveyFeedbackTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/FarmerYieldAndExploreFeaturesTest.php`: 2 UAT form references removed; 1 SQA/test-case references removed
+- `tests/Feature/FarmerYieldEstimateTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/FarmerYieldPredictionPageTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/FieldReportsHiddenTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/HarvestTrainingPageTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/HeatMapApiTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/HeatMapYieldLayerTest.php`: 2 SQA/test-case references removed
+- `tests/Feature/LandingPageTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Manuscript/Phase1AccountsTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/Manuscript/Phase2RecordsTest.php`: 2 SQA/test-case references removed; 1 author tags (names/dates) removed
+- `tests/Feature/Manuscript/Phase3BarangaysTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/Manuscript/Phase4AnalysisTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/Manuscript/Phase5YieldTest.php`: 1 author tags (names/dates) removed; 1 SQA/test-case references removed
+- `tests/Feature/Manuscript/Phase6AlertsTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/Manuscript/Phase7ReportsTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/MaoDashboardFiguresTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/MaoDashboardHomeTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/MaoLogoTest.php`: 2 SQA/test-case references removed
+- `tests/Feature/MaoMissingDataNotificationTest.php`: 1 author tags (names/dates) removed
+- `tests/Feature/MaoRemovedAnalysisPagesTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/MaoSurveyResultsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/OnlineAgriculturalAdvisorySystemTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/PagePerformanceTest.php`: 1 dated change-log prefixes removed
+- `tests/Feature/PredictionEngineClimateRecordPlausibilityTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/PredictionsPageTest.php`: 2 SQA/test-case references removed
+- `tests/Feature/ProfileTest.php`: 1 SQA/test-case references removed; 1 dated change-log prefixes removed
+- `tests/Feature/RecordDuplicateFormTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/ReportsHeatmapNotificationsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/RiceProductionBarangayListTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/SavedDataStatesTest.php`: 1 dated change-log prefixes removed
+- `tests/Feature/Sqa20261205/AdvisoryApprovalTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/BroadcastAuthTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/ClimoraAiTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/FarmerDashboardCalendarTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/FeedMessagingNotificationsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/LocalizationTest.php`: 3 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/MaoAdministrationTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/ReportsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/SecurityTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261205/UploadSizeErrorsTest.php`: 2 SQA/test-case references removed; 1 dated change-log prefixes removed
+- `tests/Feature/Sqa20261205/WeatherHeatMapTest.php`: 1 SQA/test-case references removed; 1 dated change-log prefixes removed
+- `tests/Feature/Sqa20261206/MobileTokenAuthTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/ClimoraStoredYieldTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/ExpectedYieldCardTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/FarmerAnnouncementCommentsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/FilipinoLabelsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/HeatMapStaleWarningTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/NotificationToastTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/PlainAccuracyWordsTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/SlowNetworkTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261207/YieldRequestQueueTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261208/ClimoraNoDataTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/Sqa20261208/LocalizationTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/TestCaseDoc/Section04ProfileTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/TestCaseDoc/Section05DashboardTest.php`: 1 dated change-log prefixes removed
+- `tests/Feature/TestCaseDoc/Section07PlantingTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/TestCaseDoc/Section08YieldBaselineRerunTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/TestCaseDoc/Section09WeatherHeatMapTest.php`: 3 dated change-log prefixes removed
+- `tests/Feature/TestCaseDoc/Section11ClimoraAiTest.php`: 2 dated change-log prefixes removed
+- `tests/Feature/TestCaseDoc/Section13CommunityMessagingTest.php`: 3 SQA/test-case references removed
+- `tests/Feature/TestCaseDoc/Section15ReportsTest.php`: 2 SQA/test-case references removed
+- `tests/Feature/UsabilitySurveyTest.php`: 1 SQA/test-case references removed
+- `tests/Feature/YieldBaselineFallbackTest.php`: 4 SQA/test-case references removed
+- `tests/Feature/YieldPredictionRecoveryTest.php`: 1 SQA/test-case references removed
+- `tests/Unit/Climate/AmbulongHistoricalClimateDatasetTest.php`: 1 dated change-log prefixes removed
+- `tests/Unit/RiceSeasonHarvestMonthTest.php`: 1 dated change-log prefixes removed
+- `tests/Unit/RiceVarietyNsicLabelTest.php`: 1 SQA/test-case references removed
+- `tests/Unit/Sqa20261205RiskScenariosTest.php`: 1 SQA/test-case references removed
+- `vite.config.js`: 1 SQA/test-case references removed

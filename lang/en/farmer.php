@@ -656,7 +656,7 @@ return [
             'saving' => 'Saving...',
             'saved' => 'Farm size saved successfully.',
             'invalid' => 'Enter your farm size in hectares as a number, for example 1.5.',
-            'positive' => 'Farm size must be greater than 0 hectares. Enter the size of your farm, for example 1.5.',   // SQA 2026-12-04 (TC-FDB-018)
+            'positive' => 'Farm size must be greater than 0 hectares. Enter the size of your farm, for example 1.5.',
             'too_big' => 'Farm size can be up to :max hectares. Check the number you entered.',
             'decimals' => 'Please use up to 2 decimal places, for example 1.50.',
         ],
@@ -705,7 +705,7 @@ return [
             'saving' => 'Saving Location...',
             'saved' => 'Farm location saved successfully.',
             'required' => 'Please select your farm location on the map.',
-            'min_points' => 'Mark at least 3 points around the edge of your farm on the map, then save.',   // SQA 2026-12-04 (TC-MAP-002)
+            'min_points' => 'Mark at least 3 points around the edge of your farm on the map, then save.',
             // Where the marked farm is: worked out from the official Lian and barangay boundaries, never typed in.
             'place_title' => 'Selected Farm Location',
             'municipality' => 'Municipality',
@@ -774,7 +774,7 @@ return [
 
     'home' => [
         'weather_stale' => 'Not current: this is the last saved reading, from :time. It updates at the next weather refresh.',
-        // TC-WTH-007 (2026-12-07): the banner heading on the Heat Map (and any page that uses the banner variant).
+        // The banner heading on the Heat Map (and any page that uses the banner variant).
         'data_out_of_date' => 'Data is out of date',
         'map_stale' => 'This map uses the last saved forecast, from :time. Ratings may have changed since. It updates at the next weather refresh.',
         'no_data' => 'No data yet',
@@ -913,7 +913,7 @@ return [
         'none' => 'No announcements yet.',
         'by' => 'Municipal Agriculture Office',
         'event' => 'Date: :date',
-        // TC-FED-013 (2026-12-07): comments on an announcement.
+        // Comments on an announcement.
         'comments' => 'Comments',
         'comment_count' => '{0} No comments yet|{1} 1 comment|[2,*] :count comments',
         'comment_label' => 'Write a comment',
@@ -1062,7 +1062,6 @@ return [
 
     // Heat Map (2026-10): the map with one panel beside it. Staff read these in English.
     'heat_map' => [
-        // TC-LOC-001 (2026-12-08)
         'standing_crops' => 'Standing crops in flood-prone barangays: :ha ha',
         'how_rated' => 'How this is rated: :note',
         'title' => 'Heat Map',
@@ -1071,7 +1070,7 @@ return [
         'two_weeks' => '2 Weeks',
         'range_label' => 'Period',
         'legend' => 'Weather risk to crops',
-        // Panel revision 2.1: four levels (config/weather_risk.php).
+        // Four levels (config/weather_risk.php).
         'level' => ['low' => 'Low Risk', 'moderate' => 'Moderate Risk', 'high' => 'High Risk', 'severe' => 'Severe Risk', 'nodata' => 'No data'],
         'risk_of' => ':level',
         'summary_title' => 'Lian this week',
@@ -1149,7 +1148,7 @@ return [
             'typhoon' => ['severe' => 'Harvest what is ready, secure inputs and harvest, prepare to evacuate if told, and follow MAO and PAGASA advisories.'],
             'nodata' => 'Check again after the next update.',
         ],
-        // Panel revision 2.1: the map tooltip: main weather factor and possible crop impact.
+        // The map tooltip: main weather factor and possible crop impact.
         'factor_title' => 'Main weather factor',
         'impact_title' => 'Possible crop impact',
         'factor' => [
@@ -1180,7 +1179,7 @@ return [
         'today' => 'today',
         'and' => 'and',
         'days_count' => ':count days',
-        // Manuscript – Naicel (2026-10-08): map layers next to This Week / 2 Weeks (App\Services\Risk\BarangayMapLayers).
+        // Map layers next to This Week / 2 Weeks (App\Services\Risk\BarangayMapLayers).
         'layers' => [
             'label' => 'Map layer',
             'flood' => 'Flood-prone',
@@ -1231,7 +1230,7 @@ return [
                 'nodata' => 'Add your planting date and farm size in My Farm so your farm gets an estimate.',
             ],
             'count' => '{0} No barangay|{1} :count barangay|[2,*] :count barangays',
-            // TC-LOC-001 (2026-12-07): words the map data and the map itself write.
+            // Words the map data and the map itself write.
             'map_words' => [
                 'zoom_in' => 'Zoom in',
                 'zoom_out' => 'Zoom out',
@@ -1256,7 +1255,7 @@ return [
             'yield_data_source' => 'Data source',
             'yield_missing' => 'No estimate yet. Missing model input(s): :inputs.',
             'yield_lian_card' => 'Lian-wide estimate, :season: :value t/ha (:compare)',
-            // TC-HMP-005 (2026-12-07): the labelled baseline (no model passes the accuracy gate).
+            // The labelled baseline (no model passes the accuracy gate).
             'yield_lian_note_baseline' => 'No yield model is accurate enough yet, so this is the average of past seasons, not a model prediction. Each barangay has fewer than 3 seasons of this type on record, so they use the Lian average for their farm type.',
             'yield_source_baseline' => 'Baseline estimate: average of the past 5 seasons of the same type (MAO records), not a model prediction.',
             'yield_no_rice' => 'No rice farms on record',
@@ -1265,7 +1264,6 @@ return [
             'yield_compare_above' => 'above Lian\'s usual :usual',
             'yield_compare_below' => 'below Lian\'s usual :usual',
         ],
-        // End Manuscript – Naicel
     ],
 
     // Advisories (2026-10): one list. Staff read these in English.
@@ -1305,7 +1303,7 @@ return [
 
     // Calendar (2026-10): planning and activities only.
     'calendar_page' => [
-        // TC-LOC-001 (2026-12-07): a planting plan's line on the calendar.
+        // A planting plan's line on the calendar.
         'plan_summary' => ':season season, :farm_type',
         'season_words' => ['wet' => 'Wet', 'dry' => 'Dry'],
         'farm_type_words' => ['irrigated' => 'Irrigated', 'rainfed' => 'Rainfed'],
@@ -1329,7 +1327,6 @@ return [
         'until' => 'Until :date',
         'empty_month' => 'Nothing is planned for :month yet.',
     ],
-    // ================================================================== Farmer – Naicel (2026-10)
     // Multiple farms, the Activity Calendar, the two surveys, the Home charts and missing-info notifications.
     'activity' => [
         'title' => 'Activity Calendar',
@@ -1369,7 +1366,7 @@ return [
         'skip' => 'Not now',
         'saved' => 'Thank you! Your harvest was saved.',
         'error' => 'Enter your harvest in tons per hectare: more than 0, up to 15.',
-        'decimals' => 'Use up to 2 decimal places for your harvest, for example 4.75.',   // SQA 2026-12-04 (TC-ACT-007)
+        'decimals' => 'Use up to 2 decimal places for your harvest, for example 4.75.',
     ],
     'forecast_survey' => [
         'question' => 'Was yesterday\'s weather forecast right?',
@@ -1429,7 +1426,7 @@ return [
             'label' => 'Expected harvest this season',
             'note' => ':yield t/ha × :area ha',
         ],
-        // TC-FDB-009 (2026-12-07): the farm's own stored estimate from the Yield Prediction page.
+        // The farm's own stored estimate from the Yield Prediction page.
         'stored_yield' => [
             'label' => 'Expected yield',
             'season' => ':season · harvest :month',
@@ -1456,7 +1453,7 @@ return [
         'hot' => ['label' => 'Hottest day, next 7 days'],
         'season' => ['wet' => 'Days left in the wet season', 'dry' => 'Days left in the dry season', 'ends' => 'Ends :date'],
         'usual' => ['label' => 'Usual yield in Lian', 'note' => 'This month, from past harvests'],
-        // 2026-11-22: a card's summary panel on the dashboard (dashboards/farmer/detail.blade.php).
+        // A card's summary panel on the dashboard (dashboards/farmer/detail.blade.php).
         'detail' => [
             'open' => 'Show details: :card',
             'close' => 'Close',
@@ -1585,8 +1582,6 @@ return [
         'planting_date' => ['title' => 'Add your planting date', 'message' => 'So your calendar and harvest estimate have a date to work with.'],
         'harvest' => ['title' => 'Add your harvest record', 'message' => 'So you can compare your harvest each season.'],
     ],
-    // ================================================================== end Farmer – Naicel
-    // ================================================================== Panel revisions (2026-10-10)
     // 1.3 Reason for an early or late harvest.
     'harvest_timing' => [
         'label' => 'Harvest timing',
@@ -1617,7 +1612,6 @@ return [
         'searching' => 'Searching…',
         'results' => ':count result(s)',
     ],
-    // ================================================================== end panel revisions
     'yield_farm_type' => [
         'split' => 'Rainfed farms: :rainfed t/ha · Irrigated farms: :irrigated t/ha',
         'basis_records' => 'From :count iClimate harvest records',

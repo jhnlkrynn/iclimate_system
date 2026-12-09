@@ -165,7 +165,7 @@ class LoginRequest extends FormRequest
             $this->auditFailure('inactive or unsupported role');
 
             throw ValidationException::withMessages([
-                'email' => User::signInRefusal($status),   // Manuscript – Naicel: Pending / Rejected say why
+                'email' => User::signInRefusal($status),   // Pending / Rejected say why
             ]);
         }
 
@@ -186,7 +186,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * SQA 2026-12-05 (TC-SEC-018): one "Login Lockout" audit row per lockout, written when the lock starts: the account
+     * One "Login Lockout" audit row per lockout, written when the lock starts: the account
      * it protects (when one has this email; the attempted email itself is never stored), the failed attempts, how
      * long the lock lasts and when it ends. Attempts made while locked do not add more rows.
      */
@@ -224,7 +224,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), max(3, (int) \App\Support\SystemSettings::get('lockout_attempts', 5)))) {   // Manuscript – Naicel: Security settings
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), max(3, (int) \App\Support\SystemSettings::get('lockout_attempts', 5)))) {   // Security settings
             return;
         }
 
@@ -251,7 +251,7 @@ class LoginRequest extends FormRequest
     /**
      * Get the rate limiting throttle key for the request.
      */
-    /** Manuscript – Naicel (2026-10-08): how long a lockout lasts (Security settings; default 1 minute). */
+    /** How long a lockout lasts (Security settings; default 1 minute). */
     private static function lockoutSeconds(): int
     {
         return 60 * max(1, (int) \App\Support\SystemSettings::get('lockout_minutes', 1));

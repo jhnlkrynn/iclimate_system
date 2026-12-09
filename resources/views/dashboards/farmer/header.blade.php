@@ -3,7 +3,7 @@
 @php $locale = $f['locale'] ?? app()->getLocale(); @endphp
 <header class="mfd-header fh-header">
     <div class="mfd-header-main">
-        {{-- Farmer – Naicel: one short greeting line ("Magandang umaga, Naicel!", Manila time), no banner. --}}
+        {{-- One short greeting line ("Magandang umaga, Juan!", Manila time), no banner. --}}
         <span class="mfd-kicker">{{ __('farmer.header.kicker') }}</span>
         <h1 class="fh-greeting" data-fh-greeting>{{ $f['greeting'] }}</h1>
         @if (! empty($f['farm']))

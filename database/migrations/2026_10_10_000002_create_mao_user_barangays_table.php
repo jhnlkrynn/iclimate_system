@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 4.4: the barangays each MAO user covers (one user, many barangays; editable by the Municipal
+ * The barangays each MAO user covers (one user, many barangays; editable by the Municipal
  * Agriculturist). `barangay` is the official name used everywhere in iClimate; `barangay_profile_id` points at the
  * barangay's row in barangay_profiles. `sitio` narrows the coverage to part of a barangay
  * (e.g. Tan-ag, a sitio of San Diego).

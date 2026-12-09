@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 4.4: each MAO account is a real MAO staff member with a position, a station, an area covered and an
+ * Each MAO account is a real MAO staff member with a position, a station, an area covered and an
  * access level. The Municipal Agriculturist is the head (is_mao_head): municipality-wide data, MAO account management
  * and every MAO user's activity log. The others work on their assigned barangays (mao_user_barangays).
  */

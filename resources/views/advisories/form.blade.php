@@ -92,7 +92,7 @@
                         <input class="form-control" id="advFormActivityDate" type="date" name="mao_activity_date" value="{{ $activityDate }}">
                     </div>
                     <div class="col-12 d-flex flex-wrap gap-2">
-                        {{-- SQA 2026-12-05 (TC-PAD-008): Approve, then Publish as its own step. --}}
+                        {{-- Approve, then Publish as its own step. --}}
                         @if ($pending)
                             <button class="btn btn-primary" type="submit" name="status" value="approved" data-loading-text="Approving...">Approve</button>
                             <button class="btn btn-outline-secondary" type="submit" name="status" value="pending_review" data-loading-text="Saving...">Save for Review</button>

@@ -258,7 +258,7 @@ body.is-mao-dashboard .mtd h1, body.is-mao-dashboard .mtd h2, body.is-mao-dashbo
 /* MAO dashboard charts: one per row on a phone, two per row on a wide screen; the weather-impact reading under its chart. */
 .mhd-charts { display: grid; gap: var(--gap, 20px); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { .mhd-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* MAO/IT – Naicel (2026-10-07): sections without data are left out, so a row can be short. A lone card takes the whole
+/* Sections without data are left out, so a row can be short. A lone card takes the whole
    row, and the Kailangan ng Aksyon / Heat Map row becomes one column when only one of the two is shown. */
 @media (min-width: 1100px) { .mhd-charts > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1000px) { .mhd-grid.is-single { grid-template-columns: minmax(0, 1fr); } }
@@ -268,7 +268,7 @@ body.is-mao-dashboard .mtd h1, body.is-mao-dashboard .mtd h2, body.is-mao-dashbo
 
 .mhd-reading-flat { margin: 0 0 12px; }
 
-/* MAO Dashboard – Naicel (2026-10-08): the English / Filipino selector in the green header (same look as the farmer's),
+/* The English / Filipino selector in the green header (same look as the farmer's),
    and the tiles' second row: on a wide screen four tiles to a row, a last row with fewer tiles is simply shorter. */
 .mhd-lang { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
 .mhd-lang label { margin: 0; font-size: .875rem; font-weight: 600; color: var(--sage-200); }
@@ -280,7 +280,7 @@ body.is-mao-dashboard .mtd h1, body.is-mao-dashboard .mtd h2, body.is-mao-dashbo
 html[data-theme="dark"] body .mhd-lang select { border-color: var(--dk-border-strong); background-color: var(--dk-surface-2); color: var(--dk-ink); }
 @media (max-width: 767.98px) { .mhd-lang { width: 100%; } .mhd-lang select { flex: 1 1 auto; } }
 
-/* ------------------------------------------------------------------ Dashboard redesign – Naicel (2026-10-09)
+/* ------------------------------------------------------------------
    The MAO Dashboard's look, after the reference design: rounder cards, the first figure as a green lead card, a round
    "open" chip on every figure, and a half-donut gauge. Scoped to .mhd (the MAO Dashboard only); .ic-gauge and .ic-go
    are new classes shared with the farmer dashboard. */
@@ -310,7 +310,7 @@ html[data-theme="dark"] body .ic-gauge-center strong { color: var(--dk-ink); }
 @media (prefers-reduced-motion: reduce) { .mhd .mhd-tile { transition: none; } .mhd .mhd-tile:hover { transform: none; } }
 /* ------------------------------------------------------------------ end Dashboard redesign */
 
-/* SQA 2026-12-05 (TC-MDB-004): the notice naming the climate months the models still need. */
+/* The notice naming the climate months the models still need. */
 .mhd-climate-gaps { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 18px; padding: 14px 16px; border: 1px solid #f0d9a8; border-left: 5px solid #c58b2a; border-radius: 14px; background: #fff8ea; color: #3d3320; }
 .mhd-climate-gaps > svg { flex: none; margin-top: 2px; color: #a86d12; }
 .mhd-climate-gaps > div:first-of-type { flex: 1; min-width: 0; }

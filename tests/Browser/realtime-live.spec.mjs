@@ -1,4 +1,4 @@
-// Live updates with Reverb running (SQA 2026-12-05: TC-MSG-001, TC-NTF-009). Runs only when the server was started
+// Live updates with Reverb running. Runs only when the server was started
 // with PLAYWRIGHT_REVERB=1 (tests/Browser/serve.mjs then starts Reverb too); otherwise skipped, since without a
 // live connection the pages fall back to polling and "without reload within seconds" cannot be checked.
 import { test, expect } from '@playwright/test';
@@ -29,7 +29,7 @@ async function post(page, url, fields) {
     }, { url, fields });
 }
 
-test('TC-MSG-001 a farmer message reaches the MAO messages page live, in the list and in the open conversation', async ({ browser }, info) => {
+test('a farmer message reaches the MAO messages page live, in the list and in the open conversation', async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop-1280', 'one viewport is enough');
     const maoCtx = await browser.newContext();
     const farmerCtx = await browser.newContext();
@@ -72,7 +72,7 @@ test('TC-MSG-001 a farmer message reaches the MAO messages page live, in the lis
     }
 });
 
-test('TC-NTF-009 a notification sent while the farmer page is open shows a pop-up without reload', async ({ browser }, info) => {
+test('a notification sent while the farmer page is open shows a pop-up without reload', async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop-1280', 'one viewport is enough');
     const maoCtx = await browser.newContext();
     const farmerCtx = await browser.newContext();

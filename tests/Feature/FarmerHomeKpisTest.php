@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
- * Farmer – Naicel (2026-10-08): Farmer Home's key figures (farm size, days to harvest, expected harvest in tons, rainy
+ * Farmer Home's key figures (farm size, days to harvest, expected harvest in tons, rainy
  * days ahead) and the yield comparison. Each figure comes from the farmer's saved records or from a part the page
  * already shows; one that cannot be worked out is left out, never shown as zero.
  */
@@ -209,7 +209,7 @@ class FarmerHomeKpisTest extends TestCase
         // farmer's place that need nothing from the farmer (2026-10-09).
         // 2026-11 Figma redesign: the row shows four cards (the "crop" tile is the hero's number and stays in the markup
         // hidden); Lian's usual yield is on the Yield outlook card, so the "usual" place figure is not repeated.
-        // SQA 2026-12-05 (TC-FDB-009): the active-plantings count follows the farm (the farmer's own figure).
+        // The active-plantings count follows the farm (the farmer's own figure).
         $this->assertSame(['farm', 'plantings', 'crop', 'advisories', 'season'], $keys[1]);
         $text = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1])));
         $this->assertStringContainsString('Farm size 1.5 ha Irrigated', $text);
@@ -333,8 +333,8 @@ class FarmerHomeKpisTest extends TestCase
         // With all four of the farmer's own figures: those, then advisories and the hottest day.
         $this->plan($farmer, '2026-07-28', '2026-11-05');
         $full = $tiles($this->farm($farmer), ['state' => 'ok', 'yield' => 4.2], $this->week(['light', 'none', 'heavy']));
-        // Advisories and the hottest day are always there (UAT form); the crop figure is the dashboard hero's number.
-        // SQA 2026-12-05 (TC-FDB-009): the active-plantings count follows the farm.
+        // Advisories and the hottest day are always there; the crop figure is the dashboard hero's number.
+        // The active-plantings count follows the farm.
         $this->assertSame(['farm', 'plantings', 'crop', 'expected', 'rain', 'advisories', 'hot'], array_keys($full));
     }
 
@@ -348,7 +348,7 @@ class FarmerHomeKpisTest extends TestCase
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
 
         // Since 2026-11-30 the third card is the Yield comparison card: Lian's usual yield is its "Usual" row, the farmer's
-        // own "Expected this season" row stays empty, and the card asks for the farm size (UAT item 16).
+        // own "Expected this season" row stays empty, and the card asks for the farm size.
         $this->assertSame(1, preg_match('#<section class="fh-card rd-yc"[^>]*data-fh-yield-compare[^>]*>(.*?)</section>#s', $html, $m));
         $text = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1]))));
         $this->assertMatchesRegularExpression('/Usual in Lian\s*4\.00 t\/ha/', $text);

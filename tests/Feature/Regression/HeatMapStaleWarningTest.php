@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261207;
+namespace Tests\Feature\Regression;
 
 use App\Models\User;
 use App\Services\Weather\LianBarangayWeatherService;
@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
- * TC-WTH-007 (2026-12-07): the Heat Map says clearly "Data is out of date" when its saved forecast is older than the
+ * The Heat Map says clearly "Data is out of date" when its saved forecast is older than the
  * refresh window (the same window as the farmer dashboard's weather), and never shows it with a "live" dot.
  */
 class HeatMapStaleWarningTest extends TestCase

@@ -17,7 +17,7 @@ use App\Support\YieldCorrections;
 use Illuminate\Support\Collection;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 7: the four report types the manuscript adds — Seasonal Production, Yield
+ * The four report types the manuscript adds — Seasonal Production, Yield
  * Prediction Summary, Climate Trend and Barangay Risk. They are built here in PHP from stored data (small tables) and
  * saved as ordinary Report rows (Draft, versioned), so Reports shows, prints and exports them like the others.
  */

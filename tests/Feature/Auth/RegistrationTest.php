@@ -50,7 +50,7 @@ class RegistrationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
-        $response->assertSessionHas('success', 'Account created. The Municipal Agriculture Office will review it; you can log in once it is approved.');   // Manuscript – Naicel: sign-ups wait for approval
+        $response->assertSessionHas('success', 'Account created. The Municipal Agriculture Office will review it; you can log in once it is approved.');   // Sign-ups wait for approval
         $this->assertDatabaseHas('users', [
             'email' => 'test@example.com',
             'barangay' => null,

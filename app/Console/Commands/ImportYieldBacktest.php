@@ -8,7 +8,7 @@ use App\Support\RiceSeason;
 use Illuminate\Console\Command;
 
 /**
- * Panel revision 4.2: loads the model's predicted vs. actual municipal yield (python_scripts/backtest_candidate_yield.py
+ * Loads the model's predicted vs. actual municipal yield (python_scripts/backtest_candidate_yield.py
  * → storage/datasets/generated/rice_yield_backtest.csv) into municipal_yield_predictions. Safe to run again: a month is
  * matched by year, month and model and updated in place.
  */

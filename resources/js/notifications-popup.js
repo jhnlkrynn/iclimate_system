@@ -9,12 +9,12 @@
 // new tab, or with scripts off, works as before.
 
 import { open, update, escapeHtml, icon } from './info-modal';
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+import { t } from './i18n.js'; // Words in the page's language
 
 const TYPE_ICON = { Advisory: 'advisory', Warning: 'alert', Announcement: 'bell' };
 const TYPE_TONE = { Advisory: 'is-info', Warning: 'is-watch', Announcement: 'is-muted' };
 const PAGE_SIZE = 10;                 // the Notifications page lists ten per page too
-// [key, English fallback]; the label shown comes from lang/<language>/js.php (TC-LOC-001).
+// [key, English fallback]; the label shown comes from lang/<language>/js.php.
 const TABS = { recent: [['all', 'All'], ['unread', 'Unread']], all: [['all', 'All'], ['unread', 'Unread'], ['read', 'Read']] };
 const tabLabel = (key, fallback) => t(`notif_tab_${key}`, fallback);
 const typeName = (type) => t(`notif_types.${type}`, type);
@@ -81,7 +81,7 @@ export function initNotificationsPopup() {
     let fallbackTimer = null;
     let realtimeStateWasConnected = window.iClimateRealtime?.state === 'connected';
     const seenChanges = new Set();
-    // TC-NTF-009 (2026-12-07): the toast must not depend on the live connection. Notifications already there when the
+    // The toast must not depend on the live connection. Notifications already there when the
     // page was made (data-page-time, server clock) never pop up; anything newer that a check finds does, once.
     let toastSince = Date.parse(bells[0]?.dataset.pageTime || '') || Date.now();
     const toasted = new Set();
@@ -121,7 +121,7 @@ export function initNotificationsPopup() {
         else if (payload.action === 'created' && payload.notification) showLivePopup(payload.notification);
     };
 
-    // SQA 2026-12-05 (TC-NTF-009): a notification that arrives while the page is open also shows a pop-up (not only
+    // A notification that arrives while the page is open also shows a pop-up (not only
     // the bell count). It names the notification, links to it on the Notifications page, closes itself after a few
     // seconds and is announced to screen readers. Never shown while the notifications list itself is open.
     const showLivePopup = (note) => {
@@ -178,7 +178,7 @@ export function initNotificationsPopup() {
         fallbackTimer = null;
     };
 
-    // TC-NTF-009: even while connected, a slow check catches a push the server could not send (it pauses pushes for
+    // Even while connected, a slow check catches a push the server could not send (it pauses pushes for
     // 30 s after Reverb fails once and only retries them from the queue).
     window.setInterval(() => {
         if (!document.hidden && window.iClimateRealtime?.state === 'connected') void syncAuthoritative();

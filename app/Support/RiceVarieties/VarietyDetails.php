@@ -48,7 +48,7 @@ final class VarietyDetails
         return [
             'id' => $variety->id,
             'name' => $variety->variety_name,
-            'nsic' => $variety->nsicLabel(),   // SQA 2026-12-04: 'No NSIC number (...)' for the Seed Board rows
+            'nsic' => $variety->nsicLabel(),   // 'No NSIC number (...)' for the Seed Board rows
             'nsic_short' => $variety->shortNsic(),
             'line_name' => $variety->line_name,
             'breeder' => $variety->owner_breeder,

@@ -1,4 +1,4 @@
-{{-- Panel revision 4.4 C: who created, edited, verified or approved this record, and when (App\Support\MaoStamp). --}}
+{{-- Who created, edited, verified or approved this record, and when (App\Support\MaoStamp). --}}
 @php $stampLines = \App\Support\MaoStamp::lines($record ?? null); @endphp
 @if ($stampLines !== [])
     <ul class="record-stamps" aria-label="Record history" data-record-stamps>

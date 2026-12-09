@@ -27,11 +27,11 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
- * The farmer side added in 2026-10 (Naicel): the greeting line, the Home charts, missing information as bell
- * notifications, the Activity Calendar on John Luke's farms (App\Models\Farm), the quiet Payo page, the forecast
+ * Farmer pages: the greeting line, the Home charts, missing information as bell
+ * notifications, the Activity Calendar on the farmer's farms (App\Models\Farm), the quiet Payo page, the forecast
  * survey and the actual-harvest question.
  */
-class FarmerNaicelFeaturesTest extends TestCase
+class FarmerFeaturesTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -54,7 +54,7 @@ class FarmerNaicelFeaturesTest extends TestCase
 
     private function farmer(?float $area = 1.5, ?string $barangay = 'Binubusan', array $attributes = []): User
     {
-        $user = User::factory()->create(['role' => User::ROLE_FARMER, 'status' => User::STATUS_ACTIVE, 'barangay' => $barangay, 'name' => 'Naicel Dela Cruz'] + $attributes);
+        $user = User::factory()->create(['role' => User::ROLE_FARMER, 'status' => User::STATUS_ACTIVE, 'barangay' => $barangay, 'name' => 'Juan Dela Cruz'] + $attributes);
         if ($barangay !== null) {
             FarmerProfile::factory()->create(['user_id' => $user->id, 'barangay' => $barangay, 'farm_area' => $area, 'farm_type' => 'Rainfed']);
         }
@@ -62,7 +62,7 @@ class FarmerNaicelFeaturesTest extends TestCase
         return $user;
     }
 
-    /** The farmer's farms in use (John Luke's farms table): the primary farm first. */
+    /** The farmer's farms in use (the farms table): the primary farm first. */
     private function farms(User $user)
     {
         return Farm::query()->ownedBy($user)->active()->orderByDesc('is_primary')->orderBy('id')->get();
@@ -96,15 +96,15 @@ class FarmerNaicelFeaturesTest extends TestCase
         $farmer = $this->farmer();
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('#<h1 data-fh-greeting>Good morning, Naicel!</h1>#', $html);
+        $this->assertMatchesRegularExpression('#<h1 data-fh-greeting>Good morning, Juan!</h1>#', $html);
 
         $farmer->forceFill(['preferred_language' => 'fil'])->save();
         Carbon::setTestNow(Carbon::parse('2026-10-07 07:00:00', 'UTC'));       // 3:00 PM in Lian
-        $this->assertStringContainsString('Magandang hapon, Naicel!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
+        $this->assertStringContainsString('Magandang hapon, Juan!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
 
         Carbon::setTestNow(Carbon::parse('2026-10-07 12:00:00', 'UTC'));       // 8:00 PM in Lian
         Cache::flush();
-        $this->assertStringContainsString('Magandang gabi, Naicel!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
+        $this->assertStringContainsString('Magandang gabi, Juan!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
     }
 
     // ------------------------------------------------------------ 2. charts
@@ -204,7 +204,7 @@ class FarmerNaicelFeaturesTest extends TestCase
 
         $this->actingAs($farmer)->put(route('farmer.farms.update', $farm->id), ['farm_name' => 'Farm 1', 'barangay' => 'Binubusan', 'farm_type' => 'Rainfed',
             'farm_size_method' => 'exact', 'farm_size_value' => '2', 'farm_size_unit' => 'hectares'])->assertRedirect();
-        // John Luke's farm form opens My Farm next, which checks again at once.
+        // The farm form opens My Farm next, which checks again at once.
         $this->actingAs($farmer)->get(route('farmer.my-farm'))->assertOk();
         $this->assertDatabaseMissing('notifications', ['user_id' => $farmer->id, 'category' => 'setup:farm_area']);
 
@@ -262,7 +262,7 @@ class FarmerNaicelFeaturesTest extends TestCase
         $this->assertSame($value === null ? 1 : 0, substr_count($m[0], 'data-size-reminder'), 'a farm without a size is asked for it on the card');
     }
 
-    // ------------------------------------------------------------ 5. with John Luke's farms (App\Models\Farm)
+    // ------------------------------------------------------------ 5. with the farms (App\Models\Farm)
 
     public function test_the_calendar_and_the_harvest_chart_use_the_farmers_own_farms(): void
     {

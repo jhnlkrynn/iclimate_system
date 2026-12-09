@@ -85,7 +85,7 @@ class FarmerApprovalController extends Controller
     }
 
     /**
-     * SQA 2026-12-04 (TC-APR-007): two staff acting on the same sign-up. The review service keeps only the first
+     * Two staff acting on the same sign-up. The review service keeps only the first
      * decision (409); the second reviewer used to land on the generic "Oops! An Error Occurred" page. Now they are sent
      * a plain page (still HTTP 409, so the conflict stays visible to callers) that says who already decided, or that the
      * farmer changed the application, with a link back to the list. Nothing is saved.

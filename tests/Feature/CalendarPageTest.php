@@ -52,7 +52,7 @@ class CalendarPageTest extends TestCase
             $this->assertStringContainsString($part, $html, $part);
         }
         $this->assertSame(1, preg_match('#<ul class="fcal-legend".*?</ul>#s', $html, $m));
-        // SQA 2026-12-05 (TC-CAL-001/004): advisories and announcements are on the calendar again.
+        // Advisories and announcements are on the calendar again.
         $this->assertSame('Planting Expected harvest Recommended planting window MAO activity Advisory Announcement', trim((string) preg_replace('/\s+/', ' ', strip_tags($m[0]))));
         $this->assertSame(6, substr_count($m[0], 'class="fcal-dot"'));
     }

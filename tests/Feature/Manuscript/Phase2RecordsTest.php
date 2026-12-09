@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
-/** Manuscript – Naicel (2026-10-08), Phase 2: CSV import and validation of climate and production records. */
+/** CSV import and validation of climate and production records. */
 class Phase2RecordsTest extends TestCase
 {
     use RefreshDatabase;
@@ -63,7 +63,7 @@ class Phase2RecordsTest extends TestCase
         $this->assertSame('2025-10-01', $record->production_month->toDateString());
     }
 
-    /** SQA 2026-12-04 (exploratory): the duplicate check uses the table's unique keys, so no row reaches a database error. */
+    /** The duplicate check uses the table's unique keys, so no row reaches a database error. */
     public function test_import_skips_rows_the_database_would_refuse_instead_of_failing(): void
     {
         ClimateRecord::query()->create(['record_date' => '2024-05-01', 'rainfall' => 100, 'season' => 'Wet', 'source' => 'PAGASA']);
@@ -97,7 +97,7 @@ class Phase2RecordsTest extends TestCase
         $this->assertSame(1, RiceProduction::query()->count());
     }
 
-    /** SQA 2026-12-04 (exploratory): importing the same file again adds nothing, and the counts on the page are right. */
+    /** Importing the same file again adds nothing, and the counts on the page are right. */
     public function test_reimporting_a_large_file_adds_no_duplicates(): void
     {
         $csv = "record_date,rainfall,season,source

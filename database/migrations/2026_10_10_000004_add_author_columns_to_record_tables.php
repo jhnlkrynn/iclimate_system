@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 4.4 C: the records the MAO keeps remember who created them and who last edited them
+ * The records the MAO keeps remember who created them and who last edited them
  * (App\Models\Concerns\RecordsAuthor). With the existing verified_by / approved_by columns this lets every record show
  * "Created by", "Edited by", "Verified by" and "Approved by" with the person and the time.
  */

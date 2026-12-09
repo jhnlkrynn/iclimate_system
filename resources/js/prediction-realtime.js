@@ -1,6 +1,6 @@
 // Status-only prediction updates. Authorized HTTP responses remain the source
 // of truth; Reverb never carries inputs, results, or failure details.
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+import { t } from './i18n.js'; // Words in the page's language
 
 const STATUS_RANK = { requested: 0, pending: 0, queued: 0, processing: 1, completed: 2, failed: 2 };
 
@@ -188,7 +188,7 @@ function renderStatus(element, run) {
         rowText.classList.toggle('text-bg-danger', status === 'failed');
     }
     element.dispatchEvent(new CustomEvent('iclimate:prediction-updated', { bubbles: true, detail: run }));
-    // TC-MYP-005: a request that was waiting or running when the page was drawn is redrawn by the server once it ends.
+    // A request that was waiting or running when the page was drawn is redrawn by the server once it ends.
     const wasWaiting = current === 'requested' || current === 'processing';
     if ((status === 'completed' || status === 'failed') && (wasWaiting || run.method === 'baseline')) void showServerBaseline(element.dataset.predictionReference);
     else if (status === 'completed') applyYieldCardUpdate(run);

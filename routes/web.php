@@ -148,14 +148,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/farmer/complete-profile/dismiss', [\App\Http\Controllers\CompleteProfileController::class, 'dismiss'])->middleware('throttle:30,1,post-farmer-complete-profile-dismiss')->name('farmer.complete-profile.dismiss');
         });
 
-        // Farmer – Naicel (2026-10): the Activity Calendar (planted / harvested), the actual-harvest question and the
+        // The Activity Calendar (planted / harvested), the actual-harvest question and the
         // forecast survey. Farmer only; each acts on the signed-in farmer's own records and farms.
-        Route::middleware(['farmer.language', 'throttle:30,1,post-farmer-naicel'])->group(function () {
+        Route::middleware(['farmer.language', 'throttle:30,1,post-farmer-activity'])->group(function () {
             Route::post('/farmer/activities', [\App\Http\Controllers\FarmerActivityController::class, 'store'])->name('farmer.activities.store');
             Route::post('/farmer/yield-survey/{plantingSchedule}', [\App\Http\Controllers\FarmerActivityController::class, 'yieldSurvey'])->whereNumber('plantingSchedule')->name('farmer.yield-survey.store');
             Route::post('/farmer/forecast-survey', [\App\Http\Controllers\FarmerForecastSurveyController::class, 'store'])->name('farmer.forecast-survey.store');
         });
-        // end Farmer – Naicel
 
         // A farmer's farms: add, edit, remove (archive), set as primary, map, and the My Farm selector. Every {farm} is
         // looked up among the signed-in farmer's own farms only (FarmController::ownFarm).
@@ -298,12 +297,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // The Operations page was removed (2026-10): its parts live on Advisories, Calendar, Field Reports and Reports.
         // The old address opens the dashboard.
         Route::get('/mao/operations', fn () => redirect()->route('mao.dashboard'))->name('mao.operations');
-        // MAO Dashboard – Naicel (2026-10-08): the dashboard's English / Filipino selector, saved on the MAO's account.
+        // The dashboard's English / Filipino selector, saved on the MAO's account.
         Route::post('/mao/dashboard/language', [DashboardController::class, 'maoLanguage'])
             ->middleware('throttle:20,1,post-mao-dashboard-language')->name('mao.dashboard.language');
         Route::get('/mao/climora-feedback', [\App\Http\Controllers\Mao\AiFeedbackController::class, 'index'])
             ->name('mao.climora-feedback.index');
-        // SQA 2026-12-04 (TC-SRV-009): the farmers' survey answers, read-only, linked from Reports.
+        // The farmers' survey answers, read-only, linked from Reports.
         Route::get('/mao/survey-results', [\App\Http\Controllers\Mao\SurveyResultsController::class, 'index'])
             ->name('mao.survey-results.index');
         Route::prefix('mao/farm-verification')->name('mao.farm-verification.')->group(function () {
@@ -563,9 +562,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
         // Farmers read posts as Announcements and cannot post, edit, archive, react or delete. Posting is refused
-        // with 403 by CommunityFeedController::store (SQA 2026-12-05, TC-FED-009: not a redirect); the others send a
+        // with 403 by CommunityFeedController::store (not a redirect); the others send a
         // farmer to the Announcements. MAO keeps the full feed.
-        // TC-FED-013 (2026-12-07): Rice Farmers may COMMENT on a post, from the Announcements on the Advisories page.
+        // Rice Farmers may COMMENT on a post, from the Announcements on the Advisories page.
         Route::post(
             'community-feed',
             [CommunityFeedController::class, 'store']
@@ -726,7 +725,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource(
             'field-reports',
             FieldReportController::class
-        )->middleware([\App\Http\Middleware\FieldReportsUi::class, 'role:'.User::ROLE_MAO]);   // MAO/IT – Naicel: hidden unless FIELD_REPORTS_UI=true
+        )->middleware([\App\Http\Middleware\FieldReportsUi::class, 'role:'.User::ROLE_MAO]);   // Hidden unless FIELD_REPORTS_UI=true
 
 
         /*
@@ -820,7 +819,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get(
             'weather-predictions/municipality-yield-status',
             [WeatherPredictionController::class, 'municipalityYieldStatus']
-        // SQA 2026-12-04 (TC-WPR-003): a JSON status endpoint, so a farmer gets 403, not a redirect to an HTML page.
+        // A JSON status endpoint, so a farmer gets 403, not a redirect to an HTML page.
         )->middleware(['role:'.User::ROLE_MAO])->name('weather-predictions.municipality-yield-status');
 
 
@@ -855,7 +854,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware(['role:'.User::ROLE_MAO, 'throttle:20,1,get-model-evaluation'])
             ->name('model-evaluation.index');
 
-        // SQA 2026-12-05 (TC-RPT-020): the Harvest Training page and its CSV export are back (removed 2026-11-24, 08461b1c).
+        // The Harvest Training page and its CSV export are back (removed 2026-11-24, 08461b1c).
         Route::get(
             'analysis/harvest-training',
             [\App\Http\Controllers\HarvestTrainingController::class, 'index']
@@ -967,7 +966,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Usability Survey (System Usability Scale) — restored 2026-12-06 (SQA TC-SRV-010)
+    | Usability Survey (System Usability Scale)
     |--------------------------------------------------------------------------
     */
 
@@ -1040,14 +1039,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 
-// MAO/IT – Kaye: MAO Planner (the MAO's own activities as a list; replaces the calendar grid for MAO accounts).
+// MAO Planner (the MAO's own activities as a list; replaces the calendar grid for MAO accounts).
 Route::middleware(['auth', 'verified', 'role:'.User::ROLE_MAO])->prefix('mao/planner')->name('mao.planner.')->group(function () {
     Route::get('/', [\App\Http\Controllers\MaoPlannerController::class, 'index'])->name('index');
     Route::post('/', [\App\Http\Controllers\MaoPlannerController::class, 'store'])->name('store');
     Route::put('{activity}', [\App\Http\Controllers\MaoPlannerController::class, 'update'])->name('update');
     Route::delete('{activity}', [\App\Http\Controllers\MaoPlannerController::class, 'destroy'])->name('destroy');
 });
-// End MAO/IT – Kaye
 
 // Rice Varieties: the NSIC catalog for farmers, MAO and IT (the page differs by role), the Variety Details pop-up's
 // data, the planting form's expected-harvest preview (farmers) and adding / editing varieties (IT). Permissions:
@@ -1114,8 +1112,8 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-// Manuscript – Naicel (2026-10-08): the manuscript modules (docs/manuscript-phase-plan.md) have their own route file.
+// The manuscript modules (docs/manuscript-phase-plan.md) have their own route file.
 require __DIR__.'/manuscript.php';
 
-// Thesis panel revisions (2026-10-10): docs/panel-revisions.md.
+// Thesis panel revisions: docs/panel-revisions.md.
 require __DIR__.'/panel.php';

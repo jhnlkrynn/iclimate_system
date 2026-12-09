@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Events\DashboardChanged;
 use App\Events\MessageCreated;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 /**
- * SQA run 2026-12-05: TC-FED-009 (server) and the server half of TC-MSG-001 / TC-NTF-009. The browser half (an open
+ * A farmer's post to the feed is refused (403), and the server side of live messages and notifications. The browser half (an open
  * page updates without reload) is tests/Browser/realtime-live.spec.mjs, run with PLAYWRIGHT_REVERB=1.
  */
 class FeedMessagingNotificationsTest extends TestCase
@@ -30,7 +30,7 @@ class FeedMessagingNotificationsTest extends TestCase
         return User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
     }
 
-    public function test_TC_FED_009_a_rice_farmer_post_to_the_feed_is_forbidden(): void
+    public function test_a_rice_farmer_post_to_the_feed_is_forbidden(): void
     {
         $farmer = $this->farmer();
         $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'Farmer post', 'body' => 'Hello', 'category' => 'Update'])->assertStatus(403);
@@ -43,7 +43,7 @@ class FeedMessagingNotificationsTest extends TestCase
         $this->actingAs($farmer)->get(route('community-feed.index'))->assertRedirect(route('planting-advisories.index').'#announcements');
     }
 
-    public function test_TC_MSG_001_a_new_farmer_message_is_broadcast_to_the_conversation_and_to_the_mao_own_channel(): void
+    public function test_a_new_farmer_message_is_broadcast_to_the_conversation_and_to_the_mao_own_channel(): void
     {
         Event::fake([MessageCreated::class, DashboardChanged::class]);
         $farmer = $this->farmer();
@@ -62,7 +62,7 @@ class FeedMessagingNotificationsTest extends TestCase
             && collect($event->broadcastOn())->map->name->contains('private-user.'.$mao->id));
     }
 
-    public function test_TC_NTF_009_a_sent_notification_is_broadcast_to_the_recipient_with_its_title(): void
+    public function test_a_sent_notification_is_broadcast_to_the_recipient_with_its_title(): void
     {
         Event::fake([NotificationChanged::class]);
         $farmer = $this->farmer();
@@ -84,7 +84,7 @@ class FeedMessagingNotificationsTest extends TestCase
     public function test_every_live_listener_waits_for_echo_instead_of_giving_up(): void
     {
         // Echo is created after two dynamic imports (resources/js/bootstrap.js); a listener that ran first used to find
-        // window.Echo null and never subscribed (the cause of TC-MSG-001 / TC-NTF-009 failing on an open page).
+        // window.Echo null and never subscribed (why live messages and notifications did not reach an open page).
         $bootstrap = file_get_contents(resource_path('js/bootstrap.js'));
         $this->assertStringContainsString('window.iClimateWhenEcho = ', $bootstrap);
         $this->assertStringContainsString('resolveEcho(window.Echo);', $bootstrap);

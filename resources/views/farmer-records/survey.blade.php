@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>{{ __('farmer.survey.title') }}</x-slot:title>
-    {{-- Farmer Survey & Model Feedback – Naicel (2026-10-09): FarmerSurveyController. Three questions answered 1 to 5 with
+    {{-- FarmerSurveyController. Three questions answered 1 to 5 with
          big buttons, in the farmer's language. Opened from an advisory or a yield prediction, the answer is saved with it. --}}
     @php
         $S = fn (string $key, array $replace = []) => __('farmer.survey.'.$key, $replace);

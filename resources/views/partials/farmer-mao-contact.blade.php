@@ -1,4 +1,4 @@
-{{-- Panel revision 4.4 C: the farmer's assigned MAO personnel, from the farmer's barangay (and sitio, when the MAO
+{{-- The farmer's assigned MAO personnel, from the farmer's barangay (and sitio, when the MAO
      covers only part of it). "Your Agricultural Technologist: Lodivico A. Cachuela". The Municipal Agriculturist is named
      too, as the office head and the contact for barangays without assigned field personnel. Read from the cache
      (User::maoContactsFor), so the farmer's pages cost no query for it. --}}
@@ -13,7 +13,7 @@
     $mcInitials = fn (?string $name): string => collect(preg_split('/\s+/', trim(preg_replace('/^(Engr|Dr|Mr|Mrs|Ms|Sir|Ma\'am)\.?\s+/i', '', (string) $name))))
         ->filter(fn ($part) => preg_match('/^\p{L}/u', $part))->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 @endphp
-{{-- Live UAT check (2026-11-30): with nobody assigned yet the card still shows, with the office itself as the
+{{-- With nobody assigned yet the card still shows, with the office itself as the
      contact and the Message the MAO button, so a farmer always has a way to ask for help. --}}
 @if ($mcBarangay || \Illuminate\Support\Facades\Route::has('messages.index'))
     <section class="mao-contact" aria-labelledby="maoContactTitle" data-farmer-mao-contact>

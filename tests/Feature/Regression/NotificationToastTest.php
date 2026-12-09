@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261207;
+namespace Tests\Feature\Regression;
 
 use App\Models\Notification;
 use App\Models\User;
@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * TC-NTF-009 (2026-12-07): a notification that arrives while a page is open pops up as a toast without a reload.
+ * A notification that arrives while a page is open pops up as a toast without a reload.
  * Instantly through Reverb; when the live connection is down (or a push was lost), the bell's check finds it and shows
  * the same toast, once. Live runs: Reverb off → 6.5 s (10 s check), Reverb on → 0.04 s (see the case report).
  */

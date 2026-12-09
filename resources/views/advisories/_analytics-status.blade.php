@@ -11,7 +11,7 @@
                     const response = await fetch(banner.dataset.analyticsRun, { headers: { Accept: 'application/json' }, loader: false });
                     const run = await response.json();
                     window.iClimatePredictionApply?.(banner, run);
-                    // SQA 2026-12-04 (TC-PAD-013): once finished, reload so the page shows the result and the new advisories.
+                    // Once finished, reload so the page shows the result and the new advisories.
                     if (run.status === 'completed' || run.status === 'failed') { window.setTimeout(() => window.location.reload(), 800); }
                     banner.dispatchEvent(new CustomEvent('iclimate:prediction-poll', { detail: { element: banner, run } }));
                 } catch (_) {}
@@ -19,7 +19,7 @@
         })();
     </script>
 @elseif (($analyticsRun ?? null)?->status === 'completed' && $analyticsRun->type === 'advisory_ai')
-    {{-- SQA 2026-12-04 (TC-PAD-013): say what the regeneration did, also when the forecast needs no new advisory. --}}
+    {{-- Say what the regeneration did, also when the forecast needs no new advisory. --}}
     @php
         $runResult = is_array($analyticsRun->result) ? $analyticsRun->result : [];
         $created = (int) ($runResult['advisories_created'] ?? count((array) ($runResult['advisories'] ?? [])));

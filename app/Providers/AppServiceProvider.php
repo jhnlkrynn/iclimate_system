@@ -50,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
         // no nonce was made for this response (console, mail views, the loose fallback policy).
         \Illuminate\Support\Facades\Blade::directive('nonce', fn (): string => '<?php if ($__icNonce = \Illuminate\Support\Facades\Vite::cspNonce()): ?>nonce="<?php echo e($__icNonce); ?>"<?php endif; ?>');
 
-        // SQA 2026-12-06 (TC-SEC-022): a mobile token works only while its account may still sign in. An account
+        // A mobile token works only while its account may still sign in. An account
         // MAO Staff later deactivate, reject or delete, or one that must choose a new password first, is refused (401)
         // even with a token it got earlier. A deleted account is hidden from User::query(), so its tokenable is null.
         \Laravel\Sanctum\Sanctum::authenticateAccessTokensUsing(function ($token, bool $isValid): bool {
@@ -97,7 +97,7 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // Farmer – Naicel (2026-10): after a farm or profile is saved anywhere (e.g. the farm form), the farmer's
+        // After a farm or profile is saved anywhere (e.g. the farm form), the farmer's
         // missing-info notifications are checked again on their next page (FarmerMissingInfoNotifier::syncOnPageLoad).
         // The listener returns nothing on purpose: a listener that returns false stops the ones after it.
         foreach ([\App\Models\Farm::class, \App\Models\FarmerProfile::class] as $farmerRecord) {
@@ -107,9 +107,8 @@ class AppServiceProvider extends ServiceProvider
                 }
             });
         }
-        // end Farmer – Naicel
 
-        // MAO/IT – Naicel (2026-10-07): when a climate record, rice production record, advisory or planner activity is
+        // When a climate record, rice production record, advisory or planner activity is
         // saved or deleted, every MAO's "no data yet" bell notifications are checked again after the response
         // (MaoMissingDataNotifier). Void listeners, for the same reason as above.
         foreach ([\App\Models\ClimateRecord::class, \App\Models\RiceProduction::class, \App\Models\PlantingAdvisory::class, \App\Models\MaoActivity::class] as $maoRecord) {
@@ -120,10 +119,9 @@ class AppServiceProvider extends ServiceProvider
                 \App\Services\Mao\MaoMissingDataNotifier::queueSyncAll();
             });
         }
-        // end MAO/IT – Naicel
 
         // One password rule everywhere a password is chosen (registration, IT-created accounts, change, reset).
-        // Manuscript – Naicel (2026-10-08): IT sets the policy on Security settings (defaults: 8, mixed case, numbers, symbols).
+        // IT sets the policy on Security settings (defaults: 8, mixed case, numbers, symbols).
         \Illuminate\Validation\Rules\Password::defaults(function () {
             $s = \App\Support\SystemSettings::class;
             $rule = \Illuminate\Validation\Rules\Password::min(max(8, (int) $s::get('password_min_length', 8)));
@@ -132,11 +130,11 @@ class AppServiceProvider extends ServiceProvider
 
             return $s::get('password_symbols', true) ? $rule->symbols() : $rule;
         });
-        // Manuscript – Naicel: session timeout from Security settings (read from the settings file: no query).
+        // Session timeout from Security settings (read from the settings file: no query).
         if (is_numeric($timeout = \App\Support\SystemSettings::get('session_timeout_minutes'))) {
             config(['session.lifetime' => max(5, (int) $timeout)]);
         }
-        // Manuscript – Naicel: the system name IT set (System Settings) is the name in every page title.
+        // The system name IT set (System Settings) is the name in every page title.
         if (($name = \App\Support\SystemSettings::get('system_name')) !== \App\Support\SystemSettings::DEFAULTS['system_name']) {
             config(['app.name' => (string) $name]);
         }
@@ -164,7 +162,7 @@ class AppServiceProvider extends ServiceProvider
             return trim($this->format($dateFormat).' '.$this->shortTime());
         });
 
-        // SQA 2026-12-05 (TC-LOC-002): the one shared date formatter (App\Support\LocalDate): Filipino month and day
+        // The one shared date formatter (App\Support\LocalDate): Filipino month and day
         // names for a farmer who reads Filipino, PHP's format() for everyone else.
         foreach ([Carbon::class, \Carbon\Carbon::class, \Carbon\CarbonImmutable::class] as $carbonClass) {
             $carbonClass::macro('localFormat', function (string $format, ?string $locale = null) {

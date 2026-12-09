@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 1: farmer sign-ups wait for MAO approval, and each sign-in is dated.
+ * Farmer sign-ups wait for MAO approval, and each sign-in is dated.
  * status becomes a plain string so it can hold Pending and Rejected next to Active and Inactive.
  */
 return new class extends Migration

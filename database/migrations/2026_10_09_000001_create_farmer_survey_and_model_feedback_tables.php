@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Farmer Survey & Model Feedback – Naicel (2026-10-09).
+ * Farmer survey and model feedback tables.
  *
  * farmer_survey_responses: one farmer's answers about a prediction, the weather forecast, an advisory or the system
  * (useful / accurate / helpful, each 1 to 5), with the prediction or advisory it is about when there is one, and what

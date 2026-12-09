@@ -34,7 +34,7 @@ if ! bash "$PROJECT_ROOT/scripts/start-iclimate-local.sh" check; then
 The workspace cannot invoke macOS sudo. Run this command directly in a macOS
 Terminal window, then rerun this reconciliation script:
 
-  cd /Users/johnlukereynon/iclimate_system
+  cd /path/to/iclimate_system
   bash scripts/start-iclimate-local.sh check
 
 Do not paste the password into chat. If the local root account has a password,
@@ -88,7 +88,7 @@ manually, then rerun this script:
 
   brew install postgresql@16
   export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
-  cd /Users/johnlukereynon/iclimate_system
+  cd /path/to/iclimate_system
   bash scripts/reconcile-supabase-mariadb.sh
 
 The script will create and clean up its own isolated cluster; no Homebrew

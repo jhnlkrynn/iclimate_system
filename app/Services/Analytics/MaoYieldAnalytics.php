@@ -12,7 +12,7 @@ use App\Support\SchemaCache;
 use Illuminate\Support\Collection;
 
 /**
- * Panel revisions 3.1, 3.2 and 4.2: the yield series behind the MAO dashboard's charts. Every series carries its year
+ * The yield series behind the MAO dashboard's charts. Every series carries its year
  * and season, so the page's Year range / Season filter (one filter for all three charts) recomputes the charts and their
  * totals in the browser without another request. All yields are t/ha, rounded to two decimals.
  *

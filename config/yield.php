@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Yield unit (panel revision 1.2)
+| Yield unit
 |--------------------------------------------------------------------------
 |
 | Every yield in iClimate is stored and shown in tons per hectare (t/ha), rounded to two decimals: recorded harvests,

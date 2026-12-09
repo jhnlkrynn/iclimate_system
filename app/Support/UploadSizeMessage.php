@@ -18,7 +18,7 @@ final class UploadSizeMessage
     /** Feed and message attachments: up to 50 MB each (the max: rule of CommunityFeedController / MessagingController). */
     public const ATTACHMENT_MAX_KB = 51200;
 
-    /** TC-FED-005 (2026-12-07): the one plain message for an attachment over the limit, wherever it is caught. */
+    /** The one plain message for an attachment over the limit, wherever it is caught. */
     public static function attachmentMessage(): string
     {
         return __('File is larger than :size. Choose a smaller file and try again.', ['size' => self::humanSize(self::ATTACHMENT_MAX_KB)]);

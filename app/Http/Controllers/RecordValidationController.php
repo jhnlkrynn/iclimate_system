@@ -10,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 2: the MAO marks an entered climate or production record as validated
+ * The MAO marks an entered climate or production record as validated
  * (checked against its source), or takes the mark back. The station and yield datasets are published sources and are
  * not validated here.
  */

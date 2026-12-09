@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Advisories\AdvisoryAlertService;
 use Illuminate\Console\Command;
 
-/** Manuscript – Naicel (2026-10-08), Phase 6: publishes the MAO alerts whose scheduled time has come (every minute). */
+/** Publishes the MAO alerts whose scheduled time has come (every minute). */
 class PublishScheduledAlerts extends Command
 {
     protected $signature = 'iclimate:publish-scheduled-alerts';

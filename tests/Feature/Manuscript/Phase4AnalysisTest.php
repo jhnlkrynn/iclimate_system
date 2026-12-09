@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 4: Weather Analysis and Weather Impact Analysis. The pages read the project's
+ * Weather Analysis and Weather Impact Analysis. The pages read the project's
  * climate history (the Ambulong station record shipped with the app, 2015–2025) and the yield dataset (2020–2025).
  */
 class Phase4AnalysisTest extends TestCase

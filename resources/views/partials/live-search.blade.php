@@ -1,4 +1,4 @@
-{{-- Panel revision 1.4: live search box. Results appear as you type (300 ms after the last key), match partly and in any
+{{-- Live search box. Results appear as you type (300 ms after the last key), match partly and in any
      letter case, show the name with key details, highlight the matched text, and say "No results found" when empty.
      Large tap targets; on a phone the box scrolls to the top so the list is not hidden behind the keyboard.
      Behaviour: resources/js/panel-revisions.js ([data-live-search]).

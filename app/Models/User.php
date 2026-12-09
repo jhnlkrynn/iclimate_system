@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use App\Support\LianBarangays;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -74,7 +73,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;   // HasApiTokens: the mobile app's sign-in token (TC-SEC-022)
+    use HasApiTokens, HasFactory, Notifiable;   // HasApiTokens: the mobile app's sign-in token
 
     protected static function booted(): void
     {
@@ -112,7 +111,7 @@ class User extends Authenticatable
                 $user->getConnection()->afterCommit(fn () => rescue(fn () => \App\Services\Accounts\AccountEmails::approved($user), null, true));
             }
         });
-        // Panel revision 4.4: a changed MAO account refreshes the cached coverage and "Your MAO personnel" cards.
+        // A changed MAO account refreshes the cached coverage and "Your MAO personnel" cards.
         static::saved(function (self $user): void {
             if ($user->role === self::ROLE_MAO || $user->getOriginal('role') === self::ROLE_MAO) {
                 self::forgetMaoPersonnel();
@@ -136,7 +135,7 @@ class User extends Authenticatable
 
     public const STATUS_INACTIVE = 'Inactive';
 
-    // Manuscript – Naicel (2026-10-08): a farmer sign-up waits for MAO approval (config iclimate.farmer_approval).
+    // A farmer sign-up waits for MAO approval (config iclimate.farmer_approval).
     public const STATUS_PENDING = 'Pending';
 
     public const STATUS_REJECTED = 'Rejected';
@@ -194,7 +193,6 @@ class User extends Authenticatable
             default => 'This account is inactive. Please contact the administrator.',
         };
     }
-    // End Manuscript – Naicel
 
     public const ONLINE_WINDOW_MINUTES = 2;
 
@@ -213,7 +211,7 @@ class User extends Authenticatable
         'barangay',
         'status',
         'ai_language',
-        // Panel revision 4.4: MAO personnel details.
+        // MAO personnel details.
         'position',
         'station_type',
         'area_covered_ha',
@@ -222,7 +220,7 @@ class User extends Authenticatable
         'privacy_agreed_at',
     ];
 
-    // ------------------------------------------------------------ Panel revision 4.4: MAO personnel
+    // ------------------------------------------------------------ MAO personnel
 
     public const STATION_MUNICIPAL = 'Municipal';
 
@@ -484,8 +482,6 @@ class User extends Authenticatable
             : null;
     }
 
-    // ------------------------------------------------------------ end panel revision 4.4
-
     public function farmerProfile(): HasOne
     {
         return $this->hasOne(FarmerProfile::class);
@@ -583,7 +579,7 @@ class User extends Authenticatable
         return self::labelForRole($this->role);
     }
 
-    /** Given names only, for greetings: a three-part name drops the last word (John Luke Reynon becomes John Luke). */
+    /** Given names only, for greetings: a three-part name drops the last word (Maria Clara Santos becomes Maria Clara). */
     public function greetingName(): string
     {
         $clean = trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', trim((string) $this->name)));
@@ -667,12 +663,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'last_active_at' => 'datetime',
-            // Manuscript – Naicel
             'last_login_at' => 'datetime',
             'approved_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'registration_revision' => 'integer',
-            // Panel revision 4.4
             'area_covered_ha' => 'decimal:2',
             'is_mao_head' => 'boolean',
             'must_change_password' => 'boolean',

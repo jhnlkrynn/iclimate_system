@@ -17,7 +17,7 @@ class FarmerOrganizationSummaryService
     public function summarize(): array
     {
         return Cache::remember('dashboard:farmer-organizations', now()->addSeconds(45), function (): array {
-            // Panel revision 1.1: counted from the memberships, so a farmer in two organizations is counted in both.
+            // Counted from the memberships, so a farmer in two organizations is counted in both.
             $useMembers = \App\Support\SchemaCache::hasTable('farmer_organization_members');
             $organizations = FarmerOrganization::query()
                 ->withCount($useMembers ? 'members' : 'farmerProfiles')

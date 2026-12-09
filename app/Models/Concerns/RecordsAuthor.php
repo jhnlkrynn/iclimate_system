@@ -7,7 +7,7 @@ use App\Support\SchemaCache;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Panel revision 4.4 C: a record remembers who created it (created_by) and who last edited it (updated_by), set from
+ * A record remembers who created it (created_by) and who last edited it (updated_by), set from
  * the signed-in account. Shown as "Created by: Jean L. Laviste on Oct 10, 2026, 4:16 PM" (App\Support\MaoStamp).
  */
 trait RecordsAuthor

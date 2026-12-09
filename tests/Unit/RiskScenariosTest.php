@@ -9,10 +9,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * SQA run 2026-12-05, TC-ACC-003: known heavy-rain and drought scenarios get the right risk level, every time, in
+ * Known heavy-rain and drought scenarios get the right risk level, every time, in
  * every barangay and on both farm types.
  */
-class Sqa20261205RiskScenariosTest extends TestCase
+class RiskScenariosTest extends TestCase
 {
     private function evaluate(float $rainfall, string $farmType, string $barangay, ?float $yield = 4.2, float $temperature = 27, ?float $wind = 8, ?float $humidity = 82): array
     {

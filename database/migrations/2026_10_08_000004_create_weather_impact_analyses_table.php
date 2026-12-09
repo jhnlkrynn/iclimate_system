@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 4: a saved Weather Impact Analysis (which climate variable moved most with
+ * A saved Weather Impact Analysis (which climate variable moved most with
  * rice yield, for the chosen seasons and years), kept so the MAO can compare runs later (Analysis history).
  */
 return new class extends Migration

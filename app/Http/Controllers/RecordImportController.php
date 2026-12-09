@@ -16,7 +16,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 2: import climate records (e.g. a PAGASA monthly dataset) or rice
+ * Import climate records (e.g. a PAGASA monthly dataset) or rice
  * production records from a CSV file. Each row passes the same checks as the Create form; rows that fail, or that are
  * already recorded, are skipped and listed with the reason. Imported rows start as Not validated.
  */
@@ -95,7 +95,7 @@ class RecordImportController extends Controller
         $rules = $controller->importRules();
         $model = $type === 'climate-records' ? ClimateRecord::class : RiceProduction::class;
 
-        // SQA 2026-12-04: a 3,000-row file ran past PHP's 30-second limit (one duplicate query and ten cache queries
+        // A 3,000-row file ran past PHP's 30-second limit (one duplicate query and ten cache queries
         // per row) and ended in a server error. The saved keys are read once, and the caches are retired once at the
         // end (CacheScope::batch) after the rows are committed.
         $existing = $this->existingKeys($type, $rows);

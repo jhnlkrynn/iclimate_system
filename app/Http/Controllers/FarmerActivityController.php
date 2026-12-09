@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
- * My Farm's Activity Calendar and the harvest question (2026-10, Farmer – Naicel). The farmer picks a date, Planted or
+ * My Farm's Activity Calendar and the harvest question. The farmer picks a date, Planted or
  * Harvested, and one of their farms. Both are kept in the existing planting records (farmer_planting_schedules):
  * "Planted" starts a record for that farm, "Harvested" sets the harvest date on that farm's open record.
  * Everything is the signed-in farmer's own; a farm or record of someone else answers 404.
@@ -153,7 +153,7 @@ class FarmerActivityController extends Controller
             return $back(['date' => __('farmer.activity.errors.no_planting')]);
         }
 
-        // Panel revision 1.3: an early or late harvest needs its reason (the dialog shows the reason list for it).
+        // An early or late harvest needs its reason (the dialog shows the reason list for it).
         try {
             $timing = \App\Support\HarvestTiming::attributes($schedule->harvestDateForPlanning(), $date, $data);
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -174,7 +174,7 @@ class FarmerActivityController extends Controller
 
         $validator = Validator::make($request->only('actual_yield'), [
             'actual_yield' => ['required', 'numeric', 'gt:0', 'max:15', 'decimal:0,2'],                // tons per hectare; no rice field yields more
-        ], ['actual_yield.decimal' => __('farmer.yield_survey.decimals'), 'actual_yield.*' => __('farmer.yield_survey.error')]);   // SQA 2026-12-04 (TC-ACT-007)
+        ], ['actual_yield.decimal' => __('farmer.yield_survey.decimals'), 'actual_yield.*' => __('farmer.yield_survey.error')]);
         if ($validator->fails()) {
             return redirect()->to(route('farmer.my-farm').'#yield-survey')->withErrors($validator, 'yield_survey')->withInput();
         }

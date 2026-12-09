@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FarmerOrganization extends Model
 {
-    use \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     protected static function booted(): void
     {
@@ -60,7 +60,7 @@ class FarmerOrganization extends Model
         return $this->hasMany(Farm::class);
     }
 
-    /** Panel revision 1.1: every member farmer (a farmer in two organizations is a member of both). */
+    /** Every member farmer (a farmer in two organizations is a member of both). */
     public function members(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(FarmerProfile::class, 'farmer_organization_members')->withPivot('date_joined')->withTimestamps();

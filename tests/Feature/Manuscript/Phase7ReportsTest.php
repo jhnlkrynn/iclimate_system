@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use ZipArchive;
 
-/** Manuscript – Naicel (2026-10-08), Phase 7: new report types, Draft / Published with versions, Excel / PDF, My Reports. */
+/** New report types, Draft / Published with versions, Excel / PDF, My Reports. */
 class Phase7ReportsTest extends TestCase
 {
     use RefreshDatabase;

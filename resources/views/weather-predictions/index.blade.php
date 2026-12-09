@@ -28,7 +28,7 @@
         @endif
     @endunless
     <div @class(['fad', 'wpx', 'is-farmer' => $isFarmer]) data-predictions>
-        {{-- Manuscript – Naicel (2026-10-08): Weather Analysis, Yield Prediction / Impact Analysis, Yield Forecast tabs. --}}
+        {{-- Weather Analysis, Yield Prediction / Impact Analysis, Yield Forecast tabs. --}}
         @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
         @if ($isFarmer)
             {{-- Farmers (2026-10): the week's answer first, in one sentence, with what to do (WeatherPredictionController::plainForecast). --}}
@@ -45,7 +45,7 @@
             </div>
         @endif
 
-        {{-- Farmer – Naicel (2026-10): "Tama ba ang taya ng panahon kahapon?" — small, can be skipped, one answer per day. --}}
+        {{-- "Tama ba ang taya ng panahon kahapon?" — small, can be skipped, one answer per day. --}}
         @if ($isFarmer && ! empty($forecastSurvey))
             @include('weather-predictions.partials.forecast-survey', ['survey' => $forecastSurvey])
         @endif
@@ -212,7 +212,7 @@
             </div>
         </section>
 
-        {{-- SQA 2026-12-05 (TC-WPR-001): this month's rainfall and temperature outlook for MAO staff, marked as a prediction. --}}
+        {{-- This month's rainfall and temperature outlook for MAO staff, marked as a prediction. --}}
         @if (! $isFarmer && ! empty($monthlyOutlook))
             <section class="fad-card wpx-panel" id="monthly-outlook" aria-label="{{ __('redesign.staff.forecast.monthly_outlook') }}" data-wpx-monthly-outlook>
                 <span class="wp-outlook-tag is-model" data-prediction-label>{{ __('redesign.staff.forecast.prediction_label') }}</span>

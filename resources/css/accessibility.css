@@ -284,7 +284,7 @@ body:is(.login-page, .register-page) :is(.login-form-header h1, .reg-title, .log
     *, *::before, *::after { scroll-behavior: auto !important; }
 }
 
-/* 2026-12-01: tap targets on phones (WCAG 2.2 SC 2.5.8, at least 24 x 24 px). Checkboxes and radio buttons were
+/* Tap targets on phones (WCAG 2.2 SC 2.5.8, at least 24 x 24 px). Checkboxes and radio buttons were
    18-22 px (Barangays, Alerts, Add farmer, Survey, Profile). Phone widths only: the desktop layout is unchanged.
    Primary actions keep their 44 px height from the form styles. */
 @media (max-width: 767.98px) {

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 5: a rice-yield prediction someone asked for — a farmer for their farm
+ * A rice-yield prediction someone asked for — a farmer for their farm
  * (Yield Prediction), or the MAO for a barangay or the whole municipality (Yield Forecast). The page saves the request;
  * the model runs after the response (RunYieldPredictionRequest) and fills the result. Kept as the prediction history.
  */

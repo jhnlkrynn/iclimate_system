@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 4.4 D: the MAO Activity Log. One row per thing an MAO user created, edited, verified, approved,
+ * The MAO Activity Log. One row per thing an MAO user created, edited, verified, approved,
  * rejected or deleted, with the record it touched and its barangay. Name and position are copied in, so the log still
  * says who did it after an account is renamed or removed.
  */

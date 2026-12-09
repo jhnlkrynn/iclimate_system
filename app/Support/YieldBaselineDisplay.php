@@ -8,7 +8,7 @@ use App\Services\Prediction\YieldBaselineEstimate;
  * The words shown with a baseline estimate (YieldBaselineEstimate), the same on every page, the heat map and
  * Climora: its label ("Based on the average of past N wet seasons, not a model prediction.") and its source lines
  * (method, seasons used, data dates, range, farm-type adjustment and source, held-out MAE / RMSE).
- * TC-USB-003 (2026-12-07): Rice Farmers get the held-out check in plain words ("usually off by about 0.52 t/ha");
+ * Rice Farmers get the held-out check in plain words ("usually off by about 0.52 t/ha");
  * MAO Staff keep MAE / RMSE.
  */
 final class YieldBaselineDisplay

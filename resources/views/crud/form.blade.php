@@ -23,7 +23,7 @@
                         @php
                             $name = $field['name'];
                             $type = $field['type'] ?? 'text';
-                            // Panel revision 1.1: a list of ticks (e.g. every organization a farmer belongs to).
+                            // A list of ticks (e.g. every organization a farmer belongs to).
                             $checkedValues = $type === 'checkboxes' ? array_map('strval', (array) old($name, $record ? (data_get($record, $name) ?? []) : [])) : [];
                             $value = $type === 'checkboxes' ? '' : old($name, $record ? data_get($record, $name) : '');
                             if (is_array($value)) { $value = json_encode($value, JSON_PRETTY_PRINT); }

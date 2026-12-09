@@ -56,7 +56,7 @@ class SavedDataStatesTest extends TestCase
             }
         }
 
-        // 2026-10: a farmer's Advisories page with nothing to show has only its title: no "no data yet" box, no error.
+        // A farmer's Advisories page with nothing to show has only its title: no "no data yet" box, no error.
         foreach ([[$farmer, 'no data yet'], [$filipinoFarmer, 'walang datos pa']] as [$user, $words]) {
             $text = $this->visible($this->actingAs($user)->get('/planting-advisories')->assertOk()->getContent());
             $this->assertStringNotContainsString($words, $text);

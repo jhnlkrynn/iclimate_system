@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Panel revision 4.4 C: "Verified by: Evelyn M. Mayari on Oct 10, 2026, 4:16 PM" lines for a record, from the columns
+ * "Verified by: Evelyn M. Mayari on Oct 10, 2026, 4:16 PM" lines for a record, from the columns
  * it has: created_by / created_at, updated_by / updated_at, verified_by / verified_at, approved_by / approved_at,
  * reviewed_by / reviewed_at.
  */

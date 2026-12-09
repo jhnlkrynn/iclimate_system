@@ -7,7 +7,7 @@ use App\Models\RiceProduction;
 use Illuminate\Validation\ValidationException;
 
 /**
- * SQA 2026-12-04: one duplicate rule for climate and rice production records, the same columns as the tables' unique
+ * One duplicate rule for climate and rice production records, the same columns as the tables' unique
  * indexes. Used by the Add / Edit forms (a second record used to end in a database error) and the CSV import.
  *  - climate records: one per date (climate_records_unique_date)
  *  - rice production: one per barangay, season, year and irrigation type (rice_productions_unique_record)

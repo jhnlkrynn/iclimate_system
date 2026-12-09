@@ -1,4 +1,4 @@
-{{-- The fields of an MAO account (panel revision 4.4), for the edit and add forms of mao/personnel. --}}
+{{-- The fields of an MAO account, for the edit and add forms of mao/personnel. --}}
 @php
     $key = $person?->id ?? 'new';
     $covered = $person ? $person->maoBarangays->keyBy('barangay') : collect();

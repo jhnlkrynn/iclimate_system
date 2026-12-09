@@ -1,5 +1,5 @@
 <x-app-layout>
-    {{-- Farmer – Naicel (2026-10-07): the page is called "Farmer Dashboard" in both languages (manuscript name) (farmer.nav.home), sidebar and browser tab. --}}
+    {{-- The page is called "Farmer Dashboard" in both languages (manuscript name) (farmer.nav.home), sidebar and browser tab. --}}
     <x-slot:title>{{ __('farmer.nav.home') }}</x-slot:title>
     {{-- Farmer Home (2026-10): five plain parts in reading order, all from saved data (FarmerDashboardService).
          1 Mensahe Ngayon, 2 weather today, 3 barangay risk, 4 expected yield this season, 5 the next 7 days and the
@@ -90,7 +90,7 @@
             </div>
         @endif
 
-        {{-- Farmer – Naicel: the simple charts, under the design's "Season insights" heading. Not part of the timed
+        {{-- The simple charts, under the design's "Season insights" heading. Not part of the timed
              refresh (their numbers change with a save). --}}
         <section class="rd-dash-insights" aria-labelledby="rdInsightsTitle">
             <div class="rd-dash-section-head is-plain">
@@ -100,10 +100,10 @@
             @include('dashboards.farmer.charts')
         </section>
 
-        {{-- Panel revision 4.4 C: the farmer's assigned MAO personnel. --}}
+        {{-- The farmer's assigned MAO personnel. --}}
         @include('partials.farmer-mao-contact', ['locale' => $dashLocale, 'eyebrow' => __('redesign.dashboard.support_eyebrow'), 'title' => __('redesign.dashboard.support_title')])
 
-        {{-- Farmer Survey – Naicel (2026-10-09): the way in to the short survey about the predictions and advice. --}}
+        {{-- The way in to the short survey about the predictions and advice. --}}
         <section class="fh-card fh-survey" aria-labelledby="fhSurveyTitle" data-fh-survey>
             <h2 id="fhSurveyTitle" class="fh-kicker">{{ __('farmer.survey.home_title') }}</h2>
             <p class="fh-words">{{ __('farmer.survey.home_text') }}</p>
@@ -118,7 +118,7 @@
             @endif
         </footer>
 
-        {{-- Farmer – Naicel (2026-11-22): the one summary panel the cards open. Every card is a <button data-panel="…">
+        {{-- The one summary panel the cards open. Every card is a <button data-panel="…">
              (kpis, weather, risk and harvest partials); clicking one shows only its section below. A drawer from the
              right with a dark overlay (a sheet from the bottom on a phone); closes with the X, the overlay or Esc.
              The sections use only the data this page already has ($f), so opening one asks the server nothing. --}}

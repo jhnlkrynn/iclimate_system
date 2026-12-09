@@ -362,7 +362,7 @@ class DashboardKpiService
                 'href' => route('planting-advisories.index'),
             ];
 
-            // Field reports: open queue + 30-day resolution. MAO/IT – Naicel: only while the pages are shown (FIELD_REPORTS_UI).
+            // Field reports: open queue + 30-day resolution. Only while the pages are shown (FIELD_REPORTS_UI).
             if (\App\Http\Middleware\FieldReportsUi::enabled()) {
                 $open = $counts['open'];
                 $new30 = $counts['new30'];

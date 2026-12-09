@@ -9,7 +9,7 @@
     $heroLocale = $f['locale'] ?? app()->getLocale();
     $hasWindow = $heroTile && is_numeric($heroTile['value'] ?? null);
     $windowDays = $hasWindow ? (int) $heroTile['value'] : null;
-    // 2026-11-30 (UAT Form A item 10): the big number means different things; the words follow it. Tiles cached
+    // The big number means different things; the words follow it. Tiles cached
     // before 'phase' existed are read as planting (the old wording).
     $phase = $heroTile['phase'] ?? ($heroTile && $heroTile['key'] === 'season' ? 'season' : 'planting');
     $heroNow = \Carbon\CarbonImmutable::now(\App\Services\Analytics\FarmerDashboardService::TIMEZONE);
@@ -44,7 +44,7 @@
             <p class="rd-dash-hero-lead" @if ($withMessage) id="fhMessageTitle" @endif>{{ __('redesign.dashboard.'.$leadKey, [], $heroLocale) }}</p>
             <p class="rd-dash-hero-number"><span>{{ $windowDays }}</span>@if (! empty($heroTile['unit'])) <small>{{ $heroTile['unit'] }}</small>@endif</p>
             <p class="rd-hero-sentence">{{ $condSentence }} {!! $planHtml !!}</p>
-            {{-- SQA 2026-12-04 (TC-FDB-012): no planting saved yet (the big number is the season's days left), so the
+            {{-- No planting saved yet (the big number is the season's days left), so the
                  farmer is asked for a planting date instead of seeing only the season figures. --}}
             @if ($phase === 'season')
                 <p class="rd-hero-sentence" data-rd-hero-add-planting>{{ __('farmer.today.planting_why', [], $heroLocale) }}</p>
@@ -64,7 +64,7 @@
                 </a>
             </div>
         @endif
-        {{-- UAT Form A item 22: "Today's message" in words, on every day the hero carries the message. --}}
+        {{-- "Today's message" in words, on every day the hero carries the message. --}}
         @if (! empty($m['text']))
             <div class="rd-hero-message" data-fh-today-message>
                 <p class="rd-hero-message-label">{{ __('farmer.home.message.title', [], $heroLocale) }}</p>

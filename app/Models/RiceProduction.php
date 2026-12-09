@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 class RiceProduction extends Model
 {
-    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     /**
      * yield_per_hectare unit: tons/hectare (t/ha). This is the unit assumed
@@ -28,7 +28,7 @@ class RiceProduction extends Model
         'year',
         'production_month',
         'remarks',
-        // Manuscript – Naicel (2026-10-08): area harvested (ha); validation (verified_at / verified_by) is set by
+        // Area harvested (ha); validation (verified_at / verified_by) is set by
         // RecordValidationController, never by the form.
         'area_harvested_hectares',
     ];
@@ -39,11 +39,10 @@ class RiceProduction extends Model
         'total_production' => 'decimal:2',
         'production_month' => 'date',
         'year' => 'integer',
-        'area_harvested_hectares' => 'decimal:2',   // Manuscript – Naicel
+        'area_harvested_hectares' => 'decimal:2',
         'verified_at' => 'datetime',
     ];
 
-    // Manuscript – Naicel (2026-10-08)
     public function verifier(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');

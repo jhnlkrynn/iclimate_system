@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Panel revision 1.3: On time / Early / Late for a recorded harvest against its expected harvest date, and the reason a
+ * On time / Early / Late for a recorded harvest against its expected harvest date, and the reason a
  * farmer gives for an early or late one. Tolerance and reasons: config/farm_calendar.php (harvest_timing).
  */
 final class HarvestTiming

@@ -32,7 +32,7 @@
     <body class="bg-light">
         <main class="container py-4">
             <div class="print-header d-flex justify-content-between align-items-start gap-3">
-                {{-- SQA 2026-12-04 (TC-RPT-010): the MAO seal heads the printed report, as on the other pages. --}}
+                {{-- The MAO seal heads the printed report, as on the other pages. --}}
                 <div class="d-flex align-items-start gap-3">
                 <img class="print-logo" src="{{ asset('images/mao-lian-seal.png') }}" alt="Municipal Agriculture Office of Lian logo" width="64" height="64" data-print-logo>
                 <div>

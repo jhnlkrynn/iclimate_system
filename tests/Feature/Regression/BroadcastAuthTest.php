@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\User;
 use Illuminate\Broadcasting\BroadcastManager;
@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TC-SEC-017: a farmer cannot subscribe to another user's private channel. Checked with the Reverb broadcaster the
+ * A farmer cannot subscribe to another user's private channel. Checked with the Reverb broadcaster the
  * deployed site uses (the test suite and the browser-test server default to the "null" broadcaster, which approves
  * every channel because it never broadcasts).
  */
@@ -35,7 +35,7 @@ class BroadcastAuthTest extends TestCase
         return User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
     }
 
-    public function test_TC_SEC_017_another_users_private_channel_is_refused(): void
+    public function test_another_users_private_channel_is_refused(): void
     {
         $farmer = $this->farmer();
         $other = $this->farmer();
@@ -44,7 +44,7 @@ class BroadcastAuthTest extends TestCase
         $this->actingAs($farmer)->postJson('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-App.Models.User.999999'])->assertForbidden();
     }
 
-    public function test_TC_SEC_017_own_private_channel_is_allowed(): void
+    public function test_own_private_channel_is_allowed(): void
     {
         $farmer = $this->farmer();
 

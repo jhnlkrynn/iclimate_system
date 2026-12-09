@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Panel revision 4.4 D: the MAO Activity Log. The Municipal Agriculturist sees every MAO user's actions; other MAO
+ * The MAO Activity Log. The Municipal Agriculturist sees every MAO user's actions; other MAO
  * users see only their own. Filters: MAO user (head only), action, barangay and date range.
  */
 class MaoActivityLogController extends Controller

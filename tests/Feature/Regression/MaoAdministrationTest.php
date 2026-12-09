@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\ClimateRecord;
 use App\Models\FarmerProfile;
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-MDB-004, TC-USR-001, TC-VAL-001. */
+/** The MAO dashboard's climate-gap notice, the user list's Barangay filter, and validated-only climate records. */
 class MaoAdministrationTest extends TestCase
 {
     use RefreshDatabase;
@@ -40,7 +40,7 @@ class MaoAdministrationTest extends TestCase
         return $record;
     }
 
-    public function test_TC_MDB_004_the_dashboard_names_the_climate_months_that_are_missing_or_not_validated(): void
+    public function test_the_dashboard_names_the_climate_months_that_are_missing_or_not_validated(): void
     {
         // July to November entered; November not validated yet; December (this month) has nothing.
         foreach (['2026-07-10', '2026-08-10', '2026-09-10', '2026-10-10'] as $date) {
@@ -57,7 +57,7 @@ class MaoAdministrationTest extends TestCase
         $this->assertStringNotContainsString('October 2026', $html, 'a month that has a validated record is not named');
     }
 
-    public function test_TC_MDB_004_filipino_and_no_notice_when_every_month_is_there(): void
+    public function test_filipino_and_no_notice_when_every_month_is_there(): void
     {
         $mao = $this->maoHead();
         $mao->forceFill(['preferred_language' => 'fil'])->save();
@@ -72,7 +72,7 @@ class MaoAdministrationTest extends TestCase
         $this->actingAs($mao)->get(route('mao.dashboard'))->assertOk()->assertDontSee('data-mao-climate-gaps', false);
     }
 
-    public function test_TC_USR_001_the_barangay_filter_keeps_only_users_registered_there(): void
+    public function test_the_barangay_filter_keeps_only_users_registered_there(): void
     {
         $head = $this->maoHead();
         $juan = User::factory()->farmer()->create(['name' => 'Juan Dela Cruz', 'status' => User::STATUS_APPROVED, 'barangay' => 'Cumba']);
@@ -94,7 +94,7 @@ class MaoAdministrationTest extends TestCase
         $this->actingAs($head)->get(route('users.index', ['barangay' => 'Balibago']))->assertOk()->assertSee('Maria Santos')->assertDontSee('Juan Dela Cruz');
     }
 
-    public function test_TC_VAL_001_models_read_only_validated_climate_records(): void
+    public function test_models_read_only_validated_climate_records(): void
     {
         $mao = $this->maoHead();
         $records = [];

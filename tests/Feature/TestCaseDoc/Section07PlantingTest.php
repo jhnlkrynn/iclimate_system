@@ -584,7 +584,7 @@ class Section07PlantingTest extends TestCase
 
     public function test_TC_SRV_010(): void
     {
-        // SQA 2026-12-05 (TC-SRV-010): the in-app usability survey is back (tests/Feature/UsabilitySurveyTest.php).
+        // The in-app usability survey is back (tests/Feature/UsabilitySurveyTest.php).
         [$farmer] = $this->farmerWithFarm();
         $this->actingAs($farmer)->get('/usability-survey')->assertOk();
     }

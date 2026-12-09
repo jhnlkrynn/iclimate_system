@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Process;
 use RuntimeException;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: restores the database from one of the backups (IT, Backups page). A fresh
+ * Restores the database from one of the backups (IT, Backups page). A fresh
  * backup of the current database is always made first, so a wrong restore can be undone. MySQL/MariaDB backups (SQL
  * dumps) are restored with the mysql client; a PostgreSQL archive is not restored from the web page.
  */

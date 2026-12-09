@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/** Manuscript – Naicel (2026-10-08), Phase 1: farmer approval, Last Login and IT password reset. */
+/** Farmer approval, Last Login and IT password reset. */
 class Phase1AccountsTest extends TestCase
 {
     use RefreshDatabase;

@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 5: runs one requested rice-yield prediction (the Python model) and stores the
- * result on the request. It always runs on the analytics queue (TC-MYP-005), so no page waits for the model.
+ * Runs one requested rice-yield prediction (the Python model) and stores the
+ * result on the request. It always runs on the analytics queue, so no page waits for the model.
  */
 class RunYieldPredictionRequest implements ShouldQueue
 {
@@ -29,7 +29,7 @@ class RunYieldPredictionRequest implements ShouldQueue
     public function __construct(public int $requestId) {}
 
     /**
-     * TC-MYP-005 (2026-12-07): always a queued job, also from a page. It used to run inside the web process after the
+     * Always a queued job, also from a page. It used to run inside the web process after the
      * response (app()->terminating), which kept a PHP worker busy and could not be watched or retried. The queue worker
      * (scripts/iclimate-services.ps1, `queue:work --queue=analytics,...`) picks it up; the request goes queued ->
      * processing -> done (or failed), and the page follows each change (PredictionChanged + the status poll).
@@ -221,7 +221,7 @@ class RunYieldPredictionRequest implements ShouldQueue
         $this->forgetFarmerDashboard($request);
     }
 
-    /** TC-FDB-009: the farmer's Home shows this farm's latest stored estimate, so its cached copy is dropped. */
+    /** The farmer's Home shows this farm's latest stored estimate, so its cached copy is dropped. */
     private function forgetFarmerDashboard(YieldPredictionRequest $request): void
     {
         if ($request->scope !== YieldPredictionRequest::SCOPE_FARM) {

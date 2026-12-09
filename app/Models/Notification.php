@@ -21,23 +21,23 @@ class Notification extends Model
         'type',
         'category',
         'is_read',
-        // Manuscript – Naicel (2026-10-08): when it was read, and the advisory an alert is about.
+        // When it was read, and the advisory an alert is about.
         'read_at',
         'planting_advisory_id',
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
-        'read_at' => 'datetime',   // Manuscript – Naicel
+        'read_at' => 'datetime',
     ];
 
-    /** SQA 2026-12-04 (TC-RES-001): notifications.title is varchar(255); a longer title is shortened, never rejected. */
+    /** notifications.title is varchar(255); a longer title is shortened, never rejected. */
     public function setTitleAttribute($value): void
     {
         $this->attributes['title'] = mb_strimwidth((string) $value, 0, 255, '…', 'UTF-8');
     }
 
-    /** Manuscript – Naicel (2026-10-08): read_at follows is_read on every save (bulk updates set it themselves). */
+    /** read_at follows is_read on every save (bulk updates set it themselves). */
     protected static function booted(): void
     {
         static::created(function (self $notification): void {

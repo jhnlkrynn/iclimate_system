@@ -176,7 +176,7 @@ class NotificationController extends CrudController
             $record->update(['is_read' => true]);
             $this->forgetUnreadCaches($request->user());
         }
-        // TC-LOC-001 (2026-12-07): a system notification in the farmer's language (shown only, never saved).
+        // A system notification in the farmer's language (shown only, never saved).
         if ($record instanceof UserNotification) {
             \App\Support\NotificationWords::translate($record, \App\Support\NotificationWords::localeFor($request->user(), $request));
         }
@@ -216,20 +216,19 @@ class NotificationController extends CrudController
             ->latest('created_at')->latest('id')
             ->paginate($perPage, ['*'], 'page', max(1, $request->integer('page', 1)));
 
-        // Farmer – Naicel (2026-10): a missing-info notification (category "setup:*") links to the page where the
+        // A missing-info notification (category "setup:*") links to the page where the
         // farmer adds it. Every other notification keeps the link it had.
         $setupLocale = $request->user()->role === User::ROLE_FARMER ? \App\Support\FarmerLanguage::resolve($request) : 'en';
         $setupLink = fn (UserNotification $note): array => ($link = \App\Services\Farmer\FarmerMissingInfoNotifier::linkFor($note->category, $setupLocale, $request->user())
-                ?? \App\Services\Mao\MaoMissingDataNotifier::linkFor($note->category, $request->user()))   // MAO/IT – Naicel: "no data yet" (mao-setup:*)
+                ?? \App\Services\Mao\MaoMissingDataNotifier::linkFor($note->category, $request->user()))   // "no data yet" (mao-setup:*)
             ? ['link_url' => $link['url'], 'link_label' => $link['label']]
             : [];
-        // end Farmer – Naicel
 
         $counts = (clone $all)
             ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_read = ? THEN 1 ELSE 0 END) as unread', [false])
             ->first();
 
-        $noteLocale = \App\Support\NotificationWords::localeFor($request->user(), $request);   // TC-LOC-001
+        $noteLocale = \App\Support\NotificationWords::localeFor($request->user(), $request);
 
         return response()->json([
             'ok' => true,
@@ -286,7 +285,7 @@ class NotificationController extends CrudController
     {
         $updated = $this->baseQuery($request)
             ->where('is_read', false)
-            ->update(['is_read' => true] + (\App\Support\SchemaCache::hasColumn('notifications', 'read_at') ? ['read_at' => now()] : []));   // Manuscript – Naicel: read_at
+            ->update(['is_read' => true] + (\App\Support\SchemaCache::hasColumn('notifications', 'read_at') ? ['read_at' => now()] : []));   // read_at
         SystemAuditLogger::record('Marked All Notifications Read', $request, [
             'updated_count' => $updated,
         ]);

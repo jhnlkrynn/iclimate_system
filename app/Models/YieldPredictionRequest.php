@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 5: one requested rice-yield prediction and its result (see the migration).
+ * One requested rice-yield prediction and its result (see the migration).
  *
  * @property int $id
  * @property int $user_id

@@ -18,13 +18,13 @@ use Illuminate\Support\Facades\DB;
 class AdvisoryPublishedNotifier
 {
     /**
-     * @param  ?string  $category  Manuscript – Naicel (2026-10-08): 'weather' for a hazard alert (typhoon, flood, drought,
+     * @param  ?string  $category  'weather' for a hazard alert (typhoon, flood, drought,
      *                             heat), so the farmer dashboard shows it as a weather alert
      * @return int how many farmers were alerted
      */
     public function notify(PlantingAdvisory $advisory, ?string $category = null): int
     {
-        // Manuscript – Naicel (2026-10-08): IT can switch these alerts off (System Settings > Notifications).
+        // IT can switch these alerts off (System Settings > Notifications).
         if (! \App\Support\SystemSettings::get('notify_farmers_on_publish', true)) {
             return 0;
         }
@@ -48,7 +48,7 @@ class AdvisoryPublishedNotifier
         }
 
         $now = now();
-        // Manuscript – Naicel (2026-10-08): each alert names its advisory, so the MAO sees how many farmers read it.
+        // Each alert names its advisory, so the MAO sees how many farmers read it.
         $tracked = \App\Support\SchemaCache::hasColumn('notifications', 'planting_advisory_id');
         DB::transaction(function () use ($farmers, $target, $now, $tracked, $advisory, $category): void {
             foreach ($farmers as $farmer) {

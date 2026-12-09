@@ -1,6 +1,6 @@
 <?php
 
-// Advisory detail window (resources/views/advisories/_modal.blade.php). UAT Form A item 20 (2026-11-30).
+// Advisory detail window (resources/views/advisories/_modal.blade.php).
 
 return [
     'issued' => 'Issued',
@@ -36,7 +36,7 @@ return [
     'no' => 'No, Not Helpful',
     'reply' => 'Reply from MAO',
     'open_full' => 'Open Full Page',
-    // TC-LOC-001 (2026-12-08): the pop-up's loading / error states and the last fixed words.
+    // The pop-up's loading / error states and the last fixed words.
     'shell_label' => 'Advisory',
     'shell_thing' => 'advisory',
     'shell_loading' => 'Loading :thing details…',

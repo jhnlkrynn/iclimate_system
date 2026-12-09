@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261207;
+namespace Tests\Feature\Regression;
 
 use App\Models\FeedComment;
 use App\Models\FeedPost;
@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TC-FED-013 (2026-12-07): Rice Farmers comment on community posts from the Announcements on the Advisories page.
+ * Rice Farmers comment on community posts from the Announcements on the Advisories page.
  * Same rules as MAO comments: not blank, at most 2000 characters, never on an archived post. This reverses the
  * 2026-12-06 decision that farmers were read-only; reactions, posting, editing, archiving and deleting stay with MAO.
  */

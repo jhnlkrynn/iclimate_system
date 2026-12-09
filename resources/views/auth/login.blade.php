@@ -28,7 +28,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
-      /* Panel revision 4.5: the government palette (resources/css/gov-theme.css). */
+      /* The government palette (resources/css/gov-theme.css). */
       --reg-green-dark: var(--sage-800);
       --reg-green: var(--sage-700);
       --reg-mint: var(--sage-300);
@@ -144,7 +144,7 @@
       *, *::before, *::after { transition-duration: .01ms !important; }
       .btn-spinner { animation-duration: 2s; }
     }
-    /* Panel revision 4.3: inputs of at least 16px on phones (no auto-zoom). */
+    /* Inputs of at least 16px on phones (no auto-zoom). */
     @media (max-width: 767.98px) { .form-input, input, select { font-size: 16px !important; min-height: 44px; } }
   </style>
   @vite('resources/css/accessibility.css')

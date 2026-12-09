@@ -95,7 +95,7 @@ class FarmerHomeTest extends TestCase
 
     private function farmer(?float $area = 2.0, ?string $barangay = 'Binubusan', array $attributes = []): User
     {
-        $user = User::factory()->create($attributes + ['role' => User::ROLE_FARMER, 'name' => 'John Luke Reynon', 'barangay' => $barangay]);
+        $user = User::factory()->create($attributes + ['role' => User::ROLE_FARMER, 'name' => 'Juan Dela Cruz', 'barangay' => $barangay]);
         if ($barangay !== null) {
             FarmerProfile::factory()->create(['user_id' => $user->id, 'barangay' => $barangay, 'farm_area' => $area, 'farm_type' => 'Irrigated']);
             if (\App\Support\ActiveFarm::available()) {
@@ -193,7 +193,7 @@ class FarmerHomeTest extends TestCase
 
         // ">This Month<" is the removed section's heading; "Usual Yield This Month" is the Yield outlook figure's note (2026-11-30).
         foreach (['My Farm Today', "Today's Highlights", 'Quick Actions', 'Reminders', 'Planting guide', '>This Month<', 'Past Harvest',
-            'data-mfd-popup', 'Complete Farm Information', 'data-slot="today"', 'data-slot="highlights"', 'data-slot="quick"'] as $gone) {     // Home has two charts again since 2026-10 (FarmerNaicelFeaturesTest)
+            'data-mfd-popup', 'Complete Farm Information', 'data-slot="today"', 'data-slot="highlights"', 'data-slot="quick"'] as $gone) {     // Home has two charts
             $this->assertStringNotContainsString($gone, $html);
         }
     }
@@ -274,7 +274,7 @@ class FarmerHomeTest extends TestCase
         $this->mockRisk('Moderate');
         $text = $this->text($this->home($farmer)->getContent());
 
-        // The hero's headline was removed on 2026-11-29 (e513f892); since 2026-11-30 (UAT item 22) it carries "Today's message".
+        // The hero's headline was removed on 2026-11-29 (e513f892); it now carries "Today's message".
         $this->assertStringContainsString('Mensahe ngayon', $text);
         $this->assertStringContainsString('Mahangin', $text);
         $this->assertStringContainsString('Katamtaman', $text);
@@ -339,7 +339,7 @@ class FarmerHomeTest extends TestCase
         $this->assertStringNotContainsString('fh-risk-badge', $html);
         $this->assertStringContainsString('No data yet', $this->text($html));
 
-        // 2026-10 (Naicel): a missing barangay is a notification in the bell, not a card on Home.
+        // A missing barangay is a notification in the bell, not a card on Home.
         $noBarangay = $this->farmer(barangay: null, attributes: ['email' => 'nb@example.test']);
         $html = $this->home($noBarangay)->getContent();
         $this->assertStringNotContainsString('Add your barangay in your profile to see the risk.', $this->text($html));
@@ -390,7 +390,7 @@ class FarmerHomeTest extends TestCase
 
     public function test_a_missing_farm_size_goes_to_the_notification_bell(): void
     {
-        // 2026-10 (Naicel): a missing farm size is a notification in the bell, not a card on Home.
+        // A missing farm size is a notification in the bell, not a card on Home.
         $farmer = $this->farmer(area: null);
         $html = $this->home($farmer)->getContent();
 

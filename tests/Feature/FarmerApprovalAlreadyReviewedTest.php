@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA 2026-12-04 (TC-APR-007): the second reviewer is told the sign-up was already reviewed; the first decision stays. */
+/** The second reviewer is told the sign-up was already reviewed; the first decision stays. */
 class FarmerApprovalAlreadyReviewedTest extends TestCase
 {
     use RefreshDatabase;

@@ -182,7 +182,7 @@ return [
         'barangay' => 'Choose one of the 19 barangays of Lian.',
         'poblacion_ambiguous' => 'Choose which Poblacion barangay: Barangay 1 (Pob.) to Barangay 5 (Pob.).',
         'size_value' => 'Enter the farm size as a number above 0.',
-        'size_unit' => 'Choose the size unit from the list: hectares or square meters.',   // SQA 2026-12-04 (TC-FRM-006)
+        'size_unit' => 'Choose the size unit from the list: hectares or square meters.',
         'size_value_max' => 'Enter the farm size as a number above 0, up to :max hectares.',
         'association' => 'Answer if this farm is part of a farmers\' association.',
         'association_pick' => 'Choose an association in this farm\'s barangay.',

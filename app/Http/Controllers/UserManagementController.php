@@ -17,20 +17,20 @@ class UserManagementController extends CrudController
 
     protected string $title = 'User';
 
-    // Manuscript – Naicel: Last Login (users.last_login_at, set at each sign-in).
+    // Last Login (users.last_login_at, set at each sign-in).
     // status_display: the status, or "Deceased" for an account deleted for that reason (User::getStatusDisplayAttribute).
     protected array $columns = ['name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'barangay' => 'Barangay', 'status_display' => 'Status', 'last_login_at' => 'Last Login'];
 
     protected array $searchable = ['name', 'email', 'role', 'contact_number', 'address', 'barangay', 'status'];
 
-    protected array $filterable = ['role' => [User::ROLE_FARMER => 'Farmer', User::ROLE_MAO => 'MAO Staff'], 'status' => [...User::STATUSES, User::STATUS_DELETED]];   // Manuscript – Naicel; Deleted: closed accounts (hidden otherwise)
+    protected array $filterable = ['role' => [User::ROLE_FARMER => 'Farmer', User::ROLE_MAO => 'MAO Staff'], 'status' => [...User::STATUSES, User::STATUS_DELETED]];   // Deleted: closed accounts (hidden otherwise)
 
     protected array $manageableRoles = [User::ROLE_MAO];
 
-    /** SQA 2026-12-05 (TC-RPT-019): Print lists every user matching the current search, filters and sort (MAO Head only, like the list). */
+    /** Print lists every user matching the current search, filters and sort (MAO Head only, like the list). */
     protected bool $printable = true;
 
-    /** SQA 2026-12-05 (TC-USR-001): the Barangay filter matches the barangay the user is registered in (see applyCustomFilter). */
+    /** The Barangay filter matches the barangay the user is registered in (see applyCustomFilter). */
     protected array $customFilters = ['barangay'];
 
     protected array $sortOptions = ['name_asc' => 'Name A–Z', 'name_desc' => 'Name Z–A', 'newest' => 'Newest', 'oldest' => 'Oldest'];
@@ -46,9 +46,9 @@ class UserManagementController extends CrudController
             ['name' => 'contact_number', 'label' => 'Contact Number'],
             ['name' => 'address', 'label' => 'Address', 'type' => 'textarea'],
             ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => LianBarangays::userManagementOptions()],
-            ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'options' => array_combine(User::STATUSES, User::STATUSES)],   // Manuscript – Naicel
+            ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'options' => array_combine(User::STATUSES, User::STATUSES)],
         ];
-        // SQA 2026-12-05 (TC-USR-001): a Barangay filter next to Role and Status (it was not offered, and ?barangay= was ignored).
+        // A Barangay filter next to Role and Status (it was not offered, and ?barangay= was ignored).
         $this->filterable['barangay'] = LianBarangays::userManagementOptions();
     }
 
@@ -225,7 +225,7 @@ class UserManagementController extends CrudController
     }
 
     /** Name A–Z by default, ignoring case; id breaks ties so paging never repeats or skips a user. */
-    /** The print page names the sort too (TC-RPT-019: the printed list matches the list on screen). */
+    /** The print page names the sort too (the printed list matches the list on screen). */
     protected function printFilters(Request $request): array
     {
         return ['Sort' => $this->sortOptions[$this->currentSort($request)] ?? $this->sortOptions['name_asc']];

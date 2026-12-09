@@ -715,7 +715,7 @@ html[data-theme="dark"] #roles .text-brand { color: var(--sage-200); }
     [data-auth-card][data-auth-mode='login'] { display: flex; flex-direction: column; justify-content: center; }
 }
 
-/* 2026-12-01: tap targets on phones (WCAG 2.2 SC 2.5.8, at least 24 x 24 px): the footer links, "Log in to open", the
+/* Tap targets on phones (WCAG 2.2 SC 2.5.8, at least 24 x 24 px): the footer links, "Log in to open", the
    contact email and the Create account checkbox were 18-22 px tall. Phone widths only; desktop is unchanged. */
 @media (max-width: 767.98px) {
     footer nav a,

@@ -78,7 +78,7 @@ class CommunityFeedController extends Controller
         // An archived post takes no comments, from anyone.
         abort_if($post->archived_at !== null, 403);
 
-        // TC-FED-013 (2026-12-07): Rice Farmers comment too, with the same rules, worded in the farmer's language.
+        // Rice Farmers comment too, with the same rules, worded in the farmer's language.
         $isFarmer = $request->user()->role === User::ROLE_FARMER;
         $lang = $isFarmer ? \App\Support\FarmerLanguage::resolve($request) : null;
         $validated = $request->validate([
@@ -154,7 +154,7 @@ class CommunityFeedController extends Controller
             'attachments' => ['nullable', 'array', 'max:6'],
             'attachments.*' => ['file', 'max:51200', 'mimetypes:image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
         ], [
-            // TC-FED-005: plain words instead of "must not be greater than 51200 kilobytes".
+            // Plain words instead of "must not be greater than 51200 kilobytes".
             'attachments.*.max' => \App\Support\UploadSizeMessage::attachmentMessage(),
         ]);
     }

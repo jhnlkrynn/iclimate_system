@@ -5,7 +5,7 @@ namespace App\Support;
 use Illuminate\Support\Facades\File;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: the settings IT changes on System Settings, Security and Roles &
+ * The settings IT changes on System Settings, Security and Roles &
  * Permissions. Kept in one JSON file (storage/app/system-settings.json; tests use their own file) so reading a setting
  * never adds a database query to a page. A missing key reads its default below, so the system works the same as before
  * until IT changes something.

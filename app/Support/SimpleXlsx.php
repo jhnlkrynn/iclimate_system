@@ -6,7 +6,7 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 7: a one-sheet Excel (.xlsx) file — a bold header row and the data rows,
+ * A one-sheet Excel (.xlsx) file — a bold header row and the data rows,
  * numbers as numbers — without an extra library. Used by Reports > Download Excel.
  */
 class SimpleXlsx

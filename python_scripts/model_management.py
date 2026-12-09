@@ -1,5 +1,5 @@
 """
-Manuscript - Naicel (2026-10-08), Phase 8: ML Model Management (IT).
+ML Model Management (IT).
 
 Compares Multiple Linear Regression, Random Forest and Gradient Boosting on the iClimate modeling dataset (the same
 data and the same 10 features as the candidate rice-yield model), and can retrain one of them on the newest dataset.

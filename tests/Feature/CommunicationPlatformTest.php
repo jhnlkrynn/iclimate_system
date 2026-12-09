@@ -177,7 +177,7 @@ class CommunicationPlatformTest extends TestCase
         $this->assertDatabaseMissing('feed_posts', ['title' => 'Invalid attachment']);
     }
 
-    /** Farmers read MAO posts as Announcements; reactions stay with MAO and IT. Farmers may comment (TC-FED-013, 2026-12-07). */
+    /** Farmers read MAO posts as Announcements; reactions stay with MAO and IT. Farmers may comment. */
     public function test_farmers_cannot_react_but_can_comment_and_staff_still_can(): void
     {
         $mao = User::factory()->maoPersonnel()->create();
@@ -265,7 +265,7 @@ class CommunicationPlatformTest extends TestCase
             ->assertOk()
             ->assertDontSee('Archived Training');
 
-        // Farmers cannot react (2026-10); nobody, farmer (TC-FED-013, 2026-12-07) or staff, comments on an archived post.
+        // Farmers cannot react; nobody, farmer or staff, comments on an archived post.
         $this->actingAs($farmer)
             ->post(route('community-feed.reactions.store', $post), ['type' => 'Helpful'])
             ->assertRedirect(route('planting-advisories.index').'#announcements');

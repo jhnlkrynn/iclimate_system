@@ -39,7 +39,7 @@ Route::prefix('mobile')->group(function (): void {
     Route::post('forgot-password', [MobileAuthController::class, 'forgotPassword'])
         ->middleware('throttle:3,1,post-mobile-forgot-password');
 
-    // SQA 2026-12-06 (TC-SEC-022): routes for the app's Sanctum token ("Authorization: Bearer <token>").
+    // Routes for the app's Sanctum token ("Authorization: Bearer <token>").
     Route::middleware(['auth:sanctum', 'throttle:60,1,mobile-token'])->group(function (): void {
         Route::get('me', [MobileAuthController::class, 'me'])->name('api.mobile.me');
         Route::post('logout', [MobileAuthController::class, 'logout'])->name('api.mobile.logout');

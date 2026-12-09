@@ -362,7 +362,7 @@ class AdvisoriesListTest extends TestCase
         $cumba = $this->farmer('Cumba');
         $advisory = $this->advisory(['status' => 'pending_review']);                                        // for all of Lian
 
-        // SQA 2026-12-05 (TC-PAD-008): approving alerts nobody; publishing is the step that alerts the farmers.
+        // Approving alerts nobody; publishing is the step that alerts the farmers.
         $mao = $this->mao();
         $this->actingAs($mao)->post(route('management.advisories.approve', $advisory))
             ->assertSessionHas('success', 'Advisory approved. Publish it when farmers should see it.');

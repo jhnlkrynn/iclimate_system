@@ -71,7 +71,7 @@ final class BarangayYieldForecastService
         foreach (LianBarangays::all() as $barangay) {
             /** @var YieldPrediction|null $row */
             $row = $saved->get($barangay);
-            // TC-HMP-005 (2026-12-07): also a barangay where farmers registered rice farms (not only the official list).
+            // Also a barangay where farmers registered rice farms (not only the official list).
             $growsRice = LianBarangays::isRiceFarming($barangay) || $this->hasRegisteredFarms($barangay);
             if ($row === null && $baselineOn && $growsRice) {
                 $baselineRow = $this->baselineRow($barangay, $period);
@@ -410,7 +410,7 @@ final class BarangayYieldForecastService
     /** @var array<string, true>|null */
     private ?array $farmBarangays = null;
 
-    /** True when a farmer registered an active farm in this barangay (TC-HMP-005). */
+    /** True when a farmer registered an active farm in this barangay. */
     private function hasRegisteredFarms(string $barangay): bool
     {
         $this->farmBarangays ??= rescue(fn (): array => ActiveFarm::available()

@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One entry of the MAO Activity Log (panel revision 4.4 D). Written by App\Services\Mao\MaoActivityLogger. */
+/** One entry of the MAO Activity Log. Written by App\Services\Mao\MaoActivityLogger. */
 class MaoActivityLog extends Model
 {
     public const UPDATED_AT = null;

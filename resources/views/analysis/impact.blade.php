@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot:title>Weather Impact Analysis</x-slot:title>
     @vite('resources/css/pages/weather-predictions.css')
-    {{-- Manuscript – Naicel (2026-10-08), Phase 4: WeatherAnalysisController::impact / show. Pearson correlation of each
+    {{-- WeatherAnalysisController::impact / show. Pearson correlation of each
          climate variable with the municipal rice yield (WeatherAnalysisService::impact), ranked, with an impact level. --}}
     @php
         $badge = fn (?string $level) => match ($level) { 'High' => 'text-bg-danger', 'Moderate' => 'text-bg-warning', 'Low' => 'text-bg-success', default => 'text-bg-light' };

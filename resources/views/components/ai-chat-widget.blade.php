@@ -669,7 +669,7 @@
                 <div id="icAiLanguageNotice" class="ic-ai-language-notice" role="status" aria-live="polite"></div>
             @endif
             <div class="ic-ai-actions">
-                {{-- SQA 2026-12-05 (TC-AI-021): removes this person's saved conversation (DELETE ai-chat.clear). --}}
+                {{-- Removes this person's saved conversation (DELETE ai-chat.clear). --}}
                 <button type="button" class="ic-ai-clear" data-ai-clear data-clear-url="{{ route('ai-chat.clear') }}" data-confirm-text="{{ __('farmer.climora.clear_confirm', [], $icAiLocale) }}" data-cleared-text="{{ __('farmer.climora.cleared', [], $icAiLocale) }}" data-greeting="{{ $icAiGreeting }}" title="{{ __('farmer.climora.clear_title', [], $icAiLocale) }}">{{ __('farmer.climora.clear', [], $icAiLocale) }}</button>
                 <button type="button" class="ic-ai-minimize" data-ai-close aria-label="{{ __('farmer.climora.minimize', [], $icAiLocale) }}" title="{{ __('farmer.climora.minimize', [], $icAiLocale) }}"><x-icon name="minus" /></button>
                 <button type="button" class="ic-ai-close" data-ai-close aria-label="{{ __('farmer.climora.close', [], $icAiLocale) }}" title="{{ __('farmer.climora.close', [], $icAiLocale) }}"><x-icon name="x" /></button>
@@ -1123,7 +1123,7 @@
             },
         };
 
-        // SQA 2026-12-05 (TC-AI-021): Clear asks first, deletes the saved conversation on the server, then leaves only
+        // Clear asks first, deletes the saved conversation on the server, then leaves only
         // the greeting in the chat. Nothing is removed from the screen when the server says no.
         const clearConversation = async (button) => {
             if (!window.confirm(button.dataset.confirmText)) return;

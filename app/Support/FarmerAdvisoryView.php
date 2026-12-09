@@ -63,7 +63,7 @@ class FarmerAdvisoryView
     ];
 
     /**
-     * TC-LOC-001 (2026-12-07): the fixed words the advisory list writes itself (what the weather means for the field,
+     * The fixed words the advisory list writes itself (what the weather means for the field,
      * source names, the area of an official bulletin) in Filipino. The bulletin's own text is PAGASA's and stays as is.
      */
     private const FILIPINO = [
@@ -96,7 +96,7 @@ class FarmerAdvisoryView
         return $locale === 'fil' ? (self::FILIPINO[$text] ?? $text) : $text;
     }
 
-    /** TC-LOC-001: the names of the automatic advisory rules (AdvisoryRuleEngine) and their time spans, in Filipino. */
+    /** The names of the automatic advisory rules (AdvisoryRuleEngine) and their time spans, in Filipino. */
     private const RULE_TITLES = [
         'Heavy Rainfall Warning' => 'Babala sa Malakas na Ulan',
         'Severe Rainfall and Flooding Risk' => 'Panganib ng Napakalakas na Ulan at Baha',

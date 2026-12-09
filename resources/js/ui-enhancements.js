@@ -10,7 +10,7 @@
 //    kept in sync when the dashboards' own refresh code rewrites the text.
 //  - Forecast strips: temperature range bars and rain-chance bars.
 
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+import { t } from './i18n.js'; // Words in the page's language
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');

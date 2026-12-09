@@ -48,7 +48,7 @@
                     {{-- Opens the print page with every row that matches the current search and filters. --}}
                     <a class="btn btn-outline-light" href="{{ route($routeName.'.index', array_merge(request()->except(['page', 'print']), ['print' => 1])) }}" target="_blank" rel="noopener" data-print-list data-fast-nav-bound="true">Print</a>
                 @endif
-                {{-- Manuscript – Naicel (2026-10-08): CSV import for climate and production records. --}}
+                {{-- CSV import for climate and production records. --}}
                 @if ($canManage && isset(\App\Http\Controllers\RecordValidationController::TYPES[$routeName]))
                     <a class="btn btn-outline-light" href="{{ route('records.import', $routeName) }}" data-record-import>Import CSV</a>
                 @endif
@@ -65,7 +65,7 @@
             @foreach (['climate-records' => 'Climate Records', 'rice-productions' => 'Rice Production'] as $tabRoute => $tabLabel)
                 <a href="{{ route($tabRoute.'.index') }}" @class(['ic-tab', 'is-active' => $routeName === $tabRoute]) @if ($routeName === $tabRoute) aria-current="page" @endif>{{ $tabLabel }}</a>
             @endforeach
-            {{-- Manuscript – Naicel (2026-10-08): Barangays (location, rice area, risk classification) is a third tab for the MAO. --}}
+            {{-- Barangays (location, rice area, risk classification) is a third tab for the MAO. --}}
             @if (auth()->user()?->role === \App\Models\User::ROLE_MAO && \Illuminate\Support\Facades\Route::has('mao.barangays.index'))
                 <a href="{{ route('mao.barangays.index') }}" class="ic-tab">Barangays</a>
             @endif
@@ -112,7 +112,7 @@
             @endforeach
         </section>
     @endif
-    {{-- Manuscript – Naicel (2026-10-08): Farmers and Farmer Approvals are two tabs of one sidebar item. --}}
+    {{-- Farmers and Farmer Approvals are two tabs of one sidebar item. --}}
     @if ($routeName === 'farmer-profiles')
         @include('partials.manuscript-tabs', ['group' => 'farmers', 'label' => 'Farmers'])
     @endif
@@ -217,11 +217,11 @@
         </details>
     @endif
 
-    {{-- Panel revision 4.4 B: a list limited to the MAO user's barangays says so. --}}
+    {{-- A list limited to the MAO user's barangays says so. --}}
     @if (! empty($coverageBarangays))
         <p class="coverage-note" data-coverage-note>Showing records for your barangays: <strong>{{ implode(', ', $coverageBarangays) }}</strong>. Switch to the municipal view in the bar above to see all of Lian (read-only).</p>
     @endif
-    {{-- Panel revision 1.4: find a farmer as you type (name, farmer ID, barangay or organization). --}}
+    {{-- Find a farmer as you type (name, farmer ID, barangay or organization). --}}
     @if ($routeName === 'farmer-profiles' && $canManage && \Illuminate\Support\Facades\Route::has('farmers.search'))
         @include('partials.live-search', ['url' => route('farmers.search'), 'id' => 'farmerFinder', 'label' => 'Find a farmer', 'placeholder' => 'Type a name, farmer ID, barangay or organization', 'class' => 'mb-4'])
     @endif
@@ -242,7 +242,7 @@
         </summary>
         <div class="card filter-panel no-lift mb-4">
             <div class="card-body">
-                {{-- Panel revision 1.4: results update as you type (resources/js/panel-revisions.js, data-live-filter). --}}
+                {{-- Results update as you type (resources/js/panel-revisions.js, data-live-filter). --}}
                 <form class="row g-3 align-items-end" method="GET" action="{{ route($routeName.'.index') }}" data-live-filter data-text-none="No results found">
                     <div class="col-lg-{{ $filterable ? (empty($sortOptions) ? '4' : '3') : '8' }}">
                         <label class="form-label fw-semibold" for="crudSearch">Search</label>
@@ -304,7 +304,7 @@
                                     <td>
                                         @if ($field === 'is_read')
                                             <span class="badge text-bg-{{ $record->is_read ? 'success' : 'warning' }}">{{ $record->is_read ? 'Read' : 'Unread' }}</span>
-                                        {{-- Manuscript – Naicel (2026-10-08): Validated badge, with Validate / Undo for the MAO. --}}
+                                        {{-- Validated badge, with Validate / Undo for the MAO. --}}
                                         @elseif ($field === 'verification' && isset(\App\Http\Controllers\RecordValidationController::TYPES[$routeName]))
                                             @php $state = (string) data_get($record, $field); @endphp
                                             <span @class(['badge', 'text-bg-success' => $state === 'Validated', 'text-bg-warning' => $state === 'Not validated', 'text-bg-light' => $state === 'Published dataset'])>{{ $state }}</span>
@@ -314,7 +314,6 @@
                                                     <button class="btn btn-link btn-sm p-0 ms-1" type="submit" data-loading-text="Saving...">{{ $state === 'Validated' ? 'Undo' : 'Validate' }}</button>
                                                 </form>
                                             @endif
-                                        {{-- End Manuscript – Naicel --}}
                                         @elseif ($field === 'farm_type' && data_get($record, $field))
                                             <span class="badge text-bg-{{ data_get($record, $field) === 'Irrigated' ? 'info' : 'secondary' }}">{{ data_get($record, $field) }}</span>
                                         @else

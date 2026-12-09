@@ -19,14 +19,14 @@ return [
     'chatbot_knowledge_ui' => (bool) env('CHATBOT_KNOWLEDGE_UI', false),
 
     /*
-    | Field Reports pages (MAO/IT – Naicel, 2026-10-07). Off by default: the item is not in any sidebar or dashboard and
+    | Field Reports pages. Off by default: the item is not in any sidebar or dashboard and
     | its addresses send MAO and IT to their own dashboard. Set FIELD_REPORTS_UI=true to bring the pages back. The table,
     | data, model, controller and migrations are kept.
     */
     'field_reports_ui' => (bool) env('FIELD_REPORTS_UI', false),
 
     /*
-    | Manuscript – Naicel (2026-10-08): a farmer who signs up (web or mobile) waits for MAO approval (Farmer Approvals
+    | A farmer who signs up (web or mobile) waits for MAO approval (Farmer Approvals
     | page) before they can log in. Set ICLIMATE_FARMER_APPROVAL=false to make new farmer accounts active at once.
     */
     'farmer_approval' => (bool) env('ICLIMATE_FARMER_APPROVAL', true),
@@ -60,7 +60,7 @@ return [
     'staff_account_password' => env('ICLIMATE_STAFF_ACCOUNT_PASSWORD'),
 
     /*
-    | Panel revision 4.4 A: MAO personnel accounts. New accounts, and accounts the Municipal Agriculturist resets, get the
+    | MAO personnel accounts. New accounts, and accounts the Municipal Agriculturist resets, get the
     | default password and must change it at their next sign-in. "Skip for now" is offered while
     | MAO_ALLOW_SKIP_PASSWORD_CHANGE is true (testing / thesis defense); set it to false for real use.
     | A new account's e-mail is firstnamelastname@<domain>, with 2, 3 … added when that address is taken.

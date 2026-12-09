@@ -1,6 +1,6 @@
 <?php
 
-// Manuscript – Naicel (2026-10-08), Phase 4: Pagsusuri ng Panahon (WeatherAnalysisController). English: lang/en.
+// Pagsusuri ng Panahon (WeatherAnalysisController). English: lang/en.
 return [
     'kicker' => 'Panahon at Ani ng Palay',
     'title' => 'Pagsusuri ng Panahon',

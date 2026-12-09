@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Panel revision 1.4: live farmer search (resources/js/panel-revisions.js, [data-live-search]). Every word typed must
+ * Live farmer search (resources/js/panel-revisions.js, [data-live-search]). Every word typed must
  * match, partly and in any letter case, one of: name, farmer ID (RSBSA no. or record no.), barangay, organization.
  * Results follow the MAO user's coverage (App\Support\MaoScope). At most 12 results, best matches (name starts with
  * the text) first.

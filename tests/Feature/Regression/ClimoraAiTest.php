@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\AIChat;
 use App\Models\FarmerProfile;
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\Concerns\PreparesPredictions;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-AI-003, TC-AI-014, TC-AI-021. */
+/** Climora: the planting-safety answer matches the dashboard risk, period questions, and clearing the conversation. */
 class ClimoraAiTest extends TestCase
 {
     use PreparesPredictions;
@@ -58,7 +58,7 @@ class ClimoraAiTest extends TestCase
         return [$answer, $level];
     }
 
-    public function test_TC_AI_003_a_rainy_week_states_the_dashboard_risk_and_never_says_plant(): void
+    public function test_a_rainy_week_states_the_dashboard_risk_and_never_says_plant(): void
     {
         $this->weekOf(120.0);
         $farmer = $this->farmer();
@@ -74,7 +74,7 @@ class ClimoraAiTest extends TestCase
         $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->assertSee(trans('farmer.home.risk.level.'.$level, [], 'en'));
     }
 
-    public function test_TC_AI_003_a_dry_week_states_the_same_low_rating(): void
+    public function test_a_dry_week_states_the_same_low_rating(): void
     {
         $this->weekOf(1.0);
         $farmer = $this->farmer();
@@ -85,7 +85,7 @@ class ClimoraAiTest extends TestCase
         $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->assertSee(trans('farmer.home.risk.level.'.$level, [], 'en'));
     }
 
-    public function test_TC_AI_014_a_month_without_a_forecast_says_data_is_unavailable_and_gives_no_numbers(): void
+    public function test_a_month_without_a_forecast_says_data_is_unavailable_and_gives_no_numbers(): void
     {
         \App\Models\MonthlyWeatherPrediction::query()->delete();
         \Illuminate\Support\Facades\Cache::flush();
@@ -109,7 +109,7 @@ class ClimoraAiTest extends TestCase
         $this->assertStringContainsString('In '.$next->format('F Y').', expect 226.4 mm', $answer);
     }
 
-    public function test_TC_AI_014_named_months_are_read_in_english_and_filipino(): void
+    public function test_named_months_are_read_in_english_and_filipino(): void
     {
         $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-05 09:00', 'Asia/Manila'));
         $this->assertSame('2027-06-01', \App\Services\AI\IntentClassifierService::namedMonth('how much rain in june 2027?'));
@@ -120,7 +120,7 @@ class ClimoraAiTest extends TestCase
         $this->assertNull(\App\Services\AI\IntentClassifierService::namedMonth('may ulan ba bukas?'));
     }
 
-    public function test_TC_AI_021_the_widget_has_a_clear_button_that_empties_the_history(): void
+    public function test_the_widget_has_a_clear_button_that_empties_the_history(): void
     {
         $farmer = $this->farmer();
         AIChat::query()->create(['user_id' => $farmer->id, 'question' => 'Hello', 'answer' => 'Hi']);

@@ -10,18 +10,18 @@
         @include('partials.favicon')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        {{-- SQA 2026-12-05 (TC-PER-002): the web fonts no longer hold up the page. On a slow connection the stylesheet from
+        {{-- The web fonts no longer hold up the page. On a slow connection the stylesheet from
              another site (its own DNS, TCP and TLS round trips) blocked the scripts after it; now the page shows at once in
              the fallback font and switches to Inter/Manrope when they arrive (display=swap). --}}
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" data-async-font>
         <script @nonce>document.querySelectorAll('link[data-async-font]').forEach(function(l){var on=function(){l.media='all';};if(l.sheet){on();}else{l.addEventListener('load',on);}});</script>
         <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-        {{-- Panel revision 4.5: one appearance, the white government (LGU) theme, set before any stylesheet loads
+        {{-- One appearance, the white government (LGU) theme, set before any stylesheet loads
              (resources/js/theme.js keeps it). The dark-only stylesheet (theme-dark-pages.css) is no longer loaded. --}}
         <meta name="color-scheme" content="light">
         <meta name="theme-color" content="{{ config('palette.sage.700') }}">
         <script @nonce>(function(){var d=document.documentElement;d.setAttribute('data-theme','light');d.setAttribute('data-bs-theme','light');d.style.colorScheme='light';})();</script>
-        <meta name="iclimate-upload-limit" data-max-kb="{{ \App\Support\UploadSizeMessage::ATTACHMENT_MAX_KB }}" content="{{ \App\Support\UploadSizeMessage::attachmentMessage() }}">{{-- TC-FED-005 --}}
+        <meta name="iclimate-upload-limit" data-max-kb="{{ \App\Support\UploadSizeMessage::ATTACHMENT_MAX_KB }}" content="{{ \App\Support\UploadSizeMessage::attachmentMessage() }}">
         @vite(['resources/css/app.css', 'resources/css/shell-bundle.css', 'resources/js/app.js'])
         <style>
             :root {
@@ -317,9 +317,9 @@
                 .ic-logout-actions { grid-template-columns: 1fr; }
             }
         </style>
-        {{-- Panel revision 4.5 / 4.3: the government theme and the phone rules, after every other style so they win.
+        {{-- The government theme and the phone rules, after every other style so they win.
              Farmer and MAO accounts: then the plain light green look of the landing page and the 2026-11 redesign
-             (tokens, components, menu drawer), last so it wins. TC-PER-002 (2026-12-07): one file each way. --}}
+             (tokens, components, menu drawer), last so it wins. One file each way. --}}
         @php($accountLook = in_array(auth()->user()?->role, [\App\Models\User::ROLE_FARMER, \App\Models\User::ROLE_MAO], true))
         @if ($accountLook)
             @vite('resources/css/late-bundle-accounts.css')
@@ -327,7 +327,7 @@
             @vite('resources/css/late-bundle.css')
         @endif
         @include('partials.global-loader')
-        {{-- TC-LOC-001 (2026-12-08): the words the scripts show, in this page's language (lang/*/js.php, resources/js/i18n.js). --}}
+        {{-- The words the scripts show, in this page's language (lang/*/js.php, resources/js/i18n.js). --}}
         <script type="application/json" id="icJsText">@json(\Illuminate\Support\Arr::dot((array) trans('js')))</script>
     </head>
     <body @if ($accountLook) data-ui="rd" @endif data-user-id="{{ auth()->id() }}" data-user-role="{{ auth()->user()?->role }}" data-server-now="{{ now('Asia/Manila')->format('Y-m-d\\TH:i:s.vP') }}" @class(['is-farmer-dashboard' => request()->routeIs('farmer.dashboard'), 'is-mao-dashboard' => request()->routeIs('mao.dashboard')])>

@@ -42,7 +42,7 @@ class MaoHomeService
 
     public const CHART_TO_YEAR = 2025;
 
-    /** @var array<int, string>|null panel revision 4.4 B: the barangays this payload is for (null = all of Lian) */
+    /** @var array<int, string>|null the barangays this payload is for (null = all of Lian) */
     private ?array $scope = null;
 
     public function __construct(
@@ -53,7 +53,7 @@ class MaoHomeService
     ) {}
 
     /**
-     * @param  array<int, string>|null  $barangays  panel revision 4.4 B: the MAO user's barangays (null = all of Lian).
+     * @param  array<int, string>|null  $barangays  the MAO user's barangays (null = all of Lian).
      *                                               Farmer, planting, harvest and risk figures follow it; the municipal
      *                                               yield and weather series cover all of Lian either way.
      * @return array<string, mixed> shared by every MAO user with the same scope (cacheable)
@@ -102,23 +102,22 @@ class MaoHomeService
             'season' => rescue(fn (): string => $this->seasonLabel($now), '', false),
             // The same season as its parts, so the page can write it in the MAO's language (lang mao.dashboard.season).
             'season_parts' => rescue(fn (): ?array => $this->seasonParts(RiceSeason::window($now)), null, false),
-            // Panel revision 4.1: every registered farmer account (not a sample, not only those with a profile).
+            // Every registered farmer account (not a sample, not only those with a profile).
             'farmers' => rescue(fn (): int => $this->farmerAccounts()->count(), null, false),
             'farmer_kpi' => rescue(fn (): array => $this->farmerKpi(), null, false),
             'scope' => ['filtered' => $this->scope !== null, 'barangays' => $this->scope ?? []],
             'area' => $this->areaPlanted($now),
             'yield' => $this->expectedYield($now),
-            // MAO Dashboard – Naicel (2026-10-08): four more figures and one more chart, all from saved records.
+            // Four more figures and one more chart, all from saved records.
             'plans' => rescue(fn (): ?array => $this->farmersWithPlan($now), null, false),
             'harvests' => rescue(fn (): ?array => $this->harvestsDue($now), null, false),
             'production' => rescue(fn (): ?array => $this->latestProduction(), null, false),
             'advisories' => rescue(fn (): ?int => SchemaCache::hasTable('planting_advisories')
                 ? SampleData::without(PlantingAdvisory::query(), 'planting_advisories')->active()->count() : null, null, false),
             'by_barangay' => rescue(fn (): array => $this->farmersByBarangay(), ['state' => 'nodata'], false),
-            // end MAO Dashboard – Naicel
             'risk' => [
                 'state' => $risk['state'],
-                // Panel revision 2.1: High and Severe both count as high-risk barangays on the tile.
+                // High and Severe both count as high-risk barangays on the tile.
                 'high' => $risk['state'] === 'ok' ? (int) ($risk['counts']['high'] ?? 0) + (int) ($risk['counts']['severe'] ?? 0) : null,
                 'names' => collect($risk['barangays'])->whereIn('level', ['high', 'severe'])->keys()->all(),
                 'levels' => collect($risk['barangays'])->map(fn (array $b): string => (string) $b['level'])->all(),
@@ -130,9 +129,9 @@ class MaoHomeService
     }
 
     /**
-     * SQA 2026-12-05 (TC-MDB-004): the months the forecast and yield models need (this month and the five before it)
+     * The months the forecast and yield models need (this month and the five before it)
      * that have no climate record at all, and those whose records are not validated yet (the models read validated
-     * records only, TC-VAL-001). Months as 'Y-m', oldest first; the page names them.
+     * records only). Months as 'Y-m', oldest first; the page names them.
      *
      * @return array{missing: list<string>, unvalidated: list<string>}
      */
@@ -163,7 +162,7 @@ class MaoHomeService
 
         return [
             'chart' => $this->yieldByYear(),
-            // Panel revisions 3.1, 3.2, 4.2: series the page's Year range / Season filter recomputes in the browser.
+            // Series the page's Year range / Season filter recomputes in the browser.
             'yield_series' => rescue(fn (): array => $analytics->yieldByYear(), ['state' => 'nodata'], false),
             'rain_yield' => rescue(fn (): array => $analytics->rainAndYield(), ['state' => 'nodata', 'periods' => []], false),
             'accuracy' => rescue(fn (): array => $analytics->predictedActual($this->scope), ['state' => 'nodata'], false),
@@ -202,8 +201,6 @@ class MaoHomeService
 
         return ['accuracy' => $accuracy, 'yield' => $yield];
     }
-
-    // ------------------------------------------------------------ Panel revisions 4.1 / 4.4 B
 
     /**
      * Every registered farmer account (role Farmer, any status but Rejected), in the scope's barangays when there is
@@ -246,8 +243,6 @@ class MaoHomeService
         return $this->scope === null ? $query : $query->whereIn($column, $this->scope);
     }
 
-    // ------------------------------------------------------------ end panel revisions
-
     /** "Wet season 2026" / "Dry season 2026–2027". */
     private function seasonLabel(CarbonImmutable $now): string
     {
@@ -270,7 +265,7 @@ class MaoHomeService
         ];
     }
 
-    // ------------------------------------------------------------ MAO Dashboard – Naicel (2026-10-08): more figures
+    // ------------------------------------------------------------ More figures
 
     /**
      * How many registered farmers saved a planting plan dated inside the current season, out of all registered farmers
@@ -344,7 +339,7 @@ class MaoHomeService
         $class = fn ($row): string => $classes[$row->id] ?? \App\Support\RecordProvenance::UNVERIFIED;
         $rows = app(\App\Support\DashboardData::class)->riceRows()->whereNotNull('year')
             ->filter(fn ($row): bool => $class($row) !== \App\Support\RecordProvenance::DEMO)
-            // Panel revision 4.4 B: the MAO user's barangays added together.
+            // The MAO user's barangays added together.
             ->when($this->scope !== null, fn ($rows) => $rows->whereIn('barangay', $this->scope));
         $latest = $rows->where('year', $rows->max('year'));
         $production = (float) $latest->sum('total_production');
@@ -380,8 +375,6 @@ class MaoHomeService
             ? ['state' => 'nodata']
             : ['state' => 'ok', 'labels' => $counts->keys()->all(), 'values' => $counts->values()->all(), 'counted' => (int) $counts->sum()];
     }
-
-    // ------------------------------------------------------------ end MAO Dashboard – Naicel
 
     /**
      * Hectares in farmers' planting plans whose planting date falls in the current season; null when there are none.
@@ -466,7 +459,7 @@ class MaoHomeService
         $event = rescue(fn () => $this->typhoon->activeEvent(), null, false);
 
         return [
-            // Manuscript – Naicel (2026-10-08): farmer sign-ups waiting for approval (shown only when there are some).
+            // Farmer sign-ups waiting for approval (shown only when there are some).
             [
                 'key' => 'farmer-approvals',
                 'label' => 'Farmer sign-ups to approve',

@@ -13,7 +13,7 @@ use App\Support\SchemaCache;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Missing farm information goes to the notification bell, not to warning cards on Home (2026-10, Farmer – Naicel).
+ * Missing farm information goes to the notification bell, not to warning cards on Home.
  *
  * One notification per missing item (no barangay, no farm, no farm size, no planting date, a harvest without a record), in the
  * farmer's language, each linking to the page where it is filled in. It is never duplicated — the item is the
@@ -120,7 +120,7 @@ class FarmerMissingInfoNotifier
         if ($user->registeredBarangay() === null) {
             $missing[] = 'barangay';
         }
-        // The farmer's farms (John Luke's App\Models\Farm, read through ActiveFarm: the primary farm first).
+        // The farmer's farms (App\Models\Farm, read through ActiveFarm: the primary farm first).
         if (ActiveFarm::available()) {
             $farms = ActiveFarm::farms($user);
             if ($farms->isEmpty()) {
@@ -153,7 +153,7 @@ class FarmerMissingInfoNotifier
 
     /**
      * Where a missing-info (or farm association) notification leads; null for any other notification. A missing farm opens the Add Farm form,
-     * a missing size the primary farm's own form (John Luke's farm pages).
+     * a missing size the primary farm's own form (the farm pages).
      *
      * @return ?array{url: string, label: string}
      */

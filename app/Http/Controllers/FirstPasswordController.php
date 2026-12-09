@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
-/** Panel revision 4.4 A: choose your own password at the first sign-in (or after the default was restored). */
+/** Choose your own password at the first sign-in (or after the default was restored). */
 class FirstPasswordController extends Controller
 {
     public function show(Request $request): View|RedirectResponse

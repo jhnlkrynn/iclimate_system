@@ -1,4 +1,4 @@
-{{-- Dashboard redesign – Naicel (2026-10-09): a half-donut gauge drawn as SVG (no chart library), used by the MAO and
+{{-- A half-donut gauge drawn as SVG (no chart library), used by the MAO and
      farmer dashboards. $segments: [['value' => number, 'color' => css colour, 'label' => text], ...]; $total: what the
      whole arc stands for (default: the sum of the values); $big / $small: the words in the middle; $label: what a screen
      reader hears. Styles: .ic-gauge in resources/css/mao-dashboard.css. --}}

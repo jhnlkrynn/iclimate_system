@@ -8,7 +8,7 @@
     $hectares = fn ($value): ?string => (float) $value > 0 ? rtrim(rtrim(number_format((float) $value, 2), '0'), '.').' ha' : null;
     $details = array_filter([
         'Barangay' => $record->barangay,
-        // Panel revision 1.1: every organization the farmer belongs to.
+        // Every organization the farmer belongs to.
         'Organizations' => $record->organization_names,
         'Farm type' => $record->farm_type,
         'Total farm area' => $record->total_farm_area,

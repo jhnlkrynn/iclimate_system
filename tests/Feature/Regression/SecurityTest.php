@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Models\SystemLog;
 use App\Models\User;
@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-SEC-018 (a login lockout is in the audit log with user, time and details). */
+/** A login lockout is in the audit log with user, time and details. */
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;
@@ -18,7 +18,7 @@ class SecurityTest extends TestCase
         $this->post(route('login'), ['email' => $email, 'password' => 'wrong-password', 'captcha_answer' => 'nope']);
     }
 
-    public function test_TC_SEC_018_a_lockout_is_audited_once_with_the_account_time_and_details(): void
+    public function test_a_lockout_is_audited_once_with_the_account_time_and_details(): void
     {
         $this->travelTo(now()->setTime(9, 0));
         $farmer = User::factory()->farmer()->create(['email' => 'juan@lian.test', 'status' => User::STATUS_APPROVED]);

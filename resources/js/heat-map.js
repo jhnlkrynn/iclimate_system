@@ -5,7 +5,7 @@
 // swaps in the panel, legend and colours once a forecast is there.
 
 import { canonicalName, displayName } from './barangay-risk-map';
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+import { t } from './i18n.js'; // Words in the page's language
 import { initLiveRefresh } from './live-page';
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -28,7 +28,7 @@ export function initHeatMap() {
     const own = canonicalName(canvas?.dataset.ownBarangay);
     const apiStatus = root.querySelector('[data-heat-map-api-status]');
     const layers = new Map();
-    // Manuscript – Naicel (2026-10-08): a range may also be a map layer (flood / drought / yield) listed in data.layers.
+    // A range may also be a map layer (flood / drought / yield) listed in data.layers.
     const validRange = (key) => (key === '2weeks' || (data.layers || []).includes(key) ? key : 'week');
     let range = validRange(root.dataset.range);
     let period = new URL(window.location.href).searchParams.get('range') === '2weeks' ? '2weeks' : 'week';
@@ -41,7 +41,7 @@ export function initHeatMap() {
 
     const levelOf = (name) => data.levels?.[range]?.[name] || 'nodata';
     const labelOf = (level) => data.labelsByRange?.[range]?.[level] || data.labels?.[level] || '';
-    // SQA 2026-12-05 (TC-HMP-004): a barangay the MAO marked drought-prone gets a thick dark-orange outline on that layer.
+    // A barangay the MAO marked drought-prone gets a thick dark-orange outline on that layer.
     const isProne = (name) => (data.prone?.[range] || []).includes(name);
     const styleFor = (name, hovered = false) => {
         const level = levelOf(name);
@@ -52,12 +52,12 @@ export function initHeatMap() {
             color: isSelected ? '#111c17' : prone ? '#9a3412' : name === own ? '#0d47a1' : '#26352f',
             weight: isSelected ? 4 : prone ? 4 : name === own ? 3.5 : hovered ? 3 : 1.4,
             opacity: 1,
-            fillColor: data.colors?.[level] || '#8a939b',   // TC-HMP-005: the yield layer is always coloured by value
+            fillColor: data.colors?.[level] || '#8a939b',   // The yield layer is always coloured by value
             fillOpacity: isSelected ? 0.78 : 0.56,
             dashArray: level === 'nodata' ? '4 4' : undefined,
         };
     };
-    // Panel revision 2.1: name, risk level, the main weather factor and the possible crop impact.
+    // Name, risk level, the main weather factor and the possible crop impact.
     const tooltipFor = (name) => {
         const level = levelOf(name);
         const detail = data.details?.[range]?.[name] || {};
@@ -81,7 +81,7 @@ export function initHeatMap() {
             button.classList.toggle('is-active', active);
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        // Manuscript – Naicel: the legend and the layer choice follow the shown range.
+        // The legend and the layer choice follow the shown range.
         const isLayer = (data.layers || []).includes(range);
         root.querySelectorAll('[data-heat-map-legend]').forEach((legend) => {
             const matches = legend.dataset.heatMapLegend === (isLayer ? range : 'risk');
@@ -93,7 +93,7 @@ export function initHeatMap() {
         if (selected) layers.get(selected)?.bringToFront();
         drawValueLabels();
     };
-    // TC-HMP-005 (2026-12-07): on the Expected yield layer each barangay shows its t/ha on the map itself.
+    // On the Expected yield layer each barangay shows its t/ha on the map itself.
     let yieldValues = {};
     let valueLabels = null;
     let mapRef = null;
@@ -122,7 +122,7 @@ export function initHeatMap() {
     // Expected yield for [This Week] / [2 Weeks]: every barangay by its t/ha, highest first (no estimate last), its
     // class beside the number (they are often all Fair), your barangay against the season, and where it comes from.
     const tHa = (value) => `${Number(value).toFixed(2)} t/ha`;
-    // TC-LOC-001: the page's words (English or Filipino) for what this file writes itself.
+    // The page's words (English or Filipino) for what this file writes itself.
     const words = data.words || {};
     const noEstimate = words.noEstimate || 'No estimate yet';
     const barangayCount = (count) => ((Number(count) === 1 ? words.count?.one : words.count?.many) || ':count barangays').replace(':count', String(count));
@@ -144,7 +144,7 @@ export function initHeatMap() {
         const mine = own ? rows.find((row) => canonicalName(row.name) === own) : null;
         const mineCard = mine ? `<button type="button" class="hmx-own" data-heat-map-pick="${escapeHtml(mine.name)}" data-heat-map-yield-mine><span class="hmx-own-label">${escapeHtml(data.yours || 'Your barangay')}</span><strong>${escapeHtml(mine.name)}</strong><span class="hmx-badge is-${escapeHtml(mine.level)}">${escapeHtml(mine.yield?.t_ha != null ? tHa(mine.yield.t_ha) : (mine.label || noEstimate))}</span></button>` : '';
 
-        // TC-HMP-005: when every barangay has the same figure, one line says why (above the list, not instead of it).
+        // When every barangay has the same figure, one line says why (above the list, not instead of it).
         let lianHtml = '';
         if (allClose && anyEstimate && lianWide) {
             const cmpKey = lianWide.compare === 'above' ? 'above' : (lianWide.compare === 'below' ? 'below' : 'close');
@@ -220,7 +220,7 @@ export function initHeatMap() {
         if (!view) return;
         if (range === 'yield') return renderYieldPanel(view, payload);
         const rows = Array.isArray(payload.barangays) ? payload.barangays.slice() : [];
-        const order = { drought_prone: -1, flood_prone: 0, severe: 0, high: 0, moderate: 1, low: 2, unavailable: 3 };   // TC-HMP-004: MAO-marked first
+        const order = { drought_prone: -1, flood_prone: 0, severe: 0, high: 0, moderate: 1, low: 2, unavailable: 3 };   // MAO-marked first
         rows.sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9) || String(a.name).localeCompare(String(b.name)));
         const title = data.layerTitles?.[range] || view.querySelector('.hmx-title')?.textContent || (range === 'drought' ? 'Drought-prone barangays' : range === 'flood' ? 'Flood-prone barangays' : 'Heat Map');
         const counts = payload.summary?.levels || {};
@@ -373,7 +373,7 @@ export function initHeatMap() {
         show();
         void fetchLayer(range, period);
     };
-    // Manuscript – Naicel: choosing a map layer shows it; the empty choice goes back to this week's risk.
+    // Choosing a map layer shows it; the empty choice goes back to this week's risk.
     root.addEventListener('change', (event) => {
         if (event.target.matches('[data-heat-map-layer]')) setLayer(event.target.value || '');
     });
@@ -402,7 +402,7 @@ export function initHeatMap() {
             const target = root.querySelector(`[data-heat-map-view="${CSS.escape(source.dataset.heatMapView)}"]`);
             if (target) target.innerHTML = source.innerHTML;
         });
-        ['[data-heat-map-legend="risk"]', '[data-heat-map-mine]'].forEach((selector) => {   // Manuscript – Naicel: the risk legend (layer legends come first now)
+        ['[data-heat-map-legend="risk"]', '[data-heat-map-mine]'].forEach((selector) => {   // The risk legend (layer legends come first now)
             const target = root.querySelector(selector);
             const source = fresh.querySelector(selector);
             if (target && source) target.innerHTML = source.innerHTML;
@@ -498,7 +498,7 @@ export function initHeatMap() {
     if (!canvas || !window.L) return;
     void fetchLayer(range, period);
     const L = window.L;
-    // Panel revision 2.1 / 4.3: pinch-zoom and tap work on phones (touchZoom, tap tolerance); the page still scrolls.
+    // Pinch-zoom and tap work on phones (touchZoom, tap tolerance); the page still scrolls.
     const map = L.map(canvas, { zoomControl: false, scrollWheelZoom: true, touchZoom: true, tapTolerance: 20, zoomSnap: 0.25, minZoom: 11, maxZoom: 18 });
     // OSM base -> opaque mask outside Lian (so only Lian's own place names show) -> the 19 risk polygons.
     map.createPane('hmxBase').style.zIndex = 200;
@@ -506,11 +506,11 @@ export function initHeatMap() {
     maskPane.style.zIndex = 350;
     maskPane.style.pointerEvents = 'none';
     map.createPane('hmxPolygons').style.zIndex = 400;
-    const labelPane = map.createPane('hmxLabels');   // TC-HMP-005: t/ha values above the polygons
+    const labelPane = map.createPane('hmxLabels');   // t/ha values above the polygons
     labelPane.style.zIndex = 450;
     labelPane.style.pointerEvents = 'none';
     mapRef = map;
-    // TC-LOC-001: the zoom buttons and the Leaflet credit in the page's language.
+    // The zoom buttons and the Leaflet credit in the page's language.
     L.control.zoom({ zoomInTitle: words.zoom_in || 'Zoom in', zoomOutTitle: words.zoom_out || 'Zoom out' }).addTo(map);
     map.attributionControl?.setPrefix(`<a href="https://leafletjs.com" title="${escapeHtml(words.leaflet || 'A JavaScript library for interactive maps')}">Leaflet</a>`);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { pane: 'hmxBase', attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);

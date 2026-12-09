@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 7: a report is a Draft until the MAO publishes it, and a report generated
+ * A report is a Draft until the MAO publishes it, and a report generated
  * again for the same type and filters is the next version of it (series_key groups the versions). Reports made before
  * this change count as published version 1.
  */

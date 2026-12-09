@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 1: IT gives a user a new temporary password (for a farmer without email,
+ * IT gives a user a new temporary password (for a farmer without email,
  * who cannot use Forgot Password). The password is shown once on the user's page and never stored in plain text.
  */
 class UserPasswordResetController extends Controller

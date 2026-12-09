@@ -55,7 +55,7 @@ class MobileAuthController extends Controller
 
         if (! $user->hasApplicationAccess()) {
             throw ValidationException::withMessages([
-                'email' => [User::signInRefusal($user->status)],   // Manuscript – Naicel
+                'email' => [User::signInRefusal($user->status)],
             ]);
         }
 
@@ -69,9 +69,9 @@ class MobileAuthController extends Controller
             return $this->passwordChangeRequired();
         }
 
-        $user->forceFill(['last_login_at' => now()])->saveQuietly();   // Manuscript – Naicel
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        // SQA 2026-12-06 (TC-SEC-022): a Sanctum token for the app, sent back as "Authorization: Bearer <token>".
+        // A Sanctum token for the app, sent back as "Authorization: Bearer <token>".
         // Only an account that passed every check above gets one (pending, rejected, inactive and deleted accounts
         // were refused, as was a password that must be changed first).
         $minutes = config('sanctum.expiration');
@@ -126,7 +126,7 @@ class MobileAuthController extends Controller
                 'contact_number' => $validated['contact_number'],
                 'address' => $validated['address'] ?? null,
                 'barangay' => $validated['barangay'],
-                // Manuscript – Naicel: Pending until the MAO approves the sign-up.
+                // Pending until the MAO approves the sign-up.
                 'status' => User::STATUS_PENDING,
             ];
             if (\App\Support\SchemaCache::hasColumn('users', 'privacy_agreed_at')) {
@@ -146,11 +146,11 @@ class MobileAuthController extends Controller
 
             return $user->load('farmerProfile');
         });
-        // MAO – Naicel (2026-10-09): a sign-up that waits for approval goes to every MAO's notification bell.
+        // A sign-up that waits for approval goes to every MAO's notification bell.
         rescue(fn () => app(\App\Services\Mao\FarmerApprovalNotifier::class)->sync(), null, false);
 
         return response()->json([
-            'message' => $user->status === User::STATUS_PENDING ? 'Registration received. You can log in once the Municipal Agriculture Office approves it.' : 'Registration successful.',   // Manuscript – Naicel
+            'message' => $user->status === User::STATUS_PENDING ? 'Registration received. You can log in once the Municipal Agriculture Office approves it.' : 'Registration successful.',
             'user' => $this->mobileUser($user),
         ], 201);
     }
