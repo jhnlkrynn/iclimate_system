@@ -54,7 +54,7 @@ class PopupAndScriptLabelsTest extends TestCase
         return json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public function test_TC_LOC_001_advisory_pop_up_loading_and_error_states_are_in_filipino(): void
+    public function test_advisory_pop_up_loading_and_error_states_are_in_filipino(): void
     {
         $html = $this->page($this->farmer('fil'), '/planting-advisories');
 
@@ -74,7 +74,7 @@ class PopupAndScriptLabelsTest extends TestCase
         $this->assertSame('Payo', $words['notif_types.Advisory']);
     }
 
-    public function test_TC_LOC_001_english_reader_keeps_the_english_words(): void
+    public function test_english_reader_keeps_the_english_words(): void
     {
         $farmer = $this->farmer('en');
         $html = $this->page($farmer, '/planting-advisories');
@@ -85,7 +85,7 @@ class PopupAndScriptLabelsTest extends TestCase
         $this->assertMatchesRegularExpression('/>\s*Home\s*</', $this->page($farmer, '/farmer/dashboard'));
     }
 
-    public function test_TC_LOC_001_my_reports_profile_and_top_bar_labels_are_in_filipino(): void
+    public function test_my_reports_profile_and_top_bar_labels_are_in_filipino(): void
     {
         $farmer = $this->farmer('fil');
 
@@ -103,7 +103,7 @@ class PopupAndScriptLabelsTest extends TestCase
         $this->assertStringNotContainsString('<title>Home', $dashboard);
     }
 
-    public function test_TC_LOC_001_the_messages_conversation_area_is_in_filipino(): void
+    public function test_the_messages_conversation_area_is_in_filipino(): void
     {
         $farmer = $this->farmer('fil');
         $mao = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
@@ -123,7 +123,7 @@ class PopupAndScriptLabelsTest extends TestCase
         }
     }
 
-    public function test_TC_LOC_001_every_script_word_has_a_filipino_copy(): void
+    public function test_every_script_word_has_a_filipino_copy(): void
     {
         $en = Arr::dot(require lang_path('en/js.php'));
         $fil = Arr::dot(require lang_path('fil/js.php'));

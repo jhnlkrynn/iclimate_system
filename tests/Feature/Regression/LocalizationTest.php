@@ -62,7 +62,7 @@ class LocalizationTest extends TestCase
     }
 
     #[DataProvider('pages')]
-    public function test_TC_LOC_001_no_english_labels_for_a_farmer_who_reads_filipino(string $url, array $english): void
+    public function test_no_english_labels_for_a_farmer_who_reads_filipino(string $url, array $english): void
     {
         $text = $this->mainText($this->farmer('fil'), $url);
         foreach ($english as $label) {
@@ -71,7 +71,7 @@ class LocalizationTest extends TestCase
     }
 
     #[DataProvider('pages')]
-    public function test_TC_LOC_001_english_is_unchanged_for_a_farmer_who_reads_english(string $url, array $english): void
+    public function test_english_is_unchanged_for_a_farmer_who_reads_english(string $url, array $english): void
     {
         $text = $this->mainText($this->farmer('en'), $url);
         foreach (array_slice($english, 0, 3) as $label) {
@@ -95,7 +95,7 @@ class LocalizationTest extends TestCase
         return array_values(array_unique(array_filter(array_map(fn ($line) => trim((string) preg_replace('/\s+/', ' ', $line)), array_merge(explode("\n", $text), $attrs[1])))));
     }
 
-    public function test_TC_LOC_001_every_farmer_page_has_no_text_left_in_english(): void
+    public function test_every_farmer_page_has_no_text_left_in_english(): void
     {
         // 16 pages in two languages switch the language 32 times: more than its 20-a-minute limit, which is not what this checks.
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
@@ -117,7 +117,7 @@ class LocalizationTest extends TestCase
         }
     }
 
-    public function test_TC_LOC_002_one_formatter_gives_filipino_month_names(): void
+    public function test_one_formatter_gives_filipino_month_names(): void
     {
         $date = CarbonImmutable::parse('2026-12-05 14:30', 'Asia/Manila');
 
@@ -132,7 +132,7 @@ class LocalizationTest extends TestCase
         $this->assertSame('Enero 2027', CarbonImmutable::parse('2027-01-10')->localFormat('F Y'), 'the app locale is used by default');
     }
 
-    public function test_TC_LOC_002_farmer_pages_show_filipino_months(): void
+    public function test_farmer_pages_show_filipino_months(): void
     {
         $farmer = $this->farmer('fil');
         $notifications = $this->mainText($farmer, '/notifications');

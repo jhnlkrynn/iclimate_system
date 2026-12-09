@@ -35,7 +35,7 @@ class UploadSizeErrorsTest extends TestCase
         $this->assertGreaterThanOrEqual(51200 * 1024, \App\Support\UploadSizeMessage::serverLimitBytes(), 'php.ini upload_max_filesize/post_max_size are below 50 MB');
     }
 
-    public function test_TC_FED_005_repo_php_settings_are_55m_with_errors_hidden(): void
+    public function test_repo_php_settings_are_55m_with_errors_hidden(): void
     {
         // ~55M (a little above the 50 MB attachment rule) and PHP's own warning never shown.
         $ini = file_get_contents(base_path('public/.user.ini'));
@@ -50,7 +50,7 @@ class UploadSizeErrorsTest extends TestCase
         $this->assertStringContainsString('client_max_body_size 56m', file_get_contents(base_path('deploy/nginx/iclimate.conf')));
     }
 
-    public function test_TC_FED_005_message_attachment_over_50_mb_gets_the_plain_size_error(): void
+    public function test_message_attachment_over_50_mb_gets_the_plain_size_error(): void
     {
         Storage::fake('public');
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
@@ -60,14 +60,14 @@ class UploadSizeErrorsTest extends TestCase
             ->assertJsonPath('errors.attachment.0', 'File is larger than 50 MB. Choose a smaller file and try again.');
     }
 
-    public function test_TC_FED_005_pages_carry_the_limit_for_the_browser_check(): void
+    public function test_pages_carry_the_limit_for_the_browser_check(): void
     {
         // MAO posts from the planner's Announcements tab (the feed index redirects there).
         $html = $this->actingAs($this->mao())->get('/mao/planner')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/<meta name="iclimate-upload-limit" data-max-kb="51200" content="File is larger than 50 MB\. Choose a smaller file and try again\.">/', (string) $html);
     }
 
-    public function test_TC_PRF_007_profile_photo_over_2_mb_gets_the_size_error(): void
+    public function test_profile_photo_over_2_mb_gets_the_size_error(): void
     {
         Storage::fake('public');
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
@@ -81,7 +81,7 @@ class UploadSizeErrorsTest extends TestCase
             ->assertSessionHasErrors(['photo' => 'The photo must not be greater than 2 MB.']);
     }
 
-    public function test_TC_FED_005_feed_attachment_over_50_mb_gets_the_size_error(): void
+    public function test_feed_attachment_over_50_mb_gets_the_size_error(): void
     {
         Storage::fake('public');
         $post = ['title' => 'T', 'body' => 'B', 'category' => 'training', 'visibility' => 'all_farmers'];
@@ -96,7 +96,7 @@ class UploadSizeErrorsTest extends TestCase
         $this->assertStringNotContainsString('failed to upload', implode(' ', session('errors')->all()));
     }
 
-    public function test_TC_IMP_006_csv_over_4_mb_gets_the_max_size_error(): void
+    public function test_csv_over_4_mb_gets_the_max_size_error(): void
     {
         $head = $this->mao(['is_mao_head' => true]);
 

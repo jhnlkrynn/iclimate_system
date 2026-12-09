@@ -30,7 +30,7 @@ class FeedMessagingNotificationsTest extends TestCase
         return User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
     }
 
-    public function test_TC_FED_009_a_rice_farmer_post_to_the_feed_is_forbidden(): void
+    public function test_a_rice_farmer_post_to_the_feed_is_forbidden(): void
     {
         $farmer = $this->farmer();
         $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'Farmer post', 'body' => 'Hello', 'category' => 'Update'])->assertStatus(403);
@@ -43,7 +43,7 @@ class FeedMessagingNotificationsTest extends TestCase
         $this->actingAs($farmer)->get(route('community-feed.index'))->assertRedirect(route('planting-advisories.index').'#announcements');
     }
 
-    public function test_TC_MSG_001_a_new_farmer_message_is_broadcast_to_the_conversation_and_to_the_mao_own_channel(): void
+    public function test_a_new_farmer_message_is_broadcast_to_the_conversation_and_to_the_mao_own_channel(): void
     {
         Event::fake([MessageCreated::class, DashboardChanged::class]);
         $farmer = $this->farmer();
@@ -62,7 +62,7 @@ class FeedMessagingNotificationsTest extends TestCase
             && collect($event->broadcastOn())->map->name->contains('private-user.'.$mao->id));
     }
 
-    public function test_TC_NTF_009_a_sent_notification_is_broadcast_to_the_recipient_with_its_title(): void
+    public function test_a_sent_notification_is_broadcast_to_the_recipient_with_its_title(): void
     {
         Event::fake([NotificationChanged::class]);
         $farmer = $this->farmer();

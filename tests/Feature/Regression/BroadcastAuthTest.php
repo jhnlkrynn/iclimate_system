@@ -35,7 +35,7 @@ class BroadcastAuthTest extends TestCase
         return User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
     }
 
-    public function test_TC_SEC_017_another_users_private_channel_is_refused(): void
+    public function test_another_users_private_channel_is_refused(): void
     {
         $farmer = $this->farmer();
         $other = $this->farmer();
@@ -44,7 +44,7 @@ class BroadcastAuthTest extends TestCase
         $this->actingAs($farmer)->postJson('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-App.Models.User.999999'])->assertForbidden();
     }
 
-    public function test_TC_SEC_017_own_private_channel_is_allowed(): void
+    public function test_own_private_channel_is_allowed(): void
     {
         $farmer = $this->farmer();
 

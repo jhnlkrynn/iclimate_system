@@ -12,7 +12,7 @@ class ReportsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_TC_RPT_019_the_user_list_prints_every_user_matching_the_current_filters(): void
+    public function test_the_user_list_prints_every_user_matching_the_current_filters(): void
     {
         $head = User::factory()->maoPersonnel()->create(['name' => 'Head Staff', 'status' => User::STATUS_ACTIVE, 'is_mao_head' => true, 'privacy_agreed_at' => now()]);
         foreach (['Ana Cumba', 'Ben Cumba', 'Carl Cumba'] as $name) {

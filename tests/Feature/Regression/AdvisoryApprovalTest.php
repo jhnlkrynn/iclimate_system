@@ -14,7 +14,7 @@ class AdvisoryApprovalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_TC_PAD_008_approve_sets_approved_and_publish_is_a_separate_step(): void
+    public function test_approve_sets_approved_and_publish_is_a_separate_step(): void
     {
         $mao = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Cumba', 'privacy_agreed_at' => now()]);

@@ -18,7 +18,7 @@ class SecurityTest extends TestCase
         $this->post(route('login'), ['email' => $email, 'password' => 'wrong-password', 'captcha_answer' => 'nope']);
     }
 
-    public function test_TC_SEC_018_a_lockout_is_audited_once_with_the_account_time_and_details(): void
+    public function test_a_lockout_is_audited_once_with_the_account_time_and_details(): void
     {
         $this->travelTo(now()->setTime(9, 0));
         $farmer = User::factory()->farmer()->create(['email' => 'juan@lian.test', 'status' => User::STATUS_APPROVED]);

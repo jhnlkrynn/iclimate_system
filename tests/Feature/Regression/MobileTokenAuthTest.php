@@ -44,7 +44,7 @@ class MobileTokenAuthTest extends TestCase
         return $this->withHeader('Authorization', 'Bearer '.$token);
     }
 
-    public function test_TC_SEC_022_valid_credentials_return_a_token_that_signs_the_app_in(): void
+    public function test_valid_credentials_return_a_token_that_signs_the_app_in(): void
     {
         $farmer = $this->account();
 
@@ -64,7 +64,7 @@ class MobileTokenAuthTest extends TestCase
         $this->bearer($token)->getJson('/api/mobile/me')->assertOk()->assertJsonPath('user.email', $farmer->email);
     }
 
-    public function test_TC_SEC_022_mao_staff_also_get_a_token(): void
+    public function test_mao_staff_also_get_a_token(): void
     {
         $mao = $this->account(User::STATUS_ACTIVE, User::ROLE_MAO);
 
@@ -72,7 +72,7 @@ class MobileTokenAuthTest extends TestCase
         $this->bearer($token)->getJson('/api/mobile/me')->assertOk()->assertJsonPath('user.role', User::ROLE_MAO);
     }
 
-    public function test_TC_SEC_022_wrong_password_unknown_email_and_missing_fields_get_422_and_no_token(): void
+    public function test_wrong_password_unknown_email_and_missing_fields_get_422_and_no_token(): void
     {
         $farmer = $this->account();
 
@@ -84,14 +84,14 @@ class MobileTokenAuthTest extends TestCase
         $this->assertSame(0, PersonalAccessToken::query()->count());
     }
 
-    public function test_TC_SEC_022_no_token_or_a_made_up_one_gets_401(): void
+    public function test_no_token_or_a_made_up_one_gets_401(): void
     {
         $this->getJson('/api/mobile/me')->assertUnauthorized();
         $this->postJson('/api/mobile/logout')->assertUnauthorized();
         $this->bearer('1|not-a-real-token-'.str_repeat('x', 40))->getJson('/api/mobile/me')->assertUnauthorized();
     }
 
-    public function test_TC_SEC_022_logout_revokes_the_token(): void
+    public function test_logout_revokes_the_token(): void
     {
         $farmer = $this->account();
         $phone = (string) $this->login($farmer)->json('token');
@@ -116,7 +116,7 @@ class MobileTokenAuthTest extends TestCase
     }
 
     #[DataProvider('refusedStatuses')]
-    public function test_TC_SEC_022_pending_rejected_and_inactive_accounts_get_no_token(string $status, string $message): void
+    public function test_pending_rejected_and_inactive_accounts_get_no_token(string $status, string $message): void
     {
         $user = $this->account($status);
 
@@ -124,7 +124,7 @@ class MobileTokenAuthTest extends TestCase
         $this->assertSame(0, $user->tokens()->count());
     }
 
-    public function test_TC_SEC_022_a_deleted_account_gets_no_token(): void
+    public function test_a_deleted_account_gets_no_token(): void
     {
         $farmer = $this->account();
         app(\App\Services\Accounts\AccountDeletion::class)->deleteOwn($farmer);
@@ -134,7 +134,7 @@ class MobileTokenAuthTest extends TestCase
     }
 
     #[DataProvider('refusedStatuses')]
-    public function test_TC_SEC_022_a_token_stops_working_once_the_account_loses_access(string $status): void
+    public function test_a_token_stops_working_once_the_account_loses_access(string $status): void
     {
         $farmer = $this->account();
         $token = (string) $this->login($farmer)->json('token');
@@ -144,7 +144,7 @@ class MobileTokenAuthTest extends TestCase
         $this->bearer($token)->getJson('/api/mobile/me')->assertUnauthorized();
     }
 
-    public function test_TC_SEC_022_deleting_the_account_revokes_its_tokens(): void
+    public function test_deleting_the_account_revokes_its_tokens(): void
     {
         $farmer = $this->account();
         $token = (string) $this->login($farmer)->json('token');
@@ -155,7 +155,7 @@ class MobileTokenAuthTest extends TestCase
         $this->assertSame(0, PersonalAccessToken::query()->count());
     }
 
-    public function test_TC_SEC_022_a_new_password_signs_the_app_out(): void
+    public function test_a_new_password_signs_the_app_out(): void
     {
         $farmer = $this->account();
         $token = (string) $this->login($farmer)->json('token');
@@ -167,7 +167,7 @@ class MobileTokenAuthTest extends TestCase
         $this->assertSame(0, $farmer->tokens()->count());
     }
 
-    public function test_TC_SEC_022_a_web_session_does_not_open_the_token_routes(): void
+    public function test_a_web_session_does_not_open_the_token_routes(): void
     {
         // The token routes are for the app's token only: a signed-in browser has no access through them.
         $this->actingAs($this->account(), 'web');

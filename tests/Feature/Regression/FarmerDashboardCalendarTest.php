@@ -44,7 +44,7 @@ class FarmerDashboardCalendarTest extends TestCase
         app(\App\Services\Weather\FarmerDashboardWeatherService::class)->current(true);
     }
 
-    public function test_TC_FDB_004_seven_day_cards_have_date_icon_temperature_range_and_rain_chance(): void
+    public function test_seven_day_cards_have_date_icon_temperature_range_and_rain_chance(): void
     {
         [$farmer] = $this->farmer();
         $this->fakeWeather();
@@ -62,7 +62,7 @@ class FarmerDashboardCalendarTest extends TestCase
         $this->assertStringContainsString('80% chance of rain', $list[0]);
     }
 
-    public function test_TC_FDB_009_active_plantings_card_shows_the_planting_count(): void
+    public function test_active_plantings_card_shows_the_planting_count(): void
     {
         [$farmer, $farm] = $this->farmer();
         $plan = fn (string $planted, array $extra = []) => FarmerPlantingSchedule::create(array_merge([
@@ -78,13 +78,13 @@ class FarmerDashboardCalendarTest extends TestCase
         $this->assertStringContainsString('1 growing · 1 planned', $html);
     }
 
-    public function test_TC_FDB_009_no_plantings_card_without_a_planting(): void
+    public function test_no_plantings_card_without_a_planting(): void
     {
         [$farmer] = $this->farmer();
         $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->assertDontSee('data-fh-kpi="plantings"', false);
     }
 
-    public function test_TC_CAL_001_month_view_shows_planting_harvest_advisories_and_announcements(): void
+    public function test_month_view_shows_planting_harvest_advisories_and_announcements(): void
     {
         [$farmer, $farm] = $this->farmer();
         $mao = User::factory()->maoPersonnel()->create(['status' => User::STATUS_ACTIVE, 'privacy_agreed_at' => now()]);
@@ -113,7 +113,7 @@ class FarmerDashboardCalendarTest extends TestCase
         $this->assertStringContainsString('Announcement</li>', $html);
     }
 
-    public function test_TC_CAL_004_upcoming_days_show_forecast_icons_from_the_saved_forecast(): void
+    public function test_upcoming_days_show_forecast_icons_from_the_saved_forecast(): void
     {
         [$farmer] = $this->farmer();
         $today = now('Asia/Manila');
