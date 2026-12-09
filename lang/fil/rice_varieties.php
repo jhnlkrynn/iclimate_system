@@ -65,6 +65,10 @@ return [
         'open' => 'Detalye ng :name',
     ],
     'types' => ['Inbred' => 'Inbred', 'Hybrid' => 'Hybrid', 'Inbred GM/Biotech' => 'Inbred GM/Biotech', 'Special Purpose' => 'Espesyal na Uri'],
+    'type_meanings' => [
+        'Hybrid' => 'Pinaghalong lahi para sa mas mataas na ani; kailangang bumili ng bagong binhi bawat taniman.',
+        'Inbred' => 'Karaniwang binhi na maaaring itabi at itanim muli sa susunod na taniman.',
+    ],
     'farm_types' => ['Irrigated' => 'Patubig', 'Rainfed' => 'Sahod-ulan', 'not_specified' => 'Hindi nakasaad'],
     'seasons' => ['ds' => 'Tag-araw', 'ws' => 'Tag-ulan'],
     'maturity_bands' => ['early' => 'Maaga (≤110 araw)', 'medium' => 'Katamtaman (111–120)', 'late' => 'Matagal (>120)'],

@@ -111,7 +111,9 @@ class UploadSizeErrorsTest extends TestCase
 
     public function test_a_request_over_the_server_limit_gets_a_clear_page_not_a_bare_413(): void
     {
-        $tooBig = \App\Support\UploadSizeMessage::serverLimitBytes() + 1024;
+        // Laravel refuses a request only above post_max_size, which may be larger than upload_max_filesize (e.g. 110M
+        // and 100M): send more than both, or the request is not "too large" on such a machine.
+        $tooBig = max(\App\Support\UploadSizeMessage::serverLimitBytes(), \App\Support\UploadSizeMessage::iniBytes((string) ini_get('post_max_size'))) + 1024;
         $total = \App\Support\UploadSizeMessage::humanSize((int) floor(\App\Support\UploadSizeMessage::serverLimitBytes() / 1024));
 
         // On the feed and in messages a request that big is an attachment: plain words.

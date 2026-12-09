@@ -140,6 +140,10 @@
                         @endforeach
                     </nav>
                 @endif
+                <dl class="rd-rv-type-guide">
+                    <div><dt><span class="rv-type-pill is-hybrid">{{ __('rice_varieties.types.Hybrid') }}</span></dt><dd>{{ __('rice_varieties.type_meanings.Hybrid') }}</dd></div>
+                    <div><dt><span class="rv-type-pill is-inbred">{{ __('rice_varieties.types.Inbred') }}</span></dt><dd>{{ __('rice_varieties.type_meanings.Inbred') }}</dd></div>
+                </dl>
             </div>
 
             {{-- Same toolbar as the IT list: search, sort, Filters (closed until opened), removable filter chips. --}}

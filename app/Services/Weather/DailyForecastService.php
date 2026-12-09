@@ -70,7 +70,9 @@ final class DailyForecastService
         }
         $fetched = data_get($w, 'timestamps.server_fetched_at') ?? ($w['fetched_at'] ?? null);
 
-        return [(array) ($w['forecast_extended'] ?? $w['forecast'] ?? []), $fetched ? CarbonImmutable::parse($fetched)->timezone(self::TIMEZONE) : null];
+        $days = filled($w['forecast_extended'] ?? null) ? $w['forecast_extended'] : ($w['forecast'] ?? []);
+
+        return [(array) $days, $fetched ? CarbonImmutable::parse($fetched)->timezone(self::TIMEZONE) : null];
     }
 
     /** @return array{0: array<int, array<string, mixed>>, 1: ?CarbonImmutable} */

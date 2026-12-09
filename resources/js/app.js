@@ -1,3 +1,5 @@
+// First: wraps fetch/XHR so logging out can abort what is still in flight (logout-leave.js).
+import { leaveForLogout } from './logout-leave';
 import './bootstrap';
 import { t } from './i18n.js'; // Words in the page's language
 // Bootstrap's script (dropdowns, collapse, modals: all through data-bs-* attributes, nothing
@@ -14,6 +16,7 @@ import { initUploadSizeGuard } from './upload-size-guard';
 import { initTheme, registerChartTheme } from './theme';
 import './app-magic';
 import './mobile-navigation';
+import './signed-out-back';
 
 const deferIdle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 0));
 
@@ -586,6 +589,7 @@ function bindLogoutConfirmations() {
         confirmButton.disabled = true;
         confirmButton.textContent = t('logging_out', 'Logging out...');
         // form.submit() is covered by the global loader ("Logging out...").
+        leaveForLogout();
         HTMLFormElement.prototype.submit.call(form);
     });
 
@@ -605,6 +609,7 @@ function bindLogoutConfirmations() {
                 open(form);
             } else if (window.confirm(form.dataset.logoutConfirm || t('logout_confirm', 'Are you sure you want to log out?'))) {
                 form.dataset.logoutConfirmed = 'true';
+                leaveForLogout();
                 HTMLFormElement.prototype.submit.call(form);
             }
         });

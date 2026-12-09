@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class AuthenticatedSessionController extends Controller
@@ -139,7 +140,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $started = hrtime(true);
         $user = $request->user();
+        // The only work on logout: one audit row, ending the session, a new CSRF token (about 20 ms in all, measured
+        // 2026-12-08). No event listener, broadcast or job runs here, so nothing needs to move to the queue.
         SystemAuditLogger::record('User Logout', $request, user: $user);
 
         Auth::guard('web')->logout();
@@ -148,7 +152,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        // Back to the landing page with the sign-in card open, ready for the next person.
-        return redirect(url('/').'#login')->with('success', 'You have logged out successfully.');
+        Log::info('Logout completed', ['user_id' => $user?->id, 'duration_ms' => round((hrtime(true) - $started) / 1e6, 1)]);
+
+        // To the sign-in page (/login opens the landing page's sign-in card and keeps this message). No
+        // Clear-Site-Data header: Chrome can hold the redirect for seconds while it clears its cache. Back cannot show
+        // a signed-in page anyway: those pages are no-store, and signed-out-back.js reloads one restored from memory.
+        return redirect()->route('login')->with('success', 'You have logged out successfully.');
     }
 }

@@ -67,6 +67,10 @@ return [
         'open' => 'Details of :name',
     ],
     'types' => ['Inbred' => 'Inbred', 'Hybrid' => 'Hybrid', 'Inbred GM/Biotech' => 'Inbred GM/Biotech', 'Special Purpose' => 'Special Purpose'],
+    'type_meanings' => [
+        'Hybrid' => 'Crossbred seeds for higher yield, bought fresh each planting season.',
+        'Inbred' => 'Self-pollinated varieties whose harvested seeds can be saved and replanted next season.',
+    ],
     'farm_types' => ['Irrigated' => 'Irrigated', 'Rainfed' => 'Rainfed', 'not_specified' => 'Not specified'],
     'seasons' => ['ds' => 'Dry season', 'ws' => 'Wet season'],
     'maturity_bands' => ['early' => 'Early (≤110 days)', 'medium' => 'Medium (111–120)', 'late' => 'Late (>120)'],
