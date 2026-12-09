@@ -8,6 +8,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property string $report_type
+ * @property string $title
+ * @property int $generated_by
+ * @property array|null $payload
+ * @property bool $is_generated
+ * @property string $status
+ * @property int $version
+ * @property string|null $series_key
+ * @property string|null $published_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read User $generatedBy
+ */
 class Report extends Model
 {
     use HasFactory;
