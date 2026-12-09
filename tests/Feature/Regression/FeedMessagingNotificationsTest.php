@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261205;
+namespace Tests\Feature\Regression;
 
 use App\Events\DashboardChanged;
 use App\Events\MessageCreated;

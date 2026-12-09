@@ -16,11 +16,11 @@ class UserAvatarInitialsTest extends TestCase
         $single = new User(['name' => 'John']);
         $this->assertSame('J', $single->initials());
 
-        $two = new User(['name' => 'John Luke']);
-        $this->assertSame('JL', $two->initials());
+        $two = new User(['name' => 'Juan Carlos']);
+        $this->assertSame('JC', $two->initials());
 
-        $multi = new User(['name' => 'John Luke Reynon']);
-        $this->assertSame('JR', $multi->initials());
+        $multi = new User(['name' => 'Juan Dela Cruz']);
+        $this->assertSame('JC', $multi->initials());
 
         $accentedSingle = new User(['name' => 'Élodie']);
         $this->assertSame('É', $accentedSingle->initials());
@@ -37,7 +37,7 @@ class UserAvatarInitialsTest extends TestCase
         Storage::fake('public');
 
         $farmer = User::factory()->create([
-            'name' => 'John Luke',
+            'name' => 'Juan Carlos',
             'role' => User::ROLE_FARMER,
             'email_verified_at' => now(),
             'avatar_path' => null,
@@ -48,9 +48,9 @@ class UserAvatarInitialsTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString(__('farmer.nav.account_menu', ['name' => 'John Luke']), $htmlWithoutAvatar);
+        $this->assertStringContainsString(__('farmer.nav.account_menu', ['name' => 'Juan Carlos']), $htmlWithoutAvatar);
         $this->assertStringContainsString('ic-user-avatar-initials', $htmlWithoutAvatar);
-        $this->assertStringContainsString('>JL<', $htmlWithoutAvatar);
+        $this->assertStringContainsString('>JC<', $htmlWithoutAvatar);
         $this->assertStringNotContainsString('ic-user-avatar-icon', $htmlWithoutAvatar);
 
         $farmer->forceFill(['avatar_path' => 'avatars/john.jpg'])->save();

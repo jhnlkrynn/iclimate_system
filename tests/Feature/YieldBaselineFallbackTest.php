@@ -192,7 +192,7 @@ class YieldBaselineFallbackTest extends TestCase
         $expected = $this->expected(\App\Support\RiceSeason::forMonth((int) now('Asia/Manila')->month), 'Prenza', 'Irrigated', 2.0);
 
         // "my expected yield" with no saved estimate is now "not available" (no
-        // number, see Sqa20261207/ClimoraStoredYieldTest); asking Climora to estimate still gives the labelled baseline.
+        // number, see Regression/ClimoraStoredYieldTest); asking Climora to estimate still gives the labelled baseline.
         $answer = (string) $this->actingAs($farmer)->postJson(route('ai-chat.message'), ['question' => 'Estimate my yield'])->assertOk()->json('chat.answer');
 
         $this->assertStringContainsString(number_format($expected['t_ha'], 2).' tons per hectare', $answer);

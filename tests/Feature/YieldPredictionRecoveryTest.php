@@ -21,7 +21,7 @@ class YieldPredictionRecoveryTest extends TestCase
     {
         parent::setUp();
         // The estimate is a queued job now; here it runs at once, as a queue worker would
-        // (the queue itself is checked in Sqa20261207/YieldRequestQueueTest).
+        // (the queue itself is checked in Regression/YieldRequestQueueTest).
         config(['services.farming_ai.queue_connection' => 'sync']);
     }
 

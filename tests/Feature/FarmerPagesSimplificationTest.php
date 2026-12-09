@@ -131,7 +131,7 @@ class FarmerPagesSimplificationTest extends TestCase
             ['get', route('climate-records.create'), route('farmer.dashboard')],
             // Community: reading moves to Announcements; editing, archiving, reactions and deleting too.
             // (Posting is refused with 403 instead, checked below. Commenting is allowed
-            // too: tests/Feature/Sqa20261207/FarmerAnnouncementCommentsTest.)
+            // too: tests/Feature/Regression/FarmerAnnouncementCommentsTest.)
             ['get', route('community-feed.index'), $announcements],
             ['patch', route('community-feed.update', $post), $announcements],
             ['patch', route('community-feed.archive', $post), $announcements],

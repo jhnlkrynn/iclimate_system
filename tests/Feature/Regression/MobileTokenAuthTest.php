@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261206;
+namespace Tests\Feature\Regression;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

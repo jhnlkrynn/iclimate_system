@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261208;
+namespace Tests\Feature\Regression;
 
 use App\Models\Farm;
 use App\Models\FarmerProfile;
@@ -18,7 +18,7 @@ use Tests\TestCase;
  * show (lang/<language>/js.php, printed as <script id="icJsText">) and the Messages conversation area, for a farmer who
  * reads Filipino. The English pages stay English.
  */
-class LocalizationTest extends TestCase
+class PopupAndScriptLabelsTest extends TestCase
 {
     use RefreshDatabase;
 

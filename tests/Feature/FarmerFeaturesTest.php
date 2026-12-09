@@ -31,7 +31,7 @@ use Tests\TestCase;
  * notifications, the Activity Calendar on the farmer's farms (App\Models\Farm), the quiet Payo page, the forecast
  * survey and the actual-harvest question.
  */
-class FarmerNaicelFeaturesTest extends TestCase
+class FarmerFeaturesTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -54,7 +54,7 @@ class FarmerNaicelFeaturesTest extends TestCase
 
     private function farmer(?float $area = 1.5, ?string $barangay = 'Binubusan', array $attributes = []): User
     {
-        $user = User::factory()->create(['role' => User::ROLE_FARMER, 'status' => User::STATUS_ACTIVE, 'barangay' => $barangay, 'name' => 'Naicel Dela Cruz'] + $attributes);
+        $user = User::factory()->create(['role' => User::ROLE_FARMER, 'status' => User::STATUS_ACTIVE, 'barangay' => $barangay, 'name' => 'Juan Dela Cruz'] + $attributes);
         if ($barangay !== null) {
             FarmerProfile::factory()->create(['user_id' => $user->id, 'barangay' => $barangay, 'farm_area' => $area, 'farm_type' => 'Rainfed']);
         }
@@ -96,15 +96,15 @@ class FarmerNaicelFeaturesTest extends TestCase
         $farmer = $this->farmer();
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('#<h1 data-fh-greeting>Good morning, Naicel!</h1>#', $html);
+        $this->assertMatchesRegularExpression('#<h1 data-fh-greeting>Good morning, Juan!</h1>#', $html);
 
         $farmer->forceFill(['preferred_language' => 'fil'])->save();
         Carbon::setTestNow(Carbon::parse('2026-10-07 07:00:00', 'UTC'));       // 3:00 PM in Lian
-        $this->assertStringContainsString('Magandang hapon, Naicel!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
+        $this->assertStringContainsString('Magandang hapon, Juan!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
 
         Carbon::setTestNow(Carbon::parse('2026-10-07 12:00:00', 'UTC'));       // 8:00 PM in Lian
         Cache::flush();
-        $this->assertStringContainsString('Magandang gabi, Naicel!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
+        $this->assertStringContainsString('Magandang gabi, Juan!', $this->actingAs($farmer->fresh())->get(route('farmer.dashboard'))->getContent());
     }
 
     // ------------------------------------------------------------ 2. charts

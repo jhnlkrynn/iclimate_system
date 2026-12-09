@@ -150,7 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // The Activity Calendar (planted / harvested), the actual-harvest question and the
         // forecast survey. Farmer only; each acts on the signed-in farmer's own records and farms.
-        Route::middleware(['farmer.language', 'throttle:30,1,post-farmer-naicel'])->group(function () {
+        Route::middleware(['farmer.language', 'throttle:30,1,post-farmer-activity'])->group(function () {
             Route::post('/farmer/activities', [\App\Http\Controllers\FarmerActivityController::class, 'store'])->name('farmer.activities.store');
             Route::post('/farmer/yield-survey/{plantingSchedule}', [\App\Http\Controllers\FarmerActivityController::class, 'yieldSurvey'])->whereNumber('plantingSchedule')->name('farmer.yield-survey.store');
             Route::post('/farmer/forecast-survey', [\App\Http\Controllers\FarmerForecastSurveyController::class, 'store'])->name('farmer.forecast-survey.store');

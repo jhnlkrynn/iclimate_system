@@ -21,7 +21,7 @@ class Phase5YieldTest extends TestCase
     {
         parent::setUp();
         // The estimate is a queued job now; here it runs at once, as a queue worker would
-        // (the queue itself is checked in Sqa20261207/YieldRequestQueueTest).
+        // (the queue itself is checked in Regression/YieldRequestQueueTest).
         config(['services.farming_ai.queue_connection' => 'sync']);
         Http::fake(['archive-api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // the Open-Meteo archive is down; never a real request
     }

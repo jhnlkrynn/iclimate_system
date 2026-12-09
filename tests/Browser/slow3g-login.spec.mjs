@@ -31,7 +31,7 @@ async function signIn(page, email) {
     await Promise.all([page.waitForURL((url) => !url.hash.includes('login') && !url.pathname.endsWith('/login'), { timeout: 30_000 }), page.locator('[data-login-form] button[type=submit]').click()]);
 }
 
-test('TC-PER-002 the sign-in form is usable within 10 s on Slow 3G', async ({ page, context }) => {
+test('the sign-in form is usable within 10 s on Slow 3G', async ({ page, context }) => {
     test.setTimeout(180_000);
     await throttle(page, context);
 
@@ -48,7 +48,7 @@ test('TC-PER-002 the sign-in form is usable within 10 s on Slow 3G', async ({ pa
 });
 
 for (const [label, email, url] of [['Rice Farmer dashboard', 'farmer@browser.test', '/farmer/dashboard'], ['MAO Staff dashboard', 'mao@browser.test', '/mao/dashboard']]) {
-    test(`TC-PER-002 the ${label} main content is usable within 10 s on Slow 3G`, async ({ page, context }) => {
+    test(`the ${label} main content is usable within 10 s on Slow 3G`, async ({ page, context }) => {
         test.setTimeout(240_000);
         await signIn(page, email);           // signed in at full speed; the page itself is loaded on Slow 3G
         await throttle(page, context);

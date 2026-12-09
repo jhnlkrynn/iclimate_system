@@ -29,7 +29,7 @@ async function post(page, url, fields) {
     }, { url, fields });
 }
 
-test('TC-MSG-001 a farmer message reaches the MAO messages page live, in the list and in the open conversation', async ({ browser }, info) => {
+test('a farmer message reaches the MAO messages page live, in the list and in the open conversation', async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop-1280', 'one viewport is enough');
     const maoCtx = await browser.newContext();
     const farmerCtx = await browser.newContext();
@@ -72,7 +72,7 @@ test('TC-MSG-001 a farmer message reaches the MAO messages page live, in the lis
     }
 });
 
-test('TC-NTF-009 a notification sent while the farmer page is open shows a pop-up without reload', async ({ browser }, info) => {
+test('a notification sent while the farmer page is open shows a pop-up without reload', async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop-1280', 'one viewport is enough');
     const maoCtx = await browser.newContext();
     const farmerCtx = await browser.newContext();

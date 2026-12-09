@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Sqa20261207;
+namespace Tests\Feature\Regression;
 
 use App\Jobs\RunYieldPredictionRequest;
 use App\Models\Farm;

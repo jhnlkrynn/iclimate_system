@@ -95,7 +95,7 @@ class FarmerHomeTest extends TestCase
 
     private function farmer(?float $area = 2.0, ?string $barangay = 'Binubusan', array $attributes = []): User
     {
-        $user = User::factory()->create($attributes + ['role' => User::ROLE_FARMER, 'name' => 'John Luke Reynon', 'barangay' => $barangay]);
+        $user = User::factory()->create($attributes + ['role' => User::ROLE_FARMER, 'name' => 'Juan Dela Cruz', 'barangay' => $barangay]);
         if ($barangay !== null) {
             FarmerProfile::factory()->create(['user_id' => $user->id, 'barangay' => $barangay, 'farm_area' => $area, 'farm_type' => 'Irrigated']);
             if (\App\Support\ActiveFarm::available()) {
