@@ -29,7 +29,7 @@ class RiceProductionController extends CrudController
 
     protected bool $printable = true;
 
-    // Manuscript – Naicel (2026-10-08): Area Planted / Area Harvested and Validated.
+    // Area Planted / Area Harvested and Validated.
     protected array $columns = ['barangay' => 'Barangay', 'production_month' => 'Production Month', 'season' => 'Season', 'irrigation_type' => 'Irrigation', 'yield_per_hectare' => 'Yield (t/ha)', 'area_hectares' => 'Area Planted (ha)', 'area_harvested_hectares' => 'Area Harvested (ha)', 'total_production' => 'Total Harvest (t)', 'year' => 'Year', 'verification' => 'Validated'];
 
     protected array $searchable = ['barangay', 'season', 'irrigation_type', 'year', 'remarks'];
@@ -38,7 +38,7 @@ class RiceProductionController extends CrudController
 
     protected bool $farmerPages = true;
 
-    // Panel revision 4.4 B: technologists see and change the records of their own barangays.
+    // Technologists see and change the records of their own barangays.
     protected ?string $barangayColumn = 'barangay';
 
 
@@ -68,7 +68,7 @@ class RiceProductionController extends CrudController
     /** @param  Collection<int, object>  $records */
     private function staffIndex(Request $request, Collection $records): View
     {
-        // Panel revision 4.4 B: the assigned view lists only the MAO user's barangays (not the municipal dataset rows).
+        // The assigned view lists only the MAO user's barangays (not the municipal dataset rows).
         if (($covered = \App\Support\MaoScope::barangays($request->user())) !== null) {
             $records = $records->filter(fn (object $r): bool => ! $r->is_source_dataset && in_array($r->barangay, $covered, true))->values();
         }
@@ -84,15 +84,14 @@ class RiceProductionController extends CrudController
             'area_hectares' => self::plainNumber($r->area_hectares, ' ha'),
             'total_production' => self::plainNumber($r->total_production, ' t'),
             'year' => $r->year,
-            // Manuscript – Naicel (2026-10-08)
             'area_harvested_hectares' => self::plainNumber($r->area_harvested_hectares, ' ha'),
             'verification' => $r->is_source_dataset ? 'Published dataset' : ($r->verified ? 'Validated' : 'Not validated'),
-            'verified_by_label' => $r->verified_by_label ?? null,   // panel revision 4.4 C
+            'verified_by_label' => $r->verified_by_label ?? null,
             'search_text' => $r->search_text,
             'sort_key' => $r->sort_key,
         ]);
 
-        // Manuscript – Naicel (2026-10-08): + year, barangay and Validated filters.
+        // Adds the year, barangay and Validated filters.
         return $this->staffRowsIndex($request, $rows, $this->filterChoices($records) + [
             'year' => $records->pluck('year')->filter()->unique()->sortDesc()->mapWithKeys(fn ($v) => [$v => $v])->all(),
             'barangay' => $records->where('is_source_dataset', false)->pluck('barangay')->filter()->unique()->sort()->mapWithKeys(fn ($v) => [$v => $v])->all(),
@@ -238,7 +237,7 @@ class RiceProductionController extends CrudController
                 'yield_per_hectare' => (float) $row['yield'],
                 'area_hectares' => null,
                 'total_production' => null,
-                'area_harvested_hectares' => null,   // Manuscript – Naicel
+                'area_harvested_hectares' => null,
                 'verified' => false,
                 'year' => $row['year'],
                 // Short enough for the bar label column (one line, like "2024 Wet · Lumaniag").
@@ -253,7 +252,7 @@ class RiceProductionController extends CrudController
     private function enteredRows(): Collection
     {
         try {
-            // Manuscript – Naicel: + area_harvested_hectares, verified_at
+            // Includes area_harvested_hectares and verified_at
             $records = RiceProduction::query()->with('verifier:id,name')->whereIn('barangay', array_merge(self::formBarangays(), LianFarmTypes::riceBarangays()))->get(['id', 'barangay', 'season', 'irrigation_type', 'yield_per_hectare', 'area_hectares', 'area_harvested_hectares', 'verified_at', 'verified_by', 'total_production', 'year', 'production_month', 'remarks']);
         } catch (QueryException $exception) {
             Log::warning('Rice production records: rice_productions could not be read.', ['message' => $exception->getMessage()]);
@@ -273,9 +272,9 @@ class RiceProductionController extends CrudController
             'yield_per_hectare' => $number($record->yield_per_hectare),
             'area_hectares' => $number($record->area_hectares),
             'total_production' => $number($record->total_production),
-            'area_harvested_hectares' => $number($record->area_harvested_hectares),   // Manuscript – Naicel
+            'area_harvested_hectares' => $number($record->area_harvested_hectares),
             'verified' => $record->verified_at !== null,
-            // Panel revision 4.4 C: "Evelyn M. Mayari · Oct 10, 2026, 4:16 PM".
+            // "Evelyn M. Mayari · Oct 10, 2026, 4:16 PM".
             'verified_by_label' => $record->verified_at ? trim(($record->verifier?->name ?? '').' · '.\App\Support\MaoStamp::format($record->verified_at), ' ·') : null,
             'year' => $record->year,
             'bar_label' => trim($record->year.' '.$record->season).' · '.$record->barangay,
@@ -286,7 +285,7 @@ class RiceProductionController extends CrudController
     }
 
     /**
-     * SQA 2026-12-04 (TC-BRG-002, owner decision): the form offers Lian's 19 official barangays, the same list as every
+     * The form offers Lian's 19 official barangays, the same list as every
      * other page. Before, it offered the 9 federation barangays plus "TAN-AG SAN DIEGO" (LianFarmTypes::riceBarangays).
      * Records saved under that name stay as they are and keep it when edited.
      *
@@ -310,13 +309,13 @@ class RiceProductionController extends CrudController
     public function __construct()
     {
         $this->fields = [
-            ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(self::formBarangays(), self::formBarangays())],   // SQA 2026-12-04 (TC-BRG-002)
+            ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(self::formBarangays(), self::formBarangays())],
             ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => 'Wet', 'Dry' => 'Dry']],
             ['name' => 'irrigation_type', 'label' => 'Irrigation Type', 'type' => 'select', 'options' => ['Irrigated' => 'Irrigated', 'Rainfed' => 'Rainfed / Non-irrigated', 'Not Available' => 'Not Available']],
-            // Panel revision 1.2: yield is t/ha. Leave it blank and it is worked out as total harvest (tons) ÷ area harvested.
+            // Yield is t/ha. Leave it blank and it is worked out as total harvest (tons) ÷ area harvested.
             ['name' => 'yield_per_hectare', 'label' => 'Yield (t/ha) – leave blank to compute from total harvest ÷ area harvested', 'type' => 'number', 'step' => '0.01'],
             ['name' => 'area_hectares', 'label' => 'Area Planted (ha)', 'type' => 'number', 'step' => '0.01'],
-            ['name' => 'area_harvested_hectares', 'label' => 'Area Harvested (ha)', 'type' => 'number', 'step' => '0.01'],   // Manuscript – Naicel
+            ['name' => 'area_harvested_hectares', 'label' => 'Area Harvested (ha)', 'type' => 'number', 'step' => '0.01'],
             ['name' => 'total_production', 'label' => 'Total Harvest (amount)', 'type' => 'number', 'step' => '0.01'],
             ['name' => 'total_production_unit', 'label' => 'Total Harvest Unit (stored as tons)', 'type' => 'select', 'options' => [
                 \App\Support\YieldUnit::TONS => 'Tons', \App\Support\YieldUnit::KG => 'Kilograms', \App\Support\YieldUnit::SACKS => 'Sacks ('.rtrim(rtrim(number_format(\App\Support\YieldUnit::sackKg(), 1), '0'), '.').' kg each)',
@@ -328,7 +327,7 @@ class RiceProductionController extends CrudController
     }
 
     /**
-     * Panel revision 1.2: the total harvest is stored in tons (converted from kg or sacks), and a blank yield is worked
+     * The total harvest is stored in tons (converted from kg or sacks), and a blank yield is worked
      * out as total tons ÷ area harvested (area planted when the harvested area is not given), in t/ha to two decimals.
      */
     protected function prepareData(Request $request, array $data): array
@@ -350,14 +349,14 @@ class RiceProductionController extends CrudController
         return $data;
     }
 
-    /** Manuscript – Naicel (2026-10-08): the same checks for each row of a CSV import (RecordImportController). */
+    /** The same checks for each row of a CSV import (RecordImportController). */
     public function importRules(): array
     {
         return $this->rules(request());
     }
 
     /**
-     * SQA 2026-12-04: the Add / Edit form refuses a second record with the same key (the CSV import's rule,
+     * The Add / Edit form refuses a second record with the same key (the CSV import's rule,
      * App\Support\RecordDuplicates) with a clear message, instead of the database's duplicate-key error (HTTP 500).
      */
     protected function validated(Request $request, ?int $id = null): array
@@ -371,14 +370,14 @@ class RiceProductionController extends CrudController
     protected function rules(Request $request, ?int $id = null): array
     {
         return [
-            // SQA 2026-12-04 (TC-BRG-002): one of Lian's 19 barangays; a record saved earlier under another name
+            // One of Lian's 19 barangays; a record saved earlier under another name
             // (e.g. "TAN-AG SAN DIEGO" from the MAO workbook) may keep that name when it is edited.
             'barangay' => ['required', Rule::in(array_values(array_unique(array_merge(self::formBarangays(), $id !== null ? [(string) RiceProduction::query()->whereKey($id)->value('barangay')] : []))))],
             'season' => ['required', Rule::in(['Wet', 'Dry'])],
             'irrigation_type' => ['nullable', Rule::in(['Rainfed', 'Irrigated', 'Not Available'])],
             'yield_per_hectare' => ['nullable', 'numeric', 'min:0'],
             'area_hectares' => ['nullable', 'numeric', 'min:0'],
-            'area_harvested_hectares' => ['nullable', 'numeric', 'min:0'],   // Manuscript – Naicel
+            'area_harvested_hectares' => ['nullable', 'numeric', 'min:0'],
             'total_production' => ['nullable', 'numeric', 'min:0'],
             'total_production_unit' => ['nullable', Rule::in([\App\Support\YieldUnit::TONS, \App\Support\YieldUnit::KG, \App\Support\YieldUnit::SACKS])],
             'year' => ['required', 'integer', 'min:1900', 'max:2100'],

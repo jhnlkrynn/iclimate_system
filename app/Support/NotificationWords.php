@@ -6,7 +6,7 @@ use App\Models\Notification;
 use App\Models\User;
 
 /**
- * TC-LOC-001 (2026-12-07): a notification the system wrote (farm review, advisory alert, missing information, association
+ * A notification the system wrote (farm review, advisory alert, missing information, association
  * answer, account recovery, association report reminders) is shown in the reader's language, whatever language it was
  * saved in. The text is saved once, in the farmer's language at that moment; when the farmer later switches language,
  * it is matched against the known wording in both languages and rewritten with the same names, dates and reasons. Text

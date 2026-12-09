@@ -1,4 +1,4 @@
-// The Forecast page's small survey (weather-predictions/partials/forecast-survey.blade.php), Farmer – Naicel:
+// The Forecast page's small survey (weather-predictions/partials/forecast-survey.blade.php):
 // "Tama ba ang taya ng panahon kahapon?". "Skip" hides it for that day on this device; an answer is sent without
 // leaving the page and the card becomes a short thank-you. Without scripts it is a normal form post.
 

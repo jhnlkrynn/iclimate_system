@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>{{ __('my_reports.title') }}</x-slot:title>
-    {{-- Manuscript – Naicel (2026-10-08), Phase 7: FarmerReportController::index. Print uses the browser; the PDF is
+    {{-- FarmerReportController::index. Print uses the browser; the PDF is
          made by FarmerReportController::pdf from the same body. --}}
     <style>
         .mr-section { margin-top: 1rem; }

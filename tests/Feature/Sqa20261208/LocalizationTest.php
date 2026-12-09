@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * TC-LOC-001 (2026-12-08): the labels the owner named ("Loading advisory details…", "Unable to load advisory details.",
+ * The labels the owner named ("Loading advisory details…", "Unable to load advisory details.",
  * "Retry", "Close", "Advisory" on My Reports, "Password" on Profile, "Home" in the top bar), the words the page scripts
  * show (lang/<language>/js.php, printed as <script id="icJsText">) and the Messages conversation area, for a farmer who
  * reads Filipino. The English pages stay English.

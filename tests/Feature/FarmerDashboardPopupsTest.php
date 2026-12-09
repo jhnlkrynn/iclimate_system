@@ -67,7 +67,7 @@ class FarmerDashboardPopupsTest extends TestCase
     {
         $farmer = $this->farmer(1.25);
 
-        // SQA 2026-12-04 (TC-FDB-018, TC-USB-004): each message says what is wrong and how to fix it.
+        // Each message says what is wrong and how to fix it.
         foreach ([null => 'Enter your farm size in hectares as a number, for example 1.5.', '' => 'Enter your farm size in hectares as a number, for example 1.5.',
             'abc' => 'Enter your farm size in hectares as a number, for example 1.5.', '0' => 'Farm size must be greater than 0 hectares. Enter the size of your farm, for example 1.5.',
             '-1' => 'Farm size must be greater than 0 hectares. Enter the size of your farm, for example 1.5.', '10001' => 'Farm size can be up to 10,000 hectares. Check the number you entered.'] as $area => $message) {

@@ -136,7 +136,7 @@ class PlantingAdvisoryController extends Controller
             'isFarmer' => $isFarmer,
             'canManage' => $canManage,
             'locale' => $locale,
-            // Farmers read MAO posts here as Announcements and may comment on them (TC-FED-013, 2026-12-07); no
+            // Farmers read MAO posts here as Announcements and may comment on them; no
             // reactions or posting.
             'announcements' => $isFarmer
                 ? \App\Models\FeedPost::query()->with(['author:id,name', 'media', 'comments' => fn ($q) => $q->with('user:id,name,role')->oldest()])
@@ -230,7 +230,7 @@ class PlantingAdvisoryController extends Controller
                 (bool) $from => trans('farmer.advisories_page.from', ['date' => $from->localFormat('M j, Y', $locale)], $locale),
                 default => null,
             },
-            'recommendation' => FarmerAdvisoryView::localize(self::oneSentence($view->farmerEffect()), $locale),   // TC-LOC-001
+            'recommendation' => FarmerAdvisoryView::localize(self::oneSentence($view->farmerEffect()), $locale),
             'action' => $view->farmerAction($locale, $cropStage),
             'activity' => filled(data_get($advisory->metadata, 'mao_activity')) ? (string) data_get($advisory->metadata, 'mao_activity') : null,
             'activity_date' => $activityDate?->localFormat('M j, Y', $locale),
@@ -442,7 +442,7 @@ class PlantingAdvisoryController extends Controller
     public function feedback(Request $request, PlantingAdvisory $plantingAdvisory): RedirectResponse|JsonResponse
     {
         abort_unless($request->user()->role === User::ROLE_FARMER, 403);
-        // SQA 2026-12-04 (TC-SRV-007): only a published advisory meant for this farmer can be rated (an expired one
+        // Only a published advisory meant for this farmer can be rated (an expired one
         // still can, after the season); a draft, one waiting for review or an archived one is refused, as on its page.
         if ($plantingAdvisory->status !== PlantingAdvisory::STATUS_PUBLISHED || ! $this->isVisibleToFarmer($plantingAdvisory, $request->user())) {
             $message = 'This advisory is not open for feedback.';
@@ -559,7 +559,7 @@ class PlantingAdvisoryController extends Controller
     }
 
     /**
-     * SQA 2026-12-05 (TC-PAD-008): Approve and Publish are two steps. Approve records the MAO's review (status
+     * Approve and Publish are two steps. Approve records the MAO's review (status
      * Approved, who and when, with any last edits); farmers do not see it and nobody is alerted until it is published.
      */
     public function approve(Request $request, PlantingAdvisory $advisory): RedirectResponse
@@ -673,7 +673,7 @@ class PlantingAdvisoryController extends Controller
         $this->authorizeManage($request);
         $run = $analytics->dispatch('advisory_ai', ['reason' => 'manual_regeneration'], $request->user());
 
-        // SQA 2026-12-04 (TC-PAD-013): straight to Advisories. The old management page redirects again, which used up
+        // Straight to Advisories. The old management page redirects again, which used up
         // the flash message and dropped ?run=, so the MAO saw neither the "queued" note nor the result.
         return redirect()->route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid])
             ->with('success', 'Advisory regeneration started. This page updates when it is done.');

@@ -1,7 +1,7 @@
-{{-- SQA 2026-12-05 (TC-WTH-007): a saved weather reading older than the refresh window
+{{-- A saved weather reading older than the refresh window
      (farmer_dashboard.weather.stale_after_minutes) is never shown as current: this line says when it is from. Nothing is
      shown for a fresh reading or when the time is unknown (the card then shows no "Updated" time either).
-     2026-12-07 (TC-WTH-007, Heat Map): variant "banner" = the same rule as a clear "Data is out of date" warning at the
+     For the Heat Map: variant "banner" = the same rule as a clear "Data is out of date" warning at the
      top of a page; `message` is the lang key of its sentence (default farmer.home.weather_stale). --}}
 @props(['at', 'locale' => null, 'variant' => 'line', 'message' => 'farmer.home.weather_stale'])
 @php

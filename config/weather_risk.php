@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Weather risk levels on the Heat Map (panel revision 2.1)
+| Weather risk levels on the Heat Map
 |--------------------------------------------------------------------------
 |
 | Each barangay is rated from its saved daily weather forecast (rainfall, wind, maximum temperature) for the period
@@ -84,7 +84,7 @@ return [
         'flood_prone_daily_rain_mm' => 50.0,
         'flood_prone_total_rain_mm' => 200.0,
         'note' => 'MAO flood-prone attributes plus saved Open-Meteo rainfall/runoff forecast; no official MGB/NOAH/GloFAS layer is installed.',
-        // TC-LOC-001 (2026-12-08): the same note for Filipino readers of the Heat Map.
+        // The same note for Filipino readers of the Heat Map.
         'note_fil' => 'Mga barangay na itinalaga ng MAO na bahain, kasama ang naka-save na taya ng ulan at agos ng tubig mula sa Open-Meteo; walang naka-install na opisyal na mapa ng baha mula sa MGB/NOAH/GloFAS.',
     ],
 

@@ -50,7 +50,7 @@
                 <div class="card-body">
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         @php
-                            // UAT Form A item 20: the advisory's fixed labels (type, status, area …), in Filipino when the page is.
+                            // The advisory's fixed labels (type, status, area …), in Filipino when the page is.
                             $tl = fn (?string $text): ?string => $text === null || app()->getLocale() !== 'fil' ? $text : ((array) trans('advisory_modal.labels'))[$text] ?? $text;
     // Dates in the page's language ("Nobyembre 30, 2026 5:49 PM"); English output is unchanged.
     $dt = fn ($d, string $format): ?string => $d ? trim($d->locale(app()->getLocale())->translatedFormat($format).' '.$d->shortTime()) : null;
@@ -89,7 +89,7 @@
                 <div class="card-body">
                     @php
                         $wx = $advisoryWeather;
-                        // UAT Form A item 20: the weather service's fixed English phrases, in Filipino when the page is.
+                        // The weather service's fixed English phrases, in Filipino when the page is.
                         $tx = fn (?string $text): ?string => $text === null || app()->getLocale() !== 'fil'
                             ? $text
                             : strtr($text, (array) trans('advisory_modal.phrases'));
@@ -167,7 +167,7 @@
                                 <strong>{{ __('advisory_modal.reply') }}:</strong> {{ $myFeedback->mao_response }}
                             </div>
                         @endif
-                        {{-- Farmer Survey – Naicel (2026-10-09): the three-question survey, saved with this advisory. --}}
+                        {{-- The three-question survey, saved with this advisory. --}}
                         @if ($advisory->status === \App\Models\PlantingAdvisory::STATUS_PUBLISHED && \Illuminate\Support\Facades\Route::has('farmer.survey.show'))
                             <p class="mt-3 mb-0"><a href="{{ route('farmer.survey.show', ['advisory' => $advisory->id]) }}" data-survey-link>{{ __('farmer.survey.rate_advisory', [], \App\Support\FarmerLanguage::resolve(request())) }}</a></p>
                         @endif

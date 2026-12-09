@@ -7,7 +7,7 @@ use App\Support\RiceSeason;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 
-/** 2026-11-20: every "this season" estimate is made for the season's harvest month, as a season request is. */
+/** Every "this season" estimate is made for the season's harvest month, as a season request is. */
 class RiceSeasonHarvestMonthTest extends TestCase
 {
     public function test_each_month_maps_to_its_seasons_harvest_month(): void

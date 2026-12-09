@@ -70,7 +70,7 @@ class HeatMapApiTest extends TestCase
         $this->assertContains('Most recent stored flood rating', $puting['drivers']);
     }
 
-    /** SQA 2026-12-04 (TC-FDB-006): the risk colours match the barangay panel and the farmer dashboard, not an old stored rating. */
+    /** The risk colours match the barangay panel and the farmer dashboard, not an old stored rating. */
     public function test_risk_colours_follow_the_weekly_rating_not_the_stored_snapshot(): void
     {
         $this->seedForecasts();

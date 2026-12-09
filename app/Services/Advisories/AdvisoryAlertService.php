@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 6: MAO alerts (typhoon, flood, drought, heat or a general farming
+ * MAO alerts (typhoon, flood, drought, heat or a general farming
  * recommendation). An alert is an ordinary published advisory — one per chosen barangay, or one for all of Lian — so it
  * shows on the farmers' Advisories page as before; the farmers it is for get a bell alert linked to it. Sent now, or
  * scheduled (status "scheduled" until iclimate:publish-scheduled-alerts publishes it).

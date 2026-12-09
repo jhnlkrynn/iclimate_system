@@ -1,5 +1,5 @@
 <!doctype html>
-{{-- Manuscript – Naicel (2026-10-08), Phase 7: a report as a PDF (dompdf). Plain HTML and inline styles only. --}}
+{{-- A report as a PDF (dompdf). Plain HTML and inline styles only. --}}
 <html lang="en">
 <head>
     <meta charset="utf-8">

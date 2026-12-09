@@ -1,4 +1,4 @@
-// TC-PER-002 (2026-12-07): axios is loaded on its own, after the page is shown (no page script calls it at load; it is
+// Axios is loaded on its own, after the page is shown (no page script calls it at load; it is
 // kept as window.axios for compatibility). It was 14 KB of the script every page waited for.
 import('axios').then(({ default: axios }) => {
     window.axios = axios;
@@ -36,7 +36,7 @@ const setRealtimeState = (state) => {
 
 window.Echo = null;
 
-// SQA 2026-12-05 (TC-MSG-001, TC-NTF-009): Echo is created after two dynamic imports, often after the page scripts have
+// Echo is created after two dynamic imports, often after the page scripts have
 // run, and a listener that found window.Echo still null never subscribed (the open page then saw nothing live). Every
 // subscriber goes through iClimateWhenEcho: it runs now when Echo exists, otherwise once Echo is created (never when
 // live updates are off).

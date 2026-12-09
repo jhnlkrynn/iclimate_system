@@ -63,7 +63,7 @@
 .fcal-event {
     display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); border-left: 3px solid var(--k); border-radius: 4px;
     background: var(--k-bg); color: var(--ink); text-decoration: none; min-width: 0;
-    /* SQA 2026-12-04: one column no wider than the day cell, so a long title ("My Expected Harvest") wraps inside it */
+    /* One column no wider than the day cell, so a long title ("My Expected Harvest") wraps inside it */
     grid-template-columns: minmax(0, 1fr);
 }
 .fcal-event:hover { border-color: var(--k); color: var(--ink); }
@@ -181,7 +181,7 @@
 .fcal [data-kind="window"] { --k: var(--sage-700); --k-bg: var(--sage-50); }
 .fcal [data-kind="advisory"] { --k: var(--k-planting); --k-bg: var(--k-planting-bg); }
 .fcal [data-kind="announcement"] { --k: var(--k-community); --k-bg: var(--k-community-bg); }
-/* TC-CAL-004: the saved forecast's icon (and high) on today and the coming days, at the end of the day's head. */
+/* The saved forecast's icon (and high) on today and the coming days, at the end of the day's head. */
 .fcal-forecast { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--k-climate); font-size: .75rem; font-weight: 600; line-height: 1; }
 .fcal-forecast svg { width: 16px; height: 16px; }
 /* A day inside the recommended planting window: a soft band along its top edge (the legend names it). */

@@ -40,7 +40,7 @@ class NotificationChanged implements ShouldBroadcastNow, ShouldDispatchAfterComm
             ->where('is_read', false)
             ->count();
 
-        // TC-LOC-001 (2026-12-07): the pop-up shows a system notification in the farmer's language.
+        // The pop-up shows a system notification in the farmer's language.
         $locale = \App\Support\NotificationWords::localeFor($notification?->user);
 
         return [

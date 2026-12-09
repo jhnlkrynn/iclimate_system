@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * SQA run 2026-12-05: TC-PRF-007, TC-FED-005, TC-IMP-006. Each oversized upload gets its own size error,
+ * Each oversized upload (profile photo, feed attachment, record import) gets its own size error,
  * never "failed to upload" or a bare HTTP 413.
  */
 class UploadSizeErrorsTest extends TestCase
@@ -37,7 +37,7 @@ class UploadSizeErrorsTest extends TestCase
 
     public function test_TC_FED_005_repo_php_settings_are_55m_with_errors_hidden(): void
     {
-        // 2026-12-07: ~55M (a little above the 50 MB attachment rule) and PHP's own warning never shown.
+        // ~55M (a little above the 50 MB attachment rule) and PHP's own warning never shown.
         $ini = file_get_contents(base_path('public/.user.ini'));
         $this->assertStringContainsString('upload_max_filesize = 55M', $ini);
         $this->assertStringContainsString('post_max_size = 55M', $ini);
@@ -114,7 +114,7 @@ class UploadSizeErrorsTest extends TestCase
         $tooBig = \App\Support\UploadSizeMessage::serverLimitBytes() + 1024;
         $total = \App\Support\UploadSizeMessage::humanSize((int) floor(\App\Support\UploadSizeMessage::serverLimitBytes() / 1024));
 
-        // TC-FED-005 (2026-12-07): on the feed and in messages a request that big is an attachment: plain words.
+        // On the feed and in messages a request that big is an attachment: plain words.
         $this->actingAs($this->mao())
             ->call('POST', route('community-feed.store'), [], [], [], ['CONTENT_LENGTH' => $tooBig])
             ->assertStatus(413)

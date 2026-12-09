@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 1.3: whether a harvest came On time, Early or Late against the expected harvest date (computed by
+ * Whether a harvest came On time, Early or Late against the expected harvest date (computed by
  * App\Support\HarvestTiming), and the farmer's reason for an early or late one (a reason key from
  * config/farm_calendar.php, plus free text for "Other").
  */

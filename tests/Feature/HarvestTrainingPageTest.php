@@ -53,7 +53,7 @@ class HarvestTrainingPageTest extends TestCase
 
         $this->actingAs($farmer)->get(route('analysis.harvest-training'))->assertForbidden();
 
-        // SQA 2026-12-05 (TC-RPT-020): the page and its CSV export are back.
+        // The page and its CSV export are back.
         $this->actingAs($mao)->get(route('analysis.harvest-training'))
             ->assertOk()
             ->assertSee('Prenza')

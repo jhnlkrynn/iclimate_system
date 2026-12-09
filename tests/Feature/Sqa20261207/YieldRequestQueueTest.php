@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
- * TC-MYP-005 (2026-12-07): a requested rice-yield estimate is a queued job (no longer run inside the web process after
+ * A requested rice-yield estimate is a queued job (no longer run inside the web process after
  * the response with app()->terminating). A queue worker runs it, and the request is shown as queued, then running, then
  * done. The worker run here is the real `queue:work` command on the database queue.
  */

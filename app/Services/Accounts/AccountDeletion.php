@@ -95,7 +95,7 @@ final class AccountDeletion
     }
 
     /**
-     * SQA 2026-12-04 (TC-DEL-001): a person deleting their own account (Profile, with their password) gets the same
+     * A person deleting their own account (Profile, with their password) gets the same
      * closing as an IT delete: status Deleted, kept for restore_days, farms archived, open plans closed, sessions ended,
      * and an audit entry. Before this the row was erased with no record. Reason "owner_request".
      */
@@ -135,7 +135,7 @@ final class AccountDeletion
             if (config('session.driver') === 'database' && SchemaCache::hasTable((string) config('session.table', 'sessions'))) {
                 DB::table((string) config('session.table', 'sessions'))->where('user_id', $target->getKey())->delete();
             }
-            // The mobile app's tokens are revoked too, so a later restore does not bring an old sign-in back (TC-SEC-022).
+            // The mobile app's tokens are revoked too, so a later restore does not bring an old sign-in back.
             if (SchemaCache::hasTable('personal_access_tokens')) {
                 $target->tokens()->delete();
             }

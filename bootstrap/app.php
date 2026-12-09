@@ -30,11 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             TrackUserActivity::class,
             // No page request trains or rebuilds a model; it reads what the scheduled jobs prepared.
             ReadPreparedPredictionsOnly::class,
-            // MAO/IT – Kaye: the agricultural pages are not IT pages; an IT account that opens one goes to the IT dashboard.
-            // Manuscript – Naicel (2026-10-08): Maintenance mode and Roles & Permissions (System Settings; no query).
+            // The agricultural pages are not IT pages; an IT account that opens one goes to the IT dashboard.
+            // Maintenance mode and Roles & Permissions (System Settings; no query).
             \App\Http\Middleware\SystemMaintenanceMode::class,
             \App\Http\Middleware\CheckModuleAccess::class,
-            // Panel revision 4.4 A: an account on the default MAO password chooses its own first.
+            // An account on the default MAO password chooses its own first.
             \App\Http\Middleware\EnsurePasswordChanged::class,
             \App\Http\Middleware\EnsurePrivacyAgreed::class,
             SetFarmerLanguage::class,
@@ -80,7 +80,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($exception instanceof \Illuminate\Http\Exceptions\PostTooLargeException) {
                 $limit = \App\Support\UploadSizeMessage::humanSize((int) floor(\App\Support\UploadSizeMessage::serverLimitBytes() / 1024));
                 $message = __('The file is too large. Uploads must not be greater than :size in total. Choose a smaller file and try again.', ['size' => $limit]);
-                // TC-FED-005 (2026-12-07): on the feed and in messages the only thing that big is an attachment.
+                // On the feed and in messages the only thing that big is an attachment.
                 if ($request->is('community-feed*', 'messages*', 'farmer/announcements*')) {
                     $message = \App\Support\UploadSizeMessage::attachmentMessage();
                 }

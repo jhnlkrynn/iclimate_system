@@ -62,7 +62,7 @@ final class AgriculturalRiskScorer implements RiskMethodology
     private const TEMPERATURE_WEIGHT = 0.14;
 
     /**
-     * SQA 2026-12-05 (TC-ACC-003): the weighted sum averages a severe hazard away (heavy rain and flooding on an
+     * The weighted sum averages a severe hazard away (heavy rain and flooding on an
      * irrigated farm in a low-exposure barangay such as Binubusan came out Moderate). A hazard that by itself
      * threatens the crop sets the lowest level the score can have, whatever the other factors are:
      *   flooding  monthly rainfall above FLOOD_RAINFALL_MM (DecisionSupportService's "Flooding risk", High severity),

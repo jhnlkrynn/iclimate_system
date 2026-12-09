@@ -20,7 +20,7 @@ class PasswordController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed', new \App\Rules\NotKnownDefaultPassword],
         ]);
 
-        // panel revision 4.4 A: clears "must change password"; also ends the account's other sessions.
+        // Clears "must change password"; also ends the account's other sessions.
         \App\Services\Accounts\PasswordChange::apply($request->user(), $validated['password'], $request, 'profile');
 
         return back()->with('status', 'password-updated');

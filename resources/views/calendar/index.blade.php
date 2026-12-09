@@ -1,7 +1,7 @@
 <x-app-layout>
-    {{-- Calendar (2026-10, CalendarController): planning and activities only — planting dates, expected harvest dates,
+    {{-- Calendar (CalendarController): planning and activities only — planting dates, expected harvest dates,
          the recommended planting window and MAO activities; published advisories, announcements and the saved
-         forecast's icon on the coming days (SQA 2026-12-05, TC-CAL-001/004). Same design
+         forecast's icon on the coming days. Same design
          system as the Advisories page (.fad tokens in farmer-advisories.css); the calendar's own parts are .fcal-*. --}}
     @php
         $canPlan = ($plantingScheduleFeatureReady ?? true) && $isFarmer;

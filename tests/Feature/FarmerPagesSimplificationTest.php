@@ -130,8 +130,8 @@ class FarmerPagesSimplificationTest extends TestCase
             ['get', route('climate-records.show', $record), route('farmer.dashboard')],
             ['get', route('climate-records.create'), route('farmer.dashboard')],
             // Community: reading moves to Announcements; editing, archiving, reactions and deleting too.
-            // (Posting is refused with 403 instead: SQA 2026-12-05, TC-FED-009, checked below. Commenting is allowed
-            // since 2026-12-07, TC-FED-013: tests/Feature/Sqa20261207/FarmerAnnouncementCommentsTest.)
+            // (Posting is refused with 403 instead, checked below. Commenting is allowed
+            // too: tests/Feature/Sqa20261207/FarmerAnnouncementCommentsTest.)
             ['get', route('community-feed.index'), $announcements],
             ['patch', route('community-feed.update', $post), $announcements],
             ['patch', route('community-feed.archive', $post), $announcements],
@@ -182,7 +182,7 @@ class FarmerPagesSimplificationTest extends TestCase
         $this->assertStringContainsString('id="announcements"', $html);
         $this->assertStringContainsString('Seed distribution on Friday', $html);
         $this->assertStringNotContainsString('community-feed/'.$post->id.'/reactions', $html);
-        // TC-FED-013 (2026-12-07): a comment box under each announcement.
+        // A comment box under each announcement.
         $this->assertStringContainsString('community-feed/'.$post->id.'/comments', $html);
 
         $this->actingAs($farmer)->post(route('community-feed.comments.store', $post), ['body' => 'Hi'])->assertRedirect(route('planting-advisories.index').'#announcement-'.$post->id);

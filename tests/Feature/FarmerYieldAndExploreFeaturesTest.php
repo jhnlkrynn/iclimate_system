@@ -186,7 +186,7 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
 
         $response = $this->actingAs($farmer)->get(route('farmer.dashboard'));
         $response->assertOk();
-        // Since 2026-11-30 (UAT items 2 and 8) the last harvest is the Yield comparison card's third row: t/ha with tons.
+        // The last harvest is the Yield comparison card's third row: t/ha with tons.
         $response->assertSeeInOrder(['data-fh-last-harvest-row', 'Last harvest', '5.50 t/ha', '(16.50 tons from 3 ha)'], false);
         // The area saved with that harvest, also after the farm's size changes; and in Filipino.
         $farm->update(['farm_size_method' => Farm::SIZE_EXACT, 'farm_size_hectares' => 9.0]);
@@ -342,7 +342,7 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         $noHarvestPage->assertSee('Based on 1 farm');
         $noHarvestPage->assertSee('Few farms, so results may vary.');
         $noHarvestPage->assertSee('no harvest recorded yet');
-        // 2026-12-07 (TC-HMP-005): a barangay with a registered rice farm now has the labelled past-season baseline
+        // A barangay with a registered rice farm now has the labelled past-season baseline
         // (the same figure the Heat Map shows), so the page shows it, named as a baseline, instead of "not ready".
         $noHarvestPage->assertSee('Past-season average (not a model prediction)');
         $noHarvestPage->assertDontSee('Barangay estimate');
@@ -719,7 +719,7 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         $filEmpty->assertSee('Ipakita lahat ng taon');
     }
 
-    /** UAT Form A item 17: a result is a group average, so one or two matching farms never show their numbers. */
+    /** A result is a group average, so one or two matching farms never show their numbers. */
     public function test_explore_results_need_three_approved_farms(): void
     {
         $viewer = $this->farmer('Humayingan', 'viewer');

@@ -135,7 +135,7 @@ html[data-theme="dark"] .fmf .fmf-events li { border-color: var(--sage-800); }
     .fmf .frec-panel { break-inside: avoid; border: 0 !important; box-shadow: none !important; }
 }
 
-/* ------------------------------------------------------------------ Farmer – Naicel (2026-10): My Farm
+/* ------------------------------------------------------------------ My Farm
  * The Activity Calendar (a grid; a list on the phone), the harvest question and the
  * pop-ups (full width on the phone). All under .fmf, so no other page changes. */
 
@@ -211,7 +211,6 @@ html[data-theme="dark"] .fmf .fmf-error { background: #3a1b1b; border-color: #7a
 @media print {
     .fmf .fmf-dialog { display: none !important; }
 }
-/* ------------------------------------------------------------------ end Farmer – Naicel */
 .fmf-sc-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: .85rem; font-weight: 600; color: var(--muted, #4b5563); }
 .fmf-sc-leg-item { display: inline-flex; align-items: center; gap: 6px; }
 .fmf-sc-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }

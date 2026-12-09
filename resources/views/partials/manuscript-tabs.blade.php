@@ -1,4 +1,4 @@
-{{-- Manuscript – Naicel (2026-10-08): the tab row that joins a manuscript page to the sidebar item it belongs to, so
+{{-- The tab row that joins a manuscript page to the sidebar item it belongs to, so
      the menu stays short. $group picks the tabs; each tab shows only if its route exists and the role may open it.
      A label is a plain string, or [en, fil] for pages farmers see (in the farmer's language). --}}
 @php
@@ -25,7 +25,7 @@
             ['mao.barangays.index', 'Barangays', ['mao.barangays.*'], [$mao]],
             ['reports.index', 'Reports', ['reports.*'], [$mao]],
         ],
-        // Panel revision 4.4: the MAO Office pages.
+        // The MAO Office pages.
         'mao-office' => [
             ['mao.activity-log.index', 'Activity Log', ['mao.activity-log.*'], [$mao]],
             ['mao.personnel.index', 'MAO Personnel', ['mao.personnel.*'], [$mao]],
@@ -38,7 +38,7 @@
             ['analysis.impact', 'Impact Analysis', ['analysis.impact*'], [$mao]],
             ['analysis.forecast', 'Yield Forecast', ['analysis.forecast*'], [$mao]],
             ['model-evaluation.index', 'Model Evaluation', ['model-evaluation.*'], [$mao]],
-            ['analysis.harvest-training', 'Harvest Training', ['analysis.harvest-training*'], [$mao]],   // SQA 2026-12-05 (TC-RPT-020)
+            ['analysis.harvest-training', 'Harvest Training', ['analysis.harvest-training*'], [$mao]],
         ],
     ];
     $groupKey = (string) ($group ?? '');

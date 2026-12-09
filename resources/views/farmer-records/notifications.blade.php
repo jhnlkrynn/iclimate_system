@@ -2,7 +2,7 @@
     @php
         $tz = \App\Support\BusinessClock::timezone();
         $readFilter = request('is_read');
-        // SQA 2026-12-05 (TC-LOC-001): in Filipino for a farmer who reads Filipino (lang/fil.json).
+        // In Filipino for a farmer who reads Filipino (lang/fil.json).
         $tabs = ['' => __('All'), '0' => __('Unread'), '1' => __('Read')];
         $tabUrl = fn ($value) => route('notifications.index', array_filter(request()->except(['is_read', 'page']) + ['is_read' => $value], fn ($v) => $v !== '' && $v !== null));
         $typeIcon = ['Advisory' => 'advisory', 'Warning' => 'alert', 'Announcement' => 'bell'];
@@ -49,7 +49,7 @@
                         $noteLocale = \App\Support\NotificationWords::localeFor(auth()->user(), request());
                     @endphp
                     @foreach($records as $note)
-                        {{-- TC-LOC-001: a system notification in the reader's language (shown only, never saved) --}}
+                        {{-- A system notification in the reader's language (shown only, never saved) --}}
                         @php
                             \App\Support\NotificationWords::translate($note, $noteLocale);
                         @endphp
@@ -66,7 +66,7 @@
                                 @if($when)<p class="fad-meta"><time datetime="{{ $note->created_at->toIso8601String() }}">{{ $when->localFormat('M j, Y · g:i A') }}</time> · <x-live-time :at="$note->created_at" /></p>@endif
                             </div>
                             <div class="frec-note-actions">
-                                {{-- Farmer – Naicel: a missing-info notification opens the page where it is added. --}}
+                                {{-- A missing-info notification opens the page where it is added. --}}
                                 @if($setupLink = \App\Services\Farmer\FarmerMissingInfoNotifier::linkFor($note->category, \App\Support\FarmerLanguage::resolve(request()), auth()->user()))
                                     <a class="fad-btn is-primary is-compact" href="{{ $setupLink['url'] }}" data-notif-setup>{{ $setupLink['label'] }}</a>
                                 @endif

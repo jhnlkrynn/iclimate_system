@@ -12,7 +12,7 @@ use Illuminate\View\View;
  * Model Evaluation (MAO, thesis objective 2): Multiple Linear Regression, Random Forest and Gradient Boosting compared
  * on RMSE, MAE and R², overall and per season (wet/dry) and farming system (irrigated/rainfed).
  *
- * Restored for MAO staff on 2026-11-20 (owner decision); the 2026-11-18 release had removed it with the IT role.
+ * Restored for MAO staff on 2026-11-20; the 2026-11-18 release had removed it with the IT role.
  * The page only reports metrics computed by the daily dataset run (iclimate:process-datasets, or "Recompute" here).
  * It never trains, replaces or changes the deployed rice-yield model. ACCURACY NOT VERIFIED.
  */

@@ -22,7 +22,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 7: My Reports (farmer, opened from My Farm). The farmer's own prediction
+ * My Reports (farmer, opened from My Farm). The farmer's own prediction
  * summary (this season's estimate per farm, their yield predictions, predicted vs actual harvests) and advisory summary
  * (advisories for their barangay and Lian in the last 90 days, alerts received and read). Download as PDF or print.
  */

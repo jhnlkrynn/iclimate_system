@@ -1,12 +1,12 @@
 <?php
 
-// MAO/IT – Kaye: words on the MAO pages that follow the MAO's saved language.
+// Words on the MAO pages that follow the MAO's saved language.
 return [
     'planner' => ['title' => 'MAO Planner'],
 
-    // MAO Dashboard – Naicel (2026-10-08): the MAO menu and the MAO Dashboard in the MAO's language (App\Support\MaoLanguage).
+    // The MAO menu and the MAO Dashboard in the MAO's language (App\Support\MaoLanguage).
     // lang/fil/mao.php must keep the same keys (MaoDashboardLanguageTest).
-    // MAO – Naicel (2026-10-09): the bell notification for a farmer sign-up that waits for approval (FarmerApprovalNotifier).
+    // The bell notification for a farmer sign-up that waits for approval (FarmerApprovalNotifier).
     'approval' => [
         'title' => 'New farmer sign-up to approve: :name',
         'message' => ':name of :barangay registered and is waiting for your approval.',
@@ -53,7 +53,7 @@ return [
         'language_apply' => 'Apply',
         'key_figures' => 'Key figures',
         'more' => '+:count more',
-        // SQA 2026-12-05 (TC-MDB-004): the notice naming the climate months the models still need.
+        // The notice naming the climate months the models still need.
         'climate_gaps' => [
             'title' => 'Missing climate data',
             'missing' => 'No climate record yet for :months.',
@@ -67,7 +67,7 @@ return [
             'placeholder' => 'Find a farmer by name, ID, barangay, or organization',
         ],
         'tiles' => [
-            // Panel revision 4.1: every registered farmer account; labelled when filtered to an MAO user's barangays.
+            // Every registered farmer account; labelled when filtered to an MAO user's barangays.
             'farmers' => ['label' => 'Registered farmers', 'label_filtered' => 'Registered farmers (filtered)', 'note' => 'All registered farmer accounts',
                 'breakdown' => ':active active · :pending waiting for approval', 'filtered_note' => 'Your barangays only · All of Lian: :all'],
             'area' => ['label' => 'Area planted', 'short' => 'From :count planting plan this season|From :count planting plans this season', 'note' => 'From :count planting plan · :season|From :count planting plans · :season'],
@@ -128,7 +128,7 @@ return [
             'low' => 'Low',
             'moderate' => 'Moderate',
             'high' => 'High',
-            'severe' => 'Severe',   // panel revision 2.1
+            'severe' => 'Severe',
         ],
         'charts' => [
             'yield' => [
@@ -179,7 +179,6 @@ return [
                 'sub' => 'How the :count rated barangays are split by farm risk.',
                 'center' => 'at low risk',
             ],
-            // Panel revision 4.2
             'accuracy' => [
                 'title' => 'Expected vs Actual Yield – Municipality of Lian',
                 'sub' => 'The yield the rice-yield model expected against the yield recorded for all of Lian, in tons per hectare.',
@@ -218,7 +217,7 @@ return [
                 'tip' => 'farmer|farmers',
             ],
         ],
-        // Panel revisions 3.1 / 3.2: one Year range / Season filter for the yield, rain and prediction charts.
+        // One Year range / Season filter for the yield, rain and prediction charts.
         'filter' => [
             'title' => 'Year range and season',
             'applies' => 'Applies to the yield, rain and prediction charts below.',
@@ -271,9 +270,8 @@ return [
             'strong_wind' => 'Strong wind is expected :when in Lian. Alert farmers to secure tall crops and equipment.',
         ],
     ],
-    // end MAO Dashboard – Naicel
 
-    // MAO/IT – Naicel (2026-10-07): bell notifications for data not added yet (App\Services\Mao\MaoMissingDataNotifier).
+    // Bell notifications for data not added yet (App\Services\Mao\MaoMissingDataNotifier).
     'missing' => [
         'open' => 'Add now',
         'climate_month' => [

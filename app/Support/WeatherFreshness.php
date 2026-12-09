@@ -7,7 +7,7 @@ use DateTimeInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * TC-WTH-007: one rule for "this weather data is out of date", shared by the farmer dashboard and the Heat Map
+ * One rule for "this weather data is out of date", shared by the farmer dashboard and the Heat Map
  * (components/stale-weather): older than the refresh window farmer_dashboard.weather.stale_after_minutes.
  * An unknown time is never called stale (the page then shows no "Updated" time either).
  */

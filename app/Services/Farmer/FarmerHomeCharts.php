@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Farmer Home's two simple charts (2026-10, Farmer – Naicel), from saved data only:
+ * Farmer Home's two simple charts, from saved data only:
  *   - harvest:  the farmer's recorded harvest per season (t/ha) as bars, the barangay average as a line;
  *   - weather:  the next 14 days' highest temperature (°C) and chance of rain (%), from the stored daily forecast.
  * With nothing to draw a chart says so in one short line (state "nodata") instead of showing an empty chart.

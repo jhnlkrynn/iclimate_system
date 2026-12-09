@@ -156,7 +156,7 @@ class ModelEvaluationService
     private function samples(): Collection
     {
         $climate = ClimateRecord::query()
-            ->validated()   // SQA 2026-12-05 (TC-VAL-001): evaluated on the same validated records the models use
+            ->validated()   // Evaluated on the same validated records the models use
             ->whereNotNull('rainfall')
             ->whereNotNull('temperature')
             ->whereNotNull('humidity')

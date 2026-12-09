@@ -496,22 +496,22 @@ class IntentClassifierService
         if (str_contains($text, 'next month') || str_contains($text, 'susunod na buwan')) {
             $entities['target_period'] = 'next_month';
         } elseif (preg_match('/\b(next week|susunod na linggo|sa isang linggo)\b/u', $text)) {
-            // TC-AI-014 (2026-12-08): "next week" is answered from next week's days only, never from today.
+            // "next week" is answered from next week's days only, never from today.
             $entities['target_period'] = 'next_week';
         } elseif (str_contains($text, 'tomorrow') || str_contains($text, 'bukas')) {
             $entities['target_period'] = 'tomorrow';
         } elseif (($day = self::namedDay($text)) !== null) {
-            // TC-AI-014 (2026-12-08): "December 25, 2026" is answered for that day (or says there is no forecast for it).
+            // "December 25, 2026" is answered for that day (or says there is no forecast for it).
             $entities['target_day'] = $day;
             $entities['target_date'] = substr($day, 0, 8).'01';
         } elseif (($named = self::namedMonth($text)) !== null) {
-            // SQA 2026-12-05 (TC-AI-014): "June 2027" / "Hunyo" is answered for that month, never for next month.
+            // "June 2027" / "Hunyo" is answered for that month, never for next month.
             $entities['target_date'] = $named;
         } elseif (($ahead = self::monthsAhead($text)) !== null) {
-            // TC-AI-014 (2026-12-08): "in 3 months" is that month, not next month.
+            // "in 3 months" is that month, not next month.
             $entities['target_date'] = \App\Support\BusinessClock::now()->toImmutable()->startOfMonth()->addMonthsNoOverflow($ahead)->format('Y-m-01');
         } elseif (($year = self::namedYear($text)) !== null) {
-            // TC-AI-014 (2026-12-08): a whole year ("2028", "next year") has no single monthly figure.
+            // A whole year ("2028", "next year") has no single monthly figure.
             $entities['target_year'] = $year;
         }
 

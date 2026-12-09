@@ -262,7 +262,7 @@ class Section04ProfileTest extends TestCase
         $f = User::factory()->farmer()->create(['password' => Hash::make('NewPass2026!'), 'status' => User::STATUS_APPROVED, 'privacy_agreed_at' => now()]);
         $this->actingAs($f)->delete(route('profile.destroy'), ['password' => 'NewPass2026!'])->assertRedirect('/');
         $this->assertGuest();
-        // SQA 2026-12-04 (TC-DEL-001): the account is closed as Deleted, with an audit entry, not erased.
+        // The account is closed as Deleted, with an audit entry, not erased.
         $closed = User::withDeleted()->find($f->id);
         $this->assertSame(User::STATUS_DELETED, $closed->status);
         $this->assertNotNull($closed->deleted_at);

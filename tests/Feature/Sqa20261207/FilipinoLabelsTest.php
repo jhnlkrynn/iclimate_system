@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * TC-LOC-001 (2026-12-07): the English labels a Filipino reader still saw. These are system notifications saved in
+ * The English labels a Filipino reader still saw. These are system notifications saved in
  * English, the page links under lists, the Heat Map's level names, sources and counts (from /api/heat-map), the yield
  * page's saved failure reasons, the Messages page's words and the calendar's "+N more". Names, places, variety names and
  * what people typed are left as they are.

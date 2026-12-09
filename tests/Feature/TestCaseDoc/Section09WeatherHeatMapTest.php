@@ -135,7 +135,7 @@ class Section09WeatherHeatMapTest extends TestCase
     {
         $this->fakeOpenMeteo();
         $this->actingAs($this->farmer())->get(route('farmer.dashboard'))->assertOk()->assertSee('Updated');
-        // 2026-12-07: the Heat Map warns clearly when its saved forecast is older than the refresh window.
+        // The Heat Map warns clearly when its saved forecast is older than the refresh window.
         $old = now()->subHours(3)->format(DATE_ATOM);
         $records = collect(\App\Support\LianBarangays::all())->mapWithKeys(fn ($b) => [$b => ['barangay' => $b, 'fetched_at' => $old,
             'daily' => [['date' => now('Asia/Manila')->toDateString(), 'rainfall' => 1.0, 'wind_speed_max' => 8.0, 'temperature_max' => 31.0]]]])->all();
@@ -163,7 +163,7 @@ class Section09WeatherHeatMapTest extends TestCase
     public function test_TC_HMP_004(): void
     {
         $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=drought_prone&period=week')->assertOk();
-        // 2026-12-07: the barangays MAO Staff marked drought-prone are highlighted with their own level, even when the
+        // The barangays MAO Staff marked drought-prone are highlighted with their own level, even when the
         // forecast rates every barangay high.
         foreach (['Balibago', 'Kapito'] as $b) {
             \App\Models\BarangayProfile::query()->updateOrCreate(['barangay' => $b], ['drought_prone' => true]);
@@ -183,7 +183,7 @@ class Section09WeatherHeatMapTest extends TestCase
     public function test_TC_HMP_005(): void
     {
         $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=expected_yield&period=week')->assertOk();
-        // 2026-12-07: with no model through the accuracy gate, every rice barangay is coloured by the labelled baseline
+        // With no model through the accuracy gate, every rice barangay is coloured by the labelled baseline
         // estimate and carries its t/ha value; the source never calls it a model estimate.
         $this->assertTrue(\App\Services\Prediction\YieldModelGate::usesBaseline(), 'no model passes the gate in tests');
         $json = $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=yield&period=week')->assertOk()->json();

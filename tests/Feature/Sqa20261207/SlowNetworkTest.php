@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TC-PER-002 (2026-12-07): on Slow 3G the farmer and MAO dashboards' main content must show within 10 s. Measured on
+ * On Slow 3G the farmer and MAO dashboards' main content must show within 10 s. Measured on
  * the iclimate_test copy (Chrome "Slow 3G", empty cache): farmer 9.2 s → 6.9 s, MAO 9.0 s → 6.9 s; load event 16 s →
  * 13.6 s. What this pins: fewer and smaller files before the first paint (three stylesheets and one small script, the
  * loader in the page, display-size header images), the big libraries fetched after it (Bootstrap's script, Alpine,

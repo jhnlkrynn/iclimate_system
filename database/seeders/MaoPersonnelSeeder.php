@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Panel revision 4.4 A: one sign-in account for each Municipal Agriculture Office staff member of Lian, with their
+ * One sign-in account for each Municipal Agriculture Office staff member of Lian, with their
  * position, role (Admin = Municipal Agriculturist, MAO = the others), station, area covered and barangays
  * (mao_user_barangays). Every action is then recorded under the person's own name.
  *

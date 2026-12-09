@@ -41,7 +41,7 @@ class ReportTypeCatalog
             'purpose' => 'Lists community feed posts and announcements published in the selected date range.',
             'good_for' => 'Reviewing what was communicated to farmers, or compiling an outreach/engagement record.',
         ],
-        // Manuscript – Naicel (2026-10-08): App\Services\Reports\ManuscriptReportBuilder.
+        // App\Services\Reports\ManuscriptReportBuilder.
         'seasonal_production' => [
             'purpose' => 'Totals the MAO\'s production records by year, season and barangay: area planted and harvested, production and yield, with Lian\'s average yield per season.',
             'good_for' => 'The seasonal production report to the Provincial Agriculture Office, and comparing wet and dry seasons.',

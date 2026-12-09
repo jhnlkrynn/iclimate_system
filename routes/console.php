@@ -234,7 +234,7 @@ Schedule::command('iclimate:verify-backup')
     ->withoutOverlapping()
     ->appendOutputTo($automationLog('iclimate:verify-backup'));
 
-// Manuscript – Naicel (2026-10-08), Phase 6: MAO alerts scheduled for later are published (and their farmers notified)
+// MAO alerts scheduled for later are published (and their farmers notified)
 // within a minute of their time.
 Schedule::command('iclimate:publish-scheduled-alerts')
     ->everyMinute()

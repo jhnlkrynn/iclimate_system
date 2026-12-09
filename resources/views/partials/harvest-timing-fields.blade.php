@@ -1,4 +1,4 @@
-{{-- Panel revision 1.3: the reason for an early or late harvest. Shown as soon as the chosen harvest date is more than
+{{-- The reason for an early or late harvest. Shown as soon as the chosen harvest date is more than
      the tolerance (config/farm_calendar.php) before or after the expected harvest date; the server checks it again
      (App\Support\HarvestTiming). Used by the planting form and the Activity Calendar dialog.
 

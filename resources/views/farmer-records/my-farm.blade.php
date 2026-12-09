@@ -22,7 +22,7 @@
                 <p class="rd-title-sub">{{ __('farmer.my_farm_page.intro') }}</p>
             </div>
             <div class="rd-title-actions fmf-no-print">
-                {{-- Manuscript – Naicel (2026-10-08): My Reports (prediction and advisory summaries, PDF). --}}
+                {{-- My Reports (prediction and advisory summaries, PDF). --}}
                 @if (\Illuminate\Support\Facades\Route::has('farmer.reports.index'))
                     <a class="rd-btn-secondary" href="{{ route('farmer.reports.index') }}" data-my-reports-link>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
@@ -208,7 +208,7 @@
         </div>
 
         <div class="rd-tab-panel" id="rdMfPanel-schedule" role="tabpanel" aria-labelledby="rdMfTab-schedule" data-rd-panel="schedule">
-        {{-- Farmer – Naicel: the Activity Calendar and "Ano ang tunay mong ani?". --}}
+        {{-- The Activity Calendar and "Ano ang tunay mong ani?". --}}
         @include('farmer-records._activity')
 
         <section class="frec-panel" aria-labelledby="fmfScheduleTitle">
@@ -277,7 +277,7 @@
             </div>
             @if ($harvests)
                 <div class="frec-table-wrap">
-                    {{-- Panel revision 4.3: stacks into one card per harvest on a phone (.is-stack, data-label). --}}
+                    {{-- Stacks into one card per harvest on a phone (.is-stack, data-label). --}}
                     <table class="frec-table is-stack">
                         <thead><tr>
                             <th scope="col">{{ __('farmer.my_farm_page.harvested_on') }}</th>
@@ -293,7 +293,6 @@
                                     <td data-label="{{ __('farmer.my_farm_page.planted') }}">{{ $date($row['planting_date']) }}</td>
                                     <td data-label="{{ __('farmer.my_farm_page.season') }}">{{ $row['season'] ?? '—' }}</td>
                                     <td class="is-num" data-label="{{ __('farmer.my_farm_page.yield') }} (t/ha)">{{ number_format($row['yield'], 2) }}</td>
-                                    {{-- Panel revision 1.3 --}}
                                     <td data-label="{{ __('farmer.harvest_timing.label') }}">
                                         @if (! empty($row['timing']))
                                             <span class="timing-line is-{{ \Illuminate\Support\Str::slug($row['timing']) }}">{{ $row['timing_text'] }}</span>

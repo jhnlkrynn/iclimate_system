@@ -129,7 +129,7 @@ class Section13CommunityMessagingTest extends TestCase
     public function test_TC_FED_009(): void
     {
         $farmer = $this->farmer();
-        // SQA 2026-12-05: a Rice Farmer's POST to the feed is refused with 403 (was a redirect to Announcements).
+        // A Rice Farmer's POST to the feed is refused with 403 (was a redirect to Announcements).
         $this->actingAs($farmer)->post(route('community-feed.store'), ['title' => 'X', 'body' => 'Y'])->assertForbidden();
         $this->assertDatabaseMissing('feed_posts', ['title' => 'X']);
     }
@@ -139,7 +139,7 @@ class Section13CommunityMessagingTest extends TestCase
         $mao = $this->mao();
         $farmer = $this->farmer();
         $post = $this->createPost($mao);
-        // 2026-12-07 (TC-FED-013): farmers may now comment; reacting is still sent back to the Announcements.
+        // Farmers may now comment; reacting is still sent back to the Announcements.
         $r = $this->actingAs($farmer)->post(route('community-feed.reactions.store', $post), ['type' => 'Like'])->assertRedirect();
         $this->assertStringContainsString('/planting-advisories', (string) $r->headers->get('Location'));
         $this->assertDatabaseMissing('feed_reactions', ['user_id' => $farmer->id]);
@@ -178,7 +178,7 @@ class Section13CommunityMessagingTest extends TestCase
     {
         $mao = $this->mao();
         $post = $this->createPost($mao);
-        // 2026-12-07: TC-FED-013 is again "Rice Farmers comment on community posts" (reverses the 2026-12-06 option B);
+        // Rice Farmers comment on community posts;
         // MAO Staff comments keep working.
         $farmer = $this->farmer();
         $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()

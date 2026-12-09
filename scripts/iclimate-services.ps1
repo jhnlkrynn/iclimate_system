@@ -65,7 +65,7 @@ $Services['scheduler'] = @{ Command = "`"$Php`" artisan schedule:work"; Match = 
 # --max-time: the worker ends itself every hour and the supervisor starts a fresh one, so it never runs old code
 # for long. --timeout is the fallback for jobs without their own limit; it stays below retry_after (config/queue.php).
 $Services['queue'] = @{ Command = "`"$Php`" artisan queue:work --queue=analytics,default,broadcasts --tries=2 --timeout=300 --max-time=3600"; Match = 'artisan queue:work'; Log = 'queue.log' }
-# TC-NTF-009 (2026-12-07): live updates (notification pop-up, messages, dashboards) need the Reverb server running.
+# Live updates (notification pop-up, messages, dashboards) need the Reverb server running.
 # Without it the pages fall back to checking every 10 seconds.
 if ((Get-EnvSetting 'BROADCAST_CONNECTION' 'log').ToLower() -eq 'reverb') {
     $ReverbHost = Get-EnvSetting 'REVERB_SERVER_HOST' '127.0.0.1'

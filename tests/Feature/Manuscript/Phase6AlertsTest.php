@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Manuscript – Naicel (2026-10-08), Phase 6: MAO alerts (send now / schedule), delivery and read counts. */
+/** MAO alerts (send now / schedule), delivery and read counts. */
 class Phase6AlertsTest extends TestCase
 {
     use RefreshDatabase;

@@ -1,4 +1,4 @@
-{{-- SQA 2026-12-04 (TC-APR-007): shown (HTTP 409) when another staff member already decided this sign-up. --}}
+{{-- Shown (HTTP 409) when another staff member already decided this sign-up. --}}
 <x-app-layout>
     <x-slot:title>Already reviewed</x-slot:title>
     <div class="mfd itd itp" data-farmer-approval-conflict>

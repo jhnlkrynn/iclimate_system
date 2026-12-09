@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 4.
+ * Weather analysis pages.
  *  - Weather Analysis (farmers and MAO, a tab of Predictions): monthly rainfall, temperature, humidity and wind with
  *    year / season / month filters and a wet vs dry comparison. MAO also sees climate risk signals and climate vs yield.
  *  - Weather Impact Analysis (MAO): which climate variable moved most with rice yield; save a run, see past runs.

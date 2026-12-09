@@ -76,7 +76,7 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        // SQA 2026-12-04 (TC-DEL-001): the account is closed as Deleted, with an audit entry, not erased.
+        // The account is closed as Deleted, with an audit entry, not erased.
         $this->assertNull(User::find($user->id));   // hidden from every user query
         $closed = User::withDeleted()->find($user->id);
         $this->assertSame(User::STATUS_DELETED, $closed->status);
@@ -102,7 +102,7 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->fresh());
     }
 
-    // 2026-11-20: a farmer without a profile row got HTTP 500 (farmer_profiles.barangay is NOT NULL).
+    // A farmer without a profile row got HTTP 500 (farmer_profiles.barangay is NOT NULL).
     public function test_a_farmer_without_a_profile_gets_one_from_their_account_barangay(): void
     {
         $user = User::factory()->create(['role' => User::ROLE_FARMER, 'barangay' => 'Cumba']);

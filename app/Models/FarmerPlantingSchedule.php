@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  */
 class FarmerPlantingSchedule extends Model
 {
-    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     public const SEASONS = ['Wet', 'Dry'];
 
@@ -31,7 +31,6 @@ class FarmerPlantingSchedule extends Model
         'historical_same_month_average', 'yield_difference',
         'comparison_interpretation', 'comparison_note', 'recommended_actions',
         'prediction_generated_at',
-        // Panel revision 1.3
         'harvest_timing', 'harvest_timing_reason', 'harvest_timing_reason_other',
         // Rice varieties: the NSIC variety planted and how, for its expected harvest date (App\Support\VarietyHarvestEstimator)
         'rice_variety_id', 'crop_establishment', 'date_basis', 'seedling_age_days', 'harvest_date_manual',
@@ -62,7 +61,7 @@ class FarmerPlantingSchedule extends Model
         return $this->belongsTo(User::class, 'user_id')->withoutGlobalScope(\App\Models\Scopes\HideDeletedUsers::class);   // history keeps a deleted user's name
     }
 
-    // ------------------------------------------------------------ Panel revision 1.3: harvest timing
+    // ------------------------------------------------------------ Harvest timing
 
     protected static function booted(): void
     {
@@ -98,8 +97,6 @@ class FarmerPlantingSchedule extends Model
         return \App\Support\HarvestTiming::summary($this->harvest_timing, $this->harvestDateForPlanning(), $this->harvested_on,
             $this->harvest_timing_reason, $this->harvest_timing_reason_other, $locale);
     }
-
-    // ------------------------------------------------------------ end panel revision 1.3
 
     // ------------------------------------------------------------ Rice varieties
 

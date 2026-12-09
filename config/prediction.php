@@ -10,7 +10,7 @@ return [
         // Safety gate (App\Services\Prediction\YieldModelGate): withhold | label | off. ACCURACY NOT VERIFIED.
         'gate' => env('ICLIMATE_YIELD_GATE', 'withhold'),
         // Under "withhold", an estimate is shown only when its input is inside the training envelope AND this is true.
-        // Set it only after the model has been validated against independent observed yields (owner decision).
+        // Set it only after the model has been validated against independent observed yields.
         'accuracy_verified' => filter_var(env('ICLIMATE_YIELD_ACCURACY_VERIFIED', false), FILTER_VALIDATE_BOOL),   // only true/1/yes/on
         // Baseline fallback (adviser-approved 2026-12-06): under "withhold" a model estimate is also shown only when its
         // held-out result on Lian seasons beats the baseline estimate (YieldModelGate::modelBeatsBaseline()). That result

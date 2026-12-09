@@ -112,7 +112,7 @@
 
     @include('reports._lower-yield')
 
-    {{-- SQA 2026-12-04 (TC-SRV-009): MAO Staff open the farmers' survey answers from here. --}}
+    {{-- MAO Staff open the farmers' survey answers from here. --}}
     @if (auth()->user()?->role === \App\Models\User::ROLE_MAO)
         <p class="mb-3"><a class="btn btn-sm report-white-action" href="{{ route('mao.survey-results.index') }}" data-survey-results-link>Farmer Survey Results →</a></p>
     @endif
@@ -235,7 +235,7 @@
                         @if ($selectedReport)
                             <a class="btn btn-sm fw-bold report-white-action" href="{{ route('reports.print', ['report' => $selectedReport->id]) }}" target="_blank">Print Report</a>
                             <a class="btn btn-sm fw-bold report-white-action" href="{{ route('reports.export', ['report' => $selectedReport->id]) }}">Download as Spreadsheet</a>
-                            {{-- Manuscript – Naicel (2026-10-08): Excel / PDF, Draft or Published, version. --}}
+                            {{-- Excel / PDF, Draft or Published, version. --}}
                             @includeWhen(\Illuminate\Support\Facades\Route::has('reports.publish'), 'reports._manuscript-actions', ['report' => $selectedReport])
                         @endif
                     </div>

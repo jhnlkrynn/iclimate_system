@@ -1,7 +1,7 @@
 <section class="hmx-view" data-heat-map-detail="{{ $key }}:{{ $b['barangay'] }}">
     <button type="button" class="hmx-back" data-heat-map-pick="">&larr; {{ $t('back') }}</button>
     <h2 class="hmx-title">{{ $b['name'] }}</h2>
-    {{-- Manuscript – Naicel: a layer (flood / drought / yield) shows its own level name and title. --}}
+    {{-- A layer (flood / drought / yield) shows its own level name and title. --}}
     <p class="hmx-badge is-{{ $b['level'] }}" data-heat-map-level>{{ $b['level'] === 'nodata' || ($r['layer'] ?? false) ? $b['label'] : $t('risk_of', ['level' => $b['label']]) }}</p>
     <p class="hmx-when">{{ ($r['layer'] ?? false) ? $r['title'] : $t($key === 'week' ? 'this_week' : 'two_weeks') }}</p>
 

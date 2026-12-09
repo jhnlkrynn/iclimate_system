@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One barangay (or one sitio of it) that an MAO user covers (panel revision 4.4). */
+/** One barangay (or one sitio of it) that an MAO user covers. */
 class MaoUserBarangay extends Model
 {
     protected $fillable = ['user_id', 'barangay_profile_id', 'barangay', 'sitio'];

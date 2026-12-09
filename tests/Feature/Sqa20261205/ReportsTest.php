@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-RPT-019 (user list print), TC-RPT-020 (Harvest Training CSV, covered in HarvestTrainingPageTest too). */
+/** User list print, and the Harvest Training CSV (also covered in HarvestTrainingPageTest). */
 class ReportsTest extends TestCase
 {
     use RefreshDatabase;

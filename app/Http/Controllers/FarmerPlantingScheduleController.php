@@ -113,7 +113,7 @@ class FarmerPlantingScheduleController extends Controller
         $schedule = FarmerPlantingSchedule::query()->findOrFail($plantingSchedule);
         $this->authorizeOwner($request, $schedule);
         $schedule->delete();
-        app(\App\Services\Farmer\FarmerMissingInfoNotifier::class)->sync($request->user());      // Farmer – Naicel
+        app(\App\Services\Farmer\FarmerMissingInfoNotifier::class)->sync($request->user());
 
         return redirect()->route('farmer.my-farm')->with('success', 'Schedule deleted.');
     }
@@ -257,7 +257,7 @@ class FarmerPlantingScheduleController extends Controller
             'harvested_on' => ['nullable', 'date', 'after_or_equal:planting_date', 'before_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:2000'],
             ...$this->varietyRules($existing),
-        ] + \App\Support\HarvestTiming::rules());   // panel revision 1.3
+        ] + \App\Support\HarvestTiming::rules());
     }
 
     private function normalized(array $data, Request $request, ?FarmerPlantingSchedule $existing): array
@@ -295,7 +295,7 @@ class FarmerPlantingScheduleController extends Controller
 
         $data = $this->withVarietyHarvest($data, $request, $existing);
 
-        // Panel revision 1.3: On time / Early / Late against the expected harvest date; early or late needs a reason.
+        // On time / Early / Late against the expected harvest date; early or late needs a reason.
         if (\App\Support\SchemaCache::hasColumn('farmer_planting_schedules', 'harvest_timing')) {
             $expected = $data['scheduled_harvest_date'] ?? ($data['harvest_month'] ? \Illuminate\Support\Carbon::parse($data['harvest_month'])->endOfMonth() : null);
             $data = array_merge($data, ! empty($data['harvested_on'])
@@ -440,8 +440,6 @@ class FarmerPlantingScheduleController extends Controller
         return redirect()->route('calendar.index')->with('schedule_feature_warning', 'Farmer schedules are temporarily unavailable while the database update is completed.');
     }
 
-    // ------------------------------------------------------------------ Farmer – Naicel (2026-10)
-
     /** A harvest typed on the form is kept with the yield predicted for it (stored only); the bell's reminders follow. */
     private function afterSave(Request $request, FarmerPlantingSchedule $schedule): void
     {
@@ -454,5 +452,4 @@ class FarmerPlantingScheduleController extends Controller
         }, null, true);
     }
 
-    // ------------------------------------------------------------------ end Farmer – Naicel
 }

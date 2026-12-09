@@ -7,7 +7,7 @@ return [
     'loading_people' => 'Loading people...',
     'no_people' => 'No people found.',
     'no_conversations' => 'No conversations yet.',
-    // TC-LOC-001 (2026-12-07): the rest of the words on the Messages page.
+    // The rest of the words on the Messages page.
     'you_prefix' => 'You: ',
     'attachment' => 'Attachment: :name',
     'no_messages' => 'No messages yet',
@@ -18,7 +18,7 @@ return [
     'back' => 'Back to Messages',
     'role_farmer' => 'Farmer',
     'role_mao' => 'MAO Staff',
-    // TC-LOC-001 (2026-12-08): the conversation area and its script.
+    // The conversation area and its script.
     'live' => [
         'unsend' => 'Unsend',
         'unsend_failed' => 'Unsend failed; try again',

@@ -1,6 +1,6 @@
 <?php
 
-// Manuscript – Naicel (2026-10-08), Phase 4: Weather Analysis page (WeatherAnalysisController). Filipino: lang/fil.
+// Weather Analysis page (WeatherAnalysisController). Filipino: lang/fil.
 return [
     'kicker' => 'Weather and Rice Yield',
     'title' => 'Weather Analysis',

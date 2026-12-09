@@ -55,7 +55,7 @@
 .itd-kpi-grid .mfd-kpi { min-width: 0; }
 .itd-kpi-grid .mfd-kpi-meaning { margin-top: auto; }
 .itd-kpi-grid .mfd-kpi-headline, .itd-kpi-grid .mfd-kpi-meaning { overflow-wrap: break-word; word-break: normal; }
-/* IT Dashboard – Naicel (2026-10-09): the System Activity Trend chart. */
+/* The System Activity Trend chart. */
 .itd-trend-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
 .itd-trend-head .itd-section-title { margin-bottom: 2px; }
 .itd-trend-sub { margin: 0; font-size: .9375rem; color: var(--muted); }

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 /**
- * SQA run 2026-12-05: TC-FED-009 (server) and the server half of TC-MSG-001 / TC-NTF-009. The browser half (an open
+ * A farmer's post to the feed is refused (403), and the server side of live messages and notifications. The browser half (an open
  * page updates without reload) is tests/Browser/realtime-live.spec.mjs, run with PLAYWRIGHT_REVERB=1.
  */
 class FeedMessagingNotificationsTest extends TestCase
@@ -84,7 +84,7 @@ class FeedMessagingNotificationsTest extends TestCase
     public function test_every_live_listener_waits_for_echo_instead_of_giving_up(): void
     {
         // Echo is created after two dynamic imports (resources/js/bootstrap.js); a listener that ran first used to find
-        // window.Echo null and never subscribed (the cause of TC-MSG-001 / TC-NTF-009 failing on an open page).
+        // window.Echo null and never subscribed (why live messages and notifications did not reach an open page).
         $bootstrap = file_get_contents(resource_path('js/bootstrap.js'));
         $this->assertStringContainsString('window.iClimateWhenEcho = ', $bootstrap);
         $this->assertStringContainsString('resolveEcho(window.Echo);', $bootstrap);

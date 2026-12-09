@@ -306,7 +306,7 @@ class DroughtRiskService
             return [];
         }
         $records = ClimateRecord::query()
-            ->validated()   // SQA 2026-12-05 (TC-VAL-001): the drought model reads validated records only
+            ->validated()   // The drought model reads validated records only
             ->whereDate('record_date', '<=', $now->toDateString())
             ->orderByDesc('record_date')
             ->limit(24)

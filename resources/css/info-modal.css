@@ -190,7 +190,7 @@ html body .fad-modal .fad-m-head h2, html body .fad-modal .fad-m-scroll h3 { fon
     .bi-cards dd strong { font-size: 1.25rem; }
 }
 
-/* SQA 2026-12-05 (TC-NTF-009): pop-up for a notification that arrives while the page is open (notifications-popup.js).
+/* Pop-up for a notification that arrives while the page is open (notifications-popup.js).
    Above the weather-alert modal (2300), so it can still be read and closed while that is open. */
 .ic-live-notif-stack { position: fixed; top: 76px; right: 16px; z-index: 2350; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
 .ic-live-notif { pointer-events: auto; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border-left: 4px solid #3a5d42; background: #fff; color: #1f2a22; box-shadow: 0 14px 32px rgb(20 35 25 / .18); animation: icLiveNotifIn .2s ease-out; }
@@ -206,7 +206,7 @@ html[data-theme="dark"] .ic-live-notif-kicker { color: #8fb79a; }
 html[data-theme="dark"] .ic-live-notif-message, html[data-theme="dark"] .ic-live-notif-close { color: #b9c7bd; }
 html[data-theme="dark"] .ic-live-notif-link { color: #8ec5da; }
 html[data-theme="dark"] .ic-live-notif-close:hover { background: #2a3630; }
-/* TC-NTF-009 (2026-12-07): page styles for <p> (the farmer pages' 20 px body text) must not resize the toast. */
+/* Page styles for <p> (the farmer pages' 20 px body text) must not resize the toast. */
 #icLiveNotifStack .ic-live-notif-kicker { margin: 0; font-size: 12px; line-height: 1.35; }
 #icLiveNotifStack .ic-live-notif-title { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
 #icLiveNotifStack .ic-live-notif-message { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }

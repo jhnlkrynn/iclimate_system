@@ -4,7 +4,7 @@
 // The list, its filters and the scroll position are never touched, so closing returns the farmer to the same place.
 
 import { initLiveRefresh } from './live-page.js';
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+import { t } from './i18n.js'; // Words in the page's language
 
 // The data the Advisories page shows (CacheScope areas): its list, chips, announcements and the weather check.
 const LIVE_AREAS = ['advisories', 'advisory-feedback', 'community-posts', 'weather', 'typhoon'];

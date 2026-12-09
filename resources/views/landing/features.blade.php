@@ -1,6 +1,6 @@
 @php($features = __('landing.features'))
 @php($featureRoutes = ['analysis.weather', 'rice-productions.index', 'planting-advisories.index', 'climate-records.index', 'heat-map.index', 'reports.index'])
-{{-- SQA 2026-12-04 (exploratory): Reports are MAO-only (ReportController), so a signed-in farmer got a 403 from
+{{-- Reports are MAO-only (ReportController), so a signed-in farmer got a 403 from
      "Open feature". The card stays; the link shows only to someone who can open the page. --}}
 @php($staffOnlyRoutes = ['reports.index' => [\App\Models\User::ROLE_MAO]])
 <section id="features" data-section aria-labelledby="features-title" class="lp-section lp-section-surface"><div class="lp-wrap"><div class="lp-section-heading"><h2 id="features-title" class="lp-h2 mt-0">{{ $features['title'] }}</h2><p class="lp-lead mx-auto">{{ $features['lead'] }}</p></div>

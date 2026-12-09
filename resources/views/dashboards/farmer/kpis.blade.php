@@ -1,4 +1,4 @@
-{{-- Farmer – Naicel (2026-10-08): the farmer's key figures (FarmerHomeKpis), up to four: farm size, days to harvest,
+{{-- The farmer's key figures (FarmerHomeKpis), up to four: farm size, days to harvest,
      expected harvest in tons and rainy days ahead. A tile is here only when its figure exists, so there is never an
      empty one; with none the whole row is left out.
      2026-11-22: a tile is a button, not a link. It opens its section of the summary panel on this page
@@ -15,7 +15,7 @@
     $hOut = $f['harvest'] ?? ['state' => 'nodata'];
     $hasYieldPct = ($hOut['state'] ?? null) === 'ok' && is_numeric($hOut['yield'] ?? null) && is_numeric($hOut['usual'] ?? null) && (float) $hOut['usual'] > 0;
     $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
-    // UAT Form A item 10 (2026-11-30): five cards: farm size, rainy days, advisories in effect and hottest day come
+    // Five cards: farm size, rainy days, advisories in effect and hottest day come
     // first, then yield outlook; days to harvest is the hero's big number.
     $rank = ['farm' => 0, 'plantings' => 0, 'crop' => 1, 'stored-yield' => 2, 'expected' => 2, 'rain' => 3, 'advisories' => 4, 'hot' => 5, 'season' => 6, 'usual' => 7];
     $tiles = collect($tiles)->values()->sortBy(fn (array $t, int $i) => ($rank[$t['key']] ?? 10) * 100 + $i)->values()->all();
@@ -25,13 +25,13 @@
     $fillerKeys = ['season', 'usual'];
     $shownCore = collect($tiles)->filter(fn (array $t) => ! in_array($t['key'], [...$fillerKeys, ...$mustKeys, 'risk'], true) && $t['key'] !== $heroTileKey)->count()
         + collect($tiles)->filter(fn (array $t) => in_array($t['key'], $mustKeys, true))->count();
-    // TC-FDB-009 (2026-12-07): with the farm's own stored estimate ("Expected yield" tile) the monthly outlook is not shown.
+    // With the farm's own stored estimate ("Expected yield" tile) the monthly outlook is not shown.
     $hasStoredYield = collect($tiles)->contains(fn (array $t): bool => $t['key'] === 'stored-yield');
     $showYieldOutlook = ! $hasStoredYield && ($hasYieldPct || $hasUsualOnly) && $shownCore < 5;
     $fillersLeft = max(0, 5 - $shownCore - ($showYieldOutlook ? 1 : 0));
 @endphp
 {{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero).
-     SQA 2026-12-04 (TC-FDB-012): also without a crop or season figure, as on an ordinary day: the hero then asks for a
+     Also without a crop or season figure, as on an ordinary day: the hero then asks for a
      planting date ("Add planting") instead of leaving the farmer with no planting prompt at all. --}}
 @if ($heroWarningDay)
     @include('dashboards.farmer._hero', ['f' => $f, 'withMessage' => false])

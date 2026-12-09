@@ -48,7 +48,7 @@ class BarangayVerificationTest extends TestCase
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
 
-        // 2026-10: asked in the notification bell, not with a card on Home; still no rating is shown.
+        // Asked in the notification bell, not with a card on Home; still no rating is shown.
         $this->assertStringNotContainsString('data-fh-risk', $html);
         $this->assertStringNotContainsString('fh-risk-badge', $html);
         $note = \App\Models\Notification::query()->where('user_id', $farmer->id)->where('category', 'setup:barangay')->sole();

@@ -4,7 +4,7 @@
      and would trap a fixed-position pop-up.
      $label = small heading while loading, $thing = the word used in "Loading … details" and the close button. --}}
 @php
-    // TC-LOC-001 (2026-12-08): every word in the reader's language (lang/*/advisory_modal.php).
+    // Every word in the reader's language (lang/*/advisory_modal.php).
     $label = $label ?? __('advisory_modal.shell_label');
     $thing = $thing ?? __('advisory_modal.shell_thing');
 @endphp

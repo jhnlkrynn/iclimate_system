@@ -1,4 +1,4 @@
-// SQA 2026-12-05 (TC-PER-002): main content is usable within 10 s on Chrome DevTools' "Slow 3G" preset
+// Main content is usable within 10 s on Chrome DevTools' "Slow 3G" preset
 // (2,000 ms latency, 400 kbit/s down and up), with an empty cache: the sign-in page, the Rice Farmer dashboard and the
 // MAO Staff dashboard (the three pages the 2026-12-05 run measured).
 // It measures the server it is pointed at (PLAYWRIGHT_PORT): the deployed site's own speed also depends on its

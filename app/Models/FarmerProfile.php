@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class FarmerProfile extends Model
 {
-    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     public const FARM_TYPE_RAINFED = 'Rainfed';
 
@@ -42,7 +42,7 @@ class FarmerProfile extends Model
         return $this->belongsTo(FarmerOrganization::class);
     }
 
-    // ------------------------------------------------------------ Panel revision 1.1: many organizations per farmer
+    // ------------------------------------------------------------ Many organizations per farmer
 
     protected static function booted(): void
     {
@@ -113,8 +113,6 @@ class FarmerProfile extends Model
 
         return $names->isEmpty() ? null : $names->implode(', ');
     }
-
-    // ------------------------------------------------------------ end panel revision 1.1
 
     /** The farmer's most recently saved farm map (each farm now has its own: Farm::boundary()). */
     public function farmBoundary(): HasOne

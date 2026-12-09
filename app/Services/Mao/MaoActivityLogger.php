@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 /**
- * Panel revision 4.4 D: writes the MAO Activity Log. Called by App\Services\SystemAuditLogger for every audited action,
+ * Writes the MAO Activity Log. Called by App\Services\SystemAuditLogger for every audited action,
  * so every page that already records an audit entry (create / edit / delete in the record lists, record validation,
  * farmer approvals, advisories, imports, barangay profiles …) also lands here when the actor is an MAO user.
  */

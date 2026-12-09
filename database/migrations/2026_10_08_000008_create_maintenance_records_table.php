@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Manuscript – Naicel (2026-10-08), Phase 8: IT's maintenance log (updates, fixes, backups, other work). */
+/** IT's maintenance log (updates, fixes, backups, other work). */
 return new class extends Migration
 {
     public function up(): void

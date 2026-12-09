@@ -1,6 +1,6 @@
 <?php
 
-// TC-LOC-001 (2026-12-08): mga salitang ipinapakita ng mga script ng pahina (resources/js/i18n.js t()). Kapareho ng
+// Mga salitang ipinapakita ng mga script ng pahina (resources/js/i18n.js t()). Kapareho ng
 // mga key sa lang/en/js.php. Ang mga pangalan (iClimate, PAGASA, Lian, Batangas) ay hindi isinasalin.
 
 return [

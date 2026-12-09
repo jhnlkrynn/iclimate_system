@@ -12,7 +12,7 @@
 </div>
 @endif
 
-{{-- Manuscript – Naicel (2026-10-08): map layer choice; a layer shows instead of the weekly risk. --}}
+{{-- Map layer choice; a layer shows instead of the weekly risk. --}}
 @if ($layerKeys !== [] && $part !== 'toggle')
     <label class="hmx-layer">
         <span>{{ $t('layers.label') }}</span>
@@ -22,4 +22,3 @@
         </select>
     </label>
 @endif
-{{-- End Manuscript – Naicel --}}

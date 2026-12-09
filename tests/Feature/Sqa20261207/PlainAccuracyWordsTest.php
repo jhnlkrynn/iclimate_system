@@ -8,9 +8,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TC-USB-003 (2026-12-07): Rice Farmer pages and Climora's answers to farmers say how far the estimate is usually off
+ * Rice Farmer pages and Climora's answers to farmers say how far the estimate is usually off
  * ("usually off by about 0.52 t/ha"), never "MAE" or "RMSE". MAO Staff keep the technical terms. The page and Climora
- * checks with real requests are in YieldBaselineFallbackTest and Section08YieldBaselineRerunTest (TC-YLD-010).
+ * checks with real requests are in YieldBaselineFallbackTest and Section08YieldBaselineRerunTest.
  */
 class PlainAccuracyWordsTest extends TestCase
 {

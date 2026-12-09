@@ -131,7 +131,7 @@ class HeatMapYieldLayerTest extends TestCase
         $this->assertCount(19, $rows);
         $this->assertTrue((bool) $json->json('summary.all_close'));
         $this->assertSame(4.1, $json->json('summary.lian_wide.t_ha'));
-        // TC-HMP-005 (2026-12-07): coloured by its value (band against Lian's usual), also when all values are close.
+        // Coloured by its value (band against Lian's usual), also when all values are close.
         $this->assertContains($rows['Humayingan']['level'], ['low', 'moderate', 'high']);
         $this->assertSame($rows['Cumba']['level'], $rows['Humayingan']['level'], 'the same value gets the same colour');
         $this->assertSame(4.1, $rows['Humayingan']['yield']['t_ha']);
@@ -174,7 +174,7 @@ class HeatMapYieldLayerTest extends TestCase
             $this->assertCount(19, $rows);
             foreach ($rows as $row) {
                 $this->assertSame('unavailable', $row['level']);
-                // TC-HMP-005 (2026-12-07): a barangay without rice farms on record says so instead of "No estimate yet".
+                // A barangay without rice farms on record says so instead of "No estimate yet".
                 $this->assertSame(\App\Support\LianBarangays::isRiceFarming($row['name']) ? 'No estimate yet' : 'No rice farms on record', $row['label']);
                 $this->assertNull($row['yield']['t_ha']);
             }

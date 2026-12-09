@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 3: the MAO's facts about one barangay (Barangays page). The heat map's
+ * The MAO's facts about one barangay (Barangays page). The heat map's
  * Flood-prone, Drought-prone and MAO classification layers read these rows.
  */
 class BarangayProfile extends Model
 {
-    use \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     public const CLASSIFICATIONS = ['Low', 'Moderate', 'High'];
 

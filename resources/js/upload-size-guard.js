@@ -1,4 +1,4 @@
-// TC-FED-005 (2026-12-07): an attachment over the limit is stopped in the browser, before it is uploaded, with the same
+// An attachment over the limit is stopped in the browser, before it is uploaded, with the same
 // plain message the server gives ("File is larger than 50 MB. Choose a smaller file and try again.").
 // Guarded inputs: feed attachments (attachments[]), a message attachment (attachment), or any file input with
 // data-max-upload-kb. The message and the limit come from the page (<meta name="iclimate-upload-limit">), so they are

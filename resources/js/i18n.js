@@ -1,4 +1,4 @@
-// TC-LOC-001 (2026-12-08): the words the scripts show, in the page's language. They live in lang/en/js.php and
+// The words the scripts show, in the page's language. They live in lang/en/js.php and
 // lang/fil/js.php; layouts/app.blade.php prints the current language's copy as <script id="icJsText">.
 // t('key', 'English fallback', { name: 'x' }) replaces :name. The fallback is used only on a page without the block.
 let words;

@@ -111,7 +111,7 @@ class AuthenticatedSessionController extends Controller
         SystemAuditLogger::record('User Login', $request);
 
         $user = $request->user();
-        $user->forceFill(['last_login_at' => now()])->saveQuietly();   // Manuscript – Naicel: Last Login on the user list
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();   // Last Login on the user list
         if ($user->role === \App\Models\User::ROLE_FARMER && \App\Support\FarmerLanguage::isSupported($user->preferred_language)) {
             $request->session()->put(\App\Support\FarmerLanguage::SESSION_KEY, $user->preferred_language);
             app()->setLocale($user->preferred_language);

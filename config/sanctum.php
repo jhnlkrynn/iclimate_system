@@ -37,7 +37,7 @@ return [
     |
     */
 
-    // iClimate: only the mobile app's Bearer token signs in through Sanctum; the website keeps its own session guard (TC-SEC-022).
+    // iClimate: only the mobile app's Bearer token signs in through Sanctum; the website keeps its own session guard.
     'guard' => [],
 
     /*
@@ -51,7 +51,7 @@ return [
     |
     */
 
-    // iClimate: a mobile sign-in token lasts 30 days, then the app asks for the password again (TC-SEC-022).
+    // iClimate: a mobile sign-in token lasts 30 days, then the app asks for the password again.
     'expiration' => env('SANCTUM_TOKEN_EXPIRATION', 60 * 24 * 30),
 
     /*

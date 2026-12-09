@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>Import {{ $template['title'] }}</x-slot:title>
-    {{-- Manuscript – Naicel (2026-10-08), Phase 2: RecordImportController. Upload a CSV; each row passes the Create form's
+    {{-- RecordImportController. Upload a CSV; each row passes the Create form's
          checks; skipped rows are listed with the reason. --}}
     <div class="mfd itd itp" data-record-import-page="{{ $type }}">
         <x-shared.page-header kicker="Records" :title="'Import '.$template['title']" lede="Add many records at once from a CSV file, for example a PAGASA dataset or the MAO's seasonal production report.">

@@ -648,7 +648,7 @@ return [
             'saving' => 'Sine-save...',
             'saved' => 'Na-save ang laki ng bukid.',
             'invalid' => 'Ilagay ang laki ng bukid sa ektarya bilang numero, halimbawa 1.5.',
-            'positive' => 'Ang laki ng bukid ay dapat higit sa 0 ektarya. Ilagay ang laki ng iyong bukid, halimbawa 1.5.',   // SQA 2026-12-04 (TC-FDB-018)
+            'positive' => 'Ang laki ng bukid ay dapat higit sa 0 ektarya. Ilagay ang laki ng iyong bukid, halimbawa 1.5.',
             'too_big' => 'Ang laki ng bukid ay hanggang :max ektarya lang. Suriin ang numerong inilagay mo.',
             'decimals' => 'Hanggang 2 decimal lang, halimbawa 1.50.',
         ],
@@ -697,7 +697,7 @@ return [
             'saving' => 'Sine-save ang lokasyon...',
             'saved' => 'Na-save ang lokasyon ng bukid.',
             'required' => 'Pakipili ang lokasyon ng bukid sa mapa.',
-            'min_points' => 'Maglagay ng hindi bababa sa 3 tuldok sa gilid ng iyong bukid sa mapa, saka i-save.',   // SQA 2026-12-04 (TC-MAP-002)
+            'min_points' => 'Maglagay ng hindi bababa sa 3 tuldok sa gilid ng iyong bukid sa mapa, saka i-save.',
             'place_title' => 'Napiling Lokasyon ng Bukid',
             'municipality' => 'Bayan',
             'lian' => 'Lian, Batangas',
@@ -744,7 +744,7 @@ return [
     // ------------------------------------------------------------------ 2026-10 simpleng mga pahina ng magsasaka (Phase 2)
     'nav' => [
         'association_reports' => 'Mga ulat ng samahan',
-        'home' => 'Tahanan', // TC-LOC-001 (2026-12-08): the owner asked for Filipino here (was the UAT Form A loanword "Home")
+        'home' => 'Tahanan', // A Filipino word instead of the loanword "Home"
         'forecast' => 'Taya ng Panahon',
         'heat_map' => 'Mapa ng Panganib',
         'advisories' => 'Payo',
@@ -764,12 +764,11 @@ return [
 
     'home' => [
         'weather_stale' => 'Hindi ito ang kasalukuyan: huling naka-save na datos ito, mula :time. Maa-update ito sa susunod na pag-refresh ng panahon.',
-        // TC-WTH-007 (2026-12-07)
         'data_out_of_date' => 'Luma na ang datos',
         'map_stale' => 'Ang mapang ito ay mula sa huling naka-save na forecast, mula :time. Maaaring nagbago na ang rating mula noon. Maa-update ito sa susunod na pag-refresh ng panahon.',
         'no_data' => 'Walang datos pa',
         'no_data_note' => 'Lalabas ito pagkatapos ng susunod na update.',
-        'updated' => 'Na-update',   // SQA 2026-12-04 (TC-FDB-026, TC-LOC-001): was left in English
+        'updated' => 'Na-update',
         'message' => [
             'title' => 'Mensahe ngayon',
             'headline_good' => 'Magandang panahon',
@@ -903,7 +902,7 @@ return [
         'none' => 'Wala pang anunsiyo.',
         'by' => 'Municipal Agriculture Office',
         'event' => 'Petsa: :date',
-        // TC-FED-013 (2026-12-07): mga komento sa anunsiyo.
+        // Mga komento sa anunsiyo.
         'comments' => 'Mga Komento',
         'comment_count' => '{0} Wala pang komento|{1} 1 komento|[2,*] :count na komento',
         'comment_label' => 'Sumulat ng komento',
@@ -1048,7 +1047,6 @@ return [
 
     // Heat Map (2026-10): ang mapa at isang panel sa tabi nito.
     'heat_map' => [
-        // TC-LOC-001 (2026-12-08)
         'standing_crops' => 'Nakatanim na palay sa mga barangay na bahain: :ha ha',
         'how_rated' => 'Paano ito nire-rate: :note',
         'title' => 'Mapa ng Panganib',
@@ -1057,7 +1055,6 @@ return [
         'two_weeks' => '2 Linggo',
         'range_label' => 'Panahon',
         'legend' => 'Panganib ng panahon sa pananim',
-        // Panel revision 2.1
         'level' => ['low' => 'Mababang Panganib', 'moderate' => 'Katamtamang Panganib', 'high' => 'Mataas na Panganib', 'severe' => 'Matinding Panganib', 'nodata' => 'Walang datos'],
         'risk_of' => ':level',
         'summary_title' => 'Lian ngayong linggo',
@@ -1135,7 +1132,6 @@ return [
             'typhoon' => ['severe' => 'Anihin ang handa na, itabi ang gamit at ani, maghanda sa paglikas kung sasabihan, at sundin ang MAO at PAGASA.'],
             'nodata' => 'Tingnan muli pagkatapos ng susunod na update.',
         ],
-        // Panel revision 2.1
         'factor_title' => 'Pangunahing dahilan',
         'impact_title' => 'Posibleng epekto sa pananim',
         'factor' => [
@@ -1166,7 +1162,7 @@ return [
         'today' => 'ngayon',
         'and' => 'at',
         'days_count' => ':count araw',
-        // Manuscript – Naicel (2026-10-08): mga layer ng mapa (App\Services\Risk\BarangayMapLayers).
+        // Mga layer ng mapa (App\Services\Risk\BarangayMapLayers).
         'layers' => [
             'label' => 'Layer ng mapa',
             'flood' => 'Madalas bahain',
@@ -1217,7 +1213,7 @@ return [
                 'nodata' => 'Ilagay ang petsa ng pagtatanim at laki ng bukid sa Aking Bukid para magkaroon ng tantiya.',
             ],
             'count' => '{0} Walang barangay|[1,*] :count barangay',
-            // TC-LOC-001 (2026-12-07): words the map data and the map itself write.
+            // Words the map data and the map itself write.
             'map_words' => [
                 'zoom_in' => 'Palakihin',
                 'zoom_out' => 'Paliitin',
@@ -1241,7 +1237,6 @@ return [
             'yield_model_version' => 'Bersyon ng modelo',
             'yield_data_source' => 'Pinagmulan ng datos',
             'yield_missing' => 'Wala pang tantiya. Kulang na model input: :inputs.',
-            // TC-HMP-005 (2026-12-07)
             'yield_lian_note_baseline' => 'Wala pang modelo ng ani na sapat ang katumpakan, kaya ito ang average ng mga nakaraang season, hindi hula ng modelo. Kulang sa 3 season ng ganitong uri ang tala ng bawat barangay, kaya ginagamit nila ang average ng Lian para sa uri ng kanilang bukid.',
             'yield_source_baseline' => 'Baseline na tantiya: average ng huling 5 season ng parehong uri (tala ng MAO), hindi hula ng modelo.',
             'yield_no_rice' => 'Walang taniman ng palay sa tala',
@@ -1251,7 +1246,6 @@ return [
             'yield_compare_above' => 'mas mataas sa karaniwang :usual sa Lian',
             'yield_compare_below' => 'mas mababa sa karaniwang :usual sa Lian',
         ],
-        // End Manuscript – Naicel
     ],
 
     // Mga Payo (2026-10): isang listahan.
@@ -1291,7 +1285,7 @@ return [
 
     // Kalendaryo (2026-10): pagpaplano at mga gawain lamang.
     'calendar_page' => [
-        // TC-LOC-001 (2026-12-07): a planting plan's line on the calendar.
+        // A planting plan's line on the calendar.
         'plan_summary' => ':season, :farm_type',
         'season_words' => ['wet' => 'Tag-ulan', 'dry' => 'Tag-araw'],
         'farm_type_words' => ['irrigated' => 'Patubig', 'rainfed' => 'Sahod-ulan'],
@@ -1315,7 +1309,6 @@ return [
         'until' => 'Hanggang :date',
         'empty_month' => 'Wala pang nakaplano para sa :month.',
     ],
-    // ================================================================== Farmer – Naicel (2026-10)
     // Maraming bukid, Kalendaryo ng Gawain, dalawang survey, mga chart sa Tahanan at mga notification ng kulang na impormasyon.
     'activity' => [
         'title' => 'Kalendaryo ng Gawain',
@@ -1355,7 +1348,7 @@ return [
         'skip' => 'Mamaya na',
         'saved' => 'Salamat! Na-save ang iyong ani.',
         'error' => 'Ilagay ang ani sa tonelada bawat ektarya: higit sa 0, hanggang 15.',
-        'decimals' => 'Hanggang 2 decimal lang para sa ani, halimbawa 4.75.',   // SQA 2026-12-04 (TC-ACT-007)
+        'decimals' => 'Hanggang 2 decimal lang para sa ani, halimbawa 4.75.',
     ],
     'forecast_survey' => [
         'question' => 'Tama ba ang taya ng panahon kahapon?',
@@ -1415,7 +1408,7 @@ return [
             'label' => 'Inaasahang ani ngayong season',
             'note' => ':yield t/ha × :area ha',
         ],
-        // TC-FDB-009 (2026-12-07): ang naka-save na tantiya ng bukid mula sa pahina ng Taya ng Ani.
+        // Ang naka-save na tantiya ng bukid mula sa pahina ng Taya ng Ani.
         'stored_yield' => [
             'label' => 'Inaasahang ani',
             'season' => ':season · anihan :month',
@@ -1442,7 +1435,7 @@ return [
         'hot' => ['label' => 'Pinakamainit na araw, susunod na 7 araw'],
         'season' => ['wet' => 'Araw na natitira sa tag-ulan', 'dry' => 'Araw na natitira sa tag-araw', 'ends' => 'Matatapos sa :date'],
         'usual' => ['label' => 'Karaniwang ani sa Lian', 'note' => 'Ngayong buwan, mula sa mga nakaraang ani'],
-        // 2026-11-22: ang buod ng isang card sa dashboard (dashboards/farmer/detail.blade.php).
+        // Ang buod ng isang card sa dashboard (dashboards/farmer/detail.blade.php).
         'detail' => [
             'open' => 'Ipakita ang detalye: :card',
             'close' => 'Isara',
@@ -1571,8 +1564,6 @@ return [
         'planting_date' => ['title' => 'Idagdag ang iyong petsa ng pagtatanim', 'message' => 'Para may petsang magagamit ang kalendaryo at ang tantiya ng ani.'],
         'harvest' => ['title' => 'Idagdag ang iyong tala ng ani', 'message' => 'Para maikumpara ang ani mo bawat season.'],
     ],
-    // ================================================================== end Farmer – Naicel
-    // ================================================================== Panel revisions (2026-10-10)
     // 1.3 Dahilan ng maaga o huling pag-ani.
     'harvest_timing' => [
         'label' => 'Oras ng ani',
@@ -1603,7 +1594,6 @@ return [
         'searching' => 'Naghahanap…',
         'results' => ':count na resulta',
     ],
-    // ================================================================== end panel revisions
     'yield_farm_type' => [
         'split' => 'Bukid na sahod-ulan: :rainfed t/ha · Bukid na may patubig: :irrigated t/ha',
         'basis_records' => 'Mula sa :count tala ng ani sa iClimate',

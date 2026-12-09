@@ -212,7 +212,7 @@ class AIOrchestratorService
             'confidence' => $classification['confidence'],
         ]);
 
-        // TC-AI-014 (2026-12-08): a question about a day, month or year is answered for that period, from the forecast
+        // A question about a day, month or year is answered for that period, from the forecast
         // that covers it; a period no forecast covers gets no figures at all.
         $intent = $this->weatherIntentForPeriod($intent, $entities);
         $periodAnswer = $this->usualWeatherAnswer($lowerQuestion, $entities, $language, $memory)
@@ -694,7 +694,7 @@ class AIOrchestratorService
      */
     private function weatherForecast(User $user, string $question, string $language, array $memory, array $entities, FarmerChatContext $farmContext): array
     {
-        // TC-AI-014 (2026-12-08): a named day or next week is answered from those days of the daily forecast only.
+        // A named day or next week is answered from those days of the daily forecast only.
         $barangay = $this->weatherBarangay($user, $question, $entities, $farmContext);
         $period = $entities['target_period'] ?? null;
         $datedForecast = $period === 'tomorrow' && $barangay === null
@@ -824,7 +824,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-014 (2026-12-08): tomorrow, next week or a named day, from the Lian daily forecast entries with those dates
+     * Tomorrow, next week or a named day, from the Lian daily forecast entries with those dates
      * only. A day the daily forecast does not reach is never answered with another day's figures: a named day goes to
      * the monthly forecast (which says whether one exists), tomorrow / next week say there is no forecast yet.
      *
@@ -948,7 +948,7 @@ class AIOrchestratorService
         try {
             $prediction = $this->predictionOrchestrator->monthlyWeatherForecast($targetMonth);
         } catch (PredictionNotReady) {
-            // SQA 2026-12-05 (TC-AI-014): nothing prepared for that month (its build is queued). Say so for that month.
+            // Nothing prepared for that month (its build is queued). Say so for that month.
             return $this->predictionRefreshing($language, $memory, $farmContext, $targetMonth);
         }
         $tagalog = str_contains($language, 'Tagalog');
@@ -966,7 +966,7 @@ class AIOrchestratorService
 
         $answer = $this->groundedOrFallback($user, $question, $language, $tool, $memory, function () use ($tool, $language, $user) {
             if (! $tool['success']) {
-                // SQA 2026-12-05 (TC-AI-014): no prepared forecast for that month means no numbers, and the reply says so
+                // No prepared forecast for that month means no numbers, and the reply says so
                 // for the month that was asked about.
                 $why = $user->role === User::ROLE_FARMER ? '' : ' '.$tool['message'];
                 $month = (string) $tool['target_month'];
@@ -992,7 +992,7 @@ class AIOrchestratorService
             $answer = FarmerAnswerStyle::monthlyWeather((string) $tool['target_month'], $data['rainfall'] ?? null, $data['temperature'] ?? null, $data['humidity'] ?? null, $tagalog);
         }
 
-        // TC-AI-014 (2026-12-08): a named day past the daily forecast gets the month's forecast, labelled as the month's.
+        // A named day past the daily forecast gets the month's forecast, labelled as the month's.
         if ($tool['success'] && ($day = $this->targetDay($entities)) !== null) {
             $answer = $this->translate($language,
                 'There is no day-by-day forecast for '.$day->format('F j, Y').' yet. This is the forecast for '.$targetMonth->format('F Y').' as a whole:',
@@ -1035,7 +1035,7 @@ class AIOrchestratorService
             return $this->predictionService->answer($user, $question, $farmContext);
         }
 
-        // TC-AI-004 / TC-AI-014 (2026-12-07): a farmer asking about their own expected harvest (no other farm size given)
+        // A farmer asking about their own expected harvest (no other farm size given)
         // gets the farm's stored estimate from the Yield Prediction page, the same figure as the dashboard's "Expected
         // yield" card, or is told there is none yet. No new figure is worked out, for this farm or any other.
         if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION && $farmContext->isFarmer && ! $this->hasArea($entities)) {
@@ -1061,7 +1061,7 @@ class AIOrchestratorService
             }
         }
 
-        // TC-AI-014 (2026-12-08): the model path estimates the coming season (next month's season by default); a
+        // The model path estimates the coming season (next month's season by default); a
         // question about another year gets no number from it.
         if ($intent === IntentClassifierService::RICE_YIELD_PREDICTION) {
             $modelTarget = RiceSeason::harvestMonth(\App\Services\Prediction\PredictionDateValidator::defaultTargetDate());
@@ -1460,7 +1460,7 @@ class AIOrchestratorService
             return $direct;
         }
 
-        // SQA 2026-12-05 (TC-AI-014): a lookup that found no data is answered as "unavailable" in iClimate's own words.
+        // A lookup that found no data is answered as "unavailable" in iClimate's own words.
         // Re-wording it could add figures the data does not have.
         if ($direct !== '' && ($tool['success'] ?? true) === false) {
             return $direct;
@@ -1530,7 +1530,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-014 (2026-12-08): the months Climora may quote a monthly forecast for, the same window as the Heat Map's
+     * The months Climora may quote a monthly forecast for, the same window as the Heat Map's
      * forecast months (this month and the next BarangayRiskForecastService::MONTHS_AHEAD). The table may hold later
      * model outputs (yield inputs need 18 months), but those are not shown to anyone as a forecast.
      *
@@ -1556,7 +1556,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-014 (2026-12-08): a weather question that names a period goes to the forecast that covers that period:
+     * A weather question that names a period goes to the forecast that covers that period:
      * tomorrow, next week and days inside the daily forecast to the daily forecast; months, later days and years to
      * the monthly forecast (which says when there is none). Other intents are unchanged.
      *
@@ -1595,7 +1595,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-014 (2026-12-08): a weather question (or planting, irrigation or risk advice) about a month, day or year no
+     * A weather question (or planting, irrigation or risk advice) about a month, day or year no
      * forecast covers is answered without any figures: before this month (already past), after the forecast window, or
      * a whole year. Null when the period is covered or none is named; yield questions are checked by the yield paths.
      *
@@ -1669,7 +1669,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-014 (2026-12-08): "What is the usual rainfall in June?" is answered with the long-term average of that
+     * "What is the usual rainfall in June?" is answered with the long-term average of that
      * calendar month from the verified Ambulong station record, labelled "usual for this month, not a forecast", with
      * the years it covers. Only when the question asks for the usual / average weather of a named month.
      *
@@ -1715,7 +1715,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-014 (2026-12-08): a yield question that names a year ("2028 dry season") is answered only by an estimate
+     * A yield question that names a year ("2028 dry season") is answered only by an estimate
      * whose season touches that year. True when the asked year is outside the season around $targetMonth.
      *
      * @param  array<string, mixed>  $entities
@@ -1901,7 +1901,7 @@ class AIOrchestratorService
             ? $entities['season']
             : RiceSeason::forMonth((int) now(BusinessClock::timezone())->month);
         $target = \App\Models\YieldPredictionRequest::targetMonthFor($season);
-        // TC-AI-014 (2026-12-08): the baseline is worked out for the coming season only, never for another year.
+        // The baseline is worked out for the coming season only, never for another year.
         if ($this->yieldYearMismatch($entities, $target)) {
             return $this->noYieldEstimateForYear($entities, $target, $farmContext, $language, $memory);
         }
@@ -1952,7 +1952,7 @@ class AIOrchestratorService
     }
 
     /**
-     * TC-AI-004 / TC-AI-014: the farm's stored estimate (StoredFarmYieldEstimate, the Yield Prediction page's latest
+     * The farm's stored estimate (StoredFarmYieldEstimate, the Yield Prediction page's latest
      * finished request for the farm being asked about) with its farm, season and t/ha, or a plain "not available" with
      * no number at all. Reads only; never runs the model or the baseline.
      *
@@ -1993,7 +1993,7 @@ class AIOrchestratorService
             ]);
         }
 
-        // TC-AI-014 (2026-12-08): the saved estimate is for one season; another year asked about has no estimate.
+        // The saved estimate is for one season; another year asked about has no estimate.
         if ($this->yieldYearMismatch($entities, $record->target_month)) {
             return $this->noYieldEstimateForYear($entities, $record->target_month, $farmContext, $language, $memory);
         }
@@ -2006,7 +2006,7 @@ class AIOrchestratorService
         $method = $record->isBaseline()
             ? ($tagalog ? 'Ito ang average ng mga nakaraang season, hindi hula ng modelo.' : 'It is the average of past seasons, not a model prediction.')
             : ($tagalog ? 'Mula ito sa modelo ng ani ng iClimate.' : 'It comes from the iClimate yield model.');
-        // TC-USB-003 (2026-12-07): how far this kind of estimate is usually off, in plain words (no MAE / RMSE).
+        // How far this kind of estimate is usually off, in plain words (no MAE / RMSE).
         $baselineDetails = $record->isBaseline() ? (array) data_get($record->details, 'baseline', []) : [];
         $accuracy = $baselineDetails !== [] ? (\App\Support\YieldBaselineDisplay::provenance($baselineDetails, $locale, plain: true)['held_out'] ?? null) : null;
         if ($accuracy !== null) {
@@ -2051,7 +2051,7 @@ class AIOrchestratorService
         }
 
         $seasonStart = $store->seasonStart();
-        // TC-AI-014 (2026-12-08): this season's stored figure never answers a question about another year.
+        // This season's stored figure never answers a question about another year.
         if ($this->yieldYearMismatch($entities, CarbonImmutable::parse($seasonStart))) {
             return null;
         }
@@ -2065,7 +2065,7 @@ class AIOrchestratorService
                 ->first();
         }
 
-        // TC-AI-004: asked about "my" harvest with a farm known, only that farm's own estimate counts.
+        // Asked about "my" harvest with a farm known, only that farm's own estimate counts.
         if ($row === null && $farmContext->barangay !== null && ! ($farmOnly && $farmContext->activeFarm !== null)) {
             $row = YieldPrediction::query()
                 ->where('scope', YieldPrediction::SCOPE_BARANGAY)
@@ -2194,7 +2194,7 @@ class AIOrchestratorService
     }
 
     /**
-     * SQA 2026-12-05 (TC-AI-003): "Is it safe to plant this week?" states the same risk level as the farmer dashboard:
+     * "Is it safe to plant this week?" states the same risk level as the farmer dashboard:
      * the barangay's This Week rating from BarangayWeekRiskService, in the dashboard's own words. On a High or Severe
      * week the answer never says "you can plant" (the weather-rule lines that say so are replaced by "wait").
      * Without a barangay or a rating the answer is left as it was.

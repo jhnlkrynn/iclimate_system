@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
  */
 final class HeatMapPanel
 {
-    // Panel revision 2.1: Low green, Moderate yellow, High orange, Severe red (the defaults of config/weather_risk.php).
+    // Low green, Moderate yellow, High orange, Severe red (the defaults of config/weather_risk.php).
     public const COLORS = ['low' => '#2E7D32', 'moderate' => '#F2C230', 'high' => '#EF6C00', 'severe' => '#C62828', 'nodata' => '#9CA3AF'];
 
     /** @return array<string, string> level => colour, from config/weather_risk.php (falls back to COLORS) */
@@ -138,7 +138,7 @@ final class HeatMapPanel
             'name' => self::displayName((string) $b['barangay']),
             'level' => $level,
             'label' => $this->t('level.'.$level, $locale),
-            // Panel revision 2.1: for the map tooltip: the main weather factor and what it can do to the crop.
+            // For the map tooltip: the main weather factor and what it can do to the crop.
             'factor' => $this->factorText((array) ($b['factor'] ?? []) + ['facts' => $b], $locale),
             'impact' => $this->t('impact.'.((string) ($b['factor']['key'] ?? ($level === 'nodata' ? 'nodata' : 'calm'))), $locale),
             'meaning' => $this->t('meaning.'.$key, $locale, $named),
@@ -242,7 +242,7 @@ final class HeatMapPanel
     }
 
     /**
-     * Panel revision 2.1: "Heavy rainfall: 120 mm in one day", "Strong wind: 70 km/h", "Typhoon advisory: …".
+     * "Heavy rainfall: 120 mm in one day", "Strong wind: 70 km/h", "Typhoon advisory: …".
      *
      * @param  array{key?: string, value?: ?string}  $factor
      */

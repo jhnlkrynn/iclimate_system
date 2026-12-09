@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>Barangays</x-slot:title>
-    {{-- Manuscript – Naicel (2026-10-08), Phase 3: BarangayProfileController. A tab of Records. The heat map's
+    {{-- BarangayProfileController. A tab of Records. The heat map's
          Flood-prone, Drought-prone and MAO classification layers read what is saved here. --}}
     <div class="mfd itd itp" data-barangays-page>
         {{-- 2026-11 Figma "Dashboard Redesign": records hero with a count chip. --}}

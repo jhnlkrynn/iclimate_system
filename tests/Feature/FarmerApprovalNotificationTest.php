@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * MAO – Naicel (2026-10-09): a new farmer sign-up that waits for approval is a notification in every MAO's bell, linking
+ * A new farmer sign-up that waits for approval is a notification in every MAO's bell, linking
  * to Farmer Approvals, and it leaves the bell once the sign-up is approved or rejected.
  */
 class FarmerApprovalNotificationTest extends TestCase
@@ -107,7 +107,7 @@ class FarmerApprovalNotificationTest extends TestCase
         $this->assertSame([], $this->notes($mao));
     }
 
-    /** SQA 2026-12-04 (TC-RES-001): a 255-character name no longer breaks the notice for it or for later sign-ups. */
+    /** A 255-character name no longer breaks the notice for it or for later sign-ups. */
     public function test_a_very_long_name_still_notifies_every_mao_for_every_sign_up(): void
     {
         $mao = $this->mao();

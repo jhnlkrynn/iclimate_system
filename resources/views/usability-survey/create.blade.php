@@ -1,5 +1,5 @@
 <x-app-layout>
-    {{-- System Usability Scale (restored 2026-12-06, SQA TC-SRV-010): ten standard SUS items, 1–5 each; the score is
+    {{-- System Usability Scale: ten standard SUS items, 1–5 each; the score is
          worked out by UsabilitySurveyResponse::score(). Farmers read it in their language (farmer.sus). --}}
     @php $s = fn (string $key, array $replace = []) => trans('farmer.sus.'.$key, $replace, $locale); @endphp
     <style>

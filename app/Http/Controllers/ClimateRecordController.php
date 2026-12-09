@@ -24,7 +24,7 @@ class ClimateRecordController extends CrudController
 
     protected bool $printable = true;
 
-    // Manuscript – Naicel (2026-10-08): Validated (verified_at, set by RecordValidationController).
+    // Validated (verified_at, set by RecordValidationController).
     protected array $columns = ['record_date' => 'Date', 'rainfall' => 'Rainfall', 'temperature' => 'Temperature', 'humidity' => 'Humidity', 'season' => 'Season', 'source' => 'Source'];
 
     protected array $searchable = ['record_date', 'season', 'source'];
@@ -45,7 +45,7 @@ class ClimateRecordController extends CrudController
 
     private const FARMER_PER_PAGE = CrudController::PER_PAGE;
 
-    /** Manuscript – Naicel (2026-10-08): the Validated filter, shared with RiceProductionController. */
+    /** The Validated filter, shared with RiceProductionController. */
     public const VERIFICATION_CHOICES = ['Validated' => 'Validated', 'Not validated' => 'Not validated', 'Published dataset' => 'Published dataset'];
 
     /**
@@ -113,9 +113,9 @@ class ClimateRecordController extends CrudController
     private function staffIndex(Request $request): View
     {
         [$rows] = app(ClimateRecordHistory::class)->records(plausibleOnly: false);
-        // Manuscript – Naicel (2026-10-08): which entered rows the MAO validated; the station dataset is a published source.
+        // Which entered rows the MAO validated; the station dataset is a published source.
         $verified = rescue(fn () => ClimateRecord::query()->whereNotNull('verified_at')->pluck('verified_at', 'id'), collect(), false);
-        // Panel revision 4.4 C: who validated each record, and when.
+        // Who validated each record, and when.
         $validatedBy = rescue(fn () => ClimateRecord::query()->whereNotNull('verified_at')->with('verifier:id,name')->get(['id', 'verified_by', 'verified_at'])
             ->mapWithKeys(fn (ClimateRecord $r) => [$r->id => trim(($r->verifier?->name ?? '').' · '.\App\Support\MaoStamp::format($r->verified_at), ' ·')]), collect(), false);
 
@@ -133,7 +133,7 @@ class ClimateRecordController extends CrudController
                 : self::plainNumber($row->wind_speed),
             'season' => $row->season,
             'source' => $row->source,
-            // Manuscript – Naicel (2026-10-08): validation status, and the year and month filters.
+            // Validation status, and the year and month filters.
             'verification' => $row->id === null ? 'Published dataset' : ($verified->has($row->id) ? 'Validated' : 'Not validated'),
             'verified_by_label' => $row->id !== null ? ($validatedBy[$row->id] ?? null) : null,
             'year' => $row->record_date->format('Y'),
@@ -145,7 +145,6 @@ class ClimateRecordController extends CrudController
         return $this->staffRowsIndex($request, $display, [
             'season' => $rows->pluck('season')->filter()->unique()->sort()->mapWithKeys(fn ($v) => [$v => $v])->all(),
             'source' => $rows->pluck('source')->filter()->unique()->sort()->mapWithKeys(fn ($v) => [$v => ClimateRecordHistory::displaySource($v)])->all(),
-            // Manuscript – Naicel
             'year' => $display->pluck('year')->unique()->sortDesc()->mapWithKeys(fn ($v) => [$v => $v])->all(),
             'month' => collect(range(1, 12))->mapWithKeys(fn (int $m) => [sprintf('%02d', $m) => date('F', mktime(0, 0, 0, $m, 1))])->all(),
             'verification' => self::VERIFICATION_CHOICES,
@@ -197,14 +196,14 @@ class ClimateRecordController extends CrudController
      * so analytics consumers (ClimateRecord::scopePlausible()) can apply the
      * exact same bounds without duplicating them here.
      */
-    /** Manuscript – Naicel (2026-10-08): the same checks for each row of a CSV import (RecordImportController). */
+    /** The same checks for each row of a CSV import (RecordImportController). */
     public function importRules(): array
     {
         return $this->rules(request());
     }
 
     /**
-     * SQA 2026-12-04: the Add / Edit form refuses a second record with the same key (the CSV import's rule,
+     * The Add / Edit form refuses a second record with the same key (the CSV import's rule,
      * App\Support\RecordDuplicates) with a clear message, instead of the database's duplicate-key error (HTTP 500).
      */
     protected function validated(Request $request, ?int $id = null): array

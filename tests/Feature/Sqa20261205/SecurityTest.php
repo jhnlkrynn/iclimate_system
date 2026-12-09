@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-SEC-018 (a login lockout is in the audit log with user, time and details). */
+/** A login lockout is in the audit log with user, time and details. */
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;

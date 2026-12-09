@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TC-FDB-009 (2026-12-07): the Rice Farmer dashboard has an "Expected yield" card with the farm's own stored estimate
+ * The Rice Farmer dashboard has an "Expected yield" card with the farm's own stored estimate
  * from the Yield Prediction page, not the monthly "Yield outlook".
  */
 class ExpectedYieldCardTest extends TestCase

@@ -72,7 +72,7 @@ class ProfileController extends Controller
             $profile->update($changes);
         }
 
-        // Panel revision 1.1: the farmer's organizations (the form always sends the marker, so "none ticked" clears them).
+        // The farmer's organizations (the form always sends the marker, so "none ticked" clears them).
         if ($request->user()->role === User::ROLE_FARMER && $request->has('farmer_organization_ids_present')) {
             $profile = $request->user()->farmerProfile()->firstOrCreate([], [
                 'full_name' => $request->user()->name,
@@ -144,7 +144,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        // SQA 2026-12-04 (TC-DEL-001): closed as "Deleted" with an audit entry, not erased (see AccountDeletion::deleteOwn).
+        // Closed as "Deleted" with an audit entry, not erased (see AccountDeletion::deleteOwn).
         app(\App\Services\Accounts\AccountDeletion::class)->deleteOwn($user, $request);
 
         $request->session()->invalidate();

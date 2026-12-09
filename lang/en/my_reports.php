@@ -1,6 +1,6 @@
 <?php
 
-// Manuscript – Naicel (2026-10-08), Phase 7: the farmer's My Reports (FarmerReportController). Filipino: lang/fil.
+// The farmer's My Reports (FarmerReportController). Filipino: lang/fil.
 return [
     'title' => 'My Reports',
     'kicker' => 'My Farm',
@@ -32,7 +32,7 @@ return [
     'advisory_note' => 'Advisories for :barangay and for all of Lian in the last 90 days.',
     'advisory_note_lian' => 'Advisories for all of Lian in the last 90 days.',
     'none_advisories' => 'No advisory in the last 90 days.',
-    // TC-LOC-001 (2026-12-08): the pop-up's loading / error states and the last fixed words.
+    // The pop-up's loading / error states and the last fixed words.
     'advisory' => 'Advisory',
     'published' => 'Published',
     'severity' => 'Severity',

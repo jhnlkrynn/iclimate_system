@@ -22,7 +22,7 @@
     $ycShow = $ycUsualKnown || $ycHasEstimate || $ycState === 'loading' || filled($ycH['reason'] ?? null);
     if ($ycShow) {
         $ycUsual = $ycUsualKnown ? (float) $ycH['usual'] : null;
-        // UAT Form A items 2 and 8: the farmer's last recorded harvest as a third row.
+        // The farmer's last recorded harvest as a third row.
         $ycLast = $f['expected_yield']['last_harvest'] ?? null;
         $ycLastYield = is_numeric($ycLast['yield'] ?? null) ? (float) $ycLast['yield'] : null;
         // A harvest saved without its area has t/ha and no total (today's farm size may not be the harvested area).
@@ -30,7 +30,7 @@
         $ycYield = $ycHasEstimate ? (float) $ycH['yield'] : null;
         $ycMax = max($ycYield ?? 0, $ycUsual ?? 0, $ycLastYield ?? 0, 0.01) * 1.1;
         $ycDiff = $ycHasEstimate && $ycUsual !== null ? $ycYield - $ycUsual : null;
-        // UAT Form A item 16: with no farm size the card says so and links to the farm, instead of "no estimate yet".
+        // With no farm size the card says so and links to the farm, instead of "no estimate yet".
         $ycNeedsSize = ! $ycHasEstimate && ! empty($ycH['needs_area']);
         $ycLine = match (true) {
             $ycNeedsSize => (string) ($ycH['reason'] ?? __('farms.yield.needs_size')),

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-MDB-004, TC-USR-001, TC-VAL-001. */
+/** The MAO dashboard's climate-gap notice, the user list's Barangay filter, and validated-only climate records. */
 class MaoAdministrationTest extends TestCase
 {
     use RefreshDatabase;

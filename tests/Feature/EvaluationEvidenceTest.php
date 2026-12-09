@@ -134,7 +134,7 @@ class EvaluationEvidenceTest extends TestCase
         $this->assertContains('No Lian climate observations are on record.', $evidence['reasons']);
 
         $observation = ClimateRecord::query()->create(['record_date' => '2022-06-15', 'rainfall' => 12, 'temperature' => 28, 'humidity' => 80, 'wind_speed' => 9, 'season' => 'Wet', 'source' => 'MAO']);
-        // Not validated yet: not an observation the models use (SQA 2026-12-05, TC-VAL-001).
+        // Not validated yet: not an observation the models use.
         $this->assertFalse(EvaluationEvidence::assess($this->computed(4, $grouped))['verified']);
         $observation->forceFill(['verified_at' => now()])->save();
 

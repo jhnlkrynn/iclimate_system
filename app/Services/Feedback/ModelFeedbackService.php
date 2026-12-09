@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Farmer Survey & Model Feedback – Naicel (2026-10-09): reads the farmers' survey answers for the server operator.
+ * Reads the farmers' survey answers for the server operator.
  *
  *   Farmer → Survey → server operator → Model Evaluation → Maintain or Retrain → Updated Insights
  *

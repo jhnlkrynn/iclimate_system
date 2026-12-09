@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * TC-SEC-022 (owner decision 2026-12-06, option A): the mobile API signs in with a Laravel Sanctum token.
+ * The mobile API signs in with a Laravel Sanctum token.
  * POST /api/mobile/login gives a token only to an account that may sign in; logout revokes it.
  */
 class MobileTokenAuthTest extends TestCase

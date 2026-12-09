@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * MAO Dashboard – Naicel (2026-10-08): the dashboard is in English unless the MAO picks Filipino with its selector,
+ * The dashboard is in English unless the MAO picks Filipino with its selector,
  * and it carries four more figures (farmers with a planting plan, harvests due, rice production, advisories in
  * effect) and one more chart (registered farmers by barangay), all counted from saved records.
  */

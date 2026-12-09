@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Thesis panel revisions (2026-10-10)
+| Thesis panel revisions
 |--------------------------------------------------------------------------
 |
 | Pages and endpoints added for the panel's revisions (docs/panel-revisions.md). Every route needs a verified,

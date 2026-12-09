@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: Back up now / Restore from the Backups page, run by the queue worker so the
+ * Back up now / Restore from the Backups page, run by the queue worker so the
  * page never waits for mysqldump. The outcome is shown on the Backups page and written to Maintenance Records.
  */
 class RunDatabaseMaintenance implements ShouldQueue

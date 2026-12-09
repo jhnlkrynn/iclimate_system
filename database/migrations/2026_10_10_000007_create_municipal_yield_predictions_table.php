@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 4.2: the model's predicted yield next to the recorded (actual) yield, per month, for the whole
+ * The model's predicted yield next to the recorded (actual) yield, per month, for the whole
  * municipality of Lian (barangay null) or one barangay. Both in t/ha. Filled by `php artisan iclimate:import-yield-backtest`
  * from python_scripts/backtest_candidate_yield.py's output, and by any later saved prediction that gets its actual.
  * `split` says whether the month was used to train the model (TRAIN, in-sample) or held out (TEST, out-of-sample).

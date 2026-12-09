@@ -16,7 +16,7 @@
  *   or data-chart-* attributes on the <canvas> (data-chart-source, data-chart-type, ...).
  */
 
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): the explainer's own words in the page's language
+import { t } from './i18n.js'; // The explainer's own words in the page's language
 
 const ROLE_BY_LABEL = { 'Farmer': 'farmer', 'MAO Personnel': 'mao', farmer: 'farmer', mao: 'mao' };
 

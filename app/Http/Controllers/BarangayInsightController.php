@@ -14,7 +14,7 @@ use Throwable;
 
 /**
  * Barangay insight.
- *  - show(): the MAO page for one barangay (SQA 2026-12-05, TC-BRG-001, route mao.barangays.insight): registered
+ *  - show(): the MAO page for one barangay (route mao.barangays.insight): registered
  *    farmers, farm area, the current weekly risk (the Heat Map's own rating) and the yield history from Rice Production
  *    records. Stored data only; it never calls a weather or AI provider.
  *  - __invoke(): the Barangay AI Insight answer (JSON), ?lang=en|fil. Still unrouted since the 2026-10 cleanup (its

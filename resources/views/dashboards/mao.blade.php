@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot:title>{{ auth()->user()?->isMaoHead() ? __('mao.dashboard.head_title') : __('mao.dashboard.title') }}</x-slot:title>
-    {{-- MAO Dashboard (2026-10, MaoHomeService): KPI tiles, the "Needs Action" list, a small Heat Map preview and the
+    {{-- MAO Dashboard (MaoHomeService): KPI tiles, the "Needs Action" list, a small Heat Map preview and the
          charts. Everything is saved data; the pages behind each number are one click away. The former
          Operations page's parts live on their own pages (Advisories, Calendar, Reports).
-         MAO/IT – Naicel (2026-10-07): a section with no data is not shown at all (no empty card, no placeholder text).
+         A section with no data is not shown at all (no empty card, no placeholder text).
          Data the MAO can add (climate records this month, production this season, advisories, planner activities) is
          asked for in the notification bell instead (App\Services\Mao\MaoMissingDataNotifier).
-         MAO Dashboard – Naicel (2026-10-08): the page is in English, or in Filipino when the MAO picks it with the
+         The page is in English, or in Filipino when the MAO picks it with the
          selector in the header (App\Support\MaoLanguage; every word is in lang/{en,fil}/mao.php, section "dashboard").
          Four more tiles (farmers with a planting plan, harvests due, rice production, advisories in effect) and one
          more chart (registered farmers by barangay). --}}
@@ -29,7 +29,7 @@
         $scopedBarangays = ! empty($mao['scope']['filtered']) ? count($mao['scope']['barangays'] ?? []) : $barangays;
         $dueDays = \App\Services\Analytics\MaoHomeService::HARVEST_DUE_DAYS;
 
-        // Panel revision 4.1: all registered farmer accounts; labelled "(filtered)" when limited to the MAO user's barangays.
+        // All registered farmer accounts; labelled "(filtered)" when limited to the MAO user's barangays.
         $fk = $mao['farmer_kpi'] ?? null;
         $farmersFiltered = (bool) ($fk['filtered'] ?? false);
         $farmersNote = $fk
@@ -53,7 +53,7 @@
             ['key' => 'risk', 'label' => $t('tiles.risk.label'), 'icon' => 'alert', 'href' => route('heat-map.index'),
                 'value' => $num($risk['high']), 'unit' => $t('tiles.risk.of', ['total' => $scopedBarangays]),
                 'note' => $risk['names'] ? implode(', ', array_slice($risk['names'], 0, 3)).(count($risk['names']) > 3 ? ' '.$t('more', ['count' => count($risk['names']) - 3]) : '') : $t('tiles.risk.none')],
-            // MAO Dashboard – Naicel (2026-10-08): the second row.
+            // The second row.
             ['key' => 'plans', 'label' => $t('tiles.plans.label'), 'icon' => 'calendar', 'href' => route('mao.planner.index'),
                 'value' => $plans ? $num($plans['with']) : null, 'unit' => $plans ? $t('tiles.plans.of', ['total' => $num($plans['of'])]) : null,
                 'note' => $plans ? $t('tiles.plans.note', ['percent' => $plans['percent'], 'season' => $season]) : null,
@@ -77,13 +77,13 @@
                 'note' => $inEffect === null ? null : ($inEffect > 0 ? $t('tiles.advisories.note') : $t('tiles.advisories.none'))],
         ];
         // Only figures that exist are shown; a tile or an action whose number cannot be worked out is left out.
-        // 2026-11 Figma redesign (owner decision): Expected yield always keeps its place and says when there is no estimate yet.
+        // 2026-11 Figma redesign: Expected yield always keeps its place and says when there is no estimate yet.
         $tiles = array_values(array_filter($tiles, fn (array $tile): bool => $tile['value'] !== null || $tile['key'] === 'yield'));
         $actions = array_values(array_filter($mao['actions'], fn (array $action): bool => $action['count'] !== null));
         $waiting = collect($actions)->sum(fn ($a) => (int) $a['count']);
         $showMap = $risk['state'] === 'ok';
         $byBarangay = $mao['by_barangay'] ?? ['state' => 'nodata'];
-        // Panel revisions 3.1 / 3.2 / 4.2: the full series; the Year range / Season filter is applied in the browser.
+        // The full series; the Year range / Season filter is applied in the browser.
         $series = $mao['yield_series'] ?? ['state' => 'nodata'];
         $rainYield = $mao['rain_yield'] ?? ['state' => 'nodata', 'periods' => []];
         $accuracy = $mao['accuracy'] ?? ['state' => 'nodata'];
@@ -121,7 +121,6 @@
             'impact' => ['dataset' => $t('charts.impact.dataset'), 'x' => $t('charts.impact.axis_x'), 'y' => $t('charts.impact.axis_y'), 'rain' => $t('charts.impact.tip_rain'),
                 'rainSeries' => $t('charts.impact.rain'), 'yieldSeries' => $t('charts.impact.yield'), 'axisRain' => $t('charts.impact.axis_rain'),
                 'more' => $t('charts.impact.more'), 'less' => $t('charts.impact.less'), 'none' => $t('charts.impact.none'), 'based' => $t('charts.impact.based')],
-            // Panel revisions 3.1 / 4.2
             'filter' => ['invalid' => $t('filter.invalid'), 'avg' => $t('filter.summary_avg'), 'high' => $t('filter.summary_high'), 'low' => $t('filter.summary_low'), 'change' => $t('filter.summary_change'),
                 'title' => $t('charts.yield.title', ['from' => ':from', 'to' => ':to'])],
             'accuracy' => ['predicted' => $t('charts.accuracy.predicted'), 'actual' => $t('charts.accuracy.actual'), 'none' => $t('charts.accuracy.none_in_range'),
@@ -179,10 +178,10 @@
                 </div>
             </div>
         </header>
-        {{-- Panel revision 1.4: find a farmer as you type, from the dashboard. --}}
+        {{-- Find a farmer as you type, from the dashboard. --}}
         @include('partials.live-search', ['url' => route('farmers.search'), 'id' => 'maoFarmerFinder', 'label' => $t('finder.label'), 'placeholder' => $t('finder.placeholder'), 'class' => 'mhd-finder', 'icon' => 'user'])
 
-        {{-- SQA 2026-12-05 (TC-MDB-004): which climate months the models still need (MaoHomeService::climateGaps). --}}
+        {{-- Which climate months the models still need (MaoHomeService::climateGaps). --}}
         @php
             $gaps = $mao['climate_gaps'] ?? ['missing' => [], 'unvalidated' => []];
             $monthNames = fn (array $months): string => collect($months)->map(fn (string $m): string => \Carbon\CarbonImmutable::parse($m.'-01')->locale(app()->getLocale())->translatedFormat('F Y'))->implode(', ');
@@ -284,7 +283,7 @@
                     <script type="application/json" data-heat-map-preview-levels>@json(['levels' => $risk['levels'], 'colors' => \App\Services\Risk\HeatMapPanel::colors()])</script>
                 </a>
                 <p class="mhd-legend">
-                    @foreach (['low', 'moderate', 'high', 'severe'] as $level)   {{-- panel revision 2.1 --}}
+                    @foreach (['low', 'moderate', 'high', 'severe'] as $level)
                         <span><span class="mhd-dot" style="--mhd-color: {{ \App\Services\Risk\HeatMapPanel::colors()[$level] }}"></span>{{ $t('map.'.$level) }}</span>
                     @endforeach
                     <x-updated-at :at="$risk['updated_at']" />
@@ -294,7 +293,7 @@
         </div>
         @endif
 
-        {{-- Panel revisions 3.1 / 3.2 / 4.2: one Year range and Season filter for the yield, rain and prediction charts.
+        {{-- One Year range and Season filter for the yield, rain and prediction charts.
              Works without scripts (a GET form); with scripts the charts and their totals change at once. --}}
         @if ($charts['yield'] || $charts['impact'] || $charts['accuracy'])
         <form class="mtd-card chart-filter" method="GET" action="{{ route('mao.dashboard') }}" data-chart-filter
@@ -330,7 +329,7 @@
         {{-- 4. The charts, all from saved records (MaoHomeService): no provider is called and no model is run. --}}
         @if (in_array(true, $charts, true))
         <div class="mhd-charts">
-            {{-- Dashboard redesign – Naicel (2026-10-09): this week's risk rating of the barangays as one half-donut
+            {{-- This week's risk rating of the barangays as one half-donut
                  (the same ratings as the Heat Map preview and the High-risk tile). --}}
             @if ($showMap)
             @php
@@ -362,7 +361,7 @@
                         <p class="mtd-sub">{{ $t('charts.yield.sub') }} · {{ $t('filter.municipal') }}</p>
                     </div>
                 </div>
-                {{-- Panel revision 3.1: totals for the selected years (recomputed in the browser when the range changes). --}}
+                {{-- Totals for the selected years (recomputed in the browser when the range changes). --}}
                 <dl class="range-summary" data-yield-summary aria-live="polite">
                     <div><dt>{{ $t('filter.summary_avg') }}</dt><dd data-sum="avg">—</dd></div>
                     <div><dt>{{ $t('filter.summary_high') }}</dt><dd data-sum="high">—</dd></div>
@@ -427,7 +426,7 @@
                             : 'Average harvest (t/ha) each season. Blue = Wet season, Green = Dry season.' }}</p>
                     </div>
                 </div>
-                {{-- Panel revision 3.2: rainfall (bars, mm, left axis) and yield (line, t/ha, right axis) per rice season. --}}
+                {{-- Rainfall (bars, mm, left axis) and yield (line, t/ha, right axis) per rice season. --}}
                 <div class="mtd-chart">
                     <canvas id="maoImpactChart" data-chart="{{ json_encode($rainYield) }}" data-chart-type="historical" data-chart-info-style="icon"
                         aria-label="{{ $t('charts.impact.aria') }}"></canvas>
@@ -451,7 +450,7 @@
             </section>
             @endif
 
-            {{-- MAO Dashboard – Naicel (2026-10-08): where the registered farmers are. One bar per barangay that has any. --}}
+            {{-- Where the registered farmers are. One bar per barangay that has any. --}}
             @if ($charts['farmers'])
             <section class="mtd-card" aria-labelledby="mhdFarmersTitle" data-mao-farmers>
                 <div class="mtd-card-head">
@@ -469,7 +468,7 @@
         </div>
         @endif
 
-        {{-- Panel revision 4.2: predicted vs actual yield for the whole municipality of Lian, with the model's error. --}}
+        {{-- Predicted vs actual yield for the whole municipality of Lian, with the model's error. --}}
         @if ($charts['accuracy'])
         @php
             $acc = $accuracy;
@@ -727,7 +726,6 @@
                 }
                 if (!window.Chart) return;
 
-                // ---------------------------------------------------------------- panel revisions 3.1 / 3.2 / 4.2
                 // One Year range / Season filter (the form above the charts) redraws the yield, rain and prediction
                 // charts and their totals at once. All yields are t/ha.
                 const filterForm = document.querySelector('[data-chart-filter]');
@@ -936,7 +934,6 @@
                     apply();
                 }));
                 apply();
-                // ---------------------------------------------------------------- end panel revisions
 
                 const [climateEl, c] = read('maoClimateChart');
                 if (climateEl) new window.Chart(climateEl, {
@@ -965,7 +962,7 @@
                     },
                 });
 
-                // (Weather Impact is drawn above with the Year range / Season filter: panel revision 3.2.)
+                // (Weather Impact is drawn above with the Year range / Season filter.)
 
                 const [plantedEl, p] = read('maoPlantedChart');
                 fitRows(plantedEl, (p.labels || []).length);
@@ -978,7 +975,7 @@
                             tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + T.planted.tip } } } },
                 });
 
-                // MAO Dashboard – Naicel (2026-10-08): registered farmers per barangay (whole numbers only).
+                // Registered farmers per barangay (whole numbers only).
                 const [farmersEl, f] = read('maoFarmersChart');
                 fitRows(farmersEl, (f.labels || []).length);
                 if (farmersEl) new window.Chart(farmersEl, {

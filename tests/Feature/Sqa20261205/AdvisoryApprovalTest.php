@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-PAD-008. Approve sets Approved; publishing is a separate step. */
+/** Approve sets Approved; publishing is a separate step. */
 class AdvisoryApprovalTest extends TestCase
 {
     use RefreshDatabase;

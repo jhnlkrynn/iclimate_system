@@ -182,7 +182,7 @@ return [
         'barangay' => 'Pumili ng isa sa 19 na barangay ng Lian.',
         'poblacion_ambiguous' => 'Piliin kung aling Poblacion: Barangay 1 (Pob.) hanggang Barangay 5 (Pob.).',
         'size_value' => 'Ilagay ang laki ng bukid bilang numerong higit sa 0.',
-        'size_unit' => 'Pumili ng yunit mula sa listahan: ektarya o metro kuwadrado.',   // SQA 2026-12-04 (TC-FRM-006)
+        'size_unit' => 'Pumili ng yunit mula sa listahan: ektarya o metro kuwadrado.',
         'size_value_max' => 'Ilagay ang laki ng bukid bilang numerong higit sa 0, hanggang :max ektarya.',
         'association' => 'Sagutin kung kasapi ang bukid na ito sa samahan ng magsasaka.',
         'association_pick' => 'Pumili ng samahan sa barangay ng bukid na ito.',

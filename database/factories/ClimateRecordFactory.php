@@ -26,7 +26,7 @@ class ClimateRecordFactory extends Factory
         ];
     }
 
-    /** Validated by the MAO (the prediction models read only validated records: SQA 2026-12-05, TC-VAL-001). */
+    /** Validated by the MAO (the prediction models read only validated records). */
     public function validated(): static
     {
         return $this->state(fn (): array => ['verified_at' => now()]);

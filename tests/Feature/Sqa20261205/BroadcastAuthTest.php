@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TC-SEC-017: a farmer cannot subscribe to another user's private channel. Checked with the Reverb broadcaster the
+ * A farmer cannot subscribe to another user's private channel. Checked with the Reverb broadcaster the
  * deployed site uses (the test suite and the browser-test server default to the "null" broadcaster, which approves
  * every channel because it never broadcasts).
  */

@@ -1,5 +1,5 @@
 <x-app-layout>
-    {{-- TC-LOC-001: a role in words (the page showed the stored role, e.g. "mao") --}}
+    {{-- A role in words (the page showed the stored role, e.g. "mao") --}}
     @php
         $roleWord = fn (?string $role): string => match (\App\Models\User::canonicalRole($role)) { \App\Models\User::ROLE_FARMER => __('messages.role_farmer'), \App\Models\User::ROLE_MAO => __('messages.role_mao'), default => __('messages.user') };
     @endphp
@@ -177,7 +177,7 @@
         }
     </style>
 
-    {{-- MAO/IT – Kaye: ?embed=1 is this page inside the Farmer Profiles [Mensahe] pop-up: the conversation only. --}}
+    {{-- ?embed=1 is this page inside the Farmer Profiles [Mensahe] pop-up: the conversation only. --}}
     @if (request()->boolean('embed'))
         <style>
             .sidebar-fixed, .topbar, #mobileSidebar, #icAiWidget, .ic-ai-launcher, .mfd-header, .msg-hero, .fad-hero, .msg-shell > aside, .msg-back-link, .sidebar-backdrop { display: none !important; }
@@ -406,8 +406,8 @@
     </div>
     <script @nonce>
         document.addEventListener('DOMContentLoaded', () => {
-            // TC-LOC-001 (2026-12-07): the page's words (English or Filipino) for what this script writes.
-            const MW = {{ \Illuminate\Support\Js::from(trans('messages.live')) }}; // TC-LOC-001 (2026-12-08)
+            // The page's words (English or Filipino) for what this script writes.
+            const MW = {{ \Illuminate\Support\Js::from(trans('messages.live')) }};
             const W = {{ \Illuminate\Support\Js::from(['online' => __('messages.online'), 'offline' => __('messages.offline'), 'user' => __('messages.user'), 'conversation' => __('messages.conversation'), 'roles' => ['farmer' => __('messages.role_farmer'), 'mao' => __('messages.role_mao')]]) }};
             const roleWord = (role, fallback) => W.roles[String(role || '').toLowerCase()] || fallback || W.user;
             const wrap = document.querySelector('.msg-wrap');
@@ -1177,7 +1177,7 @@
                     try {
                         const response = await fetch(sendUrl, { method: 'POST', headers: { 'Accept': 'application/json' }, body: formData });
                         const data = await response.json().catch(() => ({}));
-                        // TC-FED-005: a file over the limit gets the plain size message, not "Failed to send".
+                        // A file over the limit gets the plain size message, not "Failed to send".
                         const sizeMessage = !response.ok ? window.iClimateUploadTooLargeMessage?.(response, data) : null;
                         if (sizeMessage) {
                             chatWindow?.querySelector(`[data-message-id="${pendingId}"]`)?.remove();

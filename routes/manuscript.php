@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Manuscript modules (Naicel, 2026-10-08)
+| Manuscript modules
 |--------------------------------------------------------------------------
 |
 | The features the manuscript lists that the system did not have yet, one block per phase
@@ -97,7 +97,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Phase 3: Barangays (MAO, a tab of Records).
     Route::middleware('role:'.User::ROLE_MAO)->prefix('mao/barangays')->name('mao.barangays.')->group(function () {
         Route::get('/', [BarangayProfileController::class, 'index'])->name('index');
-        // SQA 2026-12-05 (TC-BRG-001): one barangay's farmers, farm area, current risk and yield history.
+        // One barangay's farmers, farm area, current risk and yield history.
         Route::get('{barangay}/insight', [\App\Http\Controllers\BarangayInsightController::class, 'show'])->name('insight');
         Route::put('{barangay}', [BarangayProfileController::class, 'update'])->middleware('throttle:60,1,put-mao-barangay')->name('update');
     });
@@ -138,7 +138,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('pdf', [FarmerReportController::class, 'pdf'])->middleware('throttle:10,1,get-farmer-reports-pdf')->name('pdf');
     });
 
-    // Farmer Survey & Model Feedback – Naicel (2026-10-09): the farmer's survey, and Settings → Model Feedback (IT).
+    // The farmer's survey, and Settings → Model Feedback (IT).
     Route::middleware(['role:'.User::ROLE_FARMER, 'farmer.language'])->prefix('farmer/survey')->name('farmer.survey.')->group(function () {
         Route::get('/', [\App\Http\Controllers\FarmerSurveyController::class, 'show'])->name('show');
         Route::post('/', [\App\Http\Controllers\FarmerSurveyController::class, 'store'])->middleware('throttle:20,1,post-farmer-survey')->name('store');

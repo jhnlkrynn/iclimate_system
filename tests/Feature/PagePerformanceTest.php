@@ -350,7 +350,7 @@ class PagePerformanceTest extends TestCase
         $mao = $this->user(User::ROLE_MAO);
         $this->artisan('iclimate:warm-dashboards')->assertExitCode(0);
 
-        // 2026-11-11: these areas only refresh their own list pages; the prepared MAO dashboard stays valid.
+        // These areas only refresh their own list pages; the prepared MAO dashboard stays valid.
         \App\Support\CacheScope::bump('system-logs', 'mao-activity', 'planner', 'system-health', 'maintenance');
 
         $queries = $this->countQueries(fn () => $this->actingAs($mao)->get('/mao/dashboard')->assertOk());

@@ -224,7 +224,7 @@ class FarmController extends Controller
         ], [
             'boundary_coordinates.required' => __('farmer.popup.map.required'),
             'boundary_coordinates.array' => __('farmer.popup.map.required'),
-            'boundary_coordinates.min' => __('farmer.popup.map.min_points'),   // SQA 2026-12-04 (TC-MAP-002)
+            'boundary_coordinates.min' => __('farmer.popup.map.min_points'),
         ]);
 
         $coordinates = array_map(fn (array $point): array => [
@@ -339,7 +339,7 @@ class FarmController extends Controller
             'barangay.required' => __('farms.errors.barangay'),
             'barangay.string' => __('farms.errors.barangay'),
             'farm_size_value.*' => __('farms.errors.size_value'),
-            'farm_size_unit.*' => __('farms.errors.size_unit'),   // SQA 2026-12-04 (TC-FRM-006): the unit, not the number
+            'farm_size_unit.*' => __('farms.errors.size_unit'),   // The unit, not the number
             'association_status.*' => __('farms.errors.association'),
             'farmer_organization_id.*' => __('farms.errors.association_pick'),
             'association_other_name.*' => __('farms.errors.association_name'),

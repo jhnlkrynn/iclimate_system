@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * MAO/IT – Naicel (2026-10-07): the MAO dashboard shows no empty sections. Data the MAO has not added yet is a bell
+ * The MAO dashboard shows no empty sections. Data the MAO has not added yet is a bell
  * notification instead (one per item, never duplicated, removed once the data exists), like the farmer reminders.
  */
 class MaoMissingDataNotificationTest extends TestCase

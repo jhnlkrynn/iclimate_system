@@ -69,7 +69,7 @@ class DashboardController extends Controller
     /** The IT refresh button re-renders the plain-language staff dashboard card. */
 
     /** The Farmer Home parts (partials under dashboards/farmer), in page order; the page and the refresh render the same list. */
-    public const FARMER_SLOTS = ['message', 'typhoon', 'kpis', 'weather', 'risk', 'harvest', 'week'];   // Farmer – Naicel (2026-10-08): + kpis
+    public const FARMER_SLOTS = ['message', 'typhoon', 'kpis', 'weather', 'risk', 'harvest', 'week'];   // includes kpis
 
     /** ?retry=harvest-check: the yield card's placeholder asks whether the background estimate is saved yet (reads only). */
     private const FARMER_RETRY = [
@@ -79,11 +79,11 @@ class DashboardController extends Controller
     /** MAO overview: the incoming saved-data home contract, retained behind the shared stale cache. */
     public function mao(Request $request, MaoHomeService $home): View
     {
-        // MAO Dashboard – Naicel (2026-10-08): English, or Filipino when the MAO picked it with the page's selector.
+        // English, or Filipino when the MAO picked it with the page's selector.
         // The prepared figures below are shared by every MAO account and carry no words; the page writes them.
         app()->setLocale(\App\Support\MaoLanguage::of($request->user()));
 
-        // Panel revision 4.4 B: a technologist's dashboard covers their barangays (or all of Lian in the municipal view);
+        // A technologist's dashboard covers their barangays (or all of Lian in the municipal view);
         // each scope has its own prepared copy.
         $barangays = \App\Support\MaoScope::barangays($request->user());
         $scopeKey = \App\Support\MaoScope::cacheKey($request->user());
@@ -95,7 +95,7 @@ class DashboardController extends Controller
                 self::MAO_HOME_CACHE_SECONDS,
                 fn (): array => $home->payload($barangays),
             ),
-            // Panel revision 3.1 / 3.2: the Year range and Season the charts open with (?from=2021&to=2025&season=Wet).
+            // The Year range and Season the charts open with (?from=2021&to=2025&season=Wet).
             'chartFilter' => $this->maoChartFilter($request),
         ]);
     }
@@ -125,11 +125,11 @@ class DashboardController extends Controller
      */
     public function warmSharedDashboards(): array
     {
-        // MAO/IT – Naicel (2026-10-07): the MAO's "no data yet" bell notifications are checked here, every minute, and
+        // The MAO's "no data yet" bell notifications are checked here, every minute, and
         // after a save (MaoMissingDataNotifier), never while the dashboard loads. First, because a notification change
         // retires prepared copies that count notifications (the IT dashboard): the copies below are built after it.
         rescue(fn () => app(\App\Services\Mao\MaoMissingDataNotifier::class)->syncAll(), null, false);
-        // MAO – Naicel (2026-10-09): farmer sign-ups waiting for approval are kept in step with the MAO bell here too.
+        // Farmer sign-ups waiting for approval are kept in step with the MAO bell here too.
         rescue(fn () => app(\App\Services\Mao\FarmerApprovalNotifier::class)->sync(), null, false);
         // Populate the saved risk-map inputs before the prepared dashboard payloads are warmed.
         rescue(fn () => RiskMapInitialData::payloads(false), null, false);
@@ -143,7 +143,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Panel revision 3.1: the year range and season of the MAO dashboard's charts, from the query string. The page applies
+     * The year range and season of the MAO dashboard's charts, from the query string. The page applies
      * it in the browser too (and changes it without reloading); a start year after the end year is refused with a message.
      *
      * @return array{from: ?int, to: ?int, season: string, error: ?string}
@@ -165,12 +165,12 @@ class DashboardController extends Controller
 
     private function maoHomeCacheKey(?string $token = null): string
     {
-        // v4 (SQA 2026-12-05, TC-MDB-004): + climate_gaps.
+        // v4: + climate_gaps.
         return 'dashboard:mao:home:v4'.($token === null ? '' : ':'.$token);
     }
 
     /**
-     * MAO Dashboard – Naicel (2026-10-08): the dashboard's language selector. Saves English or Filipino on the MAO's
+     * The dashboard's language selector. Saves English or Filipino on the MAO's
      * account, puts the "no data yet" bell notifications in that language, then shows the dashboard again.
      */
     public function maoLanguage(Request $request): RedirectResponse
@@ -192,7 +192,7 @@ class DashboardController extends Controller
         // The app shell's mobile navigation needs the same dashboard context; keep it request-local instead of
         // rebuilding the farmer payload while rendering the shell.
         $request->attributes->set('farmer_dashboard_payload', $payload);
-        // Farmer – Naicel (2026-10): missing farm information goes to the notification bell (at most once a minute).
+        // Missing farm information goes to the notification bell (at most once a minute).
         // After the page data is read: a new notification clears the farmer's stored page, so it must not run first.
         app(\App\Services\Farmer\FarmerMissingInfoNotifier::class)->syncOnPageLoad($request->user());
 
@@ -235,7 +235,7 @@ class DashboardController extends Controller
         // The page is read-only: scheduled weather/risk refreshes prepare the data that this page displays.
         // Do not register provider or risk-map work from an ordinary navigation request.
         $ranges = $panel->ranges($locale);
-        // Manuscript – Naicel (2026-10-08): Flood-prone / Drought-prone / Expected yield layers, shown like a range.
+        // Flood-prone / Drought-prone / Expected yield layers, shown like a range.
         // The Expected yield layer follows This Week / 2 Weeks (?period=, else ?range=2weeks).
         $yieldPeriod = in_array('2weeks', [$request->query('period'), $request->query('range')], true) ? '2weeks' : 'week';
         $layers = rescue(fn (): array => app(\App\Services\Risk\BarangayMapLayers::class)->layers($locale, '2weeks', $yieldPeriod), [], false);
@@ -249,7 +249,6 @@ class DashboardController extends Controller
             'ranges' => $ranges + $layers,
             'layerKeys' => array_keys($layers),
             'range' => $requested === '2weeks' || isset($layers[$requested]) ? $requested : 'week',
-            // End Manuscript – Naicel
             'locale' => $locale,
             // The farmer's own barangay is outlined; every role still sees and can click all 19.
             'ownBarangay' => $ownBarangay,
@@ -358,7 +357,7 @@ class DashboardController extends Controller
             'language' => ['required', 'string', Rule::in(array_keys(FarmerLanguage::SUPPORTED))],
         ]);
         FarmerLanguage::store($request, $request->user(), $validated['language']);
-        // SQA 2026-12-05 (TC-LOC-001): the farmer's setup notifications ("Add your farm size", ...) are rewritten in the
+        // The farmer's setup notifications ("Add your farm size", ...) are rewritten in the
         // new language now, so the Notifications page never shows them in the language the farmer just left.
         if ($request->user() !== null) {
             rescue(fn () => app(\App\Services\Farmer\FarmerMissingInfoNotifier::class)->sync($request->user()->fresh()), null, false);
@@ -879,7 +878,7 @@ class DashboardController extends Controller
             ];
         }
 
-        if ($fieldReportsPendingCount > 0 && \App\Http\Middleware\FieldReportsUi::enabled()) {   // MAO/IT – Naicel: Field Reports hidden
+        if ($fieldReportsPendingCount > 0 && \App\Http\Middleware\FieldReportsUi::enabled()) {   // Field Reports hidden
             $highlights[] = [
                 'severity' => 'warning',
                 'weight' => 2,

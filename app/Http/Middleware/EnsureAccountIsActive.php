@@ -33,7 +33,7 @@ class EnsureAccountIsActive
             $request->session()->regenerateToken();
         }
 
-        // Manuscript – Naicel: a Pending or Rejected farmer is told why (User::signInRefusal).
+        // A Pending or Rejected farmer is told why (User::signInRefusal).
         $message = in_array($user->role, User::ROLES, true) ? User::signInRefusal($user->status) : self::MESSAGE;
 
         if ($request->expectsJson()) {

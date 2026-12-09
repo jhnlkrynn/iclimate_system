@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Throwable;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 3: the Heat Map's extra layers next to This Week / 2 Weeks. Each layer has
+ * The Heat Map's extra layers next to This Week / 2 Weeks. Each layer has
  * the same shape as a HeatMapPanel range, so the page and resources/js/heat-map.js show it the same way:
  *  - flood / drought: the saved per-barangay forecast at each official Lian centroid, assessed separately for all 19;
  *  - yield: the shared rice-yield model run for each official Lian barangay. Its accuracy is not verified; the layer
@@ -57,16 +57,16 @@ class BarangayMapLayers
         $drought = app(DroughtRiskService::class)->readForLayer($period);
         $droughtRows = $drought['barangays'] ?? [];
         $droughtDays = $period === '2weeks' ? 14 : 7;
-        // SQA 2026-12-05 (TC-HMP-004): a barangay the MAO marked drought-prone (Barangay records) is always shown as
+        // A barangay the MAO marked drought-prone (Barangay records) is always shown as
         // Drought-prone, whatever this week's forecast says; the others keep the forecast's rating.
         $prone = self::droughtProneBarangays();
         $layers['drought'] = $this->layer(
             'drought',
             $locale,
-            // 2026-12-07 (TC-HMP-004): its own level, so it stands out even when the forecast rates every barangay high.
+            // Its own level, so it stands out even when the forecast rates every barangay high.
             fn (string $name): string => isset($prone[$name]) ? 'drought_prone' : (string) ($droughtRows[$name]['level'] ?? 'nodata'),
             fn (string $name, string $level): array => $this->dynamicText('drought', (string) ($droughtRows[$name]['level'] ?? 'nodata'), $droughtRows[$name] ?? ['metrics' => ['days_covered' => 0]], $locale),
-            (string) (trans('farmer.heat_map.layers.source_names', [], $locale)[(string) ($drought['source'] ?? 'iClimate forecast')] ?? ($drought['source'] ?? 'iClimate forecast')),   // TC-LOC-001
+            (string) (trans('farmer.heat_map.layers.source_names', [], $locale)[(string) ($drought['source'] ?? 'iClimate forecast')] ?? ($drought['source'] ?? 'iClimate forecast')),
             $drought['updated_at'] ?? $floodUpdated,
             $droughtDays
         );

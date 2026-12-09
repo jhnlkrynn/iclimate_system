@@ -1,6 +1,6 @@
 <?php
 
-// Manuscript – Naicel (2026-10-08), Phase 5: Taya ng Ani (YieldPredictionController). English: lang/en.
+// Taya ng Ani (YieldPredictionController). English: lang/en.
 return [
     'kicker' => 'Panahon at Ani ng Palay',
     'title' => 'Taya ng Ani',
@@ -37,14 +37,14 @@ return [
     'impact' => 'Pananaw',
     'date' => 'Petsa',
     'preparing' => 'Inihahanda…',
-    // TC-MYP-005 (2026-12-07): ang mga yugto ng hiniling na taya.
+    // Ang mga yugto ng hiniling na taya.
     'status_queued' => 'Nakapila: magsisimula na ang iyong taya.',
     'status_running' => 'Kinukuwenta na ang iyong taya…',
     'status_done' => 'Tapos na',
     'failed' => 'Hindi available',
     'preparing_weather' => 'Inihahanda pa ang datos ng panahon para sa season na ito. Subukan muli pagkalipas ng ilang minuto.',
     'unavailable_retry' => 'Hindi pa makagawa ng taya sa ngayon. Subukan muli pagkalipas ng ilang minuto.',
-    // TC-LOC-001 (2026-12-07): saved reasons a request failed, shown in the reader's language.
+    // Saved reasons a request failed, shown in the reader's language.
     'model_unreachable' => 'Hindi maabot ang modelo ng ani ng palay. Subukan muli mamaya.',
     'gate_reason' => 'Wala pang taya ng ani: hindi pa napatutunayan ang modelo ng ani para sa ganitong kalagayan ng bukid (hindi pa beripikado ang accuracy).',
     'try_again' => 'Subukan muli',

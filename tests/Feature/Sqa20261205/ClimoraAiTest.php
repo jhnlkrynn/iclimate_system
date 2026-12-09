@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\Concerns\PreparesPredictions;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-AI-003, TC-AI-014, TC-AI-021. */
+/** Climora: the planting-safety answer matches the dashboard risk, period questions, and clearing the conversation. */
 class ClimoraAiTest extends TestCase
 {
     use PreparesPredictions;

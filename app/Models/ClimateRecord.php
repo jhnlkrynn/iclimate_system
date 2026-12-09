@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  */
 class ClimateRecord extends Model
 {
-    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use HasFactory, \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     public const SEASON_WET = 'Wet';
 
@@ -92,16 +92,16 @@ class ClimateRecord extends Model
         'temperature' => 'decimal:2',
         'humidity' => 'decimal:2',
         'wind_speed' => 'decimal:2',
-        'verified_at' => 'datetime',   // Manuscript – Naicel (2026-10-08): set by RecordValidationController only
+        'verified_at' => 'datetime',   // Set by RecordValidationController only
     ];
 
-    /** Panel revision 4.4 C: the MAO user who validated the record. */
+    /** The MAO user who validated the record. */
     public function verifier(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
 
-    /** Manuscript – Naicel: "Validated" / "Not validated", for the record page (the Validated column). */
+    /** "Validated" / "Not validated", for the record page (the Validated column). */
     public function getVerificationAttribute(): string
     {
         return $this->verified_at ? 'Validated' : 'Not validated';
@@ -120,7 +120,7 @@ class ClimateRecord extends Model
      * This is a query-time filter only: it never deletes or modifies rows,
      * it only excludes them from THIS query's result set.
      */
-    /** SQA 2026-12-05 (TC-VAL-001): records the MAO has validated (Validate on Climate Records); the models read only these. */
+    /** Records the MAO has validated (Validate on Climate Records); the models read only these. */
     public function scopeValidated(Builder $query): Builder
     {
         return $query->whereNotNull($query->qualifyColumn('verified_at'));

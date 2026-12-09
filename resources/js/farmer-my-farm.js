@@ -1,6 +1,6 @@
-// My Farm (resources/views/farmer-records/_activity.blade.php), Farmer – Naicel: the Activity Calendar pop-up (tap a
+// My Farm (resources/views/farmer-records/_activity.blade.php): the Activity Calendar pop-up (tap a
 // date, choose Planted or Harvested and the farm) and the harvest question's "Not now". Saving is a normal form post,
-// so the page also works when a script fails to load. Adding and editing farms is John Luke's farm pages.
+// so the page also works when a script fails to load. Farms are added and edited on the farm pages.
 
 export function initFarmerMyFarm() {
     const root = document.querySelector('[data-fmf-activity]');

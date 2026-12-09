@@ -173,7 +173,7 @@ class LandingPageTest extends TestCase
         $this->assertStringNotContainsString(route('login.weather'), $html);
     }
 
-    /** SQA 2026-12-04 (exploratory): a farmer is not sent to the MAO-only Reports page (403) from "Open feature". */
+    /** A farmer is not sent to the MAO-only Reports page (403) from "Open feature". */
     public function test_open_feature_links_only_to_pages_the_signed_in_role_can_open(): void
     {
         $reports = 'class="feature-open" href="'.route('reports.index').'"';

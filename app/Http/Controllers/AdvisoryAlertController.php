@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 6: Send Alert (MAO, opened from Advisories). Compose a typhoon, flood,
+ * Send Alert (MAO, opened from Advisories). Compose a typhoon, flood,
  * drought, heat or general alert for all farmers or chosen barangays, send it now or schedule it, and see every sent
  * alert with how many farmers got it and read it.
  */

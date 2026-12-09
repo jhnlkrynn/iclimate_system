@@ -202,7 +202,7 @@ class WeatherFeedbackService
         return ['result' => self::RESULT_SAVED, 'feedback' => $feedback];
     }
 
-    // ------------------------------------------------------------------ Farmer – Naicel (2026-10): the daily survey
+    // ------------------------------------------------------------------ The daily survey
     //
     // "Tama ba ang taya ng panahon kahapon?" on the Forecast page. Same table, same rules as the monthly check: stored
     // data only, one answer per farmer per day (forecast_type "daily" + the unique key), never before the day has
@@ -323,8 +323,6 @@ class WeatherFeedbackService
 
         return ['result' => self::RESULT_SAVED, 'feedback' => $feedback];
     }
-
-    // ------------------------------------------------------------------ end Farmer – Naicel
 
     public static function message(string $result): string
     {

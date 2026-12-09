@@ -20,7 +20,7 @@ class YieldPredictionRecoveryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // TC-MYP-005 (2026-12-07): the estimate is a queued job now; here it runs at once, as a queue worker would
+        // The estimate is a queued job now; here it runs at once, as a queue worker would
         // (the queue itself is checked in Sqa20261207/YieldRequestQueueTest).
         config(['services.farming_ai.queue_connection' => 'sync']);
     }

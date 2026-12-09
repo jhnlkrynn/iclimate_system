@@ -1681,7 +1681,7 @@ html body[data-ui="rd"] .fad.adv .rd-ann-card.is-sky .rd-ann-more-btn { color: #
 html body[data-ui="rd"] .fad.adv .rd-ann-card.is-red .rd-ann-more-btn { color: #a8452c; }
 html body[data-ui="rd"] .fad.adv .rd-ann-more-btn[aria-expanded="true"] svg { transform: rotate(-90deg); }
 html body[data-ui="rd"] .fad.adv .rd-ann-more-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* TC-FED-013 (2026-12-07): comments under a farmer's announcement card. */
+/* Comments under a farmer's announcement card. */
 html body[data-ui="rd"] .fad.adv .rd-ann-comments { display: grid; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--rd-line-soft); }
 html body[data-ui="rd"] .fad.adv .rd-ann-comments-head { margin: 0; color: var(--rd-muted); font-size: 12px; font-weight: 700; }
 html body[data-ui="rd"] .fad.adv .rd-ann-comment-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -3810,7 +3810,7 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts [data-fh-analytic
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts [data-fh-analytic="rain-week"] .fh-kicker { padding-right: 0; }
 }
 
-/* UAT Form A, Phase 1 (2026-11-30): forecast-only note under the day cards, the plain weekly summary, "Today's
+/* Forecast-only note under the day cards, the plain weekly summary, "Today's
    message" in the hero, Last harvest in Yield comparison, five key figures. */
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-week .ic-forecast-note { margin: 14px 0 0; color: #4f5b53; font-size: 13px; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-week-summary { display: flex; align-items: flex-start; gap: 14px; margin-top: 18px; padding: 16px 18px; border-radius: 12px; background: #eef3ec; }
@@ -3831,15 +3831,15 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-row.is-empty a { colo
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-dash-grid .fh-kpis .fh-kpi-value { font-size: 30px !important; }
 }
-/* Heat Map legend: the Drought-prone chip beside the risk levels (UAT Form A items 6, 23). Opens the Drought layer. */
+/* Heat Map legend: the Drought-prone chip beside the risk levels. Opens the Drought layer. */
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px; border: 1px dashed #b98a3e; border-radius: 999px; background: #fbf6ea; color: #6b5420; font-weight: 600; text-decoration: none; }
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip .hmx-dot { --hmx-color: #b98a3e; }
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:hover { background: #f5ecd6; }
 html body[data-ui="rd"] .hmx .hmx-legend .rd-hm-drought-chip:focus-visible { outline: 2px solid #6b5420; outline-offset: 2px; }
-/* UAT Form A item 16: the farm-size reminder (dashboard Yield comparison, Yield prediction form). */
+/* The farm-size reminder (dashboard Yield comparison, Yield prediction form). */
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-note.is-needs-size { background: #f8f3e6; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-size-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 14px; border: 1px solid #b98a3e; border-radius: 8px; background: #fff; color: #6b5420; font-weight: 600; text-decoration: none; }
-/* 2026-12-01: the season comparison (the farmer's own same-season harvests) under the Yield comparison note. */
+/* The season comparison (the farmer's own same-season harvests) under the Yield comparison note. */
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e3e7e0; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-line { margin: 0 0 4px; color: #1e2922; font-size: 15px; font-weight: 600; line-height: 1.5; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #eef1ec; color: #3c4a40; font-size: 13px; font-weight: 600; vertical-align: 1px; }
@@ -3848,10 +3848,10 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-lowe
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-updated { display: block; margin-top: 10px; color: #4f5b53; font-size: 13px; }
 html body[data-ui="rd"] .yp-size-reminder { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: #f8f3e6; color: #6b5420; font-weight: 600; }
 
-/* SQA 2026-12-05 (TC-WTH-007): a saved weather reading older than the refresh window says so (components/stale-weather). */
+/* A saved weather reading older than the refresh window says so (components/stale-weather). */
 .ic-stale-weather { display: block; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #fff4e0; color: #7a4b00; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
 html[data-theme="dark"] .ic-stale-weather { background: rgba(224, 160, 40, .18); color: #f3c97a; }
-/* TC-WTH-007 (2026-12-07): the page-level "Data is out of date" warning (components/stale-weather variant="banner"). */
+/* The page-level "Data is out of date" warning (components/stale-weather variant="banner"). */
 .ic-stale-banner { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #e8b24a; border-left-width: 5px; border-radius: 10px; background: #fff4e0; color: #6b4200; font-size: 14px; line-height: 1.45; }
 .ic-stale-banner strong { font-weight: 700; }
 .ic-stale-banner-icon { flex: 0 0 auto; margin-top: 1px; color: #b26a00; }

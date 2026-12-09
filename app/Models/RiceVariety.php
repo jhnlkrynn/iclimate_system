@@ -173,7 +173,7 @@ class RiceVariety extends Model
     }
 
     /**
-     * SQA 2026-12-04 (owner decision): what the NSIC number field shows. The 103 varieties approved 1955-1993 have no
+     * What the NSIC number field shows. The 103 varieties approved 1955-1993 have no
      * NSIC number; the official list puts "Philippine Seed Board" in that column and it is stored as given (it is
      * the source value). Pages show "No NSIC number (approved by the Philippine Seed Board)" instead.
      */

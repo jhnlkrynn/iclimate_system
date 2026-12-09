@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync, gzipSync, constants as zlib } from 'node:zlib';
 
-// TC-PER-002 (2026-12-07): every built text file is also stored compressed at the highest levels (Brotli 11, about 17%
+// Every built text file is also stored compressed at the highest levels (Brotli 11, about 17%
 // smaller than the gzip the server made on the fly; gzip 9 for older browsers). Apache and Nginx send these files as they
 // are (deploy/apache/httpd-iclimate.conf, deploy/nginx/iclimate.conf), so nothing is compressed per request.
 const precompress = () => ({

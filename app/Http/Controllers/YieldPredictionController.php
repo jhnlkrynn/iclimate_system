@@ -26,7 +26,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 5.
+ * Yield prediction pages.
  *  - Yield Prediction (farmer, a tab of Forecast): season, irrigation, barangay and farm area → predicted t/ha, total
  *    harvest, Lian's usual yield for that month and Favorable / Normal / At Risk. History of their requests.
  *  - Yield Forecast (MAO, a tab of Predictions): the same for a barangay or the whole municipality, run history, and

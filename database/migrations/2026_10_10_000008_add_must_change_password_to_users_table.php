@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 4.4 A: an account given the default MAO password (on creation or after the Municipal Agriculturist
+ * An account given the default MAO password (on creation or after the Municipal Agriculturist
  * resets it) must choose its own password at the next sign-in (App\Http\Middleware\EnsurePasswordChanged).
  * Whether an account is active stays in users.status (Active / Inactive).
  */

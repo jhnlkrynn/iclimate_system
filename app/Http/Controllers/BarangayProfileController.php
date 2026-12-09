@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 3: Barangays (MAO, a tab of Records). Lian's 19 barangays with their
+ * Barangays (MAO, a tab of Records). Lian's 19 barangays with their
  * location, rice area, the MAO's risk classification and whether they are flood- or drought-prone. Next to the MAO's
  * own figures: the farmers and farm area registered in iClimate.
  */

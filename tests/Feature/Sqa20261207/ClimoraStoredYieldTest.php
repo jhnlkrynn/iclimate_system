@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * TC-AI-004: "What is my expected harvest?" is answered with the farmer's stored estimate (farm, season, t/ha); no new
- * figure is worked out, for this farm or another. TC-AI-014: when the data is missing, Climora says it is not
+ * "What is my expected harvest?" is answered with the farmer's stored estimate (farm, season, t/ha); no new
+ * figure is worked out, for this farm or another. When the data is missing, Climora says it is not
  * available and shows no number.
  */
 class ClimoraStoredYieldTest extends TestCase

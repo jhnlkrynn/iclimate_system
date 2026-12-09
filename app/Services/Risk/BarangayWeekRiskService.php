@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Throwable;
 
 /**
- * The Heat Map's rating (2026-10): each barangay's farm risk for [This Week] (days 1–7) or [2 Weeks] (days 1–14),
+ * The Heat Map's rating: each barangay's farm risk for [This Week] (days 1–7) or [2 Weeks] (days 1–14),
  * day 1 being today, worked out from the same saved daily forecast the Predictions page shows
  * (LianBarangayWeatherService's stored `daily` list). Reads saved data only: never calls a provider.
  *
@@ -21,7 +21,7 @@ use Throwable;
  *   no rain      (rainfed barangays only) no day with RAIN_DAY_MM or more in the whole period = Moderate
  * No hazard = Low. A barangay with no saved forecast days is "nodata", never Low.
  *
- * Panel revision 2.1: a fourth level, Severe (extreme rain, severe-tropical-storm wind, extreme heat, or an active
+ * A fourth level, Severe (extreme rain, severe-tropical-storm wind, extreme heat, or an active
  * typhoon advisory), and every limit read from config/weather_risk.php, which documents the full rule set.
  *
  * A forecast that could not be refreshed stays in use for its days that have not passed yet, with its own time;
@@ -55,12 +55,12 @@ class BarangayWeekRiskService
     /** A dry spell is only called when most of the period is covered by the forecast. */
     private const MIN_DAYS_FOR_DRY = 5;
 
-    // Panel revision 2.1: four levels (Severe added above High).
+    // Four levels (Severe added above High).
     private const RANK = ['low' => 1, 'moderate' => 2, 'high' => 3, 'severe' => 4];
 
     /**
-     * Manuscript – Naicel (2026-10-08): IT can change these limits on System Settings (Risk thresholds). Panel revision
-     * 2.1: without a saved value the limit comes from config/weather_risk.php (thresholds), else the constant above.
+     * IT can change these limits on System Settings (Risk thresholds).
+     * Without a saved value the limit comes from config/weather_risk.php (thresholds), else the constant above.
      */
     private static function limit(string $key, float $default): float
     {
@@ -121,7 +121,7 @@ class BarangayWeekRiskService
 
         $barangays = [];
         $updated = null;
-        // Panel revision 2.1: an active typhoon / tropical cyclone advisory makes every rated barangay Severe.
+        // An active typhoon / tropical cyclone advisory makes every rated barangay Severe.
         $typhoon = rescue(fn () => app(\App\Services\TyphoonSafetyService::class)->activeEvent(), null, false);
         foreach (LianBarangays::all() as $name) {
             $record = is_array($records[$name] ?? null) ? $records[$name] : [];
@@ -209,7 +209,7 @@ class BarangayWeekRiskService
             array_filter($days, fn (array $d): bool => $number($d, $key) !== null && $number($d, $key) >= $limit),
         ));
 
-        // Panel revision 2.1: the rules and limits are documented in config/weather_risk.php.
+        // The rules and limits are documented in config/weather_risk.php.
         $reasons = [];
         if ($facts['heavy_rain_days'] > 0) {
             $level = match (true) {
@@ -249,13 +249,13 @@ class BarangayWeekRiskService
             'level' => $reasons[0]['level'] ?? 'low',
             'reason' => $reasons[0]['key'] ?? 'calm',
             'reasons' => $reasons,
-            // Panel revision 2.1: the main weather factor behind the level, for the map tooltip ("Heavy rainfall: 120 mm").
+            // The main weather factor behind the level, for the map tooltip ("Heavy rainfall: 120 mm").
             'factor' => self::mainFactor($reasons[0]['key'] ?? 'calm', $facts),
         ] + $facts;
     }
 
     /**
-     * Panel revision 2.1: the number behind the worst hazard.
+     * The number behind the worst hazard.
      *
      * @param  array<string, mixed>  $facts
      * @return array{key: string, value: ?string}

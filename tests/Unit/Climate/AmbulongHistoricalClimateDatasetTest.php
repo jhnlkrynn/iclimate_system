@@ -49,7 +49,7 @@ class AmbulongHistoricalClimateDatasetTest extends TestCase
         $sentinelMonth = $result['observations']->first(fn (array $o) => $o['year'] === 2020 && $o['month'] === 1);
         $this->assertNull($sentinelMonth);
 
-        // 2015-01: RAINFALL 50.8, TMAX 28.6, TMIN 21.6 => temperature = (28.6+21.6)/2 = 25.1
+        // RAINFALL 50.8, TMAX 28.6, TMIN 21.6 => temperature = (28.6+21.6)/2 = 25.1
         $jan2015 = $result['observations']->first(fn (array $o) => $o['year'] === 2015 && $o['month'] === 1);
         $this->assertNotNull($jan2015);
         $this->assertSame(50.8, $jan2015['rainfall']);

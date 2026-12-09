@@ -1,4 +1,4 @@
-{{-- Farmer – Naicel (2026-10): two simple charts from saved data (FarmerHomeCharts), drawn by
+{{-- Two simple charts from saved data (FarmerHomeCharts), drawn by
      resources/js/farmer-home-charts.js with the Chart.js that app.js already loads. Plain words and big labels; with
      nothing to draw a card shows one short line instead of an empty chart. --}}
 @php
@@ -13,7 +13,7 @@
         'labels' => $weather['labels'], 'temperature' => $weather['temperature'], 'rain' => $weather['rain'], 'has_rain' => $weather['has_rain'],
         'text' => ['temp' => __('farmer.charts.temp'), 'rain' => __('farmer.charts.rain_chance')],
     ] : null;
-    // Farmer – Naicel (2026-10-08): the yield comparison (FarmerHomeKpis), shown only with at least two figures.
+    // The yield comparison (FarmerHomeKpis), shown only with at least two figures.
     $compare = $f['compare'] ?? ['state' => 'nodata'];
     $compareData = $compare['state'] === 'ok' ? [
         'keys' => $compare['keys'], 'labels' => $compare['labels'], 'values' => $compare['values'],
@@ -25,7 +25,7 @@
     $harvestWords = $harvestData ? collect($harvest['labels'])->map(fn ($label, $i) => $label.' '.number_format($harvest['mine'][$i], 2).' t/ha')->implode(', ') : '';
 @endphp
 @php
-    // Dashboard redesign – Naicel (2026-10-09): two small analytics drawn without a chart library.
+    // Two small analytics drawn without a chart library.
     // Rain this week: the chance of rain for the next 7 days, from the same saved forecast as the 14-day chart.
     $rainWeek = [];
     if ($weatherData && $weather['has_rain']) {

@@ -60,26 +60,25 @@
         // MAO's "Records": Climate Records and Rice Production are two tabs of one item.
         'records' => ['climate-records.index', ['climate-records.*', 'rice-productions.*']],
         'heatmap' => ['heat-map.index', ['heat-map.*']],
-        'advisories' => ['planting-advisories.index', ['planting-advisories.*', 'management.advisories.*', 'mao.alerts.*']],   // Manuscript – Naicel: + Send Alert
+        'advisories' => ['planting-advisories.index', ['planting-advisories.*', 'management.advisories.*', 'mao.alerts.*']],   // includes Send Alert
         'calendar' => ['calendar.index', ['calendar.*', 'farmer.planting-schedules.*']],
         'mao-planner' => ['mao.planner.index', ['mao.planner.*', 'calendar.*']],
         'community' => ['community-feed.index', ['community-feed.*']],
         'messages' => ['messages.index', ['messages.*']],
         'notifications' => ['notifications.index', ['notifications.*']],
         'climate-records' => ['climate-records.index', ['climate-records.*']],
-        'weather' => ['weather-predictions.index', ['weather-predictions.*', 'analysis.*']],   // Manuscript – Naicel: + analysis tabs
+        'weather' => ['weather-predictions.index', ['weather-predictions.*', 'analysis.*']],   // includes the analysis tabs
         'rice-production' => ['rice-productions.index', ['rice-productions.*', 'historical-rice-productions.*']],
         'farmer-profiles' => ['farmer-profiles.index', ['farmer-profiles.*']],
         'reports' => ['reports.index', ['reports.*']],
         'user-management' => ['users.index', ['users.*']],
-        // Manuscript – Naicel (2026-10-08): pages of the manuscript modules (routes/manuscript.php) open as tabs of an
+        // Pages of the manuscript modules (routes/manuscript.php) open as tabs of an
         // existing item, so the menu stays short.
         'account-requests' => ['mao.farmer-approvals.index', ['mao.farmer-approvals.*']],
         'farmer-profiles-and-approvals' => ['farmer-profiles.index', ['farmer-profiles.*', 'mao.farmer-approvals.*', 'mao.farm-associations.*', 'mao.associations.*', 'mao.farm-verification.*', 'mao.association-reports.*']],
         'records-and-barangays' => ['climate-records.index', ['climate-records.*', 'rice-productions.*', 'records.*', 'mao.barangays.*', 'reports.*']],
-        // Panel revision 4.4: MAO Office = Activity Log and MAO Personnel.
+        // MAO Office = Activity Log and MAO Personnel.
         'mao-office' => ['mao.activity-log.index', ['mao.activity-log.*', 'mao.personnel.*']],
-        // End Manuscript – Naicel
         // Farmers: My Farm also covers their planting schedules and the Calendar it links to.
         'my-farm' => ['farmer.my-farm', ['farmer.my-farm', 'farmer.planting-schedules.*', 'calendar.*']],
         'analysis-weather' => ['analysis.weather', ['analysis.weather']],
@@ -120,7 +119,7 @@
     } elseif ($isMao) {
         // MAO (2026-10): eleven items in one list, each page once. Records opens Climate Records, with Rice Production
         // as its second tab. Chatbot Knowledge is an IT page.
-        // MAO Dashboard – Naicel (2026-10-08): the menu follows the MAO's language (English unless Filipino was picked
+        // The menu follows the MAO's language (English unless Filipino was picked
         // on the MAO Dashboard): lang/{en,fil}/mao.php, section "nav".
         $maoLocale = \App\Support\MaoLanguage::of($user);
         $maoNav = fn (string $key): string => __('mao.nav.'.$key, [], $maoLocale);
@@ -145,7 +144,7 @@
                 null,
                 null,
                 'records-and-barangays',
-            ],   // Manuscript – Naicel: + Import, Barangays, Reports
+            ],   // includes Import, Barangays, Reports
             [
                 __('farmer.sidebar_links.farmers_approvals', [], $maoLocale),
                 'farmer-profiles.index',
@@ -156,7 +155,7 @@
                 'farmer-profiles-and-approvals',
             ],
             $navLink($maoNav('varieties'), 'rice-varieties', 'seedling'),
-            // MAO/IT – Naicel (2026-10-07): Field Reports is hidden unless FIELD_REPORTS_UI=true (config/iclimate.php).
+            // Field Reports is hidden unless FIELD_REPORTS_UI=true (config/iclimate.php).
             ...(\App\Http\Middleware\FieldReportsUi::enabled() ? [$navLink($maoNav('field_reports'), 'field-reports', 'reports')] : []),
         ];
         if ($user->isMaoHead()) {

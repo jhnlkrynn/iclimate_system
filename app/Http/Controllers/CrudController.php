@@ -64,7 +64,7 @@ abstract class CrudController extends Controller
     protected string $farmerSortColumn = 'id';
 
     /**
-     * Panel revision 4.4 B: the module's barangay column. When set, an Agricultural Technologist / Extension Worker sees
+     * The module's barangay column. When set, an Agricultural Technologist / Extension Worker sees
      * the records of their assigned barangays (App\Support\MaoScope) and can change only those.
      */
     protected ?string $barangayColumn = null;
@@ -137,7 +137,7 @@ abstract class CrudController extends Controller
             'printable' => $this->printable && ! $this->usesFarmerPages($request),
             'sortOptions' => $this->sortOptions,
             'sort' => $this->currentSort($request),
-            // Panel revision 4.4 B: "Showing your barangays: …" above a list limited to the MAO user's coverage.
+            // "Showing your barangays: …" above a list limited to the MAO user's coverage.
             'coverageBarangays' => $this->barangayColumn !== null ? \App\Support\MaoScope::barangays($request->user()) : null,
             'liveAreas' => $this->liveAreas(),
         ];
@@ -376,7 +376,7 @@ abstract class CrudController extends Controller
         $record = $this->findRecord($request, $id);
         $this->authorizeRecordCoverage($request, $record);
         $recordId = $record->getKey();
-        // Read before the row is gone, for the MAO Activity Log (panel revision 4.4 D).
+        // Read before the row is gone, for the MAO Activity Log.
         $barangay = $record->getAttribute('barangay');
         $label = $record->getAttribute('full_name') ?? $record->getAttribute('name') ?? $record->getAttribute('title');
         $record->delete();
@@ -462,7 +462,7 @@ abstract class CrudController extends Controller
         }
     }
 
-    /** Panel revision 4.4 B: field MAO personnel change only the records of their own barangays. */
+    /** Field MAO personnel change only the records of their own barangays. */
     protected function authorizeRecordCoverage(Request $request, mixed $record): void
     {
         if ($this->barangayColumn !== null && is_object($record) && method_exists($record, 'getAttribute')
@@ -471,7 +471,7 @@ abstract class CrudController extends Controller
         }
     }
 
-    /** The barangay chosen on a create / edit form must be one of the user's barangays (panel revision 4.4 B). */
+    /** The barangay chosen on a create / edit form must be one of the user's barangays. */
     protected function authorizeBarangayValue(Request $request, array $data): void
     {
         if ($this->barangayColumn !== null && array_key_exists($this->barangayColumn, $data)
@@ -507,7 +507,7 @@ abstract class CrudController extends Controller
             'contact_number' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:500'],
             'barangay' => ['nullable', 'string', 'max:255', new \App\Rules\OfficialBarangay],
-            'status' => ['required', Rule::in(User::STATUSES)],   // Manuscript – Naicel: Pending / Rejected too
+            'status' => ['required', Rule::in(User::STATUSES)],   // Pending / Rejected too
         ];
     }
 

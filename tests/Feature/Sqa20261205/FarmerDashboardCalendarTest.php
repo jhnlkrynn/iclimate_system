@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-FDB-004, TC-FDB-009, TC-CAL-001, TC-CAL-004. */
+/** Farmer dashboard day cards and key figures, and the calendar's advisories, announcements and forecast icons. */
 class FarmerDashboardCalendarTest extends TestCase
 {
     use RefreshDatabase;

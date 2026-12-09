@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-WPR-001, TC-WTH-007, TC-HMP-004, TC-BRG-001. */
+/** Monthly outlook for staff, out-of-date weather warnings, MAO-marked drought-prone barangays and the barangay page. */
 class WeatherHeatMapTest extends TestCase
 {
     use RefreshDatabase;
@@ -94,7 +94,7 @@ class WeatherHeatMapTest extends TestCase
         preg_match('/<script type="application\/json" data-heat-map-levels>(.*?)<\/script>/s', $html, $json);
         $map = json_decode(html_entity_decode($json[1]), true);
         $this->assertSame(['Cumba'], $map['prone']['drought']);
-        // 2026-12-07: its own level, so it stands out even when the forecast rates other barangays high.
+        // Its own level, so it stands out even when the forecast rates other barangays high.
         $this->assertSame('drought_prone', $map['levels']['drought']['Cumba'] ?? null, 'the flagged barangay is coloured Drought-prone');
         $this->assertNotSame('drought_prone', $map['levels']['drought']['Balibago'] ?? null);
 

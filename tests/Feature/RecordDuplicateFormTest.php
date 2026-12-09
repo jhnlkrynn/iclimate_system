@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * SQA 2026-12-04 (exploratory, Add forms of TC-REC-001 / TC-REC-008): a second record with the same key is refused with
+ * A second record with the same key is refused with
  * a clear message, using the CSV import's duplicate rule. It used to end in the database's duplicate-key error (500).
  */
 class RecordDuplicateFormTest extends TestCase

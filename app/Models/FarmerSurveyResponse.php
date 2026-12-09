@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Farmer Survey & Model Feedback – Naicel (2026-10-09): one farmer's answers about a prediction, the weather forecast,
+ * One farmer's answers about a prediction, the weather forecast,
  * an advisory or the system (see the migration). Stored answers only: nothing here retrains or replaces a model.
  */
 class FarmerSurveyResponse extends Model

@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Bus;
 use Tests\TestCase;
 
 /**
- * Re-run 2026-12-06 of TC-ACC-001 and the 10 yield cases it held back, against their revised expected results
- * (adviser-approved 2026-12-06): an estimate is the model's or the labelled baseline estimate. Run with the production
+ * The yield-accuracy case and the 10 yield cases that depend on it, against their revised expected results:
+ * an estimate is the model's or the labelled baseline estimate. Run with the production
  * settings: gate "withhold", accuracy not verified, no held-out Lian result for the deployed model, so every estimate
  * is the baseline. The model is never called.
  */
@@ -128,7 +128,7 @@ class Section08YieldBaselineRerunTest extends TestCase
             ->assertSee('Seasons used: WS 2021 3.85, WS 2022 3.40, WS 2023 3.95, WS 2024 1.90, WS 2025 3.80')
             ->assertSee('Data: WS 2021 to WS 2025')
             ->assertSee('Range in those seasons: '.number_format($done->details['low'], 2).'–'.number_format($done->details['high'], 2).' t/ha')
-            // TC-USB-003 (2026-12-07): the same held-out figure, in plain words for a Rice Farmer.
+            // The same held-out figure, in plain words for a Rice Farmer.
             ->assertSee('this kind of estimate is usually off by about '.number_format($held['mae'], 2).' t/ha.')
             ->assertDontSee('MAE')
             ->assertDontSee('RMSE');

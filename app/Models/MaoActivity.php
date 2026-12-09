@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class MaoActivity extends Model
 {
-    use \App\Models\Concerns\RecordsAuthor;   // panel revision 4.4: created_by / updated_by
+    use \App\Models\Concerns\RecordsAuthor;   // created_by / updated_by
 
     public const TYPES = ['Planting Event', 'Harvesting', 'Training', 'Seed Distribution', 'Field Visit', 'Meeting', 'Other'];
 

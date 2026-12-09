@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Process;
 use RuntimeException;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: ML Model Management. Runs python_scripts/model_management.py (compare
+ * ML Model Management. Runs python_scripts/model_management.py (compare
  * Multiple Linear Regression, Random Forest and Gradient Boosting; retrain one) and records what it made: the comparison
  * report, and a retrained model as a candidate in the Model Registry (IT validates and activates it there).
  */

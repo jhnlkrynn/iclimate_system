@@ -1,4 +1,4 @@
-{{-- SQA 2026-12-04 (TC-SRV-009): farmers' survey answers for MAO Staff, read-only (Mao\SurveyResultsController). --}}
+{{-- Farmers' survey answers for MAO Staff, read-only (Mao\SurveyResultsController). --}}
 @php $avg = fn (?float $v): string => $v === null ? '—' : number_format($v, 1).' / 5'; @endphp
 <x-app-layout>
     <x-slot:title>Farmer Survey Results</x-slot:title>

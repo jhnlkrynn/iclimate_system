@@ -53,7 +53,7 @@
             <div class="frec-panel-head"><h2 id="frecDetailTitle">{{ __('Details') }}</h2></div>
             @if($routeName === 'notifications' && $record->message)
                 <p class="frec-message">{{ $record->message }}</p>
-                {{-- Farmer – Naicel: a missing-info notification opens the page where it is added. --}}
+                {{-- A missing-info notification opens the page where it is added. --}}
                 @if($setupLink = \App\Services\Farmer\FarmerMissingInfoNotifier::linkFor($record->category, \App\Support\FarmerLanguage::resolve(request()), auth()->user()))
                     <p><a class="fad-btn is-primary" href="{{ $setupLink['url'] }}" data-notif-setup>{{ $setupLink['label'] }}</a></p>
                 @endif

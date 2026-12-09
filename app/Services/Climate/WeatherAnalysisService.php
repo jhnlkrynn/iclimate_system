@@ -8,7 +8,7 @@ use App\Support\RiceSeason;
 use Illuminate\Support\Collection;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 4: the numbers behind Weather Analysis and Weather Impact Analysis.
+ * The numbers behind Weather Analysis and Weather Impact Analysis.
  * It reads the one monthly climate history the models use (ClimateHistory::months()) and the project's monthly rice
  * yield record (ProjectYieldDataset). Nothing is fetched from a provider and nothing is invented: a month without a
  * reading stays out of an average.

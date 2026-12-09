@@ -80,7 +80,7 @@
     .fpred .wp-tab-button { flex: 1 1 0; }
 }
 
-/* ------------------------------------------------------------------ Farmer – Naicel (2026-10)
+/* ------------------------------------------------------------------
  * The Forecast page's small survey card ("Tama ba ang taya ng panahon kahapon?"). Farmers only. */
 .wpx .wpx-survey { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .wpx .wpx-survey[hidden], .wpx .wpx-survey [hidden] { display: none; }
@@ -101,4 +101,3 @@ html[data-theme="dark"] .wpx .wpx-survey h2 { color: var(--sage-200); }
 html[data-theme="dark"] .wpx .wpx-survey-choice { background: var(--sage-950); border-color: var(--sage-800); color: var(--sage-200); }
 html[data-theme="dark"] .wpx .wpx-survey-choice:has(input:checked) { background: var(--sage-900); border-color: var(--sage-300); color: var(--sage-200); }
 html[data-theme="dark"] .wpx p.wpx-survey-thanks { color: var(--sage-200); }
-/* ------------------------------------------------------------------ end Farmer – Naicel */

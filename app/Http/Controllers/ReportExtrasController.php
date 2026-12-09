@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 7: a saved report as Excel (.xlsx) or PDF, and Draft / Published. The
+ * A saved report as Excel (.xlsx) or PDF, and Draft / Published. The
  * report itself is the saved snapshot (Report::payload): the files hold exactly what Reports shows.
  */
 class ReportExtrasController extends Controller

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>MAO Personnel</x-slot:title>
-    {{-- Panel revision 4.4 (MaoPersonnelController): who covers which barangay. The Municipal Agriculturist adds accounts
+    {{-- MaoPersonnelController: who covers which barangay. The Municipal Agriculturist adds accounts
          and edits positions, area covered and barangay assignments; everyone else reads it. --}}
     <div class="mfd itd itp" data-mao-personnel>
         <x-shared.page-header kicker="Municipal Agriculture Office" title="MAO Personnel"
@@ -40,7 +40,7 @@
                     </dl>
 
                     @if ($canManage)
-                        {{-- Panel revision 4.4 A: back to the default password, to be changed at the next sign-in. --}}
+                        {{-- Back to the default password, to be changed at the next sign-in. --}}
                         <form method="POST" action="{{ route('mao.personnel.reset-password', $person) }}" data-ic-confirm="Reset {{ $person->name }}'s password to the default? They will have to change it at the next sign-in." data-loading="true">
                             @csrf
                             <button class="btn btn-outline-secondary" type="submit" data-loading-text="Resetting...">Reset password to default</button>

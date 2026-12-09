@@ -1,4 +1,4 @@
-// Live updates with Reverb running (SQA 2026-12-05: TC-MSG-001, TC-NTF-009). Runs only when the server was started
+// Live updates with Reverb running. Runs only when the server was started
 // with PLAYWRIGHT_REVERB=1 (tests/Browser/serve.mjs then starts Reverb too); otherwise skipped, since without a
 // live connection the pages fall back to polling and "without reload within seconds" cannot be checked.
 import { test, expect } from '@playwright/test';

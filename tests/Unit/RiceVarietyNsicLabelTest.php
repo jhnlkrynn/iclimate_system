@@ -5,7 +5,7 @@ namespace Tests\Unit;
 use App\Models\RiceVariety;
 use Tests\TestCase;
 
-/** SQA 2026-12-04: the pre-NSIC (Philippine Seed Board) varieties show "No NSIC number", not the body's name. */
+/** The pre-NSIC (Philippine Seed Board) varieties show "No NSIC number", not the body's name. */
 class RiceVarietyNsicLabelTest extends TestCase
 {
     public function test_seed_board_rows_show_no_nsic_number_and_real_numbers_stay(): void

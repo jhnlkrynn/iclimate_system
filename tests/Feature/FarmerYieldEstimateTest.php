@@ -242,7 +242,7 @@ class FarmerYieldEstimateTest extends TestCase
         Queue::fake();
         $html = $this->home($farmer);
 
-        // 2026-10 (Naicel, farmer Task 3): asked at once in the notification bell, not with a card on Home; never "being prepared".
+        // Asked at once in the notification bell, not with a card on Home; never "being prepared".
         $this->assertYieldCard($html, null, null);
         $this->assertStringNotContainsString('being prepared', $html);
         $this->assertDatabaseHas('notifications', ['user_id' => $farmer->id, 'category' => 'setup:farm_area', 'title' => 'Add your farm size']);

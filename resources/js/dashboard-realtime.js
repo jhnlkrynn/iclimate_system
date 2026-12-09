@@ -40,7 +40,7 @@ export function applyFetchTimes(scope = document) {
             if (clock) clock.textContent = CLOCK.format(new Date(at));
             moved = true;
         });
-        // TC-WTH-007: a fetch that just succeeded makes an "out of date" warning for the same data untrue.
+        // A fetch that just succeeded makes an "out of date" warning for the same data untrue.
         scope.querySelectorAll(`[data-stale-banner][data-stale-kind="${kind}"]`).forEach((banner) => {
             if (at > Date.now() - 10 * 60 * 1000) banner.hidden = true;
         });

@@ -10,7 +10,7 @@
 //   <form data-ic-confirm="Delete this record?">            asks first (Delete / Archive / Publish …)
 //   window.iClimateModal.open({ title, description, icon, kicker, body, actions, note, size, trigger })
 
-import { t } from './i18n.js'; // TC-LOC-001 (2026-12-08): words in the page's language
+import { t } from './i18n.js'; // Words in the page's language
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

@@ -21,7 +21,7 @@ return [
     ],
 
     /*
-    | Harvest timing (panel revision 1.3). A harvest more than `on_time_tolerance_days` before the expected harvest
+    | Harvest timing. A harvest more than `on_time_tolerance_days` before the expected harvest
     | date is "Early", more than that after it is "Late"; otherwise "On time". An early or late harvest needs a reason.
     */
     'harvest_timing' => [

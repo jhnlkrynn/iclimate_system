@@ -1,5 +1,5 @@
-{{-- Farmer – Naicel (2026-10): the Activity Calendar and the actual-harvest question on My Farm. Tap a date, choose
-     Planted or Harvested and the farm (John Luke's farms). A grid on wide screens, a list by month on the phone.
+{{-- The Activity Calendar and the actual-harvest question on My Farm. Tap a date, choose
+     Planted or Harvested and the farm. A grid on wide screens, a list by month on the phone.
      Saved in the existing planting records (FarmerActivityController). --}}
 @php
     $date = fn ($value) => $value ? \Illuminate\Support\Carbon::parse($value)->locale(app()->getLocale())->translatedFormat('M j, Y') : '—';
@@ -40,7 +40,7 @@
                     <button type="button" class="fad-btn is-quiet" data-fmf-survey-skip>{{ __('farmer.yield_survey.skip') }}</button>
                 </div>
             </div>
-            {{-- Panel revision 1.2: or type the harvest in sacks, kilograms or tons; it is turned into t/ha. --}}
+            {{-- Or type the harvest in sacks, kilograms or tons; it is turned into t/ha. --}}
             <label class="fmf-field">
                 <span>{{ app()->getLocale() === 'fil' ? 'Laki ng inani (ektarya)' : 'Area harvested (hectares)' }}</span>
                 <input class="fad-input" type="number" id="ysArea" min="0.01" step="0.01" inputmode="decimal" value="{{ $yieldSurvey['area'] ?? '' }}">
@@ -171,7 +171,7 @@
                     data-expected-word="{{ $actFil ? 'Inaasahang ani' : 'Expected harvest' }}"
                     data-unknown-variety="{{ $actFil ? 'Hindi alam ang variety' : 'Unknown variety' }}">
                 </div>
-                {{-- Panel revision 1.3: asked only when the harvest date is early or late. --}}
+                {{-- Asked only when the harvest date is early or late. --}}
                 @include('partials.harvest-timing-fields', ['timingWrap' => 'fmf-field', 'timingInput' => 'fad-input', 'timingError' => 'fmf-error', 'timingBag' => 'activity'])
                 <div class="fmf-dialog-actions">
                     <button type="submit" class="fad-btn is-primary">{{ __('farmer.activity.save') }}</button>

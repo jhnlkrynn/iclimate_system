@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** SQA 2026-12-05 TC-SRV-010: the SUS survey is back (it had been replaced by a redirect). */
+/** The SUS survey is back (it had been replaced by a redirect). */
 class UsabilitySurveyTest extends TestCase
 {
     use RefreshDatabase;

@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** SQA 2026-12-04 (TC-SRV-009): MAO Staff see farmers' survey averages and comments per subject. */
+/** MAO Staff see farmers' survey averages and comments per subject. */
 class MaoSurveyResultsTest extends TestCase
 {
     use RefreshDatabase;

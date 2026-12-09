@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>Send Alert</x-slot:title>
-    {{-- Manuscript – Naicel (2026-10-08), Phase 6: AdvisoryAlertController. Compose an alert, send it now or schedule
+    {{-- AdvisoryAlertController. Compose an alert, send it now or schedule
          it; the history shows how many farmers got each alert and how many read it. --}}
     @php $tz = \App\Support\BusinessClock::timezone(); @endphp
     <div class="mfd itd itp" data-alerts-page>

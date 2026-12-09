@@ -29,7 +29,7 @@ class FarmerDashboardSetupController extends Controller
             'farm_type' => ['nullable', 'string', Rule::in(FarmerPlantingSchedule::FARM_TYPES)],
         ], [
             'farm_area.decimal' => __('farmer.popup.size.decimals'),
-            'farm_area.gt' => __('farmer.popup.size.positive'),   // SQA 2026-12-04 (TC-FDB-018): 0 says why
+            'farm_area.gt' => __('farmer.popup.size.positive'),   // 0 says why
             'farm_area.max' => __('farmer.popup.size.too_big', ['max' => number_format((float) config('farms.max_hectares', 10000))]),
             'farm_area.*' => __('farmer.popup.size.invalid'),
             'farm_type.*' => __('farmer.popup.size.farm_type_invalid'),

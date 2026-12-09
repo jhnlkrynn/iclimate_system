@@ -62,7 +62,7 @@ final class CacheScope
         AdvisoryFeedback::class => ['advisory-feedback'],
         FeedPost::class => ['community-posts'],
         FeedMedia::class => ['community-posts'],
-        // community-comments: also read by the farmers' Announcements (TC-FED-013); reactions are not shown there.
+        // community-comments: also read by the farmers' Announcements; reactions are not shown there.
         FeedComment::class => ['community-activity', 'community-comments'],
         FeedReaction::class => ['community-activity'],
         // 'notification-reads': who got / read an alert (MAO Send Alert history), joined when the read flag flips too.
@@ -139,7 +139,7 @@ final class CacheScope
         'internal-status' => ['users', 'farmers', 'planting', 'climate', 'rice', 'advisories', 'community-posts', 'notifications',
             'reports', 'field-reports', 'risk', 'weather', 'predictions', 'ml-models', 'analytics'],
         // Includes the Announcements (community posts and their comments) shown to farmers.
-        // community-comments: farmers comment on the Announcements here (TC-FED-013, 2026-12-07).
+        // community-comments: farmers comment on the Announcements here.
         'advisories-index' => ['users', 'advisories', 'advisory-sources', 'advisory-feedback', 'weather', 'risk', 'analytics', 'typhoon', 'community-posts', 'community-comments'],
         'advisories-summary' => ['advisories', 'weather', 'advisory-sources'],
         'calendar' => ['users', 'farmers', 'planting', 'advisories', 'community-posts'],
@@ -348,7 +348,7 @@ final class CacheScope
     }
 
     /**
-     * SQA 2026-12-04 (CSV import): run many writes and retire their caches once at the end, not once per row. A
+     * Run many writes and retire their caches once at the end, not once per row. A
      * 3,000-row import otherwise made ten cache queries per row and ran past PHP's time limit. Model events still
      * fire (author, MAO setup reminders, forecast invalidation); only this cache retirement is collected.
      *

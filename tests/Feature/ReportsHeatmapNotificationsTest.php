@@ -319,7 +319,7 @@ class ReportsHeatmapNotificationsTest extends TestCase
 
         $run = AnalyticsRun::query()->latest('id')->firstOrFail();
 
-        // SQA 2026-12-04 (TC-PAD-013): straight to Advisories with ?run= (the old management page redirected again and
+        // Straight to Advisories with ?run= (the old management page redirected again and
         // dropped both the run and the message).
         $response->assertRedirect(route('planting-advisories.index', ['show' => 'all', 'run' => $run->uuid]));
         $this->assertSame('advisory_ai', $run->type);

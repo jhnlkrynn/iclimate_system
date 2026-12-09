@@ -52,7 +52,7 @@ class AdvisoryFeedbackTest extends TestCase
         ]);
     }
 
-    /** SQA 2026-12-04 (TC-SRV-007): a draft, pending or archived advisory cannot be rated. */
+    /** A draft, pending or archived advisory cannot be rated. */
     public function test_feedback_on_an_unpublished_advisory_is_refused(): void
     {
         $farmer = User::factory()->farmer()->create();

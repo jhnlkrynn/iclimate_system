@@ -13,7 +13,7 @@ class SystemAuditLogger
 {
     public static function record(string $action, ?Request $request = null, array $context = [], ?User $user = null, ?Model $model = null): void
     {
-        // Panel revision 4.4 D: an MAO user's action also goes to the MAO Activity Log (no-op for other roles).
+        // An MAO user's action also goes to the MAO Activity Log (no-op for other roles).
         \App\Services\Mao\MaoActivityLogger::log($user ?? $request?->user(), $action, $context, $model);
 
         if (! \App\Support\SchemaCache::hasTable('system_logs')) {

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Panel revision 4.4 A: an account still on the default MAO password (must_change_password) is sent to the
+ * An account still on the default MAO password (must_change_password) is sent to the
  * "Change your password" page before anything else. "Skip for now" (allowed while iclimate.mao_allow_skip_password_change
  * is true) lets them in for this session only; the prompt comes back at the next sign-in.
  */

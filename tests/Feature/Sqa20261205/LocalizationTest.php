@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/** SQA run 2026-12-05: TC-LOC-001 (no English labels left for a Filipino reader) and TC-LOC-002 (Filipino month names). */
+/** No English labels left for a Filipino reader, and Filipino month names. */
 class LocalizationTest extends TestCase
 {
     use RefreshDatabase;
@@ -87,7 +87,7 @@ class LocalizationTest extends TestCase
         // The language picker (the same request the top bar sends).
         $this->actingAs($user)->post(route('farmer.dashboard.language'), ['language' => $language])->assertRedirect();
         $html = $this->actingAs($user)->withCookie('farmer_language', $language)->get($url)->assertOk()->getContent();
-        // TC-LOC-001 (2026-12-08): <template> contents are kept: pop-up shells (loading / error states) live there.
+        // <template> contents are kept: pop-up shells (loading / error states) live there.
         $html = (string) preg_replace('#<(script|style|svg)\b.*?</\1>#si', ' ', $html);
         preg_match_all('#(?:placeholder|aria-label|title|alt)="([^"]+)"#i', $html, $attrs);
         $text = html_entity_decode(strip_tags((string) preg_replace('#<(br|p|div|li|h\d|label|option|button|a|td|th|span|small|strong|dt|dd|summary|legend|time)\b#i', "\n<$1", $html)));
@@ -107,7 +107,7 @@ class LocalizationTest extends TestCase
             '/messages', '/profile', '/farmer/farms/create', '/notifications', '/farmer/survey', '/calendar', '/farmer/planting-schedules/create', '/farmer/my-reports', '/usability-survey'];
         // Names and data (people, farms, places, offices, the language names in the language picker) and the seed terms PhilRice
         // also uses in Filipino (hybrid, inbred, amylose) read the same in both, as does the loanword Email. "Password" and the
-        // menu's "Home" are no longer allowed (TC-LOC-001, 2026-12-08: the owner asked for Filipino words for both).
+        // menu's "Home" are no longer allowed (both use Filipino words).
         $data = '/^(System Usability Scale$|Email$|Hybrid$|Inbred|Amylose|Bukid|Cumba|Paalala|Mensahe|Farm 1|Barangay$|English$|Filipino$|Municipal Agricultur(e|al) Office|BatStateU|© \d{4} iClimate|iClimate|Climora|Lian\b|'.preg_quote($farmer->name, '/').'|'.implode('|', array_map(fn ($b) => preg_quote($b, '/').'$', array_keys(\App\Support\LianBarangays::options(false)))).')/';
         foreach ($pages as $url) {
             $english = $this->allLines($farmer, 'en', $url);

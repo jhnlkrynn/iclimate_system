@@ -15,7 +15,7 @@ use App\Support\SchemaCache;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * MAO/IT – Naicel (2026-10-07): data the MAO has not added yet goes to the notification bell, not to empty cards on the
+ * Data the MAO has not added yet goes to the notification bell, not to empty cards on the
  * MAO dashboard. Same behaviour as the farmer reminders (App\Services\Farmer\FarmerMissingInfoNotifier).
  *
  * One notification per missing item, for every MAO account, in the MAO's language (English unless they picked
@@ -163,7 +163,7 @@ class MaoMissingDataNotifier
      */
     public static function linkFor(?string $category, ?User $user = null): ?array
     {
-        // MAO – Naicel (2026-10-09): a farmer sign-up to approve links to Farmer Approvals.
+        // A farmer sign-up to approve links to Farmer Approvals.
         if (($approval = FarmerApprovalNotifier::linkFor($category, $user)) !== null) {
             return $approval;
         }

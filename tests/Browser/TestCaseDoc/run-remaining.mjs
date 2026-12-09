@@ -45,7 +45,7 @@ async function login(page, baseUrl, creds) {
 
 const results = {};
 
-// 1. TC-ALR-020 (local only)
+// 1. An MAO alert reaches the farmer (local only)
 async function runAlr020() {
     const farmerCred = cred('UAT_FARMER');
     const maoCred = cred('UAT_MAO');
@@ -101,7 +101,7 @@ async function runAlr020() {
     }
 }
 
-// 2. TC-PER-002 (live https://iclimate-lian.tech, read-only, Slow 3G)
+// 2. Dashboard load time on Slow 3G (live https://iclimate-lian.tech, read-only, Slow 3G)
 async function runPer002() {
     const liveCred = cred('LIVE_UAT_FARMER');
     const browser = await chromium.launch();
@@ -145,7 +145,7 @@ async function runPer002() {
     }
 }
 
-// 3. TC-CMP-001 (Chromium, Firefox, WebKit on local server)
+// 3. Cross-browser check (Chromium, Firefox, WebKit on local server)
 async function runCmp001() {
     const farmerCred = cred('UAT_FARMER');
     const maoCred = cred('UAT_MAO');
@@ -213,7 +213,7 @@ async function runCmp001() {
     };
 }
 
-// 4. TC-USB-005 (iPhone 13 & Pixel 7 + axe-core WCAG AA contrast + >= 14px body text + heat map pan/zoom)
+// 4. Mobile usability (iPhone 13 & Pixel 7 + axe-core WCAG AA contrast + >= 14px body text + heat map pan/zoom)
 async function runUsb005() {
     const farmerCred = cred('UAT_FARMER');
     const browser = await chromium.launch();

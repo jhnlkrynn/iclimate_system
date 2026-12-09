@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 8: Maintenance mode (System Settings). While it is on, everyone except IT
+ * Maintenance mode (System Settings). While it is on, everyone except IT
  * sees the maintenance page; the sign-in pages stay open so IT can log in and switch it off. Reads the settings file
  * only (no database query).
  */

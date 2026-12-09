@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Panel revision 1.1: a farmer can belong to more than one farmer organization.
+ * A farmer can belong to more than one farmer organization.
  *
  * farmer_organization_members is the membership list (farmer ↔ organization, with the date joined). The table is not
  * called farmer_organizations because that name already holds the organizations themselves.

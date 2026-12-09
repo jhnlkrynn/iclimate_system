@@ -146,7 +146,7 @@ html[data-theme="dark"] .hmx-badge.is-moderate { background: #57430c; color: #ff
 html[data-theme="dark"] .hmx-badge.is-high { background: #5c1c1c; color: #ffd0d0; }
 html[data-theme="dark"] .hmx-badge.is-nodata { background: #2c363c; color: #d5dde2; }
 
-/* Manuscript – Naicel (2026-10-08): the map layer choice (Flood-prone / Drought-prone / Expected yield), under the
+/* The map layer choice (Flood-prone / Drought-prone / Expected yield), under the
    This Week / 2 Weeks switch. */
 .hmx-layer { position: absolute; top: 5.25rem; right: .75rem; z-index: 500; display: inline-flex; align-items: center; gap: .55rem; padding: .45rem .55rem .45rem .9rem; border-radius: 14px; background: #fff; border: 1px solid var(--sage-200); box-shadow: 0 4px 14px rgb(var(--sage-950-rgb) / .16); font-size: 1rem; font-weight: 700; color: var(--sage-700); max-width: calc(100% - 1.5rem); }
 .hmx-layer select { min-height: 44px; max-width: 100%; border: 0; background: var(--sage-50); border-radius: 10px; padding: .5rem .8rem; font: inherit; font-weight: 700; color: var(--sage-700); white-space: normal; }
@@ -158,7 +158,6 @@ html[data-theme="dark"] .hmx-badge.is-nodata { background: #2c363c; color: #d5dd
 .hmx-legend[hidden] { display: none; }
 html[data-theme="dark"] .hmx-layer { background: var(--sage-950); border-color: var(--sage-800); color: var(--sage-200); }
 html[data-theme="dark"] .hmx-layer select { background: var(--sage-900); color: var(--sage-200); }
-/* End Manuscript – Naicel */
 
 /* Farmers use the same map-left / summary-panel-right structure as MAO. The farmer-specific card remains above both. */
 .hmx.is-farmer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 500px); gap: 1.25rem; height: auto; min-height: 0; align-items: start; }
@@ -234,7 +233,7 @@ html[data-theme="dark"] .hmx-mine.is-moderate { --tone-bg: #29210f; --tone-line:
 html[data-theme="dark"] .hmx-mine.is-high { --tone-bg: #2c1513; --tone-line: #522521; --tone-ink: #ffdcd8; }
 html[data-theme="dark"] .hmx-mine-action { background: rgba(0, 0, 0, .22); }
 
-/* TC-HMP-005 (2026-12-07): the Expected yield layer prints each barangay's t/ha on the map. */
+/* The Expected yield layer prints each barangay's t/ha on the map. */
 .hmx-value-label { background: none; border: 0; }
 .hmx-value-label span { display: inline-block; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .92); color: #1f2d25; font: 700 12px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
 html[data-theme="dark"] .hmx-value-label span { background: rgba(17, 28, 23, .92); color: #e8f2ec; }

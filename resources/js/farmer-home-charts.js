@@ -1,4 +1,4 @@
-// Farmer Home's two charts (dashboards/farmer/charts.blade.php), Farmer – Naicel: "My Harvest per Season" (bars, with
+// Farmer Home's two charts (dashboards/farmer/charts.blade.php): "My Harvest per Season" (bars, with
 // the barangay average as a line) and "Next 14 Days" (highest temperature and chance of rain). The numbers come with
 // the page (a JSON block per chart, from saved data); nothing is fetched. Chart.js is the one app.js already loads.
 
@@ -85,7 +85,7 @@ export async function initFarmerHomeCharts(root) {
         });
     }
 
-    // Farmer – Naicel (2026-10-08): "Yield Comparison": this season's estimate, the usual Lian yield and the farmer's
+    // "Yield Comparison": this season's estimate, the usual Lian yield and the farmer's
     // last harvest as two or three bars in t/ha. One colour per figure, the same in both themes.
     const compareCanvas = root.querySelector('#fhCompareChart');
     if (compare && compareCanvas) {

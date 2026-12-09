@@ -125,7 +125,7 @@ class Section05DashboardTest extends TestCase
     public function test_TC_FDB_009(): void
     {
         [$farmer, $farm] = $this->approvedFarmerWithFarm();
-        // 2026-12-07: the "Expected yield" card is the farm's own stored estimate from the Yield Prediction page.
+        // The "Expected yield" card is the farm's own stored estimate from the Yield Prediction page.
         \App\Models\YieldPredictionRequest::create([
             'user_id' => $farmer->id, 'farm_id' => $farm->id, 'scope' => 'farm', 'barangay' => 'Balibago', 'season' => 'Dry',
             'farm_type' => 'Irrigated', 'area_hectares' => 1.50, 'target_month' => '2027-03-01', 'status' => 'done',

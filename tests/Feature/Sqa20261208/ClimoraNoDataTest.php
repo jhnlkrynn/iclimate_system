@@ -16,7 +16,7 @@ use Tests\Concerns\PreparesPredictions;
 use Tests\TestCase;
 
 /**
- * TC-AI-014 (2026-12-08): Climora never gives numbers when data is missing. A month after the forecast window
+ * Climora never gives numbers when data is missing. A month after the forecast window
  * (this month + 5, the Heat Map's forecast months), a passed month, a whole year, a day the daily forecast does not
  * reach, or a yield question for another year: no mm, °C or t/ha figures, and the reply says no forecast/estimate
  * exists. Months inside the window keep their figures; a long-term average is labelled "usual ..., not a forecast".

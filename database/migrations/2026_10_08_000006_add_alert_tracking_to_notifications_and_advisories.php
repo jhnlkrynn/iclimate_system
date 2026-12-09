@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Manuscript – Naicel (2026-10-08), Phase 6: advisory alerts.
+ * Advisory alerts.
  *  - notifications.read_at (when it was read) and planting_advisory_id (the advisory an alert is about), so the MAO
  *    sees how many farmers each alert reached and how many read it;
  *  - planting_advisories.scheduled_for: an alert to publish later (iclimate:publish-scheduled-alerts).

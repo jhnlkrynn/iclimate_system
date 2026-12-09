@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * The Forecast page's small survey (2026-10, Farmer – Naicel): "Tama ba ang taya ng panahon kahapon?" — Tama / Medyo /
+ * The Forecast page's small survey: "Tama ba ang taya ng panahon kahapon?" — Tama / Medyo /
  * Mali and what really happened. It reuses the weather feedback backend (WeatherFeedbackService, the
  * weather_forecast_feedback table) with forecast_type "daily". Stored data only: nothing is retrained or changed.
  */
