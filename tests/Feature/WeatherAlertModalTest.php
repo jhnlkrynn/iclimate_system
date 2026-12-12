@@ -33,7 +33,7 @@ class WeatherAlertModalTest extends TestCase
         $this->assertStringNotContainsString('fh-mood-bad', $html);
         $this->assertMatchesRegularExpression('/data-slot="message"\s+hidden/', $html);
         $this->assertStringContainsString('data-weather-alert-modal', $html);
-        $this->assertStringContainsString('data-alert-key="strong_wind|'.now('Asia/Manila')->toDateString().'"', $html);
+        $this->assertStringContainsString('data-alert-key="strong_wind|'.now('Asia/Manila')->toDateString().'|', $html);
         $this->assertStringContainsString('Weather alert', $html);
         $this->assertStringContainsString('Strong wind is expected today.', $html);
         $this->assertStringContainsString('Got it', $html);
@@ -50,8 +50,13 @@ class WeatherAlertModalTest extends TestCase
             $mock->shouldReceive('dominantFarmTypes')->andReturn(array_fill_keys(LianBarangays::all(), 'Irrigated'));
         });
 
+        // 2026-12-12 (owner request): the panel opens after every log-in; on a calm day it is the green "no warning"
+        // panel, never an alert.
         $calmHtml = $this->actingAs($calmFarmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
-        $this->assertStringNotContainsString('data-weather-alert-modal', $calmHtml);
+        $this->assertStringContainsString('ic-alert-modal is-calm', $calmHtml);
+        $this->assertStringContainsString('No weather warning today', $calmHtml);
+        $this->assertStringNotContainsString('Bad weather', $calmHtml);
+        $this->assertStringNotContainsString('ic-alert-modal is-danger', $calmHtml);
 
         $filFarmer = User::factory()->farmer()->create(['barangay' => 'Prenza', 'preferred_language' => 'fil']);
         $this->seedWeather(rain: 2.0, wind: 30.0);
@@ -80,7 +85,7 @@ class WeatherAlertModalTest extends TestCase
 
         $html = $this->actingAs($mao)->get(route('mao.dashboard'))->assertOk()->getContent();
         $this->assertStringContainsString('data-weather-alert-modal', $html);
-        $this->assertStringContainsString('data-alert-key="typhoon:typhoon-2026|'.now('Asia/Manila')->toDateString().'"', $html);
+        $this->assertStringContainsString('data-alert-key="typhoon:typhoon-2026|'.now('Asia/Manila')->toDateString().'|', $html);
         $this->assertStringContainsString('Typhoon Ompong', $html);
         $this->assertStringContainsString('Got it', $html);
     }

@@ -455,6 +455,13 @@ html.ic-alert-modal-lock, html.ic-alert-modal-lock body { overflow: hidden; }
 }
 .ic-alert-modal-btn:hover { background: #a82b22; }
 .ic-alert-modal-btn:focus-visible { outline: 3px solid #c8372d; outline-offset: 2px; }
+/* 2026-12-12: watch (be careful) is amber and calm (no warning today) is green; only danger stays red. */
+.ic-alert-modal.is-watch .ic-alert-modal-head, .ic-alert-modal.is-watch .ic-alert-modal-btn { background: #9a5b00; }
+.ic-alert-modal.is-watch .ic-alert-modal-btn:hover { background: #7d4a00; }
+.ic-alert-modal.is-watch .ic-alert-modal-btn:focus-visible { outline-color: #9a5b00; }
+.ic-alert-modal.is-calm .ic-alert-modal-head, .ic-alert-modal.is-calm .ic-alert-modal-btn { background: #2f6b3a; }
+.ic-alert-modal.is-calm .ic-alert-modal-btn:hover { background: #24552e; }
+.ic-alert-modal.is-calm .ic-alert-modal-btn:focus-visible { outline-color: #2f6b3a; }
 html[data-theme="dark"] .ic-alert-modal-panel { background: #1b2420; color: #e8ece9; }
 html[data-theme="dark"] .ic-alert-modal-msg { color: #e8ece9; }
 @media (max-width: 575.98px) {

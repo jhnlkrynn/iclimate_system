@@ -785,6 +785,7 @@ return [
             'headline_good' => 'Good weather',
             'headline_bad' => 'Bad weather',
             'headline_alert' => 'Weather alert',
+            'headline_calm' => 'No weather warning today',   // 2026-12-12: the log-in weather panel on a calm day
             'headline_info' => 'Today',
             'got_it' => 'Got it',
             'good_reason' => ':condition, :temperature°C, and :risk barangay risk make conditions suitable for normal farm work.',

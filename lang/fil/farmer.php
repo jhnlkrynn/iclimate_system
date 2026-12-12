@@ -775,6 +775,7 @@ return [
             'headline_good' => 'Magandang panahon',
             'headline_bad' => 'Masamang panahon',
             'headline_alert' => 'Babala sa panahon',
+            'headline_calm' => 'Walang babala sa panahon ngayon',   // 2026-12-12: the log-in weather panel on a calm day
             'headline_info' => 'Ngayong araw',
             'got_it' => 'Nakuha ko',
             'good_reason' => ':condition, :temperature°C, at :risk na panganib sa barangay kaya ang kondisyon para sa karaniwang gawain sa bukid.',

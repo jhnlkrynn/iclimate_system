@@ -4,8 +4,12 @@
     $isActive = is_array($alert) && trim((string) ($alert['message'] ?? '')) !== '';
     $alertId = $isActive ? (string) ($alert['id'] ?? 'alert') : '';
     $alertDate = $isActive ? (string) ($alert['date'] ?? now('Asia/Manila')->toDateString()) : '';
-    $alertKey = $isActive ? $alertId.'|'.$alertDate : '';
-    $tone = $isActive && in_array($alert['tone'] ?? null, ['danger', 'watch'], true) ? $alert['tone'] : 'danger';
+    // 2026-12-12: "Got it" hides the panel until the next log-in (the session id changes at every log-in), so it
+    // opens again after each log-in instead of staying hidden for the rest of the day.
+    $loginKey = substr(hash('sha256', (string) session()->getId()), 0, 12);
+    $alertKey = $isActive ? $alertId.'|'.$alertDate.'|'.$loginKey : '';
+    // calm: no warning today (green, never styled as an alarm); watch: be careful (amber); danger: red.
+    $tone = $isActive && in_array($alert['tone'] ?? null, ['danger', 'watch', 'calm'], true) ? $alert['tone'] : 'danger';
     $icon = $isActive ? (string) ($alert['icon'] ?? 'alert') : 'alert';
     $title = $isActive ? (string) ($alert['title'] ?? __('farmer.home.message.headline_alert')) : '';
     $message = $isActive ? (string) $alert['message'] : '';

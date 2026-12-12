@@ -191,12 +191,15 @@
         @endphp
         @php
             $fm = $f['message'] ?? [];
-            $weatherAlert = in_array($fm['tone'] ?? null, ['watch', 'danger'], true) ? [
+            // 2026-12-12 (owner request): the weather panel opens after every log-in. A warning day shows the warning; a
+            // calm day shows a green "No weather warning today" with today's message, so it is never a false alarm.
+            $isWarning = in_array($fm['tone'] ?? null, ['watch', 'danger'], true);
+            $weatherAlert = trim((string) ($fm['text'] ?? '')) !== '' ? [
                 'id' => (string) ($fm['key'] ?? 'alert'),
                 'date' => \Carbon\CarbonImmutable::now(\App\Services\Analytics\FarmerDashboardService::TIMEZONE)->toDateString(),
-                'tone' => (string) $fm['tone'],
-                'icon' => (string) ($fm['icon'] ?? 'alert'),
-                'title' => (string) ($fm['headline'] ?? __('farmer.home.message.headline_bad')),
+                'tone' => $isWarning ? (string) $fm['tone'] : 'calm',
+                'icon' => $isWarning ? (string) ($fm['icon'] ?? 'alert') : 'check',
+                'title' => $isWarning ? (string) ($fm['headline'] ?? __('farmer.home.message.headline_bad')) : __('farmer.home.message.headline_calm'),
                 'message' => (string) ($fm['text'] ?? ''),
             ] : null;
         @endphp
