@@ -58,7 +58,7 @@ class FarmerAdvisoryView
         'thunderstorm' => '/thunderstorm/i',
         'rain' => '/\brain|shower/i',                       // \b: not "drainage"
         'heat' => '/\bheat\b|hot weather|high temperature/i',
-        'dry' => '/\bdry\b|dry spell|drought|below[- ]normal rain|water shortage/i',
+        'dry' => '/\bdry\b|dry spell|drought|below[- ]normal rain|water shortage|low (forecast )?rainfall|water loss|supplemental irrigation/i',
         'wind' => '/strong wind|gust/i',
     ];
 
@@ -132,7 +132,24 @@ class FarmerAdvisoryView
         return self::localize($title, $locale);
     }
 
-    public function __construct(private readonly PlantingAdvisory $advisory) {}
+    /** 2026-12-12: the reader's language; every text this view returns follows it (AdvisoryTranslation for the advisory's own words). */
+    private readonly string $locale;
+
+    public function __construct(private readonly PlantingAdvisory $advisory, ?string $locale = null)
+    {
+        $this->locale = ($locale ?? (app()->bound('translator') ? app()->getLocale() : 'en')) === 'fil' ? 'fil' : 'en';
+    }
+
+    private function t(string $key, array $replace = []): string
+    {
+        if (! app()->bound('translator')) {   // plain unit tests: the English file as written
+            $line = (string) data_get(require dirname(__DIR__, 2).'/lang/en/advisory_view.php', $key, $key);
+
+            return strtr($line, collect($replace)->mapWithKeys(fn ($v, $k) => [':'.$k => (string) $v])->all());
+        }
+
+        return (string) trans('advisory_view.'.$key, $replace, $this->locale);
+    }
 
     public function isPagasa(): bool
     {
@@ -146,9 +163,9 @@ class FarmerAdvisoryView
 
 
         return match (true) {
-            $this->isPagasa() => 'PAGASA',
-            stripos($source, 'mao') !== false => 'Municipal Agriculture Office (MAO)',
-            default => 'iClimate, based on the weather forecast',
+            $this->isPagasa() => $this->t('source.pagasa'),
+            stripos($source, 'mao') !== false => $this->t('source.mao'),
+            default => $this->t('source.iclimate'),
         };
     }
 
@@ -156,28 +173,28 @@ class FarmerAdvisoryView
     public function eyebrow(): string
     {
         return match (true) {
-            $this->isPagasa() => 'Official PAGASA Advisory',
-            stripos((string) $this->advisory->source, 'mao') !== false => 'Advice from the Municipal Agriculture Office',
-            default => 'Farm advice from iClimate',
+            $this->isPagasa() => $this->t('eyebrow.pagasa'),
+            stripos((string) $this->advisory->source, 'mao') !== false => $this->t('eyebrow.mao'),
+            default => $this->t('eyebrow.iclimate'),
         };
     }
 
     public function area(): string
     {
         return $this->advisory->target_barangay
-            ? 'Barangay '.$this->advisory->target_barangay.', Lian'
-            : 'All barangays in Lian';
+            ? $this->t('area.barangay', ['barangay' => $this->advisory->target_barangay])
+            : $this->t('area.all');
     }
 
     public function farmerArea(): string
     {
         if ($scope = data_get($this->advisory->metadata, 'scope_name')) {
-            return $scope;
+            return self::localize((string) $scope, $this->locale);
         }
 
         return $this->advisory->target_barangay
-            ? 'Barangay '.$this->advisory->target_barangay.', Lian, Batangas'
-            : 'Lian, Batangas';
+            ? $this->t('area.farmer_barangay', ['barangay' => $this->advisory->target_barangay])
+            : $this->t('area.farmer_all');
     }
 
     public function farmerRiskLevel(): string
@@ -211,25 +228,26 @@ class FarmerAdvisoryView
             }
         }
 
-        $summary = $this->quickSummary()[0] ?? '';
+        $summary = $this->quickSummary('en')[0] ?? '';
         $isRawPagasaDump = $summary === ''
             || (bool) preg_match('/\b(?:Region\s*(?:4A|IV-?A)|WEATHER\s+CONDITIONS|Forecast\s+Rainfall|Relative\s+Humidity)\b|:\s*\d+\s*[–-]\s*\d+|\bNo\.\s*$/i', $summary);
 
         if (! $isRawPagasaDump) {
-            return $summary;
+            // The check above reads the English; what is shown is in the reader's language.
+            return $this->locale === 'fil' ? ($this->quickSummary('fil')[0] ?? $summary) : $summary;
         }
 
-        $clean = collect($this->farmEffects())->first(
+        $clean = collect($this->farmEffects('en'))->first(
             fn (string $line): bool => ! preg_match('/\b(?:Region\s*(?:4A|IV-?A)|WEATHER\s+CONDITIONS|Forecast\s+Rainfall|Relative\s+Humidity)\b|:\s*\d+\s*[–-]\s*\d+|\bNo\.\s*$/i', $line)
         );
 
-        return $clean ?: 'Weather conditions may affect rice fields today.';
+        return $clean ? self::localize($clean, $this->locale) : $this->t('effect_fallback');
     }
 
     /** "What to do": 1-3 simple, physical actions from AdvisoryActionRules (or explicit custom recommended_action). */
-    public function farmerAction(string $locale = 'en', ?string $cropStage = null): string
+    public function farmerAction(?string $locale = null, ?string $cropStage = null): string
     {
-        $lang = $locale === 'fil' ? 'fil' : 'en';
+        $lang = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
         $rawRecommended = trim((string) $this->advisory->recommended_action);
         $storedEn = data_get($this->advisory->metadata, 'actions_en');
         $rules = app(\App\Services\Advisories\AdvisoryActionRules::class);
@@ -271,36 +289,39 @@ class FarmerAdvisoryView
     public function alertLevel(): ?array
     {
         return match ($this->advisory->severity) {
-            PlantingAdvisory::SEVERITY_MODERATE => ['label' => 'Alert level: Moderate', 'tone' => 'watch'],
-            PlantingAdvisory::SEVERITY_HIGH => ['label' => 'Alert level: High', 'tone' => 'danger'],
-            PlantingAdvisory::SEVERITY_CRITICAL => ['label' => 'Alert level: Critical', 'tone' => 'danger'],
+            PlantingAdvisory::SEVERITY_MODERATE => ['label' => $this->t('alert.moderate'), 'tone' => 'watch'],
+            PlantingAdvisory::SEVERITY_HIGH => ['label' => $this->t('alert.high'), 'tone' => 'danger'],
+            PlantingAdvisory::SEVERITY_CRITICAL => ['label' => $this->t('alert.critical'), 'tone' => 'danger'],
             default => null,
         };
     }
 
     /** 1–3 short sentences: the advisory summary without system prefixes. */
-    public function quickSummary(): array
+    public function quickSummary(?string $locale = null): array
     {
-        $sentences = $this->sentences($this->stripPrefix($this->advisory->displaySummary()));
+        $sentences = $this->sentences($this->stripPrefix(($locale ?? $this->locale) === 'fil' ? $this->advisory->localSummary('fil') : $this->advisory->displaySummary()));
 
         return array_slice($sentences, 0, 3);
     }
 
     /** What the weather means for the field: the advisory's own situation lines, then the fixed explanations. */
-    public function farmEffects(): array
+    public function farmEffects(?string $locale = null): array
     {
-        [$situation] = $this->messageParts();
-        $lines = $this->without($situation, $this->quickSummary());
+        $locale = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
+        // The kind of weather is read from the English; the lines shown are in the reader's language.
+        [$situationEn] = $this->messageParts($this->advisory->displayMessage());
+        [$situation] = $locale === 'fil' ? $this->messageParts($this->advisory->localMessage('fil')) : [$situationEn];
+        $lines = $this->without($situation, $this->quickSummary($locale));
 
-        $hazardText = implode(' ', [$this->advisory->title, $this->advisory->displaySummary(), implode(' ', $situation)]);
+        $hazardText = implode(' ', [$this->advisory->title, $this->advisory->displaySummary(), implode(' ', $situationEn)]);
         $hazards = [];
         foreach (self::HAZARD_PATTERNS as $hazard => $pattern) {
             if (preg_match($pattern, $hazardText)) {
                 $hazards[] = $hazard;
             }
         }
-        // The stronger kind of rain already covers ordinary rain.
-        if (array_intersect($hazards, ['typhoon', 'heavy_rain', 'thunderstorm'])) {
+        // The stronger kind of rain already covers ordinary rain; "low rainfall" is dry weather, not rain.
+        if (array_intersect($hazards, ['typhoon', 'heavy_rain', 'thunderstorm', 'dry'])) {
             $hazards = array_values(array_diff($hazards, ['rain']));
         }
         if (in_array('typhoon', $hazards, true)) {
@@ -309,7 +330,7 @@ class FarmerAdvisoryView
 
         foreach (array_slice($hazards, 0, 2) as $hazard) {
             foreach (self::FARM_EFFECTS[$hazard] as $line) {
-                $lines[] = $line;
+                $lines[] = self::localize($line, $locale);
             }
         }
 
@@ -317,12 +338,13 @@ class FarmerAdvisoryView
     }
 
     /** What to do: 1-3 simple, physical actions (stored in metadata or computed via AdvisoryActionRules). */
-    public function actions(string $locale = 'en', ?string $cropStage = null): array
+    public function actions(?string $locale = null, ?string $cropStage = null): array
     {
-        $lang = $locale === 'fil' ? 'fil' : 'en';
+        $lang = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
         $stored = data_get($this->advisory->metadata, 'actions_'.$lang);
 
-        if ($cropStage === null && is_array($stored) && $stored !== []) {
+        // iClimate's own rule advice is worked out again from its text, so a fix to the rules reaches advice already posted.
+        if ($cropStage === null && is_array($stored) && $stored !== [] && $this->advisory->advisory_rule_id === null) {
             return array_slice(array_values(array_filter(array_map('strval', $stored))), 0, 3);
         }
 
@@ -333,16 +355,9 @@ class FarmerAdvisoryView
     /** Short safety reminder that replaces the long disclaimer. */
     public function importantNote(): array
     {
-        if ($this->isPagasa()) {
-            return [
-                'This advice is based on PAGASA weather information for Lian or Batangas.',
-                'During severe weather, always follow official PAGASA and local government safety announcements.',
-            ];
-        }
-
         return [
-            'This advice is based on the weather forecast. Conditions on your farm may be different, so check your field first.',
-            'During severe weather, always follow official PAGASA and local government safety announcements.',
+            $this->t($this->isPagasa() ? 'note.pagasa' : 'note.forecast'),
+            $this->t('note.official'),
         ];
     }
 
@@ -399,22 +414,22 @@ class FarmerAdvisoryView
     /* ------------------------------------------------------------------ text helpers */
 
     /** @return array{0: string[], 1: string[]} [situation sentences, farm guidance sentences] */
-    private function messageParts(): array
+    private function messageParts(?string $message = null): array
     {
         $situation = [];
         $guidance = [];
 
-        foreach (preg_split('/\R+/u', $this->advisory->displayMessage()) as $line) {
+        foreach (preg_split('/\R+/u', $message ?? $this->advisory->displayMessage()) as $line) {
             $line = trim(preg_replace('/^[\s•·\-\*\?]+/u', '', $line));
             if ($line === '' || preg_match('/^Official PAGASA .*Advisory for/i', $line)) {
                 continue;
             }
 
-            if (preg_match('/^(Weather Situation|Farm Guidance|Details|Source)\s*:\s*(.*)$/i', $line, $match)) {
-                $label = strtolower($match[1]);
-                if ($label === 'weather situation') {
+            if (preg_match('/^(Weather Situation|Farm Guidance|Details|Source|Kalagayan ng Panahon|Gabay sa Bukid|Detalye|Pinagmulan)\s*:\s*(.*)$/iu', $line, $match)) {
+                $label = mb_strtolower($match[1]);
+                if (in_array($label, ['weather situation', 'kalagayan ng panahon'], true)) {
                     array_push($situation, ...$this->sentences($match[2]));
-                } elseif ($label === 'farm guidance') {
+                } elseif (in_array($label, ['farm guidance', 'gabay sa bukid'], true)) {
                     array_push($guidance, ...$this->sentences($match[2]));
                 }
 
@@ -424,7 +439,7 @@ class FarmerAdvisoryView
 
             foreach ($this->sentences($this->stripPrefix($line)) as $sentence) {
                 // System notes about the forecast window and how the advisory was generated.
-                if (preg_match('/^(Forecast period|Horizon)\s*:|^This advisory is generated from/i', $sentence)) {
+                if (preg_match('/^(Forecast period|Horizon|Saklaw ng forecast|Saklaw)\s*:|^This advisory is generated from|^Ginawa ang payong ito mula/iu', $sentence)) {
                     continue;
                 }
                 $situation[] = $sentence;
@@ -436,7 +451,7 @@ class FarmerAdvisoryView
 
     private function stripPrefix(string $text): string
     {
-        return trim(preg_replace('/^(PAGASA (Update|Notice|Warning|Alert)|\d+-Day outlook)\s*:\s*/i', '', trim($text)));
+        return trim(preg_replace('/^(PAGASA (Update|Notice|Warning|Alert)|(?:\d+-Day|24-Hour|Hourly Update|Forecast) outlook|Pananaw \([^)]*\))\s*:\s*/iu', '', trim($text)));
     }
 
     /** @return string[] */

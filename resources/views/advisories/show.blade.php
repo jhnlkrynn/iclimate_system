@@ -29,8 +29,8 @@
         <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
             <div>
                 <div class="eyebrow mb-2">{{ __('advisory_modal.details') }}</div>
-                <h1 class="h2 fw-bold mb-2">{{ $advisory->title }}</h1>
-                <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $advisory->displaySummary() }}</p>
+                <h1 class="h2 fw-bold mb-2">{{ $advisory->localTitle() }}</h1>
+                <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $advisory->localSummary() }}</p>
             </div>
             <div class="d-flex flex-wrap gap-2 advisory-hero-actions">
                 <a class="btn btn-outline-light advisory-back-btn" href="{{ url()->previous() }}">
@@ -77,9 +77,19 @@
                     </div>
                     <div class="small text-muted mb-3">{{ $tv($verification['detail']) }}</div>
                     <h2 class="h5">{{ __('advisory_modal.happening') }}</h2>
-                    <div class="advisory-full-text mb-4" style="white-space: pre-line; line-height: 1.65; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->displayMessage() }}</div>
+                    <div class="advisory-full-text mb-4" style="white-space: pre-line; line-height: 1.65; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->localMessage() }}</div>
+                    @if (\App\Services\Advisories\AdvisoryTranslation::isTranslatedFromEnglish($advisory))
+                        {{-- A translated official text keeps the original one tap away. --}}
+                        <details class="ic-collapse mb-4">
+                            <summary><span class="ic-collapse-title">{{ __('advisory_view.show_original') }}</span></summary>
+                            <div class="mt-2" lang="en" style="white-space: pre-line; line-height: 1.6; font-size: .9rem; color: var(--ic-ink-mid);"><strong>{{ $advisory->title }}</strong>
+{{ $advisory->displaySummary() }}
+
+{{ $advisory->displayMessage() }}</div>
+                        </details>
+                    @endif
                     <h2 class="h5 mt-4">{{ __('advisory_modal.what_to_do') }}</h2>
-                    <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->recommended_action ?: __('advisory_modal.default_action') }}</p>
+                    <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ (new \App\Support\FarmerAdvisoryView($advisory))->farmerAction() ?: __('advisory_modal.default_action') }}</p>
                 </div>
             </div>
 
@@ -130,7 +140,7 @@
                     @endif
 
                     <div class="small text-muted border-top pt-2 mt-3" data-advisory-weather-source>
-                        <div><strong>{{ __('advisory_modal.source') }}:</strong> {{ $wx['source'] }}@if (! empty($wx['source_url'])) &middot; <a href="{{ $wx['source_url'] }}" target="_blank" rel="noopener">{{ parse_url($wx['source_url'], PHP_URL_HOST) }}</a>@endif</div>
+                        <div><strong>{{ __('advisory_modal.source') }}:</strong> {{ $tx($wx['source']) }}@if (! empty($wx['source_url'])) &middot; <a href="{{ $wx['source_url'] }}" target="_blank" rel="noopener">{{ parse_url($wx['source_url'], PHP_URL_HOST) }}</a>@endif</div>
                         <div><strong>{{ __('advisory_modal.forecast_issued') }}:</strong> {{ $tx($wx['issued']) }}</div>
                         <div><strong>{{ __('advisory_modal.last_updated') }}:</strong> {{ $tx($wx['updated'] ? $wxTime($wx['updated']).' (Philippine time)' : 'Not available — no forecast was retrieved') }}{{ $tx(! empty($wx['stale']) ? ' — the source could not be reached, so this is the last copy retrieved' : '') }}</div>
                         @if ($wx['window_note'])<div>{{ $tx($wx['window_note']) }}</div>@endif
@@ -235,7 +245,7 @@
             </details>
             <div class="alert alert-warning shadow-sm">
                 <strong>{{ __('advisory_modal.disclaimer') }}.</strong>
-                {{ $advisory->metadata['disclaimer'] ?? __('advisory_modal.disclaimer_text') }}
+                {{ app()->getLocale() === 'fil' ? __('advisory_modal.disclaimer_text') : ($advisory->metadata['disclaimer'] ?? __('advisory_modal.disclaimer_text')) }}
             </div>
             <div class="card no-lift">
                 <div class="card-body">

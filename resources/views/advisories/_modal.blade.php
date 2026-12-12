@@ -24,7 +24,7 @@
 <header class="fad-m-head">
     <div class="fad-m-head-text">
         <p class="fad-m-eyebrow">{{ $view->eyebrow() }}</p>
-        <h2 id="fadModalTitle" tabindex="-1">{{ $advisory->title }}</h2>
+        <h2 id="fadModalTitle" tabindex="-1">{{ $advisory->localTitle() }}</h2>
         <p class="fad-m-meta">
             @if ($issued)<span>{{ __('advisory_modal.issued') }}: {{ $issued->locale(app()->getLocale())->translatedFormat('F j, Y') }}</span>@endif
             <span>{{ __('advisory_modal.for', ['area' => $displayArea]) }}</span>

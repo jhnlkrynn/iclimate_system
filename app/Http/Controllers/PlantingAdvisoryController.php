@@ -207,7 +207,7 @@ class PlantingAdvisoryController extends Controller
      */
     private function listItem(PlantingAdvisory $advisory, string $locale, ?string $cropStage = null): array
     {
-        $view = new FarmerAdvisoryView($advisory);
+        $view = new FarmerAdvisoryView($advisory, $locale);
         $tz = BusinessClock::timezone();
         $from = $advisory->valid_from?->copy()->timezone($tz);
         $until = $advisory->valid_until?->copy()->timezone($tz);
@@ -230,7 +230,7 @@ class PlantingAdvisoryController extends Controller
                 (bool) $from => trans('farmer.advisories_page.from', ['date' => $from->localFormat('M j, Y', $locale)], $locale),
                 default => null,
             },
-            'recommendation' => FarmerAdvisoryView::localize(self::oneSentence($view->farmerEffect()), $locale),   // TC-LOC-001
+            'recommendation' => self::oneSentence($view->farmerEffect()),   // TC-LOC-001
             'action' => $view->farmerAction($locale, $cropStage),
             'activity' => filled(data_get($advisory->metadata, 'mao_activity')) ? (string) data_get($advisory->metadata, 'mao_activity') : null,
             'activity_date' => $activityDate?->localFormat('M j, Y', $locale),

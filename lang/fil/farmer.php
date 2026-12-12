@@ -1260,7 +1260,7 @@ return [
         'kicker' => 'Payo sa bukid',
         'title' => 'Mga Payo',
         'intro' => 'Payo para sa inyong barangay at sa buong Lian.',
-        'types' => ['planting' => 'Pagtatanim', 'climate' => 'Panahon', 'harvesting' => 'Pag-aani', 'irrigation' => 'Patubig'],
+        'types' => ['planting' => 'Pagtatanim', 'climate' => 'Panahon', 'harvesting' => 'Pag-aani', 'irrigation' => 'Patubig', 'weather' => 'Panahon', 'typhoon' => 'Bagyo', 'flood' => 'Baha', 'drought' => 'Tagtuyot', 'heat' => 'Init', 'pest' => 'Peste', 'general' => 'Pangkalahatan'],
         'types_label' => 'Uri ng payo',
         'all_lian' => 'Buong Lian',
         'barangay' => 'Barangay',

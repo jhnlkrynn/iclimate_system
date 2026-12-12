@@ -101,4 +101,25 @@ class FarmerAdvisoryViewTest extends TestCase
         $this->assertStringNotContainsString('Forecast Rainfall', $effect);
         $this->assertStringEndsWith('.', $effect);
     }
+
+    /** 2026-12-12: the dry-weather irrigation advice once told farmers "extra water from the rain" and "clean the canals". */
+    public function test_low_rainfall_advice_is_about_dry_weather_not_rain(): void
+    {
+        $advisory = (new PlantingAdvisory)->forceFill([
+            'advisory_rule_id' => 1,
+            'title' => '7-Day Supplemental Irrigation May Be Needed',
+            'source' => 'Open-Meteo + iClimate Rules',
+            'severity' => 'information',
+            'summary' => '7-Day outlook: Low forecast rainfall and expected water loss may reduce field moisture.',
+            'message' => '7-Day outlook: Low forecast rainfall and expected water loss may reduce field moisture. Forecast period: 2026-12-12 to 2026-12-18.',
+            'metadata' => ['actions_en' => ['Clean the canals around your field.', 'Hold off on spraying until weather clears.']],
+        ]);
+        $view = new FarmerAdvisoryView($advisory);
+
+        $effects = $view->farmEffects('en');
+        $this->assertContains('Your field may get less rain than usual, so water may run low.', $effects);
+        $this->assertEmpty(preg_grep('/extra water from the rain|wash away/i', $effects));
+        $this->assertSame('Water the field early morning or late afternoon.', $view->actions('en')[0]);
+        $this->assertEmpty(preg_grep('/canal|spraying/i', $view->actions('en')));
+    }
 }

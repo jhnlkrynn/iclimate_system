@@ -932,12 +932,12 @@ final class FarmerDashboardService
         $view = new FarmerAdvisoryView($advisory);
 
         return [
-            'title' => (string) $advisory->title,
+            'title' => $advisory->localTitle(),
             'line' => (string) str($view->farmerAction() ?: $view->farmerEffect())->squish()->limit(160),
             'tone' => $view->farmerRiskTone(),
             // An advisory that warns or tells farmers to hold off; the main message then never says "good weather to plant".
             'cautions' => $view->farmerRiskTone() !== 'good'
-                || (bool) preg_match('/\b(delay|delaying|postpone|wait|avoid|hold off)\b/i', $advisory->title.' '.$view->farmerAction()),
+                || (bool) preg_match('/\b(delay|delaying|postpone|wait|avoid|hold off)\b/i', $advisory->title.' '.$view->farmerAction('en')),
             'href' => route('planting-advisories.show', $advisory),
         ];
     }
@@ -961,8 +961,9 @@ final class FarmerDashboardService
 
         return [
             'key' => $event['key'],
-            'title' => (string) $event['title'],
-            'severity' => (string) $event['severity'],
+            // The event is shared by all readers; its title and level are shown in this reader's language.
+            'title' => (string) ((isset($event['id']) ? PlantingAdvisory::query()->find($event['id'])?->localTitle() : null) ?? $event['title']),
+            'severity' => app()->getLocale() === 'fil' ? (string) (((array) trans('advisory_modal.labels'))[$event['severity']] ?? $event['severity']) : (string) $event['severity'],
             'status' => $response?->status,
             'status_label' => $response?->statusLabel(),
             'note' => $response?->note,

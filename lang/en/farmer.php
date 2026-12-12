@@ -1274,7 +1274,7 @@ return [
         'kicker' => 'Farm advice',
         'title' => 'Advisories',
         'intro' => 'Advice for your barangay and for all of Lian.',
-        'types' => ['planting' => 'Planting', 'climate' => 'Weather', 'harvesting' => 'Harvesting', 'irrigation' => 'Watering'],
+        'types' => ['planting' => 'Planting', 'climate' => 'Weather', 'harvesting' => 'Harvesting', 'irrigation' => 'Watering', 'weather' => 'Weather', 'typhoon' => 'Typhoon', 'flood' => 'Flood', 'drought' => 'Drought', 'heat' => 'Heat', 'pest' => 'Pests', 'general' => 'General'],
         'types_label' => 'Kind of advice',
         'all_lian' => 'All of Lian',
         'barangay' => 'Barangay',

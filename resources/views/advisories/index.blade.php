@@ -142,7 +142,7 @@
                     @foreach ($items as $item)
                         @php
                             $a = $item['advisory'];
-                            $haystack = mb_strtolower($a->title.' '.$item['recommendation'].' '.$item['action']);
+                            $haystack = mb_strtolower($a->title.' '.$a->localTitle($locale).' '.$item['recommendation'].' '.$item['action']);
                             $hazard = match (true) {
                                 str_contains($haystack, 'flood') || str_contains($haystack, 'baha') || str_contains($haystack, 'drain') => 'flood',
                                 str_contains($haystack, 'typhoon') || str_contains($haystack, 'bagyo') || str_contains($haystack, 'wind') || str_contains($haystack, 'hangin') => 'wind',
@@ -181,7 +181,7 @@
                                 @if (! $isFarmer)<span class="fad-badge is-{{ $statusTone[$a->status] ?? 'muted' }} adv-status">{{ $a->statusLabel() }}</span>@endif
                             </div>
                             {{-- The title is for screen readers (one heading per item); the row itself stays the five facts. --}}
-                            <h3 class="adv-title visually-hidden">{{ $a->title }}</h3>
+                            <h3 class="adv-title visually-hidden">{{ $a->localTitle($locale) }}</h3>
                             <p class="adv-rec">{{ $item['recommendation'] }}</p>
                             <div class="adv-do">
                                 <div class="rd-do-title">{{ $t('what_to_do') }}:</div>

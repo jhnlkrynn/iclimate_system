@@ -359,6 +359,45 @@ class PlantingAdvisory extends Model
         ][$this->status] ?? 'text-bg-light';
     }
 
+    /**
+     * 2026-12-12: after a save, queue the Filipino of PAGASA and MAO text (AdvisoryTranslation). iClimate's own rule
+     * text has exact Filipino and is never queued.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (self $advisory): void {
+            if (! $advisory->wasChanged(['title', 'summary', 'message', 'content']) && ! $advisory->wasRecentlyCreated) {
+                return;
+            }
+            if (! in_array($advisory->status, [self::STATUS_PUBLISHED, self::STATUS_SCHEDULED, self::STATUS_PENDING_REVIEW, self::STATUS_APPROVED], true)) {
+                return;
+            }
+            rescue(function () use ($advisory): void {
+                if (\App\Services\Advisories\AdvisoryTranslation::needsTranslation($advisory)) {
+                    \App\Jobs\TranslateAdvisoryToFilipino::dispatch((int) $advisory->getKey())->afterCommit();
+                }
+            }, null, false);
+        });
+    }
+
+    /** Title in the reader's language (Filipino when chosen; PAGASA and MAO text once translated). */
+    public function localTitle(?string $locale = null): string
+    {
+        return \App\Services\Advisories\AdvisoryTranslation::text($this, 'title', $locale);
+    }
+
+    /** Summary in the reader's language. */
+    public function localSummary(?string $locale = null): string
+    {
+        return \App\Services\Advisories\AdvisoryTranslation::text($this, 'summary', $locale);
+    }
+
+    /** Full message in the reader's language. */
+    public function localMessage(?string $locale = null): string
+    {
+        return \App\Services\Advisories\AdvisoryTranslation::text($this, 'message', $locale);
+    }
+
     public function displaySummary(): string
     {
         $raw = (string) $this->summary;

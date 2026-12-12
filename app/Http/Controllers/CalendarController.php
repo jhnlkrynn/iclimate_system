@@ -238,7 +238,7 @@ class CalendarController extends Controller
             ->get()
             ->map(fn (PlantingAdvisory $advisory): array => [
                 'date' => $this->lianDay($advisory->published_at),
-                'title' => \App\Support\FarmerAdvisoryView::localizeTitle((string) $advisory->title, $locale),   // TC-LOC-001
+                'title' => $advisory->localTitle($locale),   // TC-LOC-001
                 'summary' => $advisory->target_barangay ?: trans('farmer.calendar_page.all_lian', [], $locale),
                 'url' => route('planting-advisories.show', $advisory),
                 'kind' => 'advisory',

@@ -26,7 +26,8 @@ class AdvisoryActionRules
         'typhoon' => '/\b(typhoon|super\s*typhoon|tropical\s*(cyclone|storm|depression)|wind\s*signal|signal\s*no\.?|bagyo|buhawi|storm\s*surge|malakas\s+na\s+hangin|strong\s+wind)\b/i',
         'flood' => '/\b(flood(ing|ed)?|heavy\s+rain(fall)?|excessive\s+rain|torrential|red\s+warning|orange\s+warning|yellow\s+warning|monsoon|habagat|baha|pagbaha|malakas\s+na\s+ulan)\b/i',
         'thunder' => '/\b(thunderstorms?|thunder|lightning|isolated\s+rain(showers?)?|scattered\s+rain(showers?)?|rain\s*showers?|light\s+to\s+moderate\s+rain|rain\s+expected|chance\s+of\s+rain|kulog|kidlat|ulan|uulan|amihan)\b/i',
-        'heat' => '/\b(heat|hot(\s+weather)?|dry(\s+spell)?|drought|el\s+nino|water\s+shortage|high\s+temperature|mainit|init|tuyo|tagtuyot)\b/i',
+        // 2026-12-12: "Low forecast rainfall and expected water loss" (the irrigation rule) is dry weather, not rain.
+        'heat' => '/\b(heat|hot(\s+weather)?|dry(\s+spell)?|drought|el\s+nino|water\s+shortage|high\s+temperature|low\s+(forecast\s+)?rain(fall)?|water\s+loss|reduce\s+field\s+moisture|supplemental\s+irrigation|mainit|init|tuyo|tagtuyot)\b/i',
         'fair' => '/\b(fair\s+weather|partly\s+cloudy|sunny|clear\s+skies|maaliwalas|magandang\s+panahon|favorable)\b/i',
     ];
 

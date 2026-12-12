@@ -146,6 +146,13 @@ Schedule::command('iclimate:fetch-pagasa-advisories --force')
     ->withoutOverlapping()
     ->appendOutputTo($automationLog('iclimate:fetch-pagasa-advisories --force'));
 
+// 2026-12-12: Filipino for PAGASA and MAO advisory text (each save also queues its own translation; this catches
+// failed tries and anything saved while the AI service was down). Two minutes after each PAGASA fetch.
+Schedule::command('iclimate:translate-advisories')
+    ->cron('9,24,39,54 * * * *')
+    ->withoutOverlapping()
+    ->appendOutputTo($automationLog('iclimate:translate-advisories'));
+
 Schedule::command('iclimate:refresh-lian-boundaries')
     ->daily()
     ->withoutOverlapping()

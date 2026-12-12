@@ -104,7 +104,7 @@
     }
 
     function currentMessage() {
-        var message = 'Loading...';
+        var message = localize('Loading...');
         tokens.forEach(function (entry) { message = entry.message; });
         return message;
     }
@@ -200,8 +200,35 @@
     // the next page simply replaces this one. Saves and other requests still show the small progress box.
     var SHOW_PAGE_SKELETON = false;
 
+    // 2026-12-12: the loading words follow the page language (<html lang="fil">), like the rest of the page.
+    var FIL = {
+        'Loading...': 'Naglo-load...',
+        'Logging out...': 'Nagla-log out...',
+        'Signing in...': 'Nagla-log in...',
+        'Creating account...': 'Ginagawa ang account...',
+        'Deleting...': 'Binubura...',
+        'Updating...': 'Ina-update...',
+        'Generating Forecast...': 'Ginagawa ang forecast...',
+        'Generating Report...': 'Ginagawa ang ulat...',
+        'Sending...': 'Ipinapadala...',
+        'Uploading...': 'Ina-upload...',
+        'Processing...': 'Pinoproseso...',
+        'Saving...': 'Sine-save...',
+        'Loading Weather Data...': 'Kinukuha ang datos ng panahon...',
+        'Loading Climate Data...': 'Kinukuha ang datos ng klima...',
+        'Loading Predictions...': 'Kinukuha ang mga taya...',
+        'Loading Rice Production Data...': 'Kinukuha ang datos ng ani ng palay...',
+        'Loading Reports...': 'Kinukuha ang mga ulat...',
+        'Loading Notifications...': 'Kinukuha ang mga abiso...'
+    };
+    function localize(message) {
+        var lang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+        return lang.indexOf('fil') === 0 && FIL[message] ? FIL[message] : message;
+    }
+
     function show(message, options) {
         options = options || {};
+        message = localize(message || 'Loading...');
         if (options.kind === 'page' && !SHOW_PAGE_SKELETON) return null;
         var id = ++seq;
         var entry = { message: message || 'Loading...', timer: null, kind: options.kind || 'action' };
