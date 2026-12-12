@@ -526,7 +526,7 @@ class FarmerHomeKpis
         if (! SchemaCache::hasTable('planting_advisories')) {
             return null;
         }
-        $count = SampleData::without(PlantingAdvisory::query(), 'planting_advisories')->active()->forBarangay($place['barangay'] ?? null)->count();
+        $count = SampleData::without(PlantingAdvisory::query(), 'planting_advisories')->active()->latestRuns()->forBarangay($place['barangay'] ?? null)->count();   // same advice counted once
 
         $note = $count > 0 ? __('farmer.kpis.advisories.note') : __('farmer.kpis.advisories.none');
 

@@ -125,6 +125,9 @@ class TyphoonSafetyService
         $seen = false;
 
         foreach ($records as $record) {
+            if (\App\Services\Analytics\FarmerDashboardService::forecastTooOld($record['fetched_at'] ?? null)) {
+                continue;   // an old forecast neither confirms nor rejects a typhoon
+            }
             foreach ((array) ($record['daily'] ?? []) as $day) {
                 if (! is_array($day) || ! in_array(substr((string) ($day['date'] ?? ''), 0, 10), $dates, true)) {
                     continue;

@@ -38,6 +38,54 @@ final class ClimateRiskReplies
         };
     }
 
+    /**
+     * 2026-12-12 (one rating everywhere): the barangay's weekly rating exactly as the Heat Map and the farmer Barangay
+     * Risk card show it (BarangayWeekRiskService), in the assistant's words. null when there is no rating.
+     *
+     * @return array{risk_level: string, risk_type: string, risk_computed_at: \DateTimeInterface}|null
+     */
+    public static function weekly(?string $barangay): ?array
+    {
+        if (! $barangay) {
+            return null;
+        }
+        $week = rescue(fn () => app(\App\Services\Risk\BarangayWeekRiskService::class)->forBarangay($barangay, 'week'), null, false);
+        if (! is_array($week) || ! in_array($week['level'] ?? null, ['low', 'moderate', 'high', 'severe'], true)) {
+            return null;
+        }
+
+        return [
+            'risk_level' => ucfirst((string) $week['level']),
+            'risk_type' => match ($week['reason'] ?? null) {
+                'heavy_rain' => 'heavy rain and flooding',
+                'strong_wind' => 'strong wind',
+                'heat' => 'heat',
+                'dry' => 'dry weather (drought)',
+                'typhoon' => 'typhoon',
+                default => 'general conditions',
+            },
+            'risk_computed_at' => $week['updated_at'] ?? now(),
+        ];
+    }
+
+    /**
+     * The stored HeatmapArea row (kept for its planting and irrigation text) with its rating replaced by the weekly
+     * rating, so the assistant never says "Moderate risk for Typhoon" while the Heat Map shows Low. Not saved.
+     */
+    public static function withWeeklyRating(?HeatmapArea $row, ?string $barangay): ?HeatmapArea
+    {
+        $weekly = self::weekly($barangay ?? $row?->barangay);
+        if ($weekly === null) {
+            return $row;
+        }
+        $row = $row ? clone $row : new HeatmapArea(['barangay' => \App\Support\LianBarangays::canonicalName($barangay) ?? $barangay]);
+        $row->risk_level = $weekly['risk_level'];
+        $row->risk_type = $weekly['risk_type'];
+        $row->risk_computed_at = $weekly['risk_computed_at'];
+
+        return $row;
+    }
+
     /** The no_data answer for one barangay, or for all of Lian when no barangay is in question. */
     public static function noData(string $language, bool $forBarangay = true): string
     {

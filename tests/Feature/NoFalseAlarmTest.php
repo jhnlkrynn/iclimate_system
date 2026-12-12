@@ -70,6 +70,40 @@ class NoFalseAlarmTest extends TestCase
         $this->assertEmpty(array_filter($actions, fn ($a) => str_contains((string) $a, 'Typhoon alert')));
     }
 
+    public function test_the_same_advice_in_several_windows_is_listed_once(): void
+    {
+        User::factory()->maoPersonnel()->create();
+        $this->seed(AdvisoryRuleSeeder::class);
+        app(AdvisoryRuleEngine::class)->generate($this->days(rain: 20, chance: 90), ['advisory_horizons' => ['hourly', 'daily', 'weekly'], 'supersede' => true]);
+
+        $all = PlantingAdvisory::query()->active()->where('title', 'like', '%Postponing Irrigation%')->count();
+        $shown = PlantingAdvisory::query()->active()->latestRuns()->where('title', 'like', '%Postponing Irrigation%')->get();
+
+        $this->assertGreaterThan(1, $all);
+        $this->assertCount(1, $shown);
+        $this->assertStringStartsWith('Hourly Update', $shown->first()->title);   // the nearest window
+    }
+
+    public function test_warnings_never_come_from_a_forecast_that_stopped_refreshing(): void
+    {
+        $this->assertTrue(FarmerDashboardService::forecastTooOld(now()->subHours(13)->toIso8601String()));
+        $this->assertTrue(FarmerDashboardService::forecastTooOld(null));
+        $this->assertFalse(FarmerDashboardService::forecastTooOld(now()->subMinutes(20)->toIso8601String()));
+    }
+
+    public function test_the_assistant_uses_the_heat_maps_weekly_rating_not_the_older_stored_one(): void
+    {
+        $this->mock(\App\Services\Risk\BarangayWeekRiskService::class, fn ($m) => $m->shouldReceive('forBarangay')
+            ->andReturn(['level' => 'low', 'reason' => 'calm', 'updated_at' => now()]));
+        $stored = new \App\Models\HeatmapArea(['barangay' => 'Binubusan', 'risk_level' => 'Moderate', 'risk_type' => 'Typhoon', 'risk_computed_at' => now()]);
+
+        $row = \App\Services\AI\ClimateRiskReplies::withWeeklyRating($stored, 'Binubusan');
+
+        $this->assertSame('Low', $row->risk_level);
+        $this->assertSame('general conditions', $row->risk_type);
+        $this->assertSame('Moderate', $stored->risk_level);   // the stored row itself is untouched
+    }
+
     private function days(float $rain, float $chance, float $et = 3, float $soil = 0.24)
     {
         return collect(range(1, 3))->map(fn ($day) => ExternalWeatherData::query()->create([

@@ -1139,12 +1139,16 @@ class AIOrchestratorService
 
         // No specific barangay named: rank across whatever rows are CURRENT
         // right now, never mixing in stale rows unqualified.
+        // 2026-12-12: ranked by the weekly rating the Heat Map shows (stored rows keep only their planting text).
+        $rank = ['Severe' => 4, 'High' => 3, 'Moderate' => 2, 'Low' => 1];
         $current = HeatmapArea::query()
             ->computed()
             ->orderByDesc('risk_score')
-            ->take(20)
+            ->take(30)
             ->get()
+            ->map(fn (HeatmapArea $area): HeatmapArea => ClimateRiskReplies::withWeeklyRating($area, $area->barangay))
             ->filter(fn (HeatmapArea $area): bool => $area->isCurrentlyComputed())
+            ->sortByDesc(fn (HeatmapArea $area): int => $rank[$area->risk_level] ?? 0)
             ->take(5)
             ->values();
 
@@ -1221,6 +1225,8 @@ class AIOrchestratorService
             ->where('barangay', 'like', '%'.$barangay.'%')
             ->orderByDesc('risk_score')
             ->first();
+        $hasWeekly = ClimateRiskReplies::weekly($row?->barangay ?? $barangay) !== null;
+        $row = ClimateRiskReplies::withWeeklyRating($row, $row?->barangay ?? $barangay);
 
         $liveDetail = null;
         try {
@@ -1231,7 +1237,9 @@ class AIOrchestratorService
                 'message' => $exception->getMessage(),
             ]);
         }
-        $status = ClimateRiskReplies::status($row, $liveDetail);
+        $status = $hasWeekly
+            ? ($row->isCurrentlyComputed() ? ClimateRiskReplies::CURRENT : ClimateRiskReplies::STALE)
+            : ClimateRiskReplies::status($row, $liveDetail);
         $tagalog = str_contains($language, 'Tagalog');
 
         if ($status !== ClimateRiskReplies::CURRENT) {
@@ -2246,8 +2254,11 @@ class AIOrchestratorService
         $typhoonEvent = $this->typhoonEvent();
 
         if ($riskCtx === [] && $farmContext->barangay !== null) {
-            $area = rescue(fn () => HeatmapArea::query()->computed()->where('barangay', $farmContext->barangay)->first(), null, false);
-            if ($area !== null && $area->isCurrentlyComputed()) {
+            $weekly = ClimateRiskReplies::weekly($farmContext->barangay);
+            $area = $weekly === null ? rescue(fn () => HeatmapArea::query()->computed()->where('barangay', $farmContext->barangay)->first(), null, false) : null;
+            if ($weekly !== null) {
+                $riskCtx = ['risk_level' => $weekly['risk_level'], 'risk_type' => $weekly['risk_type']];
+            } elseif ($area !== null && $area->isCurrentlyComputed()) {
                 $riskCtx = ['risk_level' => $area->risk_level, 'risk_type' => $area->risk_type];
             }
         }

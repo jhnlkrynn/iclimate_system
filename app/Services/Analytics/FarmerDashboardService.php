@@ -519,8 +519,8 @@ final class FarmerDashboardService
 
         $records = rescue(fn (): array => app(\App\Services\Weather\LianBarangayWeatherService::class)->savedForecasts(), [], false);
         $daily = is_array($records[$barangay]['daily'] ?? null) ? $records[$barangay]['daily'] : [];
-        if ($daily === []) {
-            return $fallbackWeek;
+        if ($daily === [] || self::forecastTooOld($records[$barangay]['fetched_at'] ?? null)) {
+            return $fallbackWeek;   // 2026-12-12: never warn from a barangay forecast that stopped refreshing
         }
 
         $today = $now->toDateString();
@@ -544,6 +544,19 @@ final class FarmerDashboardService
         }
 
         return $days === [] ? $fallbackWeek : ['state' => 'ok', 'days' => $days];
+    }
+
+    /** A forecast older than this is not used for warnings (it refreshes every 10 minutes when healthy). */
+    public const WARNING_FORECAST_MAX_AGE_HOURS = 12;
+
+    public static function forecastTooOld(?string $fetchedAt): bool
+    {
+        if (! $fetchedAt) {
+            return true;
+        }
+        $at = rescue(fn () => CarbonImmutable::parse($fetchedAt), null, false);
+
+        return $at === null || $at->lessThan(CarbonImmutable::now()->subHours(self::WARNING_FORECAST_MAX_AGE_HOURS));
     }
 
     /**

@@ -214,23 +214,31 @@ class PlantingAdvisory extends Model
     }
 
     /**
-     * Each forecast run of a rule creates its own advisory (same title, new weather basis and validity), so an
-     * older run stays active next to the newer one that replaces it. Keep only the newest active run per rule,
-     * title and target; nothing is changed in the table. PAGASA and hand-written advisories have no rule and are never hidden.
+     * One advisory per rule and target. A rule runs for several windows (hourly, 24-hour, 7-day, 16-day) and every
+     * forecast run makes its own copy, so the same advice ("Supplemental Irrigation May Be Needed") could be listed
+     * four times. 2026-12-12: a newer run now ends the older ones (AdvisoryRuleEngine::supersede), so here only the
+     * nearest window is kept: the one in effect that ends first (then the newest). Nothing is changed in the table.
+     * PAGASA and hand-written advisories have no rule and are never hidden.
      */
     public function scopeLatestRuns(Builder $query): Builder
     {
         $table = $query->getModel()->getTable();
+        $far = "'9999-12-31 00:00:00'";
 
-        return $query->whereNotExists(function ($newer) use ($table) {
-            $newer->selectRaw('1')
-                ->from($table.' as newer')
-                ->whereColumn('newer.advisory_rule_id', $table.'.advisory_rule_id')
-                ->whereColumn('newer.title', $table.'.title')
-                ->whereRaw("coalesce(newer.target_barangay, '') = coalesce({$table}.target_barangay, '')")
-                ->whereColumn('newer.created_at', '>', $table.'.created_at')
-                ->where('newer.status', self::STATUS_PUBLISHED)
-                ->where(fn ($q) => $q->whereNull('newer.valid_until')->orWhere('newer.valid_until', '>=', now()));
+        return $query->whereNotExists(function ($other) use ($table, $far) {
+            $other->selectRaw('1')
+                ->from($table.' as other')
+                ->whereColumn('other.advisory_rule_id', $table.'.advisory_rule_id')
+                ->whereRaw("coalesce(other.target_barangay, '') = coalesce({$table}.target_barangay, '')")
+                ->whereColumn('other.id', '!=', $table.'.id')
+                ->where('other.status', self::STATUS_PUBLISHED)
+                ->where(fn ($q) => $q->whereNull('other.valid_until')->orWhere('other.valid_until', '>=', now()))
+                ->where(fn ($q) => $q->where(fn ($v) => $v->whereNull('other.valid_from')->orWhere('other.valid_from', '<=', now())))
+                ->where(fn ($q) => $q
+                    ->whereRaw("coalesce(other.valid_until, {$far}) < coalesce({$table}.valid_until, {$far})")
+                    ->orWhere(fn ($tie) => $tie
+                        ->whereRaw("coalesce(other.valid_until, {$far}) = coalesce({$table}.valid_until, {$far})")
+                        ->whereColumn('other.id', '>', $table.'.id')));
         });
     }
 

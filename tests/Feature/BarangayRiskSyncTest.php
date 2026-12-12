@@ -220,10 +220,13 @@ class BarangayRiskSyncTest extends TestCase
         $dashboardLevel = app(DashboardData::class)->currentRiskRatings()->first(fn (HeatmapArea $a) => LianBarangays::canonicalName($a->barangay) === 'San Diego')?->risk_level;
         $this->assertSame($mapLevel, $dashboardLevel);
 
+        // 2026-12-12: Climora gives the weekly rating the Heat Map page and the farmer Barangay Risk card show
+        // (BarangayWeekRiskService), so a farmer never hears a different level from the one on their screen.
+        $weekLevel = app(\App\Services\Risk\BarangayWeekRiskService::class)->forBarangay('San Diego', 'week')['level'];
         $farmer = User::factory()->create(['role' => User::ROLE_FARMER, 'barangay' => 'San Diego']);
         $answer = (string) $this->actingAs($farmer)->postJson(route('ai-chat.message'), ['question' => 'What is the risk in San Diego?'])
             ->assertOk()->json('chat.answer');
-        $this->assertStringContainsStringIgnoringCase($mapLevel, $answer);
+        $this->assertStringContainsStringIgnoringCase($weekLevel.' risk', $answer);
     }
 
     private function apiEntry(string $barangay): array

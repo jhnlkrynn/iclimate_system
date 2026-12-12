@@ -115,6 +115,9 @@ class RoleAssistantService
         // Keep Climora aligned with Heat Map/MAO: seed placeholders are not
         // ratings and must never be presented as calculated risk.
         $heatmap = HeatmapArea::query()->computed()->where('barangay', $barangay)->latest()->first();
+        // 2026-12-12: the same weekly rating the Heat Map shows (not the older stored rating).
+        $hasWeekly = ClimateRiskReplies::weekly($barangay) !== null;
+        $heatmap = ClimateRiskReplies::withWeeklyRating($heatmap, $barangay);
 
         $lines = [];
 
@@ -141,10 +144,12 @@ class RoleAssistantService
         } catch (Throwable) {
             $liveDetail = null;
         }
-        $riskStatus = ClimateRiskReplies::status($heatmap, $liveDetail);
+        $riskStatus = $hasWeekly
+            ? ($heatmap->isCurrentlyComputed() ? ClimateRiskReplies::CURRENT : ClimateRiskReplies::STALE)
+            : ClimateRiskReplies::status($heatmap, $liveDetail);
 
         // The main concern is only named when the rating has one.
-        $riskType = $heatmap?->risk_type ? " ({$heatmap->risk_type})" : '';
+        $riskType = $heatmap?->risk_type && $heatmap->risk_type !== 'general conditions' ? " ({$heatmap->risk_type})" : '';
         if ($riskStatus === ClimateRiskReplies::CURRENT) {
             $lines[] = $tagalog
                 ? "Climate risk: {$heatmap->risk_level}{$riskType}."
