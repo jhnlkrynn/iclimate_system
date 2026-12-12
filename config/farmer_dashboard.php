@@ -93,8 +93,13 @@ return [
     /* Humidity (%) at or above this: rice disease can spread. */
     'humid_percent' => 85,
 
-    /* Wind (km/h) at or above this makes spraying work poorly. */
-    'strong_wind_kmh' => 20,
+    /*
+    | "Strong wind" (km/h): the farmer warning ("Strong wind is expected today"), the "Malakas na hangin" word and the
+    | weather page. 2026-12-12: was 20, which warned farmers on an ordinary breeze (27 km/h on a clear day). Now the
+    | same limit as the Heat Map and the automatic Strong Wind Advisory (35 km/h). Spraying has its own, lower limit:
+    | good_work_day.max_wind_kmh.
+    */
+    'strong_wind_kmh' => \App\Services\Analytics\MaoDashboardService::STRONG_WIND_KMH,
 
     /*
     | Weather freshness. Weather is cached for at most `cache_max_minutes`

@@ -34,6 +34,8 @@ class AdvisoryGenerationService
             'weather_freshness' => $weatherResult['freshness'] ?? 'fresh',
             'harvest_ready' => false,
             'advisory_horizons' => ['hourly', 'daily', 'weekly', 'monthly'],
+            // Only a run with weather ends what earlier runs said (a failed fetch must not clear real warnings).
+            'supersede' => ! empty($weatherResult['records']) && count($weatherResult['records']) > 0,
         ]);
 
         $summary = [
@@ -41,6 +43,7 @@ class AdvisoryGenerationService
             'advisories_created' => $ruleSummary['advisories_created'] ?? 0,
             'advisories_skipped_as_duplicates' => $ruleSummary['advisories_skipped_as_duplicates'] ?? 0,
             'advisories_expired' => $expired,
+            'advisories_superseded' => $ruleSummary['advisories_superseded'] ?? 0,
             'errors' => array_values(array_filter(array_merge($errors, $ruleSummary['errors'] ?? []))),
             'weather_freshness' => $weatherResult['freshness'] ?? 'unavailable',
             'last_weather_update' => $weatherResult['fetched_at'] ?? $weatherResult['records']->first()?->fetched_at,

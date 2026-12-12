@@ -244,6 +244,9 @@ class ClimoraLianFarmerTest extends TestCase
             'title' => 'Typhoon Signal No. 2',
             'type' => 'typhoon',
             'severity' => 'severe',
+            // 2026-12-12: only a trusted source (a PAGASA cyclone bulletin or a Typhoon-type MAO alert) is a typhoon event.
+            'source' => PlantingAdvisory::SOURCE_PAGASA_ONLINE_ADVISORY,
+            'metadata' => ['bulletin_type' => 'cyclone'],
             'status' => PlantingAdvisory::STATUS_PUBLISHED,
             'posted_by' => $farmer->id,
             'summary' => 'Strong winds and heavy rain expected.',

@@ -24,6 +24,7 @@ class AdvisoryRuleEngine
             'advisories_skipped_as_duplicates' => 0,
             'advisories_updated' => 0,
             'errors' => [],
+            'current_keys' => [],
         ];
 
         if ($weatherRecords->isEmpty()) {
@@ -48,6 +49,7 @@ class AdvisoryRuleEngine
                 $validFrom = now();
                 $validUntil = now()->addHours((int) ($context['validity_hours_override'] ?? data_get($rule->conditions, 'validity_hours', 24)));
                 $generationKey = $this->generationKey($rule, $weather, $validFrom, $validUntil, $context);
+                $summary['current_keys'][] = $generationKey;   // this run still supports it (new or already saved)
                 $requiresReview = (bool) data_get($rule->conditions, 'requires_review', false)
                     || in_array($rule->severity, [PlantingAdvisory::SEVERITY_CRITICAL], true)
                     || (($context['weather_freshness'] ?? 'fresh') === 'outdated' && in_array($rule->severity, ['high', 'critical'], true));
@@ -173,9 +175,43 @@ class AdvisoryRuleEngine
             $summary['advisories_skipped_as_duplicates'] += $result['advisories_skipped_as_duplicates'];
             $summary['advisories_updated'] += $result['advisories_updated'];
             $summary['errors'] = array_merge($summary['errors'], $result['errors']);
+            if ($context['supersede'] ?? false) {
+                $summary['advisories_superseded'] = ($summary['advisories_superseded'] ?? 0)
+                    + $this->supersede((string) $horizon, (array) ($result['current_keys'] ?? []));
+            }
         }
 
         return $summary;
+    }
+
+    /**
+     * 2026-12-12 (no false alarms): the newest forecast run is the truth for its horizon. A rule-based advisory from an
+     * earlier run that this run did not produce again (the forecast changed, or a newer period replaced it) ends now,
+     * so yesterday's "rain is coming, postpone irrigation" can't stay up beside today's "dry, irrigate".
+     *
+     * @param  list<string>  $currentKeys  generation keys this run matched (new or already saved)
+     */
+    private function supersede(string $horizon, array $currentKeys): int
+    {
+        $ended = 0;
+        PlantingAdvisory::query()
+            ->where('generated_automatically', true)
+            ->whereNotNull('advisory_rule_id')
+            ->whereIn('status', [PlantingAdvisory::STATUS_PUBLISHED, PlantingAdvisory::STATUS_PENDING_REVIEW, PlantingAdvisory::STATUS_APPROVED])
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', now()))
+            ->when($currentKeys !== [], fn ($q) => $q->whereNotIn('generation_key', $currentKeys))
+            ->get()
+            ->filter(fn (PlantingAdvisory $a): bool => (string) data_get($a->metadata, 'advisory_horizon') === $horizon)
+            ->each(function (PlantingAdvisory $a) use (&$ended): void {
+                $a->update([
+                    'status' => PlantingAdvisory::STATUS_EXPIRED,
+                    'valid_until' => now(),
+                    'metadata' => array_merge($a->metadata ?? [], ['superseded_at' => now()->toIso8601String(), 'superseded_reason' => 'newer forecast run']),
+                ]);
+                $ended++;
+            });
+
+        return $ended;
     }
 
     private function createBaselineAdvisory(Collection $records, array $context): array

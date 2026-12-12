@@ -216,7 +216,8 @@ class FarmerHomeTest extends TestCase
 
     public function test_rain_and_wind_are_words_never_millimetres(): void
     {
-        $this->fakeWeather([30.0, 12.0, 2.0, 0.0, 0.0, 0.0, 0.0], wind: 25.0);
+        // 2026-12-12: strong wind starts at 35 km/h (25 km/h is only "Windy").
+        $this->fakeWeather([30.0, 12.0, 2.0, 0.0, 0.0, 0.0, 0.0], wind: 40.0);
         $text = $this->text($this->home()->getContent());
 
         $this->assertStringContainsString('Heavy rain', $text);

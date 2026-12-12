@@ -62,11 +62,9 @@ final class FarmerActionBuilder
         $isSevereRisk = str_contains($riskLevel, 'severe');
         $isHighRisk = str_contains($riskLevel, 'high');
 
-        $hasTyphoonAdvisory = $typhoonEvent !== null || $advisories->contains(function (PlantingAdvisory $a): bool {
-            $text = strtolower(implode(' ', array_filter([$a->title, $a->summary, $a->type])));
-
-            return str_contains($text, 'typhoon') || str_contains($text, 'cyclone') || str_contains($text, 'bagyo') || str_contains($text, 'signal');
-        });
+        // 2026-12-12: only the trusted, forecast-backed typhoon event (TyphoonSafetyService) counts. An advisory that
+        // merely mentions "signal" or "typhoon" in its text no longer makes the assistant say "Typhoon alert".
+        $hasTyphoonAdvisory = $typhoonEvent !== null;
 
         // 1. Typhoon or Severe risk ALWAYS comes first.
         if ($hasTyphoonAdvisory) {
