@@ -796,7 +796,7 @@ return [
             'heavy_rain' => 'Heavy rain is expected :when. Clear the drainage in your field.',
             'strong_wind' => 'Strong wind is expected :when. Secure tall plants and farm materials.',
             'plant_good' => 'Good weather for planting this week.',
-            'plant_possible' => 'You may plant this week; keep an eye on the rain.',
+            'plant_possible' => 'You may plant this week. Check the latest advice before you start.',   // 2026-12-12: no rain worry when there is no rain warning
             'plant_caution' => 'Be careful if you plant this week.',
             'plant_wait_flood' => 'Wait before planting: there is a risk of flooding.',
             'plant_wait_rain' => 'Wait for enough rain before planting.',

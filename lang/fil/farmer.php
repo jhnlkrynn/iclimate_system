@@ -786,7 +786,7 @@ return [
             'heavy_rain' => 'Malakas na ulan ang inaasahan :when. Linisin ang daluyan ng tubig sa bukid.',
             'strong_wind' => 'Malakas na hangin ang inaasahan :when. Itali ang matataas na tanim at kagamitan.',
             'plant_good' => 'Magandang panahon para magtanim ngayong linggo.',
-            'plant_possible' => 'Puwedeng magtanim ngayong linggo; bantayan ang ulan.',
+            'plant_possible' => 'Puwedeng magtanim ngayong linggo. Tingnan muna ang pinakabagong payo bago magsimula.',   // 2026-12-12
             'plant_caution' => 'Mag-ingat kung magtatanim ngayong linggo.',
             'plant_wait_flood' => 'Maghintay muna bago magtanim: may panganib ng baha.',
             'plant_wait_rain' => 'Maghintay ng sapat na ulan bago magtanim.',

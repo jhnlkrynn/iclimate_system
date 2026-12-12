@@ -450,7 +450,7 @@ class FarmerHomeTest extends TestCase
 
         // Never cheerful next to a Moderate rating.
         $this->mockRisk('Moderate', 'Ideal planting period.');
-        $this->assertStringContainsString('You may plant this week; keep an eye on the rain.', $this->text($this->home($this->farmer(attributes: ['email' => 'm@example.test']))->getContent()));
+        $this->assertStringContainsString('You may plant this week. Check the latest advice before you start.', $this->text($this->home($this->farmer(attributes: ['email' => 'm@example.test']))->getContent()));
 
         // Heavy rain today beats the planting rule.
         $this->fakeWeather([40.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
