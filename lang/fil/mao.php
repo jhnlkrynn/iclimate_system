@@ -105,12 +105,17 @@ return [
             'none' => 'Walang naghihintay sa ngayon.',
             'review' => 'Suriin',
             'open' => 'Buksan',
+            'manage' => 'Pamahalaan',
+            'typhoon-alert' => 'May typhoon alert ngayon',
+            'typhoon-unconfirmed' => 'May typhoon alert pero kalmado ang forecast. Suriin?',
             'farmer-approvals' => 'Mga sign-up ng magsasaka na aaprubahan',
             'advisories' => 'Mga advisory na aaprubahan',
             'field-reports' => 'Mga ulat sa bukid na hindi pa nalulutas',
             'check-ins' => 'Mga check-in na "Kailangan ng Tulong"',
             // 2026-11 Figma redesign
             'sub' => [
+                'typhoon-alert' => ':title · pinapag-check-in ang mga magsasaka hanggang :until',
+                'typhoon-unconfirmed' => ':title · hindi ipinapakita sa magsasaka: walang barangay na may malakas na hangin o ulan ngayon o bukas. Matatapos :until',
                 'farmer-approvals' => 'Mga bagong account ng magsasaka na naghihintay ng pagsusuri',
                 'advisories' => 'Mga draft na naghihintay ng pagsusuri',
                 'field-reports' => 'Mga ulat mula sa bukid na hindi pa nalulutas',

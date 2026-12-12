@@ -107,12 +107,17 @@ return [
             'none' => 'Nothing is waiting right now.',
             'review' => 'Review',
             'open' => 'Open',
+            'manage' => 'Manage',
+            'typhoon-alert' => 'Typhoon alert in effect',
+            'typhoon-unconfirmed' => 'Typhoon alert active but forecast is calm. Review?',
             'farmer-approvals' => 'Farmer sign-ups to approve',
             'advisories' => 'Advisories to approve',
             'field-reports' => 'Unresolved field reports',
             'check-ins' => '"Needs Help" check-ins',
             // 2026-11 Figma redesign: one grey line under each row saying what it is (true at any count).
             'sub' => [
+                'typhoon-alert' => ':title · farmers are asked to check in until :until',
+                'typhoon-unconfirmed' => ':title · hidden from farmers: no barangay expects strong wind or heavy rain today or tomorrow. Ends :until',
                 'farmer-approvals' => 'New farmer accounts waiting for staff review',
                 'advisories' => 'Drafts waiting for staff review',
                 'field-reports' => 'Reports from the field not yet resolved',

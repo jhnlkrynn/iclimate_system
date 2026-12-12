@@ -2,6 +2,7 @@
 
 namespace App\Services\Analytics;
 
+use App\Support\BusinessClock;
 use App\Models\FarmerPlantingSchedule;
 use App\Models\FarmerProfile;
 use App\Models\FieldReport;
@@ -464,8 +465,30 @@ class MaoHomeService
     private function actions(): array
     {
         $event = rescue(fn () => $this->typhoon->activeEvent(), null, false);
+        // 2026-12-12: a typhoon MAO alert the forecast does not back up is hidden from farmers and shown here to review.
+        $unconfirmed = $event === null ? rescue(fn () => $this->typhoon->unconfirmedEvent(), null, false) : null;
+        $until = fn (?array $e): string => ($e['valid_until'] ?? null)
+            ? $e['valid_until']->copy()->timezone(BusinessClock::timezone())->format('M j, g:i A') : '—';
 
         return [
+            // 2026-12-12: a typhoon alert in effect (farmers are being asked to check in), with when it ends.
+            ...($event !== null ? [[
+                'key' => 'typhoon-alert',
+                'label' => 'Typhoon alert in effect',
+                'count' => 1,
+                'status_only' => true,   // a status, not work waiting: left out of the panel's total
+                'params' => ['title' => (string) $event['title'], 'until' => $until($event)],
+                'href' => route('mao.alerts.index'),
+                'action' => 'Manage',
+            ]] : []),
+            ...($unconfirmed !== null ? [[
+                'key' => 'typhoon-unconfirmed',
+                'label' => 'Typhoon alert active but forecast is calm',
+                'count' => 1,
+                'params' => ['title' => (string) $unconfirmed['title'], 'until' => $until($unconfirmed)],
+                'href' => route('mao.alerts.index'),
+                'action' => 'Review',
+            ]] : []),
             // Manuscript – Naicel (2026-10-08): farmer sign-ups waiting for approval (shown only when there are some).
             [
                 'key' => 'farmer-approvals',

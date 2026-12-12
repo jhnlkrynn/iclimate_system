@@ -32,7 +32,7 @@ class AdvisoryAlertService
     public function __construct(private readonly AdvisoryPublishedNotifier $notifier) {}
 
     /**
-     * @param  array{title: string, type: string, severity: string, message: string, recommended_action: ?string, barangays: array<int, string>, scheduled_for: ?CarbonInterface}  $data
+     * @param  array{title: string, type: string, severity: string, message: string, recommended_action: ?string, barangays: array<int, string>, scheduled_for: ?CarbonInterface, valid_until?: ?CarbonInterface}  $data
      * @return array{advisories: Collection<int, PlantingAdvisory>, notified: int, scheduled: bool}
      */
     public function create(array $data, User $author): array
@@ -65,6 +65,9 @@ class AdvisoryAlertService
             'status' => $scheduled ? PlantingAdvisory::STATUS_SCHEDULED : PlantingAdvisory::STATUS_PUBLISHED,
             'scheduled_for' => $scheduled ? $data['scheduled_for'] : null,
             'published_at' => $scheduled ? null : now(),
+            // An alert ends on its own: hazards that pass quickly after 3 days, drought and general advice after 7.
+            'valid_from' => $scheduled ? $data['scheduled_for'] : now(),
+            'valid_until' => ($data['valid_until'] ?? null) ?: self::defaultEnd($data['type'], $scheduled ? $data['scheduled_for'] : now()),
             'approved_by' => $author->getKey(),
             'approved_at' => now(),
             'posted_by' => $author->getKey(),
@@ -90,6 +93,20 @@ class AdvisoryAlertService
         return $due->count();
     }
 
+    /** When an alert ends if the MAO does not choose: hazards that pass quickly after 3 days, the rest after 7. */
+    public static function defaultEnd(string $type, CarbonInterface $from): CarbonInterface
+    {
+        return $from->copy()->addDays(in_array($type, ['typhoon', 'flood', 'heat'], true) ? 3 : 7);
+    }
+
+    /** Ends a sent alert batch now. @return int how many advisories were still in effect */
+    public function end(string $batch): int
+    {
+        return $this->batchQuery($batch)->where('status', PlantingAdvisory::STATUS_PUBLISHED)
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', now()))->get()
+            ->each(fn (PlantingAdvisory $a) => $a->update(['valid_until' => now()]))->count();
+    }
+
     /** Cancels a scheduled alert batch before it is sent. */
     public function cancel(string $batch): int
     {
@@ -107,7 +124,7 @@ class AdvisoryAlertService
     public function history(int $limit = 30): Collection
     {
         $alerts = PlantingAdvisory::query()->where('source', 'MAO Alert')->latest('id')->limit($limit * 5)
-            ->get(['id', 'title', 'severity', 'target_barangay', 'status', 'scheduled_for', 'published_at', 'created_at', 'metadata', 'posted_by']);
+            ->get(['id', 'title', 'severity', 'target_barangay', 'status', 'scheduled_for', 'published_at', 'valid_until', 'created_at', 'metadata', 'posted_by']);
         $tracked = SchemaCache::hasColumn('notifications', 'planting_advisory_id');
         $counts = $tracked && $alerts->isNotEmpty()
             ? Notification::query()->whereIn('planting_advisory_id', $alerts->pluck('id'))
@@ -131,6 +148,9 @@ class AdvisoryAlertService
                     'status' => $group->pluck('status')->unique()->implode(', '),
                     'scheduled_for' => $first->scheduled_for,
                     'sent_at' => $first->published_at,
+                    'valid_until' => $first->valid_until,
+                    // Sent and not yet ended: the MAO can end it now.
+                    'in_effect' => $group->contains(fn ($a) => $a->status === PlantingAdvisory::STATUS_PUBLISHED && ($a->valid_until === null || $a->valid_until->isFuture())),
                     'created_at' => $first->created_at,
                     'delivered' => $delivered,
                     'read' => $read,

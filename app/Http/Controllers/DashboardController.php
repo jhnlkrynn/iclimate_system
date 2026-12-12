@@ -511,9 +511,16 @@ class DashboardController extends Controller
 
     private function maoOperationsWeatherDataSource(?array $liveWeather): string
     {
-        return $liveWeather
-            ? data_get($liveWeather, 'source', 'Open-Meteo').' live weather for '.data_get($liveWeather, 'location', 'Lian, Batangas')
-            : 'Stored climate records';
+        if (! $liveWeather) {
+            return 'Stored climate records';
+        }
+        // The stored reading names its place either as text or as {name, province, ...}.
+        $location = data_get($liveWeather, 'location');
+        if (is_array($location)) {
+            $location = implode(', ', array_filter([$location['name'] ?? null, $location['province'] ?? null], 'is_string'));
+        }
+
+        return data_get($liveWeather, 'source', 'Open-Meteo').' live weather for '.(is_string($location) && $location !== '' ? $location : 'Lian, Batangas');
     }
 
     private function maoOperationsRiskLevelCounts(): array

@@ -197,6 +197,9 @@ class PagasaAdvisoryService
                 'pagasa_location_match' => $scope['scope_type'] === 'barangay' || $scope['scope_type'] === 'municipality' ? 'Lian, Batangas' : 'Batangas',
                 'pagasa_barangay_matches' => $barangays, 'pagasa_source_url' => $source['url'],
                 'source_excerpt' => $bulletin['text'], 'bulletin_family' => $familyKey,
+                // What kind of bulletin the parser recognised (cyclone, rainfall, thunderstorm, weekly_outlook, ...).
+                // Only 'cyclone' can open the farmer Typhoon Safety Check-In (TyphoonSafetyService).
+                'bulletin_type' => $bulletin['family'],
                 'advisory_horizon' => $source['horizon'], 'fetched_at' => now()->toIso8601String(),
                 'publication_time_available' => $bulletin['published'] !== null,
                 'pagasa_details' => $bulletin['details'] ?? null,

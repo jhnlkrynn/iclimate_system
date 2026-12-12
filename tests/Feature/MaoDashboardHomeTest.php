@@ -289,6 +289,10 @@ class MaoDashboardHomeTest extends TestCase
             $this->assertStringContainsString('href="'.e($href).'"', $m[1], $key);
         }
         $this->assertStringContainsString('<span class="mtd-count">3</span>', $html);
+        // 2026-12-12: the open typhoon alert is shown as a status row (not counted in the total), linking to Send Alert.
+        $this->assertSame(1, preg_match('#data-mao-action="typhoon-alert">(.*?)</li>#s', $html, $m));
+        $this->assertStringContainsString('Typhoon Test', $m[1]);
+        $this->assertStringContainsString('href="'.e(route('mao.alerts.index')).'"', $m[1]);
 
         // Each remaining count's page shows exactly the items it represents.
         $this->assertStringNotContainsString('data-mao-action="field-reports"', $html);

@@ -80,7 +80,7 @@
         // 2026-11 Figma redesign (owner decision): Expected yield always keeps its place and says when there is no estimate yet.
         $tiles = array_values(array_filter($tiles, fn (array $tile): bool => $tile['value'] !== null || $tile['key'] === 'yield'));
         $actions = array_values(array_filter($mao['actions'], fn (array $action): bool => $action['count'] !== null));
-        $waiting = collect($actions)->sum(fn ($a) => (int) $a['count']);
+        $waiting = collect($actions)->reject(fn ($a) => ! empty($a['status_only']))->sum(fn ($a) => (int) $a['count']);
         $showMap = $risk['state'] === 'ok';
         $byBarangay = $mao['by_barangay'] ?? ['state' => 'nodata'];
         // Panel revisions 3.1 / 3.2 / 4.2: the full series; the Year range / Season filter is applied in the browser.
@@ -255,8 +255,8 @@
                         <li @class(['mhd-action', 'is-waiting' => (int) $action['count'] > 0]) data-mao-action="{{ $action['key'] }}">
                             <strong class="mhd-action-count">{{ $action['count'] === null ? '—' : number_format($action['count']) }}</strong>
                             <span class="mhd-action-text">
-                                <span class="mhd-action-label">{{ $t('actions.'.$action['key']) }}</span>
-                                <small class="mhd-action-sub">{{ $t('actions.sub.'.$action['key']) }}</small>
+                                <span class="mhd-action-label">{{ $t('actions.'.$action['key'], $action['params'] ?? []) }}</span>
+                                <small class="mhd-action-sub">{{ $t('actions.sub.'.$action['key'], $action['params'] ?? []) }}</small>
                             </span>
                             <a class="mtd-btn @if ((int) $action['count'] === 0) is-ghost @endif" href="{{ $action['href'] }}">{{ $t('actions.'.strtolower($action['action'])) }}</a>
                         </li>

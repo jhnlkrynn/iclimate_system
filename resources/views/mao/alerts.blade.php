@@ -51,6 +51,17 @@
                         <input class="form-control mt-1 @error('scheduled_for') is-invalid @enderror" type="datetime-local" name="scheduled_for" value="{{ old('scheduled_for') }}" aria-label="Scheduled date and time">
                         @error('scheduled_for')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    <div class="col-md-6"><label class="form-label fw-semibold" for="alEnds">Ends on <span class="fw-normal text-muted small">(optional)</span></label>
+                        <input class="form-control @error('valid_until') is-invalid @enderror" id="alEnds" type="datetime-local" name="valid_until" value="{{ old('valid_until') }}">
+                        <div class="form-text">Farmers stop seeing the alert at this time. Left empty: 3 days for a typhoon, flood or extreme heat; 7 days for the rest.</div>
+                        @error('valid_until')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-6">
+                        <span class="form-label fw-semibold d-block">Typhoon alerts</span>
+                        <label class="form-check"><input class="form-check-input @error('confirm_typhoon') is-invalid @enderror" type="checkbox" name="confirm_typhoon" value="1" @checked(old('confirm_typhoon'))> I confirm: a typhoon alert asks every chosen farmer to answer a Safety Check-In.</label>
+                        <div class="form-text">Needed only when the type is Typhoon. If the barangay forecast shows no strong wind or heavy rain, farmers won't see it until it does, and Home asks you to review it.</div>
+                        @error('confirm_typhoon')<div class="text-danger small">{{ $message }}</div>@enderror
+                    </div>
                 </div>
                 <button class="btn btn-primary mt-3" type="submit" data-loading-text="Sending...">Send alert</button>
             </form>
@@ -80,6 +91,15 @@
                                             <span class="badge text-bg-light">Cancelled</span>
                                         @else
                                             {{ $row['sent_at']?->copy()->timezone($tz)->format('M j, Y g:i A') ?? '—' }}
+                                            @if ($row['sent_at'])
+                                                <div class="text-muted">
+                                                    @if ($row['in_effect'])
+                                                        In effect{{ $row['valid_until'] ? ' until '.$row['valid_until']->copy()->timezone($tz)->format('M j, g:i A') : '' }}
+                                                    @else
+                                                        Ended{{ $row['valid_until'] ? ' '.$row['valid_until']->copy()->timezone($tz)->format('M j, g:i A') : '' }}
+                                                    @endif
+                                                </div>
+                                            @endif
                                         @endif
                                     </td>
                                     <td>{{ number_format($row['delivered']) }}</td>
@@ -89,6 +109,11 @@
                                             <form method="POST" action="{{ route('mao.alerts.cancel', $row['batch']) }}" data-loading="true" data-ic-confirm="Cancel this scheduled alert?">
                                                 @csrf
                                                 <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                                            </form>
+                                        @elseif ($row['in_effect'])
+                                            <form method="POST" action="{{ route('mao.alerts.end', $row['batch']) }}" data-loading="true" data-ic-confirm="End this alert now? Farmers will stop seeing it.">
+                                                @csrf
+                                                <button class="btn btn-outline-danger btn-sm" type="submit">End alert now</button>
                                             </form>
                                         @endif
                                     </td>

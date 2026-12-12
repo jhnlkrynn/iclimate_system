@@ -9,12 +9,13 @@ export function initYieldComparison() {
     const seasonInput = () => form.querySelector('[name="season"]');
     let version = 0;
 
-    const refresh = async () => {
+    // force: redraw even for the same farm and season (a new estimate just finished).
+    const refresh = async (force = false) => {
         const farmId = farmInput()?.value;
         const season = seasonInput()?.value;
         if (!farmId || !season) return;
         const current = slot.querySelector('[data-yield-comparison]');
-        if (current?.dataset.farmId === String(farmId) && current?.dataset.season === season) return;
+        if (!force && current?.dataset.farmId === String(farmId) && current?.dataset.season === season) return;
         const mine = ++version;
         slot.setAttribute('aria-busy', 'true');
         try {
@@ -34,5 +35,12 @@ export function initYieldComparison() {
 
     form.addEventListener('change', (event) => {
         if (event.target.matches('[name="farm_id"], [name="season"]')) void refresh();
+    });
+
+    // A requested estimate finished (prediction-realtime.js): show it in "Same season, past years" too, instead of
+    // "No estimate for this season yet" until the page is reloaded.
+    document.addEventListener('iclimate:prediction-updated', (event) => {
+        const status = String(event.detail?.status || '');
+        if (status === 'completed' || status === 'done') void refresh(true);
     });
 }

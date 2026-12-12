@@ -63,7 +63,7 @@ class ApprovedFarmerNotificationsTest extends TestCase
         $farmers = $this->farmers();
 
         $this->actingAs(User::factory()->maoHead()->create())->post(route('mao.alerts.store'), [
-            'title' => 'Typhoon Warning', 'type' => array_key_first(\App\Services\Advisories\AdvisoryAlertService::TYPES),
+            'title' => 'Typhoon Warning', 'type' => array_key_first(\App\Services\Advisories\AdvisoryAlertService::TYPES), 'confirm_typhoon' => '1',
             'severity' => 'high', 'message' => 'Stay safe.', 'recipients' => 'barangays', 'barangays' => ['Prenza'], 'send' => 'now',
         ])->assertSessionHasNoErrors()->assertRedirect();
 

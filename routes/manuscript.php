@@ -148,5 +148,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [AdvisoryAlertController::class, 'index'])->name('index');
         Route::post('/', [AdvisoryAlertController::class, 'store'])->middleware('throttle:20,1,post-mao-alerts')->name('store');
         Route::post('{batch}/cancel', [AdvisoryAlertController::class, 'cancel'])->middleware('throttle:20,1,post-mao-alerts-cancel')->name('cancel');
+        Route::post('{batch}/end', [AdvisoryAlertController::class, 'end'])->middleware('throttle:20,1,post-mao-alerts-end')->name('end');
     });
 });

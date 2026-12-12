@@ -23,7 +23,7 @@ class Phase6AlertsTest extends TestCase
         return $overrides + [
             'title' => 'Typhoon signal no. 2', 'type' => 'typhoon', 'severity' => 'high',
             'message' => 'Strong winds expected tomorrow.', 'recommended_action' => 'Harvest mature palay today.',
-            'recipients' => 'barangays', 'barangays' => ['Balibago', 'San Diego'], 'send' => 'now',
+            'recipients' => 'barangays', 'barangays' => ['Balibago', 'San Diego'], 'send' => 'now', 'confirm_typhoon' => '1',
         ];
     }
 

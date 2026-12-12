@@ -54,6 +54,7 @@ class Section10AdvisoriesTest extends TestCase
             'message' => 'Secure your rice fields immediately.',
             'recipients' => 'all',
             'send' => 'now',
+            'confirm_typhoon' => '1',
         ])->assertRedirect();
 
         $this->assertTrue(Notification::where('user_id', $fBal->id)->exists());

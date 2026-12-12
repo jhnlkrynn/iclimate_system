@@ -44,6 +44,11 @@ class AdvisoryAlertController extends Controller
             'barangays.*' => [Rule::in(LianBarangays::all())],
             'send' => ['required', Rule::in(['now', 'later'])],
             'scheduled_for' => ['nullable', 'required_if:send,later', 'date'],
+            'valid_until' => ['nullable', 'date'],
+            // A typhoon alert asks every chosen farmer to answer a Safety Check-In, so the MAO confirms it first.
+            'confirm_typhoon' => ['accepted_if:type,typhoon'],
+        ], [
+            'confirm_typhoon.accepted_if' => 'Tick the box to confirm: a typhoon alert asks every chosen farmer to answer a Safety Check-In.',
         ]);
 
         // The time is typed in Philippine time; stored in UTC like every timestamp.
@@ -52,6 +57,10 @@ class AdvisoryAlertController extends Controller
             : null;
         if ($scheduledFor !== null && ! $scheduledFor->isFuture()) {
             return back()->withInput()->withErrors(['scheduled_for' => 'Choose a time in the future, or send it now.']);
+        }
+        $validUntil = ! empty($data['valid_until']) ? Carbon::parse($data['valid_until'], BusinessClock::timezone())->utc() : null;
+        if ($validUntil !== null && $validUntil->lessThanOrEqualTo($scheduledFor ?? now())) {
+            return back()->withInput()->withErrors(['valid_until' => 'The end must be after the alert is sent.']);
         }
 
         $result = $this->alerts->create([
@@ -62,6 +71,7 @@ class AdvisoryAlertController extends Controller
             'recommended_action' => $data['recommended_action'] ?? null,
             'barangays' => $data['recipients'] === 'all' ? [] : array_values(array_unique($data['barangays'] ?? [])),
             'scheduled_for' => $scheduledFor,
+            'valid_until' => $validUntil,
         ], $request->user());
         SystemAuditLogger::record($result['scheduled'] ? 'Scheduled Alert' : 'Sent Alert', $request, [
             'title' => $data['title'], 'type' => $data['type'], 'advisories' => $result['advisories']->pluck('id')->all(),
@@ -70,6 +80,15 @@ class AdvisoryAlertController extends Controller
         return redirect()->route('mao.alerts.index')->with('success', $result['scheduled']
             ? 'Alert scheduled for '.$scheduledFor->copy()->timezone(BusinessClock::timezone())->format('M j, Y g:i A').'.'
             : 'Alert sent. '.($result['notified'] === 1 ? '1 farmer was' : number_format($result['notified']).' farmers were').' notified.');
+    }
+
+    /** Ends a sent alert now (for example a typhoon that has passed): farmers stop seeing it and its check-in. */
+    public function end(Request $request, string $batch): RedirectResponse
+    {
+        $count = $this->alerts->end($batch);
+        SystemAuditLogger::record('Ended Alert', $request, ['batch' => $batch, 'advisories' => $count]);
+
+        return back()->with('success', $count > 0 ? 'Alert ended. Farmers no longer see it.' : 'That alert had already ended.');
     }
 
     public function cancel(Request $request, string $batch): RedirectResponse
