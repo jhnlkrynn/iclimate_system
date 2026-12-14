@@ -3,31 +3,43 @@
 // so the page also works when a script fails to load. Adding and editing farms is John Luke's farm pages.
 
 export function initFarmerMyFarm() {
-    const root = document.querySelector('[data-fmf-activity]');
-    if (!root) return;
+    if (document.documentElement.dataset.fmfActivityBound === 'true') return;
+    document.documentElement.dataset.fmfActivityBound = 'true';
 
-    const dialog = root.querySelector('[data-fmf-activity-dialog]');
-    const open = () => { if (dialog && !dialog.open) { if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', ''); syncDialogFields(); } };
-    const close = () => { if (dialog) { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); } };
-
-    const dateInput = dialog?.querySelector('input[name="date"]');
-    const farmSelect = dialog?.querySelector('select[name="farm_id"]');
-    const varietyWrap = dialog?.querySelector('[data-fmf-variety-wrap]');
-    const varietySearch = dialog?.querySelector('[data-fmf-variety-search]');
-    const varietyValue = dialog?.querySelector('[data-fmf-variety-value]');
-    const varietyList = dialog?.querySelector('[data-fmf-variety-list]');
-    const previewBox = dialog?.querySelector('[data-fmf-harvest-preview]');
-    const previewSummary = dialog?.querySelector('[data-fmf-preview-summary]');
-    const previewToday = dialog?.querySelector('[data-fmf-preview-today]');
-    const closingRef = dialog?.querySelector('[data-fmf-closing-ref]');
     let previewAbort = null;
-    let varietyOptions = [];
-    try { varietyOptions = varietySearch?.dataset.options ? JSON.parse(varietySearch.dataset.options) : []; } catch (e) { varietyOptions = []; }
 
-    const currentKind = () => dialog?.querySelector('input[name="kind"]:checked')?.value || 'planted';
+    const getRoot = () => document.querySelector('[data-fmf-activity]');
+    const getDialog = () => getRoot()?.querySelector('[data-fmf-activity-dialog]') || null;
+    const getEls = () => {
+        const dialog = getDialog();
+        const varietySearch = dialog?.querySelector('[data-fmf-variety-search]') || null;
+        let varietyOptions = [];
+        try {
+            varietyOptions = varietySearch?.dataset.options ? JSON.parse(varietySearch.dataset.options) : [];
+        } catch (e) {
+            varietyOptions = [];
+        }
+        return {
+            dialog,
+            dateInput: dialog?.querySelector('input[name="date"]') || null,
+            farmSelect: dialog?.querySelector('select[name="farm_id"]') || null,
+            varietyWrap: dialog?.querySelector('[data-fmf-variety-wrap]') || null,
+            varietySearch,
+            varietyValue: dialog?.querySelector('[data-fmf-variety-value]') || null,
+            varietyList: dialog?.querySelector('[data-fmf-variety-list]') || null,
+            previewBox: dialog?.querySelector('[data-fmf-harvest-preview]') || null,
+            previewSummary: dialog?.querySelector('[data-fmf-preview-summary]') || null,
+            previewToday: dialog?.querySelector('[data-fmf-preview-today]') || null,
+            closingRef: dialog?.querySelector('[data-fmf-closing-ref]') || null,
+            varietyOptions,
+        };
+    };
+
+    const currentKind = (dialog) => dialog?.querySelector('input[name="kind"]:checked')?.value || 'planted';
 
     const updatePreview = async () => {
-        if (!previewBox || !varietyValue || !dateInput || currentKind() !== 'planted') {
+        const { dialog, dateInput, varietyValue, previewBox, previewSummary, previewToday } = getEls();
+        if (!previewBox || !varietyValue || !dateInput || currentKind(dialog) !== 'planted') {
             if (previewBox) previewBox.hidden = true;
             return;
         }
@@ -46,9 +58,11 @@ export function initFarmerMyFarm() {
             const res = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: previewAbort.signal });
             if (!res.ok) throw new Error('Estimate failed');
             const data = await res.json();
-            previewSummary.textContent = data.preview_summary || data.label || '';
-            previewToday.textContent = data.preview_from_today || '';
-            previewToday.hidden = !data.preview_from_today;
+            if (previewSummary) previewSummary.textContent = data.preview_summary || data.label || '';
+            if (previewToday) {
+                previewToday.textContent = data.preview_from_today || '';
+                previewToday.hidden = !data.preview_from_today;
+            }
             previewBox.hidden = false;
         } catch (err) {
             if (err.name !== 'AbortError') previewBox.hidden = true;
@@ -56,8 +70,9 @@ export function initFarmerMyFarm() {
     };
 
     const updateClosingRef = () => {
+        const { dialog, farmSelect, closingRef } = getEls();
         if (!closingRef || !farmSelect) return;
-        if (currentKind() !== 'harvested') {
+        if (currentKind(dialog) !== 'harvested') {
             closingRef.hidden = true;
             return;
         }
@@ -77,7 +92,8 @@ export function initFarmerMyFarm() {
     };
 
     const syncDialogFields = () => {
-        const isPlanted = currentKind() === 'planted';
+        const { dialog, varietyWrap, varietySearch, varietyValue, varietyList } = getEls();
+        const isPlanted = currentKind(dialog) === 'planted';
         if (varietyWrap) varietyWrap.hidden = !isPlanted;
         if (varietySearch) {
             varietySearch.required = isPlanted;
@@ -89,7 +105,25 @@ export function initFarmerMyFarm() {
         updateClosingRef();
     };
 
+    const open = () => {
+        const dialog = getDialog();
+        if (dialog && !dialog.open) {
+            if (dialog.showModal) dialog.showModal();
+            else dialog.setAttribute('open', '');
+            syncDialogFields();
+        }
+    };
+
+    const close = () => {
+        const dialog = getDialog();
+        if (dialog) {
+            if (dialog.close) dialog.close();
+            else dialog.removeAttribute('open');
+        }
+    };
+
     const renderVarietyMatches = (query) => {
+        const { varietyList, varietySearch, varietyValue, varietyOptions } = getEls();
         if (!varietyList || !varietySearch) return;
         const q = query.trim().toLowerCase();
         const matches = varietyOptions
@@ -127,62 +161,83 @@ export function initFarmerMyFarm() {
         varietySearch.setAttribute('aria-expanded', 'true');
     };
 
-    if (varietySearch && varietyValue) {
-        varietySearch.addEventListener('focus', () => renderVarietyMatches(varietySearch.value));
-        varietySearch.addEventListener('input', () => {
-            const typed = varietySearch.value.trim().toLowerCase();
-            const exact = varietyOptions.find((o) => (o.label || '').toLowerCase() === typed);
-            varietyValue.value = exact ? String(exact.id) : '';
-            varietySearch.setCustomValidity('');
-            renderVarietyMatches(varietySearch.value);
-            updatePreview();
-        });
-        varietySearch.addEventListener('blur', () => {
-            setTimeout(() => {
-                if (varietyList) varietyList.hidden = true;
-                varietySearch.setAttribute('aria-expanded', 'false');
-            }, 120);
-        });
-    }
+    document.addEventListener('focusin', (e) => {
+        if (e.target.matches?.('[data-fmf-variety-search]')) {
+            renderVarietyMatches(e.target.value);
+        }
+    });
 
-    dialog?.querySelector('form')?.addEventListener('submit', (e) => {
-        if (currentKind() === 'planted' && varietySearch && varietyValue && !varietyValue.value) {
+    document.addEventListener('input', (e) => {
+        if (!e.target.matches?.('[data-fmf-variety-search]')) return;
+        const { varietyValue, varietyOptions } = getEls();
+        const typed = e.target.value.trim().toLowerCase();
+        const exact = varietyOptions.find((o) => (o.label || '').toLowerCase() === typed);
+        if (varietyValue) varietyValue.value = exact ? String(exact.id) : '';
+        e.target.setCustomValidity('');
+        renderVarietyMatches(e.target.value);
+        updatePreview();
+    });
+
+    document.addEventListener('focusout', (e) => {
+        if (!e.target.matches?.('[data-fmf-variety-search]')) return;
+        setTimeout(() => {
+            const { varietyList, varietySearch } = getEls();
+            if (varietyList) varietyList.hidden = true;
+            if (varietySearch) varietySearch.setAttribute('aria-expanded', 'false');
+        }, 120);
+    });
+
+    document.addEventListener('submit', (e) => {
+        const dialog = getDialog();
+        if (!dialog || e.target !== dialog.querySelector('form')) return;
+        const { varietySearch, varietyValue } = getEls();
+        if (currentKind(dialog) === 'planted' && varietySearch && varietyValue && !varietyValue.value) {
             e.preventDefault();
             varietySearch.setCustomValidity('Please pick a rice variety from the list.');
             varietySearch.reportValidity();
         }
     });
 
-    dialog?.addEventListener('change', (e) => {
+    document.addEventListener('change', (e) => {
+        const dialog = getDialog();
+        if (!dialog || !dialog.contains(e.target)) return;
         if (e.target.matches('input[name="kind"], select[name="farm_id"], input[name="date"]')) {
             syncDialogFields();
         }
     });
 
-    root.addEventListener('click', (e) => {
+    document.addEventListener('click', (e) => {
+        const root = getRoot();
+        if (!root) return;
+        const dialog = getDialog();
         const day = e.target.closest('[data-fmf-activity-open]');
-        if (day && dialog) {
+        if (day && root.contains(day) && dialog) {
             const input = dialog.querySelector('input[name="date"]');
             if (input && day.dataset.fmfActivityOpen) input.value = day.dataset.fmfActivityOpen;
             open();
             return;
         }
-        if (e.target.closest('[data-fmf-close]') || e.target === dialog) { close(); return; }
+        if (dialog && (e.target.closest('[data-fmf-close]') || e.target === dialog)) {
+            close();
+            return;
+        }
 
         // "Not now" on the harvest question: hidden for this visit; it is asked again the next time.
         const skip = e.target.closest('[data-fmf-survey-skip]');
-        if (skip) {
+        if (skip && root.contains(skip)) {
             const card = skip.closest('[data-fmf-yield-survey]');
             try { sessionStorage.setItem('fmf-yield-survey-skip', card.dataset.fmfYieldSurvey); } catch (err) { /* private mode: only hidden now */ }
             card.hidden = true;
         }
     });
 
-    const survey = root.querySelector('[data-fmf-yield-survey]');
+    const root = getRoot();
+    const survey = root?.querySelector('[data-fmf-yield-survey]');
     try {
         if (survey && !survey.querySelector('.fmf-error') && sessionStorage.getItem('fmf-yield-survey-skip') === survey.dataset.fmfYieldSurvey) survey.hidden = true;
     } catch (err) { /* keep it shown */ }
 
     // A save that failed comes back with the pop-up to open again (the form keeps what was typed).
+    const dialog = getDialog();
     if (dialog && dialog.dataset.fmfOpen) open();
 }
