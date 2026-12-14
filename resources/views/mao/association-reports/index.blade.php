@@ -26,17 +26,25 @@
             <x-rd.sec-head id="arCreatePeriodTitle" eyebrow="Submission window" title="Create reporting period" sub="Open a yield-reporting window with a deadline for association chairpersons." />
             <form method="POST" action="{{ route('mao.association-reports.periods.store') }}" class="row g-3 align-items-end">
                 @csrf
-                <div class="col-md-3">
-                    <label for="periodKey" class="form-label">Period key</label>
-                    <input id="periodKey" class="form-control" name="period_key" placeholder="e.g. 2026-WS" required maxlength="80">
-                </div>
                 <div class="col-md-4">
-                    <label for="periodLabel" class="form-label">Reporting period</label>
-                    <input id="periodLabel" class="form-control" name="label" placeholder="e.g. Wet Season 2026" required maxlength="160">
+                    <label for="periodSeason" class="form-label">Reporting period</label>
+                    <select id="periodSeason" class="form-select" name="season" required>
+                        <option value="Wet Season" data-code="WS" selected>Wet Season</option>
+                        <option value="Dry Season" data-code="DS">Dry Season</option>
+                    </select>
                 </div>
                 <div class="col-md-2">
                     <label for="reportYear" class="form-label">Year</label>
-                    <input id="reportYear" class="form-control" type="number" name="reporting_year" value="{{ now()->year }}" min="2000" max="2200" required>
+                    <select id="reportYear" class="form-select" name="reporting_year" required>
+                        @for ($y = now()->year - 1; $y <= now()->year + 3; $y++)
+                            <option value="{{ $y }}" @selected($y === now()->year)>{{ $y }}</option>
+                        @endfor
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="periodKey" class="form-label">Period key</label>
+                    <input id="periodKey" class="form-control bg-light" name="period_key" value="{{ now()->year }}-WS" readonly required maxlength="80">
+                    <input id="periodLabel" type="hidden" name="label" value="Wet Season {{ now()->year }}">
                 </div>
                 <div class="col-md-3">
                     <label for="reportDue" class="form-label">Deadline</label>
@@ -341,6 +349,23 @@
             window.addEventListener('resize', () => {
                 if (activeCombo) positionMenu(activeCombo);
             });
+
+            const seasonSel = document.getElementById('periodSeason');
+            const yearSel = document.getElementById('reportYear');
+            const keyInput = document.getElementById('periodKey');
+            const labelInput = document.getElementById('periodLabel');
+            const syncPeriodFields = () => {
+                if (!seasonSel || !yearSel || !keyInput || !labelInput) return;
+                const opt = seasonSel.options[seasonSel.selectedIndex];
+                const code = opt?.dataset?.code || 'WS';
+                const season = seasonSel.value || 'Wet Season';
+                const year = yearSel.value || '{{ now()->year }}';
+                keyInput.value = `${year}-${code}`;
+                labelInput.value = `${season} ${year}`;
+            };
+            seasonSel?.addEventListener('change', syncPeriodFields);
+            yearSel?.addEventListener('change', syncPeriodFields);
+            syncPeriodFields();
         });
     </script>
 </x-app-layout>
