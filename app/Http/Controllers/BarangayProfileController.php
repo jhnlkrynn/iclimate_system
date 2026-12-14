@@ -7,6 +7,7 @@ use App\Models\Farm;
 use App\Models\FarmerProfile;
 use App\Services\SystemAuditLogger;
 use App\Support\LianBarangays;
+use App\Support\LianFarmTypes;
 use App\Support\SchemaCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,10 +34,36 @@ class BarangayProfileController extends Controller
             'profile' => $profiles->get($name) ?? new BarangayProfile(['barangay' => $name]),
             'farmers' => (int) ($farmers[$name] ?? 0),
             'registered_area' => $registeredArea[$name] ?? null,
+            'farm_type_summary' => LianFarmTypes::summaryFor($name),
         ]);
+
+        $riceBarangays = LianFarmTypes::records()
+            ->groupBy('barangay')
+            ->map(function ($items, string $barangay): object {
+                $irrigated = round((float) $items->where('farm_type', 'Irrigated')->sum('area_hectares'), 2);
+                $rainfed = round((float) $items->where('farm_type', 'Rainfed')->sum('area_hectares'), 2);
+                $type = match (true) {
+                    $irrigated > 0 && $rainfed > 0 => 'Irrigated & Rainfed',
+                    $irrigated > 0 => 'Irrigated',
+                    default => 'Rainfed',
+                };
+
+                return (object) [
+                    'barangay' => $barangay,
+                    'farm_type' => $type,
+                    'associations' => $items->map(fn (array $r): string => $r['association'].' ('.$r['farm_type'].', '.number_format((float) $r['area_hectares'], 2).' ha)')->all(),
+                    'irrigated_area' => $irrigated,
+                    'rainfed_area' => $rainfed,
+                    'total_area' => round($irrigated + $rainfed, 2),
+                    'farmers' => (int) $items->sum('farmers'),
+                ];
+            })
+            ->values();
 
         return view('mao.barangays', [
             'rows' => $rows,
+            'riceBarangays' => $riceBarangays,
+            'federationTotals' => LianFarmTypes::FEDERATION_TOTALS,
             'classifications' => BarangayProfile::CLASSIFICATIONS,
             'summary' => [
                 'flood' => $profiles->where('flood_prone', true)->count(),

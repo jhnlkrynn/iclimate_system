@@ -34,7 +34,7 @@
                         @foreach ($rows as $row)
                             @php $p = $row->profile; $slug = str($row->barangay)->slug(); @endphp
                             <tr id="b-{{ $slug }}" data-barangay-row="{{ $row->barangay }}">
-                                <td><span class="rd-brgy-name"><span class="rd-brgy-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'chart'])</span><span><strong>{{ \App\Services\Risk\HeatMapPanel::displayName($row->barangay) }}</strong>@if ($p->risk_classification || $p->flood_prone || $p->drought_prone)<small>{{ collect([$p->risk_classification ? $p->risk_classification.' risk' : null, $p->flood_prone ? 'Flood-prone' : null, $p->drought_prone ? 'Drought-prone' : null])->filter()->implode(' · ') }}</small>@endif</span></span></td>
+                                <td><span class="rd-brgy-name"><span class="rd-brgy-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'chart'])</span><span><strong>{{ \App\Services\Risk\HeatMapPanel::displayName($row->barangay) }}</strong>@php $brgyMeta = collect([$row->farm_type_summary['farm_system'] ?? null, $p->risk_classification ? $p->risk_classification.' risk' : null, $p->flood_prone ? 'Flood-prone' : null, $p->drought_prone ? 'Drought-prone' : null])->filter(); @endphp @if ($brgyMeta->isNotEmpty())<small>{{ $brgyMeta->implode(' · ') }}</small>@endif</span></span></td>
                                 <td class="small">{{ $p->latitude !== null ? number_format((float) $p->latitude, 4).', '.number_format((float) $p->longitude, 4) : '—' }}</td>
                                 <td class="small"><strong class="rd-brgy-count">{{ $row->farmers }} {{ \Illuminate\Support\Str::plural('farmer', $row->farmers) }}</strong>@if ($row->registered_area)<span class="rd-brgy-area">{{ rtrim(rtrim(number_format($row->registered_area, 2), '0'), '.') }} ha</span>@endif</td>
                                 <td class="text-end">
@@ -66,6 +66,56 @@
                     </tbody>
                 </table>
             </div>
+            </div>
+        </section>
+
+        <section class="itp-section mt-4" aria-labelledby="riceBrgyTitle">
+            <div class="mfd-card rd-brgy-dir">
+                <x-rd.sec-head id="riceBrgyTitle" eyebrow="Lian Federation of Farmers Association" title="Rice-farming barangays (Irrigated &amp; Rainfed)"
+                    :sub="'Barangays with recorded rice farms by water system and area.'">
+                    Irrigated {{ number_format($federationTotals['irrigated_area_hectares'], 2) }} ha · Rainfed {{ number_format($federationTotals['rainfed_area_hectares'], 2) }} ha · Total {{ number_format($federationTotals['total_area_hectares'], 2) }} ha
+                </x-rd.sec-head>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" data-rice-farm-types-table>
+                        <thead>
+                            <tr>
+                                <th>Barangay</th>
+                                <th>Farm Type</th>
+                                <th>Farmers&rsquo; Association(s)</th>
+                                <th class="text-end">Irrigated (ha)</th>
+                                <th class="text-end">Rainfed (ha)</th>
+                                <th class="text-end">Total (ha)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($riceBarangays as $rb)
+                                <tr>
+                                    <td><strong>{{ \App\Services\Risk\HeatMapPanel::displayName($rb->barangay) }}</strong></td>
+                                    <td>
+                                        @if ($rb->irrigated_area > 0)
+                                            <span class="badge text-bg-primary-subtle border text-primary-emphasis">Irrigated</span>
+                                        @endif
+                                        @if ($rb->rainfed_area > 0)
+                                            <span class="badge text-bg-warning-subtle border text-warning-emphasis">Rainfed</span>
+                                        @endif
+                                    </td>
+                                    <td class="small">{{ implode('; ', $rb->associations) }}</td>
+                                    <td class="text-end small">{{ $rb->irrigated_area > 0 ? number_format($rb->irrigated_area, 2) : '—' }}</td>
+                                    <td class="text-end small">{{ $rb->rainfed_area > 0 ? number_format($rb->rainfed_area, 2) : '—' }}</td>
+                                    <td class="text-end small"><strong>{{ number_format($rb->total_area, 2) }}</strong></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <th colspan="3">Total ({{ $riceBarangays->count() }} rice-farming barangays)</th>
+                                <th class="text-end">{{ number_format($federationTotals['irrigated_area_hectares'], 2) }}</th>
+                                <th class="text-end">{{ number_format($federationTotals['rainfed_area_hectares'], 2) }}</th>
+                                <th class="text-end">{{ number_format($federationTotals['total_area_hectares'], 2) }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </section>
     </div>
