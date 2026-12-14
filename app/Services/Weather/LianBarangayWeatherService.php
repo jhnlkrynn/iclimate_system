@@ -35,11 +35,11 @@ class LianBarangayWeatherService
     public const PROVIDER = 'Open-Meteo';
 
     /** A record this old is due for a refresh (scheduler interval, and the page-triggered refresh). */
-    public const REFRESH_MINUTES = 10;
+    public const REFRESH_MINUTES = 60;
 
-    public const FRESH_MINUTES = 10;
+    public const FRESH_MINUTES = 60;
 
-    public const RECENT_MINUTES = 30;
+    public const RECENT_MINUTES = 120;
 
     /** How long a last valid record is still shown as "last available"; older ones count as no reading. */
     public const KEEP_HOURS = 24;
@@ -346,9 +346,17 @@ class LianBarangayWeatherService
             $results = $this->fetchBatch($targets);
         } catch (Throwable $exception) {
             $error = $exception->getMessage();
-            $method = 'concurrent';
-            Log::info('Lian barangay weather: batched request failed, retrying each barangay concurrently.', ['message' => $error]);
-            $results = $this->fetchConcurrently($targets);
+            $rateLimited = ($exception instanceof \Illuminate\Http\Client\RequestException && $exception->response?->status() === 429)
+                || str_contains($error, '429')
+                || str_contains(strtolower($error), 'limit exceeded');
+            if ($rateLimited) {
+                $method = 'rate_limited';
+                Log::warning('Lian barangay weather: Open-Meteo rate limit reached; keeping saved readings without retrying.', ['message' => $error]);
+            } else {
+                $method = 'concurrent';
+                Log::info('Lian barangay weather: batched request failed, retrying each barangay concurrently.', ['message' => $error]);
+                $results = $this->fetchConcurrently($targets);
+            }
         }
 
         $fetchedAt = now();
@@ -386,6 +394,11 @@ class LianBarangayWeatherService
         ];
 
         Cache::forever(self::STORE_KEY, $store);
+        if ($succeeded > 0 && ! app()->runningUnitTests()) {
+            $backupPath = storage_path('app/weather/lian_barangay_weather_store.json');
+            @mkdir(dirname($backupPath), 0775, true);
+            @file_put_contents($backupPath, (string) json_encode($store));
+        }
 
         if ($changedBarangays !== []) {
             // Prepared pages (Farmer Home's farm-risk card) rate from this store: retire them, so the re-read that
@@ -585,6 +598,16 @@ class LianBarangayWeatherService
     private function store(): array
     {
         $store = rescue(fn () => Cache::get(self::STORE_KEY), null, false);
+        if (! is_array($store) && ! app()->runningUnitTests()) {
+            $backupPath = storage_path('app/weather/lian_barangay_weather_store.json');
+            if (is_file($backupPath)) {
+                $decoded = json_decode((string) @file_get_contents($backupPath), true);
+                if (is_array($decoded)) {
+                    $store = $decoded;
+                    Cache::forever(self::STORE_KEY, $store);
+                }
+            }
+        }
 
         return [
             'records' => is_array($store['records'] ?? null) ? $store['records'] : [],

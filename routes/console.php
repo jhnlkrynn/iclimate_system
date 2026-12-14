@@ -101,18 +101,18 @@ Artisan::command('climate:import-ambulong {path : Full path to Ambulong Monthly 
 $automationLog = fn (string $command): string => storage_path('logs/automation-'.\Illuminate\Support\Str::after(\Illuminate\Support\Str::before($command, ' '), ':').'.log');
 
 Schedule::command('iclimate:automation-run --force-weather')
-    ->everyThirtyMinutes()
+    ->hourlyAt(30)
     ->withoutOverlapping()
     ->appendOutputTo($automationLog('iclimate:automation-run --force-weather'));
 
 // Shared current weather for all 19 barangays (Heat Map, Advisories, Climora): one batched Open-Meteo request
-// every 10 minutes, then the 19 risk ratings are made from that same weather (skipped when already rated). Queued
+// every hour, then the 19 risk ratings are made from that same weather (skipped when already rated). Queued
 // (App\Jobs\RefreshLianBarangayWeather runs iclimate:refresh-barangay-weather on `php artisan queue:work`), the same
 // job Climora queues when a reading is due, so no web request ever waits for the provider. Offset from the quarter
 // hour (see the PAGASA note below). After a deployment run `php artisan iclimate:refresh-barangay-weather --force`.
 Schedule::job(new \App\Jobs\RefreshLianBarangayWeather)
     ->name('iclimate:refresh-barangay-weather')
-    ->cron('1,11,21,31,41,51 * * * *')
+    ->hourlyAt(1)
     ->withoutOverlapping(5);
 
 // Prepares the expensive shared pages (MAO dashboard, IT overview, MAO Operations; ~25-100 Supabase round trips each)
