@@ -708,17 +708,18 @@
             const fitRows = (el, count) => { if (el?.parentElement) el.parentElement.style.height = `${Math.max(1, count) * 30 + 6}px`; };
 
             const start = async () => {
-                if (!window.__icVisualsDone) {
+                if (!window.Chart) {
                     if (window.iClimateVisualsReady) {
                         try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the headings and notes stay */ }
-                    } else {
+                    }
+                    if (!window.Chart) {
                         await new Promise((resolve) => {
                             const onReady = () => {
                                 window.removeEventListener('iclimate:visuals-ready', onReady);
                                 resolve();
                             };
                             window.addEventListener('iclimate:visuals-ready', onReady, { once: true });
-                            setTimeout(onReady, 5000);
+                            if (window.__icVisualsDone || window.Chart) onReady();
                         });
                         if (window.iClimateVisualsReady) {
                             try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the headings and notes stay */ }

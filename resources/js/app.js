@@ -120,11 +120,16 @@ const whenVisualWanted = (selector) => new Promise((resolve) => {
         go();
     }
     const afterLoad = () => deferIdle(go);
-    if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad, { once: true });
+    if (document.readyState === 'complete') afterLoad();
+    else {
+        window.addEventListener('load', afterLoad, { once: true });
+        // Do not let a slow external image or tile block chart/map loading indefinitely.
+        window.setTimeout(go, 1200);
+    }
 });
 
 window.iClimateVisualsReady = (async () => {
-    // Charts and maps load side by side (each when it is wanted), not one after the other.
+    // Charts and maps load independently so a slow chart never delays the Heat Map preview.
     const loadCharts = async () => {
     if (await whenVisualWanted(chartSelector)) {
         try {
@@ -188,19 +193,21 @@ window.iClimateVisualsReady = (async () => {
         }
     }
     };
-    await Promise.all([loadCharts(), loadMaps()]);
-
-    const pageModules = [];
-    if (document.getElementById('barangayRiskMap')) pageModules.push(import('./barangay-risk-map'));
-    if (document.querySelector('[data-heat-map], [data-heat-map-preview]')) pageModules.push(import('./heat-map'));
-    const loaded = await Promise.all(pageModules);
-    loaded.forEach((module) => {
-        if (module.initBarangayRiskMap && document.getElementById('barangayRiskMap') && window.L) module.initBarangayRiskMap();
-        if (module.initHeatMap) {
-            module.initHeatMap();
-            module.initHeatMapPreview();
-        }
-    });
+    const runMapModules = async () => {
+        await loadMaps();
+        const pageModules = [];
+        if (document.getElementById('barangayRiskMap')) pageModules.push(import('./barangay-risk-map'));
+        if (document.querySelector('[data-heat-map], [data-heat-map-preview]')) pageModules.push(import('./heat-map'));
+        const loaded = await Promise.all(pageModules);
+        loaded.forEach((module) => {
+            if (module.initBarangayRiskMap && document.getElementById('barangayRiskMap') && window.L) module.initBarangayRiskMap();
+            if (module.initHeatMap) {
+                module.initHeatMap();
+                module.initHeatMapPreview();
+            }
+        });
+    };
+    await Promise.all([loadCharts(), runMapModules()]);
     window.__icVisualsDone = true;
     window.dispatchEvent(new CustomEvent('iclimate:visuals-ready'));
 })();
