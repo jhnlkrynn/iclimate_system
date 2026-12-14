@@ -274,3 +274,325 @@ html[data-theme="dark"] body .wpx.is-farmer .wpx-range a.is-active { background:
 .yc-badge-est { background: #fff; color: #1f6b45; border: 1px dashed #2e7d52; font-weight: 600; }
 .yc-badge-act { background: #2e7d52; color: #fff; font-weight: 600; }
 
+
+/* Monthly & seasonal weather outlook (weather-predictions/partials/monthly-outlook) */
+.wpx-panel .wp-outlook {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.wpx-panel .wp-outlook-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .4rem 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--sage-100, #e6ebe8);
+}
+
+.wpx-panel .wp-outlook-head h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink, #1d2b21);
+}
+
+.wpx-panel .wp-outlook-period {
+    margin: 0;
+    font-size: .875rem;
+    color: var(--muted, #5b6660);
+}
+
+.wpx-panel .wp-outlook-block {
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+}
+
+.wpx-panel .wp-outlook-tag {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.wpx-panel .wp-outlook-tag.is-model {
+    background: #e8f1eb;
+    color: #245636;
+    border: 1px solid #c9ddd0;
+}
+
+.wpx-panel .wp-outlook-tag.is-history {
+    background: #f3f5f4;
+    color: #3d4a42;
+    border: 1px solid #dce2de;
+}
+
+.wpx-panel .wp-outlook-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .75rem;
+}
+
+.wpx-panel .wp-outlook-grid.is-compact {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.wpx-panel .wp-outlook-row {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: .85rem 1rem;
+    border-radius: 12px;
+    background: #f7faf8;
+    border: 1px solid #e2e8e0;
+}
+
+.wpx-panel .wp-outlook-row.is-unavailable {
+    background: #fafafa;
+    border-style: dashed;
+}
+
+.wpx-panel .wp-outlook-k {
+    font-size: .78rem;
+    font-weight: 600;
+    color: #5b6660;
+}
+
+.wpx-panel .wp-outlook-v {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1d2b21;
+    line-height: 1.3;
+}
+
+.wpx-panel .wp-outlook-row.is-unavailable .wp-outlook-v {
+    font-size: .92rem;
+    font-weight: 600;
+    color: #6b7670;
+}
+
+.wpx-panel .wp-outlook-v small {
+    display: block;
+    margin-top: .15rem;
+    font-size: .76rem;
+    font-weight: 500;
+    color: #5b6660;
+}
+
+.wpx-panel .wp-outlook-subtitle {
+    margin: .25rem 0 0;
+    font-size: .95rem;
+    font-weight: 700;
+    color: #1d2b21;
+}
+
+.wpx-panel .wp-outlook-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem;
+}
+
+.wpx-panel .wp-ocard {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #e2e8e0;
+}
+
+.wpx-panel .wp-ocard-title {
+    font-size: .8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #5b6660;
+}
+
+.wpx-panel .wp-season {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .55rem .7rem;
+    border-radius: 10px;
+    background: #f7faf8;
+    border: 1px solid #e6ebe8;
+}
+
+.wpx-panel .wp-season.is-active {
+    background: #e8f1eb;
+    border-color: #245636;
+}
+
+.wpx-panel .wp-season-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.wpx-panel .wp-season > div {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+}
+
+.wpx-panel .wp-season strong {
+    font-size: .88rem;
+    color: #1d2b21;
+}
+
+.wpx-panel .wp-season span {
+    font-size: .78rem;
+    color: #5b6660;
+}
+
+.wpx-panel .wp-season em {
+    margin-left: auto;
+    font-style: normal;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: .15rem .5rem;
+    border-radius: 999px;
+    background: #245636;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.wpx-panel .wp-ocard-status {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    background: #e8f1eb;
+    color: #245636;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.wpx-panel .wp-ocard-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #1d2b21;
+    line-height: 1.15;
+}
+
+.wpx-panel .wp-ocard-caption {
+    margin: 0;
+    font-size: .84rem;
+    color: #4a574f;
+    line-height: 1.4;
+}
+
+.wpx-panel .wp-ocard-basis {
+    margin-top: auto;
+    padding-top: .45rem;
+    border-top: 1px solid #eef2ef;
+    font-size: .75rem;
+    color: #6b7670;
+}
+
+.wpx-panel .wp-ocard-none {
+    font-size: .88rem;
+    color: #6b7670;
+}
+
+.wpx-panel .wp-outlook-fineprint {
+    margin: 0;
+    font-size: .8rem;
+    color: #5b6660;
+    line-height: 1.45;
+}
+
+.wpx-panel .wp-outlook-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .65rem 1rem;
+    margin: 0;
+    padding: .9rem 1rem;
+    border-radius: 12px;
+    background: #f7faf8;
+    border: 1px solid #e2e8e0;
+}
+
+.wpx-panel .wp-outlook-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.wpx-panel .wp-outlook-meta dt {
+    font-size: .74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #5b6660;
+}
+
+.wpx-panel .wp-outlook-meta dd {
+    margin: 0;
+    font-size: .84rem;
+    color: #1d2b21;
+    line-height: 1.4;
+}
+
+.wpx-panel .wp-outlook-weeks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: .85rem;
+}
+
+.wpx-panel .wp-outlook-week {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #e2e8e0;
+}
+
+.wpx-panel .wp-outlook-week.is-empty {
+    background: #fafafa;
+    border-style: dashed;
+}
+
+.wpx-panel .wp-outlook-week-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.wpx-panel .wp-outlook-week-head strong {
+    font-size: .95rem;
+    color: #1d2b21;
+}
+
+.wpx-panel .wp-outlook-week-head span {
+    font-size: .78rem;
+    color: #5b6660;
+}
+
+.wpx-panel .wp-outlook-empty,
+.wpx-panel .wp-outlook-missing {
+    margin: 0;
+    padding: .9rem 1rem;
+    border-radius: 12px;
+    background: #f7faf8;
+    border: 1px dashed #cbd5ce;
+    font-size: .88rem;
+    color: #5b6660;
+}
+
+@media (max-width: 960px) {
+    .wpx-panel .wp-outlook-cards {
+        grid-template-columns: 1fr;
+    }
+}
