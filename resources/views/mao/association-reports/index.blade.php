@@ -23,17 +23,17 @@
         @endif
 
         <section class="mfd-card mb-4" aria-labelledby="arCreatePeriodTitle">
-            <x-rd.sec-head id="arCreatePeriodTitle" eyebrow="Submission window" title="Create reporting period" sub="Open a yield-reporting window with a deadline for association chairpersons." />
+            <x-rd.sec-head id="arCreatePeriodTitle" eyebrow="Submission window" title="Create reporting period" sub="Open a yield-reporting window for association chairpersons." />
             <form method="POST" action="{{ route('mao.association-reports.periods.store') }}" class="row g-3 align-items-end">
                 @csrf
-                <div class="col-md-4">
+                <div class="col-md-5">
                     <label for="periodSeason" class="form-label">Reporting period</label>
                     <select id="periodSeason" class="form-select" name="season" required>
                         <option value="Wet Season" data-code="WS" selected>Wet Season</option>
                         <option value="Dry Season" data-code="DS">Dry Season</option>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <label for="reportYear" class="form-label">Year</label>
                     <select id="reportYear" class="form-select" name="reporting_year" required>
                         @for ($y = now()->year - 1; $y <= now()->year + 3; $y++)
@@ -41,14 +41,11 @@
                         @endfor
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="periodKey" class="form-label">Period key</label>
                     <input id="periodKey" class="form-control bg-light" name="period_key" value="{{ now()->year }}-WS" readonly required maxlength="80">
                     <input id="periodLabel" type="hidden" name="label" value="Wet Season {{ now()->year }}">
-                </div>
-                <div class="col-md-3">
-                    <label for="reportDue" class="form-label">Deadline</label>
-                    <input id="reportDue" class="form-control" type="datetime-local" name="due_at" required>
+                    <input type="hidden" name="due_at" value="{{ now()->addDays(30)->format('Y-m-d\TH:i') }}">
                 </div>
                 <div class="col-12 d-flex justify-content-start">
                     <button class="btn btn-primary" type="submit" data-loading-text="Creating...">Create reporting period</button>

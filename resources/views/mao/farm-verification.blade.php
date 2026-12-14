@@ -16,7 +16,6 @@
             <article><small>Pending review</small><strong>{{ number_format($pendingCount) }}</strong></article>
             <article><small>Approved</small><strong>{{ number_format($stats['approved'] ?? 0) }}</strong></article>
             <article><small>Reported area pending</small><strong>{{ ($stats['pending_area'] ?? null) !== null ? rtrim(rtrim(number_format($stats['pending_area'], 2), '0'), '.').' ha' : '—' }}</strong></article>
-            <article><small>Missing map pins</small><strong>{{ number_format($stats['missing_pins'] ?? 0) }}</strong></article>
         </div>
         <div class="rd-fa-bar">
         <nav class="itp-subtabs" role="tablist" aria-label="Verification status">
@@ -102,8 +101,6 @@
                                             </div>
                                         @elseif ($farm->location_description)
                                             <div class="small text-muted">{{ $farm->location_description }}</div>
-                                        @else
-                                            <div class="small text-muted">No map pin</div>
                                         @endif
                                     </td>
                                     <td>
