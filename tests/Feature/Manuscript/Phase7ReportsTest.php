@@ -38,7 +38,7 @@ class Phase7ReportsTest extends TestCase
         $this->assertEquals(600, $row['production_mt']);
         $this->assertEquals(4.0, $row['yield_t_ha']);
 
-        $this->actingAs($mao)->get(route('reports.show', $report))->assertOk()->assertSee('Draft · v1')->assertSee('Download Excel');
+        $this->actingAs($mao)->get(route('reports.show', $report))->assertOk()->assertSee('Publish')->assertSee('Download Excel');
 
         // The same type and filters again: version 2 of the same report.
         $this->actingAs($mao)->post(route('reports.generate'), ['report_type' => 'seasonal_production', 'year' => 2024]);
