@@ -38,9 +38,10 @@
                                 <td class="small">{{ $p->latitude !== null ? number_format((float) $p->latitude, 4).', '.number_format((float) $p->longitude, 4) : '—' }}</td>
                                 <td class="small"><strong class="rd-brgy-count">{{ $row->farmers }} {{ \Illuminate\Support\Str::plural('farmer', $row->farmers) }}</strong>@if ($row->registered_area)<span class="rd-brgy-area">{{ rtrim(rtrim(number_format($row->registered_area, 2), '0'), '.') }} ha</span>@endif</td>
                                 <td class="text-end">
-                                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('mao.barangays.insight', $row->barangay) }}" data-barangay-insight-link>Insight</a>
-                                    <details>
-                                        <summary class="btn btn-outline-primary btn-sm">Edit</summary>
+                                    <div class="rd-brgy-actions">
+                                        <a class="btn btn-sm rd-brgy-insight-btn" href="{{ route('mao.barangays.insight', $row->barangay) }}" data-barangay-insight-link>Insight</a>
+                                        <details>
+                                            <summary class="btn btn-sm rd-brgy-edit-btn">Edit</summary>
                                         <form method="POST" action="{{ route('mao.barangays.update', $row->barangay) }}" class="text-start mt-2" style="min-width: 260px;" data-loading="true">
                                             @csrf @method('PUT')
                                             <div class="row g-2">
@@ -60,6 +61,7 @@
                                             <button class="btn btn-primary btn-sm mt-2" type="submit" data-loading-text="Saving...">Save</button>
                                         </form>
                                     </details>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

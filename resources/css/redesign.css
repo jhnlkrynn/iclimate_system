@@ -3610,6 +3610,13 @@ html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-name strong {
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-name small { display: block; margin-top: 2px; color: var(--rd-st-faint); font-size: 12px; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-count { display: block; color: #3f4d43; font-size: 13px; }
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-area { display: block; margin-top: 2px; color: var(--rd-st-faint); font-size: 12px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-actions > details { position: relative; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-actions :is(.rd-brgy-insight-btn, .rd-brgy-edit-btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 14px; border-radius: 8px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.2 !important; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; cursor: pointer; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-insight-btn { border: 1px solid #d5e1d4 !important; background: #f2f7f1 !important; color: #24402b !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-insight-btn:hover { border-color: #b7cbb7 !important; background: #e6efe4 !important; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-edit-btn { border: 1px solid #2f6846 !important; background: #2f6846 !important; color: #fff !important; list-style: none; }
+html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-brgy-edit-btn:hover { border-color: #255338 !important; background: #255338 !important; }
 
 /* Reports: source counts as five Figma tiles (the "Latest records" tile moves into the hero chip), builder card. */
 html body[data-ui="rd"][data-user-role="mao"] .page-shell .rd-rep-sources { border: 0 !important; background: transparent !important; box-shadow: none !important; }
