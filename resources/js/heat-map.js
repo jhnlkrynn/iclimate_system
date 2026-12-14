@@ -178,6 +178,7 @@ export function initHeatMap() {
         const list = rows.map((row) => `<li><button type="button" class="hmx-row" data-heat-map-pick="${escapeHtml(row.name)}" data-heat-map-yield-row="${escapeHtml(row.name)}"><span class="hmx-dot" style="--hmx-color:${escapeHtml(data.colors?.[row.level] || '#9CA3AF')}"></span><span class="hmx-row-name">${escapeHtml(row.name)}</span><span class="hmx-row-level">${escapeHtml(valueText(row))}</span></button></li>`).join('');
         view.innerHTML = `<h2 class="hmx-title">${escapeHtml(title)}</h2>${season ? `<p class="hmx-hint">${escapeHtml(season)}</p>` : ''}${anyEstimate ? '' : `<p class="hmx-text">${escapeHtml(noEstimate)}</p>`}<div class="hmx-summary">${lianHtml}${countLines ? `<ul class="hmx-counts">${countLines}</ul>` : ''}${mineCard}<p class="hmx-hint">${escapeHtml(barangayCount(rows.length))}</p></div><ul class="hmx-list">${list}</ul><p class="hmx-source" data-heat-map-yield-source>${escapeHtml(payload.source || words.model_source || 'Based on trained model')}${updated ? ` · ${escapeHtml(words.updated || 'updated')} ${escapeHtml(updated)}` : ''}</p>`;
         views = [...root.querySelectorAll('[data-heat-map-view]')];
+        drawValueLabels();
     };
     // 2026-11 Figma redesign, staff: the municipality overview banner above the map follows the same map data as the
     // panel and the colours (/api/heat-map), so its numbers never disagree with them. Words come from the page
