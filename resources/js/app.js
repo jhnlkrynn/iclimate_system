@@ -193,8 +193,7 @@ window.iClimateVisualsReady = (async () => {
         }
     }
     };
-    const runMapModules = async () => {
-        await loadMaps();
+    const initPageMaps = async () => {
         const pageModules = [];
         if (document.getElementById('barangayRiskMap')) pageModules.push(import('./barangay-risk-map'));
         if (document.querySelector('[data-heat-map], [data-heat-map-preview]')) pageModules.push(import('./heat-map'));
@@ -206,6 +205,11 @@ window.iClimateVisualsReady = (async () => {
                 module.initHeatMapPreview();
             }
         });
+    };
+    window.iClimateInitVisuals = initPageMaps;
+    const runMapModules = async () => {
+        await loadMaps();
+        await initPageMaps();
     };
     await Promise.all([loadCharts(), runMapModules()]);
     window.__icVisualsDone = true;

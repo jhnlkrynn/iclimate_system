@@ -71,6 +71,7 @@ export function initDashboardRealtime({ root, refresh, areas = null }) {
     let refreshing = false;
     let queued = false;
     let wasConnected = window.iClimateRealtime?.state === 'connected';
+    let hadDisconnected = false;
     let lastRefreshAt = Date.now();
 
     const runRefresh = async () => {
@@ -131,7 +132,11 @@ export function initDashboardRealtime({ root, refresh, areas = null }) {
     if (role) bindDashboardChanges(window.Echo.private(`dashboard.${role}`));
     window.addEventListener('iclimate:realtime-state', (event) => {
         const state = event.detail?.state || 'disabled';
-        if (state === 'connected' && !wasConnected) void runRefresh();
+        if (state === 'disconnected' || state === 'unavailable' || state === 'failed') hadDisconnected = true;
+        if (state === 'connected' && hadDisconnected && !wasConnected) {
+            hadDisconnected = false;
+            void runRefresh();
+        }
         wasConnected = state === 'connected';
     });
 

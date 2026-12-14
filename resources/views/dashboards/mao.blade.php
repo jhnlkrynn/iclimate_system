@@ -622,6 +622,7 @@
                     document.body.appendChild(runner);
                     runner.remove();
                 });
+                window.iClimateInitVisuals?.();
                 window.iClimateInitDashboardRealtime?.({ root: dashboardRoot, refresh: dashboardRoot.__icDashboardRefresh });
             };
             dashboardRoot.__icDashboardRefresh = refreshDashboard;
