@@ -266,10 +266,30 @@ class FarmerAdvisoryView
         return $rules->toActionString($this->actions($lang, $cropStage));
     }
 
+    public function isModelGenerated(): bool
+    {
+        return strcasecmp((string) $this->advisory->source, 'iClimate Python Analytics') === 0
+            || data_get($this->advisory->metadata, 'processor') === 'python';
+    }
+
+    public function modelDisclaimer(?string $locale = null): ?string
+    {
+        if (! $this->isModelGenerated()) {
+            return null;
+        }
+
+        $lang = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
+
+        return $lang === 'fil'
+            ? 'Pinagmulan: iClimate model (iClimate Python Analytics). Maaaring magkamali ang gabay ng modelo — tiyakin ayon sa aktwal na lagay ng bukid.'
+            : 'Source: iClimate model (iClimate Python Analytics). Model-generated guidance can make mistakes — verify with actual field conditions.';
+    }
+
     public function farmerSourceLabel(): string
     {
         return match (true) {
             $this->isPagasa() => 'PAGASA',
+            $this->isModelGenerated() => 'iClimate Python Analytics (iClimate Model)',
             stripos((string) $this->advisory->source, 'open-meteo') !== false => 'Open-Meteo + iClimate Local Guidance',
             stripos((string) $this->advisory->source, 'pagasa') !== false => 'Unverified source',
             default => $this->advisory->plainSourceLabel(),

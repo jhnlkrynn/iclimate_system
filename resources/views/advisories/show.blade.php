@@ -76,6 +76,9 @@
                         <span class="badge text-bg-{{ $verification['tone'] }}" title="{{ $tv($verification['detail']) }}">{{ $tl($verification['badge']) }}</span>
                     </div>
                     <div class="small text-muted mb-3">{{ $tv($verification['detail']) }}</div>
+                    @if ($modelDisclaimer = (new \App\Support\FarmerAdvisoryView($advisory))->modelDisclaimer())
+                        <div class="alert alert-warning py-2 px-3 small mb-3" role="note" data-advisory-model-disclaimer>{{ $modelDisclaimer }}</div>
+                    @endif
                     <h2 class="h5">{{ __('advisory_modal.happening') }}</h2>
                     <div class="advisory-full-text mb-4" style="white-space: pre-line; line-height: 1.65; font-size: .95rem; color: var(--ic-ink);">{{ $advisory->localMessage() }}</div>
                     @if (\App\Services\Advisories\AdvisoryTranslation::isTranslatedFromEnglish($advisory))

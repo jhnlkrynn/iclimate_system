@@ -236,6 +236,7 @@ class PlantingAdvisoryController extends Controller
             'activity_date' => $activityDate?->localFormat('M j, Y', $locale),
             'official' => $view->isPagasa(),
             'source' => FarmerAdvisoryView::localize($view->farmerSourceLabel(), $locale),
+            'model_disclaimer' => $view->modelDisclaimer($locale),
         ];
     }
 

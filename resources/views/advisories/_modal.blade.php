@@ -39,6 +39,9 @@
 </header>
 
 <div class="fad-m-scroll">
+    @if ($modelDisclaimer = $view->modelDisclaimer())
+        <p class="small text-muted mb-3" role="note" data-advisory-model-disclaimer>{{ $modelDisclaimer }}</p>
+    @endif
     {{-- The three things a farmer needs first: what is happening, what it means, what to do. --}}
     <section class="fad-m-summary" aria-labelledby="fadSummaryTitle">
         <h3 id="fadSummaryTitle">{{ __('advisory_modal.summary') }}</h3>

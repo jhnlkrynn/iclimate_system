@@ -194,6 +194,9 @@
                                         </div>
                                     @endforeach
                                 </div>
+                            @if (! empty($item['model_disclaimer']))
+                                <p class="small text-muted mb-0 mt-2" data-advisory-model-disclaimer>{{ $item['model_disclaimer'] }}</p>
+                            @endif
                             </div>
                             @if ($item['activity'])
                                 <p class="adv-activity"><strong>{{ $t('activity') }}:</strong> {{ $item['activity'] }}@if ($item['activity_date']) · {{ $item['activity_date'] }}@endif</p>
@@ -230,6 +233,9 @@
                                     @endif
                                 </span>
                             </div>
+                            @if (! empty($item['model_disclaimer']))
+                                <p class="small text-muted mb-0 mt-2" data-advisory-model-disclaimer>{{ $item['model_disclaimer'] }}</p>
+                            @endif
                             </div>
                             {{-- 2026-11 redesign: hazard-matched icon + type label on the left accent column. --}}
                             <div class="rd-adv-accent" aria-hidden="true">
