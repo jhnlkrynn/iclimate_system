@@ -724,22 +724,22 @@ function bindFastNavigation() {
         form.dataset.fastSubmitBound = 'true';
 
         form.addEventListener('submit', (event) => {
-            if (event.defaultPrevented) return;
-
             if (form.matches('[data-logout-confirm]') && form.dataset.logoutConfirmed !== 'true') {
                 return;
             }
 
-            if (form.dataset.submitting === 'true') return;
-            form.dataset.submitting = 'true';
+            setTimeout(() => {
+                if (event.defaultPrevented || form.dataset.submitting === 'true') return;
+                form.dataset.submitting = 'true';
 
-            const method = (form.getAttribute('method') || 'GET').toUpperCase();
-            lockSubmitButtons(form);
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                lockSubmitButtons(form);
 
-            if (method !== 'GET') {
-                document.body.classList.add('ic-page-leaving');
-                form.classList.add('is-loading-action');
-            }
+                if (method !== 'GET') {
+                    document.body.classList.add('ic-page-leaving');
+                    form.classList.add('is-loading-action');
+                }
+            }, 0);
         });
     });
 
