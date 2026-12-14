@@ -191,7 +191,7 @@ class HeatMapYieldLayerTest extends TestCase
         $this->assertSame([$blank->id], app(BarangayYieldForecastService::class)->unmatchedFarms()->pluck('id')->all());
     }
 
-    public function test_week_and_two_weeks_periods_return_their_own_saved_estimates(): void
+    public function test_week_and_two_weeks_periods_show_the_same_season_estimate(): void
     {
         $store = app(YieldPredictionStore::class);
         foreach (LianBarangays::all() as $barangay) {
@@ -203,14 +203,12 @@ class HeatMapYieldLayerTest extends TestCase
         $week = $this->api('week')['Binubusan']['yield'];
         $twoWeeks = $this->api('2weeks')['Binubusan']['yield'];
 
-        $this->assertSame(4.18, $week['t_ha']);
-        $this->assertSame('week', $week['period']);
+        $this->assertSame(4.23, $week['t_ha']);
+        $this->assertSame('season', $week['period']);
         $this->assertSame(4.23, $week['season_t_ha']);
-        $this->assertSame(-0.05, $week['vs_season']);
 
-        $this->assertSame(4.2, $twoWeeks['t_ha']);
-        $this->assertSame('2weeks', $twoWeeks['period']);
+        $this->assertSame(4.23, $twoWeeks['t_ha']);
+        $this->assertSame('season', $twoWeeks['period']);
         $this->assertSame(4.23, $twoWeeks['season_t_ha']);
-        $this->assertSame(-0.03, $twoWeeks['vs_season']);
     }
 }
