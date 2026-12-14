@@ -84,8 +84,8 @@ function runCountUp(element) {
     // Bare years ("2026") read as dates, not quantities.
     if (!parsed.prefix && !parsed.suffix && !parsed.decimals && parsed.value >= 1900 && parsed.value <= 2100) return;
 
-    // Number ticker (Magic UI), same feel as the landing page (window.icTick): easeOutExpo over 1.2s.
-    const duration = 1200;
+    // Number ticker (Magic UI), fast easeOutExpo over 400ms so KPIs settle immediately.
+    const duration = 400;
     const start = performance.now();
     let lastWritten = formatCount(parsed, 0);
     element.textContent = lastWritten;

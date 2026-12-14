@@ -46,9 +46,7 @@ html[data-theme] body .topbar.ic-topbar {
     padding: 0 10px;
     border-radius: 22px;
     corner-shape: squircle;
-    background: rgb(var(--sage-900-rgb) / .95);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    background: rgb(var(--sage-900-rgb) / .97);
     border: 1px solid rgba(255, 255, 255, .08);
     box-shadow: 0 10px 30px rgb(var(--sage-950-rgb) / .16) !important;
     color: #fff;

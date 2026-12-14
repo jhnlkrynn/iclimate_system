@@ -450,7 +450,7 @@ function bindRevealMotion() {
         if (!element.dataset.reveal) {
             element.dataset.reveal = element.querySelector(mapSelector) ? 'fade' : 'fade-up';
         }
-        if (!element.dataset.revealDelay) element.dataset.revealDelay = String(Math.min(index * 70, 350));
+        if (!element.dataset.revealDelay) element.dataset.revealDelay = String(Math.min(index * 20, 100));
     });
 
     deferIdle(() => import('./scroll-animations').then(({ initScrollAnimations }) => initScrollAnimations(document)));
@@ -690,10 +690,27 @@ function bindFastNavigation() {
 
         return url.origin === window.location.origin;
     };
+    const prefetched = new Set();
+    const warmLink = (link) => {
+        if (prefetched.size >= 12 || !canWarm(link)) return;
+        if (link.matches('[data-confirm], [data-fad-view], [data-ic-view], [data-logout-confirm]')) return;
+        const href = link.href;
+        if (!href || prefetched.has(href)) return;
+        const url = new URL(href, window.location.href);
+        if (url.pathname.includes('logout') || url.pathname.includes('export') || url.searchParams.has('export')) return;
+        prefetched.add(href);
+        const hint = document.createElement('link');
+        hint.rel = 'prefetch';
+        hint.as = 'document';
+        hint.href = href;
+        document.head.appendChild(hint);
+    };
     document.querySelectorAll('a[href]').forEach((link) => {
         if (link.dataset.fastNavBound === 'true') return;
         link.dataset.fastNavBound = 'true';
 
+        link.addEventListener('pointerenter', () => warmLink(link), { passive: true, once: true });
+        link.addEventListener('touchstart', () => warmLink(link), { passive: true, once: true });
         link.addEventListener('click', () => {
             if (!canWarm(link)) return;
 

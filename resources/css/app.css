@@ -126,12 +126,12 @@ body.ic-page-leaving {
 }
 
 .page-shell {
-    animation: ic-page-enter var(--iclimate-motion-slow) both;
     transform-origin: 50% 16px;
 }
 
 body.ic-page-leaving .page-shell {
-    animation: ic-page-exit 180ms var(--iclimate-ease-smooth) both;
+    opacity: .92;
+    transition: opacity 80ms ease;
 }
 
 a,

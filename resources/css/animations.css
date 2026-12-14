@@ -9,18 +9,17 @@ html {
  * siblings that enter together; hover transitions have their own 0ms delay.
  */
 body.js-enabled [data-reveal] {
-    --ic-reveal-distance: 20px;
-    --ic-reveal-duration: 560ms;
+    --ic-reveal-distance: 8px;
+    --ic-reveal-duration: 180ms;
     --ic-reveal-delay: 0ms;
     opacity: 0;
     transition:
         opacity var(--ic-reveal-duration) cubic-bezier(.22, 1, .36, 1) var(--ic-reveal-delay),
         transform var(--ic-reveal-duration) cubic-bezier(.22, 1, .36, 1) var(--ic-reveal-delay),
-        translate 220ms ease 0ms,
-        box-shadow 220ms ease 0ms,
-        border-color 220ms ease 0ms,
-        background-color 220ms ease 0ms;
-    will-change: opacity, transform;
+        translate 160ms ease 0ms,
+        box-shadow 160ms ease 0ms,
+        border-color 160ms ease 0ms,
+        background-color 160ms ease 0ms;
 }
 
 body.js-enabled [data-reveal="fade-up"] {
@@ -51,8 +50,7 @@ body.js-enabled [data-reveal="blur"] {
     filter: blur(6px);
     transition:
         opacity var(--ic-reveal-duration) cubic-bezier(.22, 1, .36, 1) var(--ic-reveal-delay),
-        transform var(--ic-reveal-duration) cubic-bezier(.22, 1, .36, 1) var(--ic-reveal-delay),
-        filter var(--ic-reveal-duration) cubic-bezier(.22, 1, .36, 1) var(--ic-reveal-delay);
+        transform var(--ic-reveal-duration) cubic-bezier(.22, 1, .36, 1) var(--ic-reveal-delay);
 }
 
 /* Resting state is plain: no transform/filter, so a revealed element does not
