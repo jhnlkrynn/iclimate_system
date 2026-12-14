@@ -77,7 +77,7 @@ class SlowNetworkTest extends TestCase
         $this->assertStringContainsString("window.addEventListener('load', afterLoad, { once: true });", $app);
         $this->assertStringContainsString('if (await whenVisualWanted(chartSelector)) {', $app);
         $this->assertStringContainsString('if (await whenVisualWanted(leafletSelector)) {', $app);
-        $this->assertStringContainsString('await Promise.all([loadCharts(), loadMaps()]);', $app);
+        $this->assertStringContainsString('await Promise.all([loadCharts(), runMapModules()]);', $app);
     }
 
     public function test_built_files_are_stored_compressed_and_sent_as_they_are(): void

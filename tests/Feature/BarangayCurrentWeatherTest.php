@@ -81,7 +81,7 @@ class BarangayCurrentWeatherTest extends TestCase
     {
         app(LianBarangayWeatherService::class)->refreshAll();
         [$lat] = LianBarangays::coordinateFor('Balibago');
-        $this->travel(11)->minutes();
+        $this->travel(LianBarangayWeatherService::FRESH_MINUTES + 1)->minutes();
         $this->shift = 1.0;
 
         $response = $this->getJson('/api/lian/risk-map')->assertOk();
@@ -125,21 +125,21 @@ class BarangayCurrentWeatherTest extends TestCase
         $kept = $service->getCurrentWeather('Prenza')['temperature_c'];
         $this->providerUp = false;
 
-        $this->travel(15)->minutes();
+        $this->travel(LianBarangayWeatherService::FRESH_MINUTES + 5)->minutes();
         $service->refreshAll();
         $recent = $service->getCurrentWeather('Prenza');
         $this->assertSame('recent', $recent['status']);
         $this->assertFalse($recent['stale']);
         $this->assertSame($kept, $recent['temperature_c']);
 
-        $this->travel(16)->minutes();
+        $this->travel(LianBarangayWeatherService::RECENT_MINUTES - LianBarangayWeatherService::FRESH_MINUTES)->minutes();
         $service->refreshAll();
         $entry = $this->mapEntry('Prenza');
         $this->assertSame('stale', $entry['weather']['status']);
         $this->assertFalse($entry['weather']['is_fresh']);
         $this->assertSame($kept, $entry['weather']['temperature_c']);
         $this->assertStringContainsString('temporarily delayed', $entry['weather']['message']);
-        $this->assertSame(31, $entry['weather']['age_minutes']);
+        $this->assertSame(LianBarangayWeatherService::RECENT_MINUTES + 5, $entry['weather']['age_minutes']);
     }
 
     public function test_no_previous_value_is_reported_as_unavailable_not_invented(): void
@@ -172,7 +172,7 @@ class BarangayCurrentWeatherTest extends TestCase
         $this->failing = [];
         app(LianBarangayWeatherService::class)->refreshAll();
         $this->failing = ['San Diego'];
-        $this->travel(31)->minutes();
+        $this->travel(LianBarangayWeatherService::RECENT_MINUTES + 1)->minutes();
         $records = app(LianBarangayWeatherService::class)->refreshAll();
 
         $this->assertSame('stale', $records['San Diego']['status']);

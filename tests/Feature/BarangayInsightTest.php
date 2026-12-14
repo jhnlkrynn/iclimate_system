@@ -292,7 +292,7 @@ class BarangayInsightTest extends TestCase
     public function test_delayed_weather_is_the_latest_available_insight(): void
     {
         $mao = User::factory()->create(['role' => User::ROLE_MAO]);
-        $this->travel(45)->minutes();
+        $this->travel(\App\Services\Weather\LianBarangayWeatherService::RECENT_MINUTES + 5)->minutes();
 
         $response = $this->insight($mao, ['barangay' => 'Prenza'])->assertOk();
 

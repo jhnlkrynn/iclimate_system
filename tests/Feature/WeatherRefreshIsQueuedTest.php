@@ -110,7 +110,7 @@ class WeatherRefreshIsQueuedTest extends TestCase
             ->first(fn ($event) => $event->description === 'iclimate:refresh-barangay-weather');
 
         $this->assertInstanceOf(CallbackEvent::class, $event, 'the refresh must be a queued job, not a command run by the scheduler');
-        $this->assertSame('1,11,21,31,41,51 * * * *', $event->expression);
+        $this->assertSame('1 * * * *', $event->expression);
 
         $event->run($this->app);
 

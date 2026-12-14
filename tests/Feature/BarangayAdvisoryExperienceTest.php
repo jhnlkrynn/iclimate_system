@@ -112,8 +112,8 @@ class BarangayAdvisoryExperienceTest extends TestCase
         $service = app(LianBarangayWeatherService::class);
         $service->latestForBarangay('Binubusan', refresh: true);
 
-        // Past the 30-minute "recent" window, with the provider down for the batch and every retry.
-        $this->travel(31)->minutes();
+        // Past the "recent" window, with the provider down for the batch and every retry.
+        $this->travel(LianBarangayWeatherService::RECENT_MINUTES + 1)->minutes();
         $providerUp = false;
         $result = $service->latestForBarangay('Binubusan', refresh: true);
 
