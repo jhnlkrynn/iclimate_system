@@ -41,13 +41,10 @@
                         @endfor
                     </select>
                 </div>
-                <div class="col-md-4">
-                    <label for="periodKey" class="form-label">Period key</label>
-                    <input id="periodKey" class="form-control bg-light" name="period_key" value="{{ now()->year }}-WS" readonly required maxlength="80">
-                    <input id="periodLabel" type="hidden" name="label" value="Wet Season {{ now()->year }}">
-                    <input type="hidden" name="due_at" value="{{ now()->addDays(30)->format('Y-m-d\TH:i') }}">
-                </div>
-                <div class="col-12 d-flex justify-content-start">
+                <input id="periodKey" type="hidden" name="period_key" value="{{ now()->year }}-WS">
+                <input id="periodLabel" type="hidden" name="label" value="Wet Season {{ now()->year }}">
+                <input type="hidden" name="due_at" value="{{ now()->addDays(30)->format('Y-m-d\TH:i') }}">
+                <div class="col-md-4 d-flex justify-content-start">
                     <button class="btn btn-primary" type="submit" data-loading-text="Creating...">Create reporting period</button>
                 </div>
             </form>
