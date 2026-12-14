@@ -29,8 +29,12 @@
     @if($mode === 'monthly')
         <div class="wp-outlook-block">
             <div class="wp-outlook-tag is-model">{{ $m['type'] }}</div>
-            {{-- The model's wind has no confirmed unit, so only IT sees it; a number without a unit is not safe to read. --}}
-            <div class="wp-outlook-grid">{{ $rowsList(($isTechnical ?? false) ? $m['rows'] : array_values(array_filter($m['rows'], fn ($r) => $r['label'] !== 'Expected Wind'))) }}</div>
+            {{-- The model's wind has no confirmed unit, so only IT sees it; unavailable monthly fields are omitted. --}}
+            @php
+                $showWind = (bool) ($isTechnical ?? false);
+                $monthlyRows = array_values(array_filter($m['rows'], fn ($r) => ($r['available'] ?? true) && ($showWind || $r['label'] !== 'Expected Wind')));
+            @endphp
+            <div class="wp-outlook-grid">{{ $rowsList($monthlyRows) }}</div>
 
             @php $c = $m['cards']; @endphp
             <h4 class="wp-outlook-subtitle">Seasonal &amp; Outlook Information</h4>
