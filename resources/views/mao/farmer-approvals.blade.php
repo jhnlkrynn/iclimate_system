@@ -80,45 +80,47 @@
                                             <div class="small text-danger">{{ $farmer->rejection_reason }}</div>
                                         @endif
                                     </td>
-                                    <td class="text-end">
-                                        <a class="btn btn-outline-primary btn-sm mb-2" href="{{ route('mao.farmer-approvals.show', $farmer) }}">View Details</a>
-                                        @if ($show === 'rejected')
-                                            <form method="POST" action="{{ route('mao.farmer-approvals.reconsider', $farmer) }}" class="text-start">
-                                                @csrf
-                                                <input type="hidden" name="revision" value="{{ (int) $farmer->registration_revision }}">
-                                                <label for="reconsider{{ $farmer->id }}">Reason for reconsideration</label>
-                                                <textarea id="reconsider{{ $farmer->id }}" name="resubmission_note" required minlength="10" maxlength="2000" class="form-control form-control-sm"></textarea>
-                                                <button class="btn btn-outline-primary btn-sm mt-1">Return to Pending</button>
-                                            </form>
-                                        @endif
+                                    <td class="text-end py-3">
                                         @if ($show === 'pending')
-                                            <div class="d-flex gap-2 justify-content-end flex-wrap">
+                                            <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-wrap">
+                                                <a class="btn btn-outline-primary btn-sm text-nowrap" href="{{ route('mao.farmer-approvals.show', $farmer) }}">View Details</a>
                                                 <form method="POST" action="{{ route('mao.farmer-approvals.approve', $farmer) }}" data-loading="true">
                                                     @csrf
                                                     <input type="hidden" name="revision" value="{{ (int) $farmer->registration_revision }}">
-                                                    <button class="btn btn-primary btn-sm" type="submit" data-loading-text="Approving...">Approve</button>
+                                                    <button class="btn btn-primary btn-sm text-nowrap" type="submit" data-loading-text="Approving...">Approve</button>
                                                 </form>
-                                                @if ($show === 'pending')
-                                                    <details>
-                                                        <summary class="btn btn-outline-danger btn-sm">Reject</summary>
-                                                        <form method="POST" action="{{ route('mao.farmer-approvals.reject', $farmer) }}" class="mt-2 text-start" data-loading="true">
-                                                            @csrf
-                                                    <input type="hidden" name="revision" value="{{ (int) $farmer->registration_revision }}">
-                                                            {{-- A reason is required (config/user_rejection.php); the note is optional except for "Other". The farmer is emailed the reason in their language, with the note under it. --}}
-                                                            <label class="form-label small" for="reason{{ $farmer->id }}">Reason</label>
-                                                            <select class="form-select form-select-sm" id="reason{{ $farmer->id }}" name="reason" required data-reject-reason>
-                                                                <option value="">Choose a reason</option>
-                                                                @foreach (array_keys((array) config('user_rejection.reasons', [])) as $reasonKey)
-                                                                    <option value="{{ $reasonKey }}">{{ __('user_rejection.reasons.'.$reasonKey) }}</option>
-                                                                @endforeach
-                                                            </select>
-                                                            <label class="form-label small mt-2" for="note{{ $farmer->id }}">Note for the farmer (optional; required for "Other")</label>
-                                                            <textarea class="form-control form-control-sm" id="note{{ $farmer->id }}" name="note" rows="2" maxlength="450"></textarea>
-                                                            <button class="btn btn-danger btn-sm mt-2" type="submit" data-loading-text="Rejecting...">Reject sign-up</button>
-                                                        </form>
-                                                    </details>
-                                                @endif
+                                                <details class="d-inline-block">
+                                                    <summary class="btn btn-outline-danger btn-sm text-nowrap">Reject</summary>
+                                                    <form method="POST" action="{{ route('mao.farmer-approvals.reject', $farmer) }}" class="mt-2 p-3 border rounded bg-white shadow-sm text-start" data-loading="true">
+                                                        @csrf
+                                                        <input type="hidden" name="revision" value="{{ (int) $farmer->registration_revision }}">
+                                                        {{-- A reason is required (config/user_rejection.php); the note is optional except for "Other". The farmer is emailed the reason in their language, with the note under it. --}}
+                                                        <label class="form-label small" for="reason{{ $farmer->id }}">Reason</label>
+                                                        <select class="form-select form-select-sm" id="reason{{ $farmer->id }}" name="reason" required data-reject-reason>
+                                                            <option value="">Choose a reason</option>
+                                                            @foreach (array_keys((array) config('user_rejection.reasons', [])) as $reasonKey)
+                                                                <option value="{{ $reasonKey }}">{{ __('user_rejection.reasons.'.$reasonKey) }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <label class="form-label small mt-2" for="note{{ $farmer->id }}">Note for the farmer (optional; required for "Other")</label>
+                                                        <textarea class="form-control form-control-sm" id="note{{ $farmer->id }}" name="note" rows="2" maxlength="450"></textarea>
+                                                        <button class="btn btn-danger btn-sm mt-2" type="submit" data-loading-text="Rejecting...">Reject sign-up</button>
+                                                    </form>
+                                                </details>
                                             </div>
+                                        @elseif ($show === 'rejected')
+                                            <div class="d-inline-flex flex-column align-items-end gap-2">
+                                                <a class="btn btn-outline-primary btn-sm text-nowrap" href="{{ route('mao.farmer-approvals.show', $farmer) }}">View Details</a>
+                                                <form method="POST" action="{{ route('mao.farmer-approvals.reconsider', $farmer) }}" class="text-start">
+                                                    @csrf
+                                                    <input type="hidden" name="revision" value="{{ (int) $farmer->registration_revision }}">
+                                                    <label for="reconsider{{ $farmer->id }}">Reason for reconsideration</label>
+                                                    <textarea id="reconsider{{ $farmer->id }}" name="resubmission_note" required minlength="10" maxlength="2000" class="form-control form-control-sm"></textarea>
+                                                    <button class="btn btn-outline-primary btn-sm mt-1">Return to Pending</button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <a class="btn btn-outline-primary btn-sm text-nowrap" href="{{ route('mao.farmer-approvals.show', $farmer) }}">View Details</a>
                                         @endif
                                     </td>
                                 </tr>
