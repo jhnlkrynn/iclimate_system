@@ -1,10 +1,11 @@
 {
-  "model_name": "Tuned Shallow RF depth=5 max_features=sqrt (no WS 2022/2024)",
+  "model_name": "Tuned RF n=200 max_features=sqrt (no WS 2022/2024)",
   "algorithm": "RandomForestRegressor",
   "hyperparameters": {
-    "n_estimators": 300,
-    "max_depth": 5,
+    "n_estimators": 200,
+    "max_depth": null,
     "min_samples_leaf": 1,
+    "min_samples_split": 2,
     "max_features": "sqrt",
     "random_state": 42
   },
@@ -22,25 +23,25 @@
   ],
   "training_rows": 50,
   "loso_metrics_all_60_rows": {
-    "mae": 0.416,
-    "rmse": 0.6713,
-    "r2": -0.0353,
-    "mape_percent": 14.97,
-    "accuracy_percent": 85.03
+    "mae": 0.4084,
+    "rmse": 0.6725,
+    "r2": -0.0388,
+    "mape_percent": 14.81,
+    "accuracy_percent": 85.19
   },
   "prediction_interval_80": {
-    "residual_q10_t_ha": -0.8762,
-    "residual_q90_t_ha": 0.3243,
-    "symmetric_half_width_t_ha": 0.622
+    "residual_q10_t_ha": -0.8497,
+    "residual_q90_t_ha": 0.3146,
+    "symmetric_half_width_t_ha": 0.6236
   },
   "feature_importances": {
-    "Season_Dry": 0.060731,
-    "Season_Wet": 0.047023,
-    "RAINFALL": 0.237309,
-    "TMAX": 0.24146,
-    "TMIN": 0.140611,
-    "RH": 0.153181,
-    "MONTH": 0.119686
+    "Season_Dry": 0.050178,
+    "Season_Wet": 0.041376,
+    "RAINFALL": 0.23242,
+    "TMAX": 0.251018,
+    "TMIN": 0.156812,
+    "RH": 0.149492,
+    "MONTH": 0.118705
   },
   "fallback_model": "storage/models/rice_yield_model_final.pkl"
 }
