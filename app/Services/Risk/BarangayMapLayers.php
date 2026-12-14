@@ -37,7 +37,11 @@ class BarangayMapLayers
     public function layers(string $locale, string $period = '2weeks', string $yieldPeriod = 'week'): array
     {
         $forecasts = rescue(fn (): array => $this->weather->savedForecasts(), [], false);
-        $yields = rescue(fn (): array => $this->yieldForecast->all($yieldPeriod === '2weeks' ? '2weeks' : 'week'), [], false);
+        $resolvedYieldPeriod = $yieldPeriod === '2weeks' ? '2weeks' : 'week';
+        $yields = rescue(fn (): array => $this->yieldForecast->all($resolvedYieldPeriod), [], false);
+        if (! collect($yields)->contains(fn (array $row): bool => is_numeric($row['predicted_yield'] ?? null))) {
+            $yields = rescue(fn (): array => $this->yieldForecast->all('season'), [], false);
+        }
 
         $layers = [];
         $floodAssessments = [];
