@@ -2116,6 +2116,9 @@ html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) h2 { margin: 0; color
 html body[data-ui="rd"] .rv-page .rv-prompt p { margin: 6px 0 0; color: #d7e3d6 !important; font-size: 15px; }
 html body[data-ui="rd"] .rv-page :is(.rv-prompt, .rv-mine) .rv-btn { min-height: 44px; border-color: #fff !important; background: #fff !important; color: #263b2b !important; font-weight: 700; }
 html body[data-ui="rd"] .rv-page .rv-mine :is(.rv-muted, .rv-kicker, .rv-mine-label, .rv-mine-window, .rv-basis) { color: #cfdfce !important; }
+html body[data-ui="rd"] .rv-page .rv-mine .rv-pill-mono { background: rgb(255 255 255 / 18%) !important; color: #fff !important; border: 1px solid rgb(255 255 255 / 24%); }
+html body[data-ui="rd"] .rv-page .rv-mine .rv-progress-labels,
+html body[data-ui="rd"] .rv-page .rv-mine .rv-progress-labels span { color: #d7e7d6 !important; }
 html body[data-ui="rd"] .rv-page .rv-mine .rv-linkish { color: #fff !important; }
 html body[data-ui="rd"] .rv-page .rv-mine :focus-visible { outline-color: #fff !important; }
 
