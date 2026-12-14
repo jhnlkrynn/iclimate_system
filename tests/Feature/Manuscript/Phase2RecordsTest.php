@@ -135,10 +135,10 @@ class Phase2RecordsTest extends TestCase
         $mao = $this->mao();
         $record = RiceProduction::query()->create(['barangay' => 'Balibago', 'season' => 'Wet', 'irrigation_type' => 'Irrigated', 'year' => 2025, 'production_month' => '2025-10', 'yield_per_hectare' => 4.5]);
 
-        $this->actingAs($mao)->get(route('rice-productions.index', ['verification' => 'Not validated']))->assertOk()->assertSee('Validate</button>', false)->assertSee('Import CSV');
+        $this->actingAs($mao)->get(route('rice-productions.index'))->assertOk()->assertSee('Import CSV');
         $this->actingAs($mao)->post(route('records.validate', ['type' => 'rice-productions', 'id' => $record->id]))->assertRedirect();
         $this->assertSame($mao->id, $record->fresh()->verified_by);
-        $this->actingAs($mao)->get(route('rice-productions.index', ['verification' => 'Validated']))->assertSee('Undo</button>', false);
+        $this->assertNotNull($record->fresh()->verified_at);
 
         $this->actingAs($mao)->post(route('records.unvalidate', ['type' => 'rice-productions', 'id' => $record->id]));
         $this->assertNull($record->fresh()->verified_at);
