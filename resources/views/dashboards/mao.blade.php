@@ -762,33 +762,57 @@
 
                 const [impactEl, ry] = read('maoImpactChart');
                 const impactChart = impactEl ? new window.Chart(impactEl, {
-                    type: 'bar',
+                    type: 'line',
                     data: { labels: [], datasets: [
-                        // Colour per bar from its season (a colour list filled in later drew every bar black).
-                        { label: T.impact.yieldSeries, data: [], backgroundColor: (ctx) => (ctx.chart.$periods?.[ctx.dataIndex]?.season === 'Wet' ? FIG.wet : FIG.dry),
-                            borderRadius: { topLeft: 5, topRight: 5 }, borderSkipped: 'bottom', maxBarThickness: 36, barPercentage: .7, categoryPercentage: 1 },
+                        {
+                            label: @json(app()->getLocale() === 'fil' ? 'Tag-ulan' : 'Wet season'),
+                            data: [],
+                            borderColor: FIG.wet,
+                            backgroundColor: 'rgba(96, 146, 182, 0.12)',
+                            pointBackgroundColor: FIG.wet,
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            borderWidth: 2.5,
+                            tension: 0.25,
+                            spanGaps: true,
+                        },
+                        {
+                            label: @json(app()->getLocale() === 'fil' ? 'Tag-araw' : 'Dry season'),
+                            data: [],
+                            borderColor: FIG.dry,
+                            backgroundColor: 'rgba(118, 144, 110, 0.12)',
+                            pointBackgroundColor: FIG.dry,
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            borderWidth: 2.5,
+                            tension: 0.25,
+                            spanGaps: true,
+                        },
                     ] },
-                    options: { ...base(false), interaction: { mode: 'index', intersect: false },
-                        scales: columns({ suggestedMax: 5 }, { ticks: { maxRotation: 35 } }),
+                    options: { ...base(true), interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: { grid: { display: false }, border: { color: FIG.baseline }, ticks: { font: FIG_FONT, color: FIG.tick } },
+                            y: { display: true, beginAtZero: false, grace: '15%', grid: { color: FIG.track }, border: { display: false },
+                                ticks: { font: FIG_FONT, color: FIG.tick, callback: (v) => Number(v).toFixed(1) + ' t/ha' } },
+                        },
                         plugins: {
                             legend: {
-                                display: false,   // the subtitle says which colour is which season
+                                display: true,
                                 position: 'top',
-                                labels: {
-                                    font: FONT,
-                                    usePointStyle: true,
-                                    generateLabels: () => [
-                                        { text: @json(app()->getLocale() === 'fil' ? 'Tag-ulan (mas maulan)' : 'Wet season (rainier)'), fillStyle: 'rgba(31, 111, 178, .75)', strokeStyle: '#1f6fb2', pointStyle: 'rectRounded' },
-                                        { text: @json(app()->getLocale() === 'fil' ? 'Tag-araw (mas tuyo)' : 'Dry season (drier)'), fillStyle: 'rgba({{ config('palette.rgb.500') }}, .82)', strokeStyle: '{{ config('palette.sage.700') }}', pointStyle: 'rectRounded' },
-                                    ],
-                                },
+                                align: 'end',
+                                labels: { font: FIG_FONT, color: FIG.label, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8 },
                             },
                             tooltip: { callbacks: {
                                 label: (c) => {
-                                    const p = impactChart.$periods?.[c.dataIndex];
+                                    const y = Number(c.label);
+                                    const p = c.datasetIndex === 0 ? impactChart.$wetByYear?.get(y) : impactChart.$dryByYear?.get(y);
                                     const yVal = c.parsed.y != null ? c.parsed.y.toFixed(2) : '—';
-                                    const rVal = p && p.rain != null ? `${Math.round(p.rain)} mm` : '—';
-                                    return [`${T.impact.yieldSeries}: ${yVal} t/ha`, `${T.impact.rainSeries}: ${rVal}`];
+                                    const rVal = p && p.rain != null ? ` (${Math.round(p.rain)} mm)` : '';
+                                    return `${c.dataset.label}: ${yVal} t/ha${rVal}`;
                                 },
                             } },
                         },
@@ -854,12 +878,25 @@
                         setSum(box, 'change', pairs.length > 1 && first ? `${last - first >= 0 ? '+' : ''}${f2(last - first)} t/ha (${(((last - first) / first) * 100).toFixed(1)}%)` : '—');
                     }
 
-                    // 3.2 Weather Impact: yield bars color-coded by Wet (blue) vs Dry (green) season.
+                    // 3.2 Weather Impact: Wet (blue) vs Dry (green) season yield lines by year.
                     if (impactChart) {
                         const periods = (ry.periods || []).filter((p) => inRange(p.year) && (s.season === 'all' || p.season === s.season));
+                        const years = [...new Set(periods.map((p) => Number(p.year)))].sort((a, b) => a - b);
+                        const wetByYear = new Map();
+                        const dryByYear = new Map();
+                        periods.forEach((p) => {
+                            const yr = Number(p.year);
+                            if (p.season === 'Wet') wetByYear.set(yr, p);
+                            else if (p.season === 'Dry') dryByYear.set(yr, p);
+                        });
                         impactChart.$periods = periods;
-                        impactChart.data.labels = periods.map((p) => `${p.season || ''} '${String(p.year).slice(-2)}`.trim());
-                        impactChart.data.datasets[0].data = periods.map((p) => p.yield);   // colours follow $periods (see the dataset)
+                        impactChart.$wetByYear = wetByYear;
+                        impactChart.$dryByYear = dryByYear;
+                        impactChart.data.labels = years.map(String);
+                        impactChart.data.datasets[0].data = years.map((y) => wetByYear.get(y)?.yield ?? null);
+                        impactChart.data.datasets[1].data = years.map((y) => dryByYear.get(y)?.yield ?? null);
+                        impactChart.data.datasets[0].hidden = s.season === 'Dry';
+                        impactChart.data.datasets[1].hidden = s.season === 'Wet';
                         impactChart.update();
                         const reading = document.querySelector('[data-mao-impact-reading]');
                         const wetAvg = avg(periods.filter((p) => p.season === 'Wet').map((p) => p.yield));
