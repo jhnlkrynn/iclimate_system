@@ -92,6 +92,12 @@ final class YieldModelClimateWindow
                 'temp_6m' => $six ? round((float) $six->avg('temperature'), 2) : null,
                 'seasonal_rainfall' => $seasonal['rainfall'],
                 'seasonal_temp' => $seasonal['temperature'],
+                'rain_gs' => $seasonal['rainfall'],
+                'rain_max' => $seasonal['rain_max'],
+                'rain_plant' => $seasonal['rain_plant'],
+                'tmax_gs' => $seasonal['tmax_gs'],
+                'tmin_gs' => $seasonal['tmin_gs'],
+                'rh_gs' => $seasonal['rh_gs'],
             ],
             'months_used' => collect($months)->filter()->map(fn (object $m): string => substr((string) $m->record_date, 0, 7))->values()->all(),
             'missing_months' => $missing,
@@ -128,7 +134,8 @@ final class YieldModelClimateWindow
 
         $targetKey = $first->format('Y-m');
         $forecasts = self::forecasts();
-        $rain = []; $temp = []; $forecast = []; $missing = []; $reanalysis = [];
+        $rain = []; $temp = []; $tmaxList = []; $tminList = []; $rhList = [];
+        $forecast = []; $missing = []; $reanalysis = [];
         foreach ($months as $m) {
             $key = $m->format('Y-m');
             $observed = $history[$key] ?? null;
@@ -137,19 +144,25 @@ final class YieldModelClimateWindow
                 $reanalysis[] = $key;
             }
             if ($key < $targetKey) {
-                $value = $observed ? [(float) $observed->rainfall, (float) $observed->temperature] : null;
+                $value = $observed ? [(float) $observed->rainfall, (float) $observed->temperature, is_numeric($observed->humidity ?? null) ? (float) $observed->humidity : null, null, null] : null;
                 // Not over yet (a future target): the stored forecast, flagged, as for months after the target.
                 if ($value === null && $key >= self::thisMonth() && isset($forecasts[$key])) {
-                    $value = [$forecasts[$key][0], $forecasts[$key][1]];
+                    $value = [$forecasts[$key][0], $forecasts[$key][1], $forecasts[$key][2], null, null];
                     $forecast[] = $key;
                 }
             } elseif ($key === $targetKey) {
                 $value = is_numeric($targetWeather['rainfall'] ?? null) && is_numeric($targetWeather['temperature'] ?? null)
-                    ? [(float) $targetWeather['rainfall'], (float) $targetWeather['temperature']] : null;
+                    ? [
+                        (float) $targetWeather['rainfall'],
+                        (float) $targetWeather['temperature'],
+                        is_numeric($targetWeather['rh'] ?? ($targetWeather['humidity'] ?? null)) ? (float) ($targetWeather['rh'] ?? $targetWeather['humidity']) : null,
+                        is_numeric($targetWeather['tmax'] ?? null) ? (float) $targetWeather['tmax'] : null,
+                        is_numeric($targetWeather['tmin'] ?? null) ? (float) $targetWeather['tmin'] : null,
+                    ] : null;
             } elseif ($observed) {
-                $value = [(float) $observed->rainfall, (float) $observed->temperature];
+                $value = [(float) $observed->rainfall, (float) $observed->temperature, is_numeric($observed->humidity ?? null) ? (float) $observed->humidity : null, null, null];
             } elseif (isset($forecasts[$key])) {
-                $value = $forecasts[$key];
+                $value = [$forecasts[$key][0], $forecasts[$key][1], $forecasts[$key][2], null, null];
                 $forecast[] = $key;
             } else {
                 $value = null;
@@ -161,12 +174,22 @@ final class YieldModelClimateWindow
             }
             $rain[] = $value[0];
             $temp[] = $value[1];
+            $tmaxList[] = $value[3] ?? ($value[1] + 3.25);
+            $tminList[] = $value[4] ?? ($value[1] - 3.25);
+            if ($value[2] !== null) {
+                $rhList[] = $value[2];
+            }
         }
         $complete = $missing === [];
 
         return [
             'rainfall' => $complete ? round(array_sum($rain), 2) : null,
             'temperature' => $complete ? round(array_sum($temp) / count($temp), 2) : null,
+            'rain_max' => $complete && $rain !== [] ? round(max($rain), 2) : null,
+            'rain_plant' => $complete && count($rain) >= 2 ? round($rain[0] + $rain[1], 2) : ($complete && $rain !== [] ? round($rain[0], 2) : null),
+            'tmax_gs' => $complete && $tmaxList !== [] ? round(array_sum($tmaxList) / count($tmaxList), 2) : null,
+            'tmin_gs' => $complete && $tminList !== [] ? round(array_sum($tminList) / count($tminList), 2) : null,
+            'rh_gs' => $complete && $rhList !== [] ? round(array_sum($rhList) / count($rhList), 2) : null,
             'months' => array_map(fn (CarbonImmutable $m): string => $m->format('Y-m'), $months),
             'forecast' => $forecast,
             'missing' => $missing,
