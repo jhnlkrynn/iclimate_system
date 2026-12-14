@@ -129,7 +129,12 @@ final class HeatMapLayerService
      */
     private function yieldRows(array $names, string $period, string $locale = 'en'): array
     {
-        $yields = rescue(fn (): array => app(BarangayYieldForecastService::class)->all('season'), [], false);
+        $yields = rescue(fn (): array => app(BarangayYieldForecastService::class)->all($period), [], false);
+        $resolvedPeriod = $period;
+        if ($period !== 'season' && ! collect($names)->contains(fn (string $n): bool => is_numeric($yields[$n]['predicted_yield'] ?? null))) {
+            $yields = rescue(fn (): array => app(BarangayYieldForecastService::class)->all('season'), [], false);
+            $resolvedPeriod = 'season';
+        }
         $seasonYield = app(\App\Services\Prediction\SeasonYield::class);
         $labels = trans('farmer.heat_map.layers.yield_levels', [], $locale);
 
@@ -198,15 +203,16 @@ final class HeatMapLayerService
             if ($noRice) {
                 $row['yield_basis_note'] = $row['label'];
             }
+            $seasonYieldValue = is_numeric($p['season_yield'] ?? null) ? round((float) $p['season_yield'], 2) : $value;
             $row['yield'] = [
                 't_ha' => $value,
                 'class' => $class,
                 'basis' => $basis,
                 'basis_label' => $basisLabel,
                 'adjusted' => (bool) ($p['adjusted'] ?? false),
-                'period' => 'season',
-                'season_t_ha' => $value,
-                'vs_season' => null,
+                'period' => $resolvedPeriod,
+                'season_t_ha' => $seasonYieldValue,
+                'vs_season' => $value !== null && $seasonYieldValue !== null ? round($value - $seasonYieldValue, 2) : null,
                 'farms_used' => (int) ($p['farms_used'] ?? 0),
                 'season' => $p['season_label'] ?? null,
                 'model_version' => $p['model_version'] ?? null,
