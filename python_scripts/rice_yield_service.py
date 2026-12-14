@@ -312,70 +312,18 @@ def _is_v2_model(model) -> bool:
         return False
 
 
-def _is_p7_model(model) -> bool:
-    try:
-        pre = model.named_steps.get("pre") or model.named_steps.get("preprocessor")
-        cols = set(pre.feature_names_in_)
-        return cols == {"Season", "YEAR", "RAIN_GS", "RAIN_MAX", "RAIN_PLANT", "TMAX_GS", "TMIN_GS", "RH_GS"}
-    except Exception:
-        return False
-
-
-def _v2_metadata() -> dict:
+def _v2_interval_bounds(predicted_yield: float) -> tuple[float, float, float, float]:
     import json
 
+    q10, q90 = -0.8889, 0.3891
     if os.path.isfile(V2_METADATA_PATH):
         try:
             with open(V2_METADATA_PATH, encoding="utf-8") as handle:
-                return json.load(handle)
+                pi = json.load(handle).get("prediction_interval_80") or {}
+                q10 = float(pi.get("residual_q10_t_ha", q10))
+                q90 = float(pi.get("residual_q90_t_ha", q90))
         except Exception:
             pass
-    return {}
-
-
-def rice_features_p7(features: dict) -> pd.DataFrame:
-    season = _season_feature(features)
-    year = _optional(features, "year")
-    year_val = int(year) if year is not None else datetime.now(timezone.utc).year
-    rainfall = _numeric_feature(features, "rainfall")
-    tmax = _optional(features, "tmax")
-    tmin = _optional(features, "tmin")
-    if tmax is None and features.get("temp_avg") is not None and features.get("temp_range") is not None:
-        tmax = _numeric_feature(features, "temp_avg") + (_numeric_feature(features, "temp_range") / 2.0)
-    if tmin is None and features.get("temp_avg") is not None and features.get("temp_range") is not None:
-        tmin = _numeric_feature(features, "temp_avg") - (_numeric_feature(features, "temp_range") / 2.0)
-    tmax = float(tmax) if tmax is not None else 31.0
-    tmin = float(tmin) if tmin is not None else 24.0
-    rh = _optional(features, "rh")
-    if rh is None:
-        rh = _optional(features, "humidity")
-    rh_val = float(rh) if rh is not None else 80.0
-
-    rain_gs = _optional(features, "rain_gs")
-    if rain_gs is None:
-        rain_gs = _optional(features, "seasonal_rainfall")
-    rain_max = _optional(features, "rain_max")
-    rain_plant = _optional(features, "rain_plant")
-    tmax_gs = _optional(features, "tmax_gs")
-    tmin_gs = _optional(features, "tmin_gs")
-    rh_gs = _optional(features, "rh_gs")
-
-    return pd.DataFrame([{
-        "Season": season,
-        "YEAR": year_val,
-        "RAIN_GS": float(rain_gs) if rain_gs is not None else rainfall * 6.0,
-        "RAIN_MAX": float(rain_max) if rain_max is not None else rainfall,
-        "RAIN_PLANT": float(rain_plant) if rain_plant is not None else rainfall * 2.0,
-        "TMAX_GS": float(tmax_gs) if tmax_gs is not None else tmax,
-        "TMIN_GS": float(tmin_gs) if tmin_gs is not None else tmin,
-        "RH_GS": float(rh_gs) if rh_gs is not None else rh_val,
-    }])
-
-
-def _v2_interval_bounds(predicted_yield: float) -> tuple[float, float, float, float]:
-    pi = _v2_metadata().get("prediction_interval_80") or {}
-    q10 = float(pi.get("residual_q10_t_ha", -0.8889))
-    q90 = float(pi.get("residual_q90_t_ha", 0.3891))
     low = round(max(0.0, predicted_yield + q10), 2)
     high = round(max(low, predicted_yield + q90), 2)
     return low, high, q10, q90
@@ -502,77 +450,6 @@ def explain_v2_prediction(model, rice_input: pd.DataFrame, predicted_yield: floa
     }
 
 
-def explain_p7_prediction(model, rice_input: pd.DataFrame, predicted_yield: float) -> dict:
-    """Compute per-prediction SHAP TreeExplainer contributions for P7 growing-season features."""
-    empty = {"reasons": [], "shap_contributions": {}, "expected_value": None}
-    if not _is_p7_model(model):
-        return empty
-
-    regressor = getattr(model, "named_steps", {}).get("model") if hasattr(model, "named_steps") else None
-    preprocessor = getattr(model, "named_steps", {}).get("pre") if hasattr(model, "named_steps") else None
-    if regressor is None or preprocessor is None:
-        return empty
-
-    try:
-        import numpy as np
-        import shap
-    except Exception:
-        return empty
-
-    try:
-        key = id(regressor)
-        explainer = _explainers.get(key)
-        if explainer is None:
-            explainer = shap.TreeExplainer(regressor)
-            _explainers[key] = explainer
-
-        transformed = preprocessor.transform(rice_input)
-        feature_names = list(preprocessor.get_feature_names_out())
-        raw_shap = np.asarray(explainer.shap_values(transformed)).reshape(-1)
-        expected_value = float(np.asarray(explainer.expected_value).reshape(-1)[0]) + float(_v2_metadata().get("lian_offset", 0.0))
-    except Exception:
-        return empty
-
-    season = str(rice_input.iloc[0]["Season"]).title()
-    usual = (_v2_metadata().get("usual_seasonal_weather") or {}).get(season, {})
-
-    groups = {
-        "rainfall": (["num__RAIN_GS", "num__RAIN_MAX", "num__RAIN_PLANT"], "RAIN_GS"),
-        "tmax": (["num__TMAX_GS"], "TMAX_GS"),
-        "tmin": (["num__TMIN_GS"], "TMIN_GS"),
-        "rh": (["num__RH_GS"], "RH_GS"),
-    }
-    shap_by_name = {fname: float(raw_shap[idx]) for idx, fname in enumerate(feature_names)}
-
-    contributions: dict[str, dict] = {}
-    for weather_key, (fnames, col_name) in groups.items():
-        shap_val = sum(shap_by_name.get(fn, 0.0) for fn in fnames)
-        input_val = float(rice_input.iloc[0][col_name])
-        usual_val = usual.get(col_name)
-        diff_val = round(input_val - float(usual_val), 2) if usual_val is not None else None
-        contributions[weather_key] = {
-            "feature": weather_key,
-            "shap": round(shap_val, 4),
-            "input": round(input_val, 2),
-            "usual": round(float(usual_val), 2) if usual_val is not None else None,
-            "diff": diff_val,
-            "direction": ("higher" if diff_val >= 0 else "lower") if diff_val is not None else ("higher" if shap_val >= 0 else "lower"),
-        }
-
-    target_sign = -1.0 if predicted_yield < expected_value else 1.0
-    reasons = sorted(
-        [c for c in contributions.values() if c["shap"] * target_sign > 0.05],
-        key=lambda c: abs(c["shap"]),
-        reverse=True,
-    )[:2]
-
-    return {
-        "reasons": reasons,
-        "shap_contributions": contributions,
-        "expected_value": round(expected_value, 4),
-    }
-
-
 def weather_label(raw_value) -> str:
     """Keep these thresholds identical to WeatherLabeler::fromRainfall() in
     app/Services/Prediction/WeatherLabeler.php — see tests/Unit/WeatherLabelerTest.php."""
@@ -614,8 +491,7 @@ def rice_prediction_with_uncertainty(models: dict, features: pd.DataFrame):
         return predicted_yield, None
 
     try:
-        pre = model.named_steps.get("preprocessor") or model.named_steps.get("pre")
-        transformed = pre.transform(features)
+        transformed = model.named_steps["preprocessor"].transform(features)
         tree_predictions = [float(tree.predict(transformed)[0]) for tree in regressor.estimators_]
     except Exception:
         return predicted_yield, None
@@ -720,26 +596,11 @@ def predict(features: dict) -> dict:
         predicted_weather = raw_weather
         weather_explanation = "Weather label derived from target-period rainfall."
 
-    use_p7 = _is_p7_model(models["rice"])
     use_v2 = _is_v2_model(models["rice"])
-    if use_p7:
-        rice_input = rice_features_p7(features)
-    elif use_v2:
-        rice_input = rice_features_v2(features)
-    else:
-        rice_input = rice_features(features)
-
+    rice_input = rice_features_v2(features) if use_v2 else rice_features(features)
     predicted_yield, yield_uncertainty = rice_prediction_with_uncertainty(models, rice_input)
-    if use_p7:
-        predicted_yield = predicted_yield + float(_v2_metadata().get("lian_offset", 0.0))
-
     low, high, q10, q90 = _v2_interval_bounds(predicted_yield)
-    if use_p7:
-        shap_info = explain_p7_prediction(models["rice"], rice_input, predicted_yield)
-    elif use_v2:
-        shap_info = explain_v2_prediction(models["rice"], rice_input, predicted_yield)
-    else:
-        shap_info = {"reasons": [], "shap_contributions": {}, "expected_value": None}
+    shap_info = explain_v2_prediction(models["rice"], rice_input, predicted_yield) if use_v2 else {"reasons": [], "shap_contributions": {}, "expected_value": None}
     recs = recommendations(features, predicted_weather, predicted_yield)
     generated_warnings = warnings_for(features, predicted_weather, predicted_yield)
     confidence = confidence_for(predicted_weather, predicted_yield, yield_uncertainty)

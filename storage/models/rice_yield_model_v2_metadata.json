@@ -1,63 +1,43 @@
 {
-  "model_name": "P7 Shallow RF depth=3 (PSA Batangas Palay 1987-2026 + Lian offset)",
+  "model_name": "(d2) Shallow RF depth=4 (no WS 2022/2024)",
   "algorithm": "RandomForestRegressor",
   "hyperparameters": {
     "n_estimators": 300,
-    "max_depth": 3,
-    "min_samples_leaf": 3,
+    "max_depth": 4,
+    "min_samples_leaf": 2,
     "random_state": 42
   },
   "features": [
     "Season",
-    "YEAR",
-    "RAIN_GS",
-    "RAIN_MAX",
-    "RAIN_PLANT",
-    "TMAX_GS",
-    "TMIN_GS",
-    "RH_GS"
+    "RAINFALL",
+    "TMAX",
+    "TMIN",
+    "RH",
+    "MONTH"
   ],
-  "training_rows": 78,
-  "training_source": "research/data/psa/batangas_palay_*_1987_2026.csv + research/data/open-meteo/era5_daily_ambulong_1987_2026.json",
-  "lian_offset": 0.8015,
+  "excluded_training_seasons": [
+    "WS 2022",
+    "WS 2024"
+  ],
+  "training_rows": 50,
   "loso_metrics_all_60_rows": {
-    "mae": 0.3999,
-    "rmse": 0.6197,
-    "r2": 0.118
-  },
-  "lian_held_out": {
-    "model": {
-      "mae": 0.3999,
-      "rmse": 0.6197,
-      "r2": 0.118
-    },
-    "baseline": {
-      "mae": 0.4453
-    },
-    "seasons": 11
+    "mae": 0.4362,
+    "rmse": 0.6901,
+    "r2": -0.0939
   },
   "prediction_interval_80": {
-    "residual_q10_t_ha": -0.6762,
-    "residual_q90_t_ha": 0.4492,
-    "symmetric_half_width_t_ha": 0.51
+    "residual_q10_t_ha": -0.8889,
+    "residual_q90_t_ha": 0.3891,
+    "symmetric_half_width_t_ha": 0.6073
   },
-  "usual_seasonal_weather": {
-    "Dry": {
-      "RAIN_GS": 533.16,
-      "RAIN_MAX": 249.69,
-      "RAIN_PLANT": 341.63,
-      "TMAX_GS": 30.02,
-      "TMIN_GS": 24.12,
-      "RH_GS": 81.32
-    },
-    "Wet": {
-      "RAIN_GS": 1730.72,
-      "RAIN_MAX": 444.03,
-      "RAIN_PLANT": 434.46,
-      "TMAX_GS": 30.77,
-      "TMIN_GS": 25.62,
-      "RH_GS": 85.7
-    }
+  "feature_importances": {
+    "Season_Dry": 0.053826,
+    "Season_Wet": 0.038858,
+    "RAINFALL": 0.234472,
+    "TMAX": 0.336564,
+    "TMIN": 0.130092,
+    "RH": 0.127411,
+    "MONTH": 0.078777
   },
   "fallback_model": "storage/models/rice_yield_model_final.pkl"
 }

@@ -67,16 +67,7 @@ class PredictionEngine
         // The climate inputs of THIS target month: lags and trailing windows end at the month before it (never the
         // latest months on file, which gave every prediction the same eight inputs), Rainfall_6M is a six-month mean
         // and TEMP_RANGE the month's TMAX - TMIN, as the model was trained. Unobserved months stay missing.
-        $targetWeather = $weatherResult['predictions'] ?? [];
-        foreach (['rainfall', 'temperature', 'tmax', 'tmin', 'rh', 'humidity'] as $wKey) {
-            if (array_key_exists($wKey, $manualOverrides) && $manualOverrides[$wKey] !== null) {
-                $targetWeather[$wKey] = $manualOverrides[$wKey];
-            }
-        }
-        if (array_key_exists('temp_avg', $manualOverrides) && $manualOverrides['temp_avg'] !== null) {
-            $targetWeather['temperature'] = $manualOverrides['temp_avg'];
-        }
-        $climate = \App\Support\YieldModelClimateWindow::features($targetDate, $targetWeather);
+        $climate = \App\Support\YieldModelClimateWindow::features($targetDate, $weatherResult['predictions'] ?? []);
         $modelInput = $this->buildModelInput($weatherResult, $climate, $farmType, $targetDate, $areaOverride, $user, $manualOverrides);
         $missing = $this->missingInputs($modelInput);
         $weatherLabel = $modelInput['rainfall'] !== null ? WeatherLabeler::fromRainfall((float) $modelInput['rainfall']) : null;
@@ -205,13 +196,6 @@ class PredictionEngine
             'temp_6m' => $climate['features']['temp_6m'],
             'seasonal_rainfall' => $climate['features']['seasonal_rainfall'],
             'seasonal_temp' => $climate['features']['seasonal_temp'],
-            'rain_gs' => $climate['features']['rain_gs'] ?? null,
-            'rain_max' => $climate['features']['rain_max'] ?? null,
-            'rain_plant' => $climate['features']['rain_plant'] ?? null,
-            'tmax_gs' => $climate['features']['tmax_gs'] ?? null,
-            'tmin_gs' => $climate['features']['tmin_gs'] ?? null,
-            'rh_gs' => $climate['features']['rh_gs'] ?? null,
-            'year' => (int) $targetDate->format('Y'),
             'humidity' => $round($humidity),
             'wind_speed' => $round($windSpeed),
             'season' => $season,
@@ -295,13 +279,6 @@ class PredictionEngine
                     'rh' => $modelInput['rh'] ?? ($modelInput['humidity'] ?? null),
                     'season' => $modelInput['season'] ?? null,
                     'month' => $modelInput['month'] ?? ($modelInput['month_num'] ?? null),
-                    'year' => $modelInput['year'] ?? null,
-                    'rain_gs' => $modelInput['rain_gs'] ?? null,
-                    'rain_max' => $modelInput['rain_max'] ?? null,
-                    'rain_plant' => $modelInput['rain_plant'] ?? null,
-                    'tmax_gs' => $modelInput['tmax_gs'] ?? null,
-                    'tmin_gs' => $modelInput['tmin_gs'] ?? null,
-                    'rh_gs' => $modelInput['rh_gs'] ?? null,
                 ]
                 : $modelInput;
 
