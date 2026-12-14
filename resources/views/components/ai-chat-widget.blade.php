@@ -155,33 +155,29 @@
         }
     }
 
-    /* One compact row: logo and title take what is left; the language picker and buttons never shrink. */
+    /* Two compact rows inside the 400px panel: logo, full title, language picker and buttons on row 1;
+       the subtitle spans the full width below so neither the title nor the subtitle gets squished. */
     .ic-ai-header {
         position: relative;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: .5rem;
+        gap: .45rem;
+        row-gap: 4px;
         min-height: 64px;
-        padding: .5rem .75rem;
+        padding: .55rem .75rem;
         border-bottom: 1px solid var(--ai-line);
         background: linear-gradient(180deg, #ffffff, var(--sage-50));
     }
 
-    .ic-ai-head-main {
-        display: flex;
-        align-items: center;
-        gap: .55rem;
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
+    .ic-ai-head-main,
     .ic-ai-head-text {
-        min-width: 0;
+        display: contents;
     }
 
     .ic-ai-logo {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
         border-radius: 10px;
         object-fit: contain;
         flex-shrink: 0;
@@ -190,6 +186,8 @@
     }
 
     .ic-ai-title {
+        flex: 1 1 0;
+        min-width: 0;
         margin: 0;
         color: var(--ai-ink);
         font-size: 18px;
@@ -201,7 +199,9 @@
     }
 
     .ic-ai-subtitle {
-        margin: 1px 0 0;
+        order: 1;
+        flex: 0 0 100%;
+        margin: 0;
         color: var(--ai-muted);
         font-size: 13px;
         font-weight: 400;
@@ -604,15 +604,7 @@
     }
 
 
-    /* Narrow phones: beside the controls the subtitle would need three or more lines, so it takes its own full-width
-       line under the logo, title, language and buttons instead (the two wrappers step aside for the header's row). */
-    @media (max-width: 419.98px) {
-        .ic-ai-header { flex-wrap: wrap; row-gap: 4px; }
-        .ic-ai-head-main,
-        .ic-ai-head-text { display: contents; }
-        .ic-ai-title { flex: 1 1 0; min-width: 0; }
-        .ic-ai-subtitle { order: 1; flex: 0 0 100%; margin: 0; }
-    }
+
 
     /* accessibility.css makes every element in the panel 18px, buttons at least 52px and fields 56px tall. The panel
        keeps its own compact scale instead (15px messages, 13-14px controls, 16px typing); the ID wins over those
