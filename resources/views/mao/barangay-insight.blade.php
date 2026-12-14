@@ -44,7 +44,7 @@
                                         <td>{{ $row['season'] }} {{ $row['year'] }}</td>
                                         <td class="text-end"><strong>{{ number_format($row['yield'], 2) }}</strong> t/ha</td>
                                         <td class="text-end">{{ $ha($row['area']) }}</td>
-                                        <td class="text-end">{{ $row['records'] }}@if ($row['validated'] < $row['records']) <small class="text-muted">({{ $row['validated'] }} validated)</small>@endif</td>
+                                        <td class="text-end">{{ $row['records'] }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
