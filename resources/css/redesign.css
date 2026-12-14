@@ -3852,6 +3852,8 @@ html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-high
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-season-status.is-lower { background: #f8ecd9; color: #6b5420; }
 html body[data-ui="rd"] .mfd[data-farmer-dashboard] .rd-yc-updated { display: block; margin-top: 10px; color: #4f5b53; font-size: 13px; }
 @media (min-width: 1024px) {
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .fh-card:nth-child(odd):has(+ .mfd-slot[data-slot="harvest"]:not([hidden])),
+    html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .fh-card:nth-child(odd):last-child { grid-column: 1 / -1; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts > .mfd-slot[data-slot="harvest"]:not([hidden]) { grid-column: 1 / -1; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; padding: 30px 32px; border-radius: 16px; position: relative; }
     html body[data-ui="rd"] .mfd[data-farmer-dashboard] .fh-charts .fh-card.rd-yc > .fh-kicker,

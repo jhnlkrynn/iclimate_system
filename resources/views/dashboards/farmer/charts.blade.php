@@ -104,6 +104,18 @@
         @endif
     </section>
 
+    {{-- 2026-11 redesign: the crop progress card pairs with Next 14 days when present so Yield comparison spans full width cleanly below. --}}
+    @if ($cropTile)
+    <section class="fh-card" aria-labelledby="fhCropProgressTitle" data-fh-analytic="crop-progress">
+        <h2 id="fhCropProgressTitle" class="fh-kicker">{{ __('farmer.kpis.progress.title') }}</h2>
+        <p class="fh-muted">{{ $cropTile['note'] }}</p>
+        @include('partials.half-donut', ['segments' => [['value' => $cropTile['progress'], 'color' => 'var(--brand, var(--sage-700))', 'label' => __('farmer.kpis.progress.done')]], 'total' => 100,
+            'big' => $cropTile['progress'].'%', 'small' => __('farmer.kpis.progress.center'),
+            'label' => __('farmer.kpis.crop.progress', ['percent' => $cropTile['progress']])])
+        <p class="fh-words fh-gauge-note">{{ $cropTile['label'] }}: {{ $cropTile['value'] }} {{ $cropTile['unit'] }}</p>
+    </section>
+    @endif
+
     {{-- The Yield comparison card is its own live slot (dashboards/farmer/harvest.blade.php): the timed refresh and the
          card's own check fill it in when the background estimate is saved. Without it, the comparison chart below. --}}
     @php($ycHtml = view('dashboards.farmer.harvest', ['f' => $f])->render())
@@ -124,18 +136,6 @@
                 </span>
             @endforeach
         </div>
-    </section>
-    @endif
-
-    {{-- 2026-11 redesign: the crop progress card follows the four cards of the design's "Season insights". --}}
-    @if ($cropTile)
-    <section class="fh-card" aria-labelledby="fhCropProgressTitle" data-fh-analytic="crop-progress">
-        <h2 id="fhCropProgressTitle" class="fh-kicker">{{ __('farmer.kpis.progress.title') }}</h2>
-        <p class="fh-muted">{{ $cropTile['note'] }}</p>
-        @include('partials.half-donut', ['segments' => [['value' => $cropTile['progress'], 'color' => 'var(--brand, var(--sage-700))', 'label' => __('farmer.kpis.progress.done')]], 'total' => 100,
-            'big' => $cropTile['progress'].'%', 'small' => __('farmer.kpis.progress.center'),
-            'label' => __('farmer.kpis.crop.progress', ['percent' => $cropTile['progress']])])
-        <p class="fh-words fh-gauge-note">{{ $cropTile['label'] }}: {{ $cropTile['value'] }} {{ $cropTile['unit'] }}</p>
     </section>
     @endif
 </div>
