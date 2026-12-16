@@ -603,6 +603,14 @@
             let dashboardRoot = document.querySelector('[data-mao-dashboard]');
             if (!dashboardRoot) return;
 
+            const bindLanguage = () => {
+                const language = document.querySelector('[data-mao-language] select');
+                if (language && language.dataset.langBound !== 'true') {
+                    language.dataset.langBound = 'true';
+                    language.addEventListener('change', () => language.form.submit());
+                }
+            };
+
             // Re-render only the authorized dashboard root after an invalidation; the surrounding app shell stays put.
             const refreshDashboard = async () => {
                 const response = await fetch(window.location.href, { headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
@@ -614,22 +622,15 @@
                 dashboardRoot.querySelectorAll('canvas').forEach((canvas) => window.Chart?.getChart(canvas)?.destroy());
                 dashboardRoot.replaceWith(nextRoot);
                 dashboardRoot = nextRoot;
-                dashboardRoot.querySelectorAll('script:not([type="application/json"])').forEach((script) => {
-                    // Execute only the fetched page's inline dashboard initializer; CSP can still refuse inline scripts.
-                    const runner = document.createElement('script');
-                    runner.nonce = document.querySelector('script[nonce]')?.nonce || '';   // strict CSP: this page's nonce
-                    runner.textContent = script.textContent;
-                    document.body.appendChild(runner);
-                    runner.remove();
-                });
+                dashboardRoot.__icDashboardRefresh = refreshDashboard;
+                bindLanguage();
                 window.iClimateInitVisuals?.();
-                window.iClimateInitDashboardRealtime?.({ root: dashboardRoot, refresh: dashboardRoot.__icDashboardRefresh });
+                window.iClimateEnhance?.(dashboardRoot);
+                if (typeof start === 'function') await start();
+                window.iClimateInitDashboardRealtime?.({ root: dashboardRoot, refresh: refreshDashboard });
             };
             dashboardRoot.__icDashboardRefresh = refreshDashboard;
-
-            // The language selector: sent as soon as a language is picked (the form also works without scripts).
-            const language = document.querySelector('[data-mao-language] select');
-            if (language) language.addEventListener('change', () => language.form.submit());
+            bindLanguage();
 
             // Clean, readable labels sized so x-axis categories and y-axis ticks never crowd or disappear.
             const FONT = { size: 13 };
