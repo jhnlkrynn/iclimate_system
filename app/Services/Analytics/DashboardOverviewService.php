@@ -651,6 +651,20 @@ class DashboardOverviewService
             $this->kpi('farmer-profiles', 'Farmer Profiles', $profiles > 0 ? number_format($profiles) : null, null, 'Registered farm records', route('farmer-profiles.index')),
         ]);
 
+        return [
+            'generated_at' => now()->toIso8601String(),
+            'kpis' => $kpis,
+            'charts' => $this->maoCharts($year, $current, $areas),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, object>  $current
+     * @param  Collection<int, object>  $areas
+     * @return array<int, array<string, mixed>>
+     */
+    private function maoCharts(?int $year, Collection $current, Collection $areas): array
+    {
         $altCharts = [
             fn (): array => $this->yieldByYearChart(),
             fn (): array => $this->doughnut('advisory-status', 'Active Advisories by Severity', 'Municipality-wide',
@@ -670,25 +684,21 @@ class DashboardOverviewService
             ->mapWithKeys(fn (string $level) => [$level => $areas->where('risk_level', $level)->count()])
             ->filter()->all();
 
-        return [
-            'generated_at' => now()->toIso8601String(),
-            'kpis' => $kpis,
-            'charts' => $this->adaptCharts([
-                $this->chart('production-trend', 'Rice Production Trend', 'Tons reported per year (barangay coverage varies by year)', 'line', 'tons',
-                    $byYear->pluck('year')->map(fn ($y) => (string) $y)->all(),
-                    [['label' => 'Recorded production', 'data' => $byYear->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
-                    'Insufficient verified data — no harvest records with production figures.'),
-                $this->yieldByMonthChart($year),
-                $this->chart('production-by-barangay', 'Production by Barangay', $year ? 'Tons in '.$year : 'Tons', 'bar', 'tons',
-                    $byBarangay->pluck('barangay')->all(),
-                    [['label' => 'Recorded production', 'data' => $byBarangay->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
-                    'Insufficient verified data — no harvest records for this year.',
-                    ['Yield' => $byBarangay->map(fn (array $r) => $r['area'] > 0 ? number_format($r['production'] / $r['area'], 2).' t/ha' : 'n/a')->all()],
-                    horizontal: true),
-                $this->doughnut('risk-levels', 'Barangays by Farm Risk Level', 'Current rating, one per barangay', $risk, 'No risk ratings yet.'),
-                $this->weatherLine('weather-trend', 'Rainfall & Temperature', $year, ['rainfall', 'temperature']),
-            ], $altCharts),
-        ];
+        return $this->adaptCharts([
+            $this->chart('production-trend', 'Rice Production Trend', 'Tons reported per year (barangay coverage varies by year)', 'line', 'tons',
+                $byYear->pluck('year')->map(fn ($y) => (string) $y)->all(),
+                [['label' => 'Recorded production', 'data' => $byYear->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
+                'Insufficient verified data — no harvest records with production figures.'),
+            $this->yieldByMonthChart($year),
+            $this->chart('production-by-barangay', 'Production by Barangay', $year ? 'Tons in '.$year : 'Tons', 'bar', 'tons',
+                $byBarangay->pluck('barangay')->all(),
+                [['label' => 'Recorded production', 'data' => $byBarangay->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
+                'Insufficient verified data — no harvest records for this year.',
+                ['Yield' => $byBarangay->map(fn (array $r) => $r['area'] > 0 ? number_format($r['production'] / $r['area'], 2).' t/ha' : 'n/a')->all()],
+                horizontal: true),
+            $this->doughnut('risk-levels', 'Barangays by Farm Risk Level', 'Current rating, one per barangay', $risk, 'No risk ratings yet.'),
+            $this->weatherLine('weather-trend', 'Rainfall & Temperature', $year, ['rainfall', 'temperature']),
+        ], $altCharts);
     }
 
     /**
@@ -807,16 +817,6 @@ class DashboardOverviewService
             $this->kpi('reports', 'Reports Generated', $reportCount > 0 ? number_format($reportCount) : null, null, 'Reports stored', route('reports.index')),
             $this->kpi('community-posts', 'Community Posts', $postCount > 0 ? number_format($postCount) : null, null, 'Active posts in the community feed'),
         ];
-        $altCharts = [
-            fn (): array => $this->recordsByMonthChart(),
-            fn (): array => $this->doughnut('notifications-by-type', 'Notifications by Type', number_format($allNotifications).' sent',
-                SampleData::without(UserNotification::query(), 'notifications')->selectRaw('type, COUNT(*) as total')->groupBy('type')->pluck('total', 'type')
-                    ->mapWithKeys(fn ($total, $type) => [(string) $type => (int) $total])->all(), 'No notifications sent yet.'),
-            fn (): array => $this->doughnut('advisories-by-severity', 'Advisories by Severity', $advisoryTotal.' advisories',
-                PlantingAdvisory::query()->selectRaw('severity, COUNT(*) as total')->groupBy('severity')->pluck('total', 'severity')
-                    ->mapWithKeys(fn ($total, $severity) => [Str::headline((string) $severity) => (int) $total])->all(), 'No advisories yet.'),
-        ];
-
         return [
             'generated_at' => now()->toIso8601String(),
             'status' => $status,
@@ -837,15 +837,35 @@ class DashboardOverviewService
                     'note' => 'Unread of '.number_format($allNotifications).' sent',
                     'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('notifications.index')],
             ], $altKpis),
-            'charts' => $this->adaptCharts([
-                $this->doughnut('users-by-role', 'Users by Role', $totalUsers.' accounts',
-                    $byRole->mapWithKeys(fn ($total, $role) => [(string) $role => $total])->all(), 'No users yet.'),
-                $this->chart('records-by-type', 'Records by Data Type', 'Stored rows per table', 'bar', 'records',
-                    array_keys($counts), [['label' => 'Records', 'data' => array_values($counts), 'kind' => 'actual']], 'No records stored yet.', horizontal: true),
-                $this->activityChart(),
-                $this->predictionsByMonthChart(),
-            ], $altCharts),
+            'charts' => $this->internalCharts($totalUsers, $byRole, $counts, $allNotifications, $advisoryTotal),
         ];
+    }
+
+    /**
+     * @param  Collection<string, int>  $byRole
+     * @param  array<string, int>  $counts
+     * @return array<int, array<string, mixed>>
+     */
+    private function internalCharts(int $totalUsers, Collection $byRole, array $counts, int $allNotifications, int $advisoryTotal): array
+    {
+        $altCharts = [
+            fn (): array => $this->recordsByMonthChart(),
+            fn (): array => $this->doughnut('notifications-by-type', 'Notifications by Type', number_format($allNotifications).' sent',
+                SampleData::without(UserNotification::query(), 'notifications')->selectRaw('type, COUNT(*) as total')->groupBy('type')->pluck('total', 'type')
+                    ->mapWithKeys(fn ($total, $type) => [(string) $type => (int) $total])->all(), 'No notifications sent yet.'),
+            fn (): array => $this->doughnut('advisories-by-severity', 'Advisories by Severity', $advisoryTotal.' advisories',
+                PlantingAdvisory::query()->selectRaw('severity, COUNT(*) as total')->groupBy('severity')->pluck('total', 'severity')
+                    ->mapWithKeys(fn ($total, $severity) => [Str::headline((string) $severity) => (int) $total])->all(), 'No advisories yet.'),
+        ];
+
+        return $this->adaptCharts([
+            $this->doughnut('users-by-role', 'Users by Role', $totalUsers.' accounts',
+                $byRole->mapWithKeys(fn ($total, $role) => [(string) $role => $total])->all(), 'No users yet.'),
+            $this->chart('records-by-type', 'Records by Data Type', 'Stored rows per table', 'bar', 'records',
+                array_keys($counts), [['label' => 'Records', 'data' => array_values($counts), 'kind' => 'actual']], 'No records stored yet.', horizontal: true),
+            $this->activityChart(),
+            $this->predictionsByMonthChart(),
+        ], $altCharts);
     }
 
     private function activityChart(): array

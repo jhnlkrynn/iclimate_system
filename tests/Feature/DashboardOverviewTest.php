@@ -379,7 +379,7 @@ class DashboardOverviewTest extends TestCase
 
         $it = app(DashboardOverviewService::class)->internalStatus();
         $weather = $this->kpi($it, 'weather-records');
-        $this->assertStringContainsString('1 verified database records', $weather['note']);
+        $this->assertStringContainsString('1 verified climate records', $weather['note']);
         $this->assertStringContainsString('1 excluded', $weather['note']);
     }
 
