@@ -8,6 +8,7 @@
         // Re-read the page only for a forecast queued in the last 3 minutes (a stuck one never reloads the page forever).
         $pending = $requests->contains(fn ($r) => $r->status === \App\Models\YieldPredictionRequest::QUEUED && $r->created_at?->gt(now()->subMinutes(3)));
         $predictionLabels = ['requested' => 'Preparing…', 'processing' => 'Processing…', 'completed' => 'Completed', 'failed' => 'Failed'];
+        $barangayOptions = is_iterable($barangays ?? null) ? $barangays : [];
     @endphp
     <div class="mfd itd itp">
         @include('partials.staff.forecast-hero', ['title' => __('redesign.staff.yield.title'), 'lede' => __('redesign.staff.yield.lede')])
@@ -25,7 +26,7 @@
                         </select>
                     </div>
                     <div class="col-md-3"><label class="form-label fw-semibold" for="yfBarangay">Barangay</label>
-                        <select class="form-select" id="yfBarangay" name="barangay"><option value="">—</option>@foreach ($barangays as $b)<option value="{{ $b }}" @selected(old('barangay') === $b)>{{ $b }}</option>@endforeach</select>
+                        <select class="form-select" id="yfBarangay" name="barangay"><option value="">—</option>@foreach ($barangayOptions as $b)<option value="{{ $b }}" @selected(old('barangay') === $b)>{{ $b }}</option>@endforeach</select>
                     </div>
                     <div class="col-md-2"><label class="form-label fw-semibold" for="yfSeason">Season</label>
                         <select class="form-select" id="yfSeason" name="season"><option value="Wet" @selected(old('season', $season) === 'Wet')>Wet</option><option value="Dry" @selected(old('season', $season) === 'Dry')>Dry</option></select>

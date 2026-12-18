@@ -149,7 +149,7 @@ class RiceProductionController extends CrudController
             'farmerBarangay' => $barangay,
             'ownBarangayCount' => $barangay ? $filtered->where('is_source_dataset', false)->where('barangay', $barangay)->count() : 0,
             'datasetSource' => self::DATASET_SOURCE,
-            'federationSummary' => \App\Support\LianFarmTypes::federationSummary(),
+            'federationSummary' => LianFarmTypes::federationSummary(),
         ]);
     }
 
@@ -183,7 +183,7 @@ class RiceProductionController extends CrudController
     private function historicalRows(): Collection
     {
         try {
-            return HistoricalRiceProduction::query()->get()->map(fn (HistoricalRiceProduction $record): object => (object) [
+            return HistoricalRiceProduction::query()->get()->map(fn ($record): object => (object) [
                 'id' => null,
                 'is_source_dataset' => true,
                 'source_note' => 'RICE-PRODUCTION (LIAN).xlsx · seasonal barangay benchmark · read-only',
@@ -262,26 +262,30 @@ class RiceProductionController extends CrudController
 
         $number = fn ($value) => is_numeric($value) ? (float) $value : null;
 
-        return $records->map(fn (RiceProduction $record): object => (object) [
-            'id' => $record->id,
-            'is_source_dataset' => false,
-            'barangay' => $record->barangay,
-            'production_month' => $record->production_month,
-            'season' => $record->season,
-            'irrigation_type' => $record->irrigation_type,
-            'yield_per_hectare' => $number($record->yield_per_hectare),
-            'area_hectares' => $number($record->area_hectares),
-            'total_production' => $number($record->total_production),
-            'area_harvested_hectares' => $number($record->area_harvested_hectares),   // Manuscript – Naicel
-            'verified' => $record->verified_at !== null,
-            // Panel revision 4.4 C: "Evelyn M. Mayari · Oct 10, 2026, 4:16 PM".
-            'verified_by_label' => $record->verified_at ? trim(($record->verifier?->name ?? '').' · '.\App\Support\MaoStamp::format($record->verified_at), ' ·') : null,
-            'year' => $record->year,
-            'bar_label' => trim($record->year.' '.$record->season).' · '.$record->barangay,
-            'search_text' => mb_strtolower(implode(' ', [$record->barangay, $record->season, $record->irrigation_type, $record->year, $record->production_month?->format('M Y'), $record->remarks, 'mao record'])),
-            // A record without a harvest month sorts with its year (after the dataset months of that year).
-            'sort_key' => ($record->production_month?->format('Y-m') ?? $record->year.'-13').'|2|'.str_pad((string) $record->id, 10, '0', STR_PAD_LEFT),
-        ]);
+        return $records->map(function ($record) use ($number): object {
+            $pm = $record->production_month ? Carbon::parse($record->production_month) : null;
+
+            return (object) [
+                'id' => $record->id,
+                'is_source_dataset' => false,
+                'barangay' => $record->barangay,
+                'production_month' => $record->production_month,
+                'season' => $record->season,
+                'irrigation_type' => $record->irrigation_type,
+                'yield_per_hectare' => $number($record->yield_per_hectare),
+                'area_hectares' => $number($record->area_hectares),
+                'total_production' => $number($record->total_production),
+                'area_harvested_hectares' => $number($record->area_harvested_hectares),   // Manuscript – Naicel
+                'verified' => $record->verified_at !== null,
+                // Panel revision 4.4 C: "Evelyn M. Mayari · Oct 10, 2026, 4:16 PM".
+                'verified_by_label' => $record->verified_at ? trim(($record->verifier?->name ?? '').' · '.\App\Support\MaoStamp::format($record->verified_at), ' ·') : null,
+                'year' => $record->year,
+                'bar_label' => trim($record->year.' '.$record->season).' · '.$record->barangay,
+                'search_text' => mb_strtolower(implode(' ', [$record->barangay, $record->season, $record->irrigation_type, $record->year, $pm?->format('M Y'), $record->remarks, 'mao record'])),
+                // A record without a harvest month sorts with its year (after the dataset months of that year).
+                'sort_key' => ($pm?->format('Y-m') ?? $record->year.'-13').'|2|'.str_pad((string) $record->id, 10, '0', STR_PAD_LEFT),
+            ];
+        });
     }
 
     /**
@@ -296,7 +300,7 @@ class RiceProductionController extends CrudController
         return \App\Support\LianBarangays::all();
     }
 
-    public function edit(Request $request, int $id): \Illuminate\View\View
+    public function edit(Request $request, int $id): View
     {
         $current = (string) RiceProduction::query()->whereKey($id)->value('barangay');
         if ($current !== '' && ! in_array($current, self::formBarangays(), true)) {
