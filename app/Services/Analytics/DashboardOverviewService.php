@@ -681,21 +681,7 @@ class DashboardOverviewService
      */
     private function maoCharts(?int $year, Collection $current, Collection $areas): array
     {
-        $altCharts = [
-            fn (): array => $this->yieldByYearChart(),
-            fn (): array => $this->doughnut('advisory-status', 'Active Advisories by Severity', 'Municipality-wide',
-                PlantingAdvisory::query()->active()->selectRaw('severity, COUNT(*) as total')->groupBy('severity')->pluck('total', 'severity')
-                    ->mapWithKeys(fn ($total, $severity) => [Str::headline((string) $severity) => (int) $total])->all(),
-                'No active advisories.'),
-            fn (): array => $this->predictionsByMonthChart(),
-        ];
-
         $byYear = $this->yieldSeries(null, $year);
-        $byBarangay = $current->groupBy('barangay')->map(fn (Collection $rows, $barangay) => [
-            'barangay' => (string) $barangay,
-            'production' => (float) $rows->sum('total_production'),
-            'area' => (float) $rows->sum('area_hectares'),
-        ])->sortByDesc('production')->values();
         $risk = collect(['Low', 'Moderate', 'High', 'Severe'])
             ->mapWithKeys(fn (string $level) => [$level => $areas->where('risk_level', $level)->count()])
             ->filter()->all();
@@ -706,15 +692,43 @@ class DashboardOverviewService
                 [['label' => 'Recorded production', 'data' => $byYear->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
                 'Insufficient verified data — no harvest records with production figures.'),
             $this->yieldByMonthChart($year),
-            $this->chart('production-by-barangay', 'Production by Barangay', $year ? 'Tons in '.$year : 'Tons', 'bar', 'tons',
-                $byBarangay->pluck('barangay')->all(),
-                [['label' => 'Recorded production', 'data' => $byBarangay->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
-                'Insufficient verified data — no harvest records for this year.',
-                ['Yield' => $byBarangay->map(fn (array $r) => $r['area'] > 0 ? number_format($r['production'] / $r['area'], 2).' t/ha' : 'n/a')->all()],
-                horizontal: true),
+            $this->productionByBarangayChart($year, $current),
             $this->doughnut('risk-levels', 'Barangays by Farm Risk Level', 'Current rating, one per barangay', $risk, 'No risk ratings yet.'),
             $this->weatherLine('weather-trend', 'Rainfall & Temperature', $year, ['rainfall', 'temperature']),
-        ], $altCharts);
+        ], $this->maoAltCharts());
+    }
+
+    /** @return array<int, \Closure(): array<string, mixed>> */
+    private function maoAltCharts(): array
+    {
+        return [
+            fn (): array => $this->yieldByYearChart(),
+            fn (): array => $this->doughnut('advisory-status', 'Active Advisories by Severity', 'Municipality-wide',
+                PlantingAdvisory::query()->active()->selectRaw('severity, COUNT(*) as total')->groupBy('severity')->pluck('total', 'severity')
+                    ->mapWithKeys(fn ($total, $severity) => [Str::headline((string) $severity) => (int) $total])->all(),
+                'No active advisories.'),
+            fn (): array => $this->predictionsByMonthChart(),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, object>  $current
+     * @return array<string, mixed>
+     */
+    private function productionByBarangayChart(?int $year, Collection $current): array
+    {
+        $byBarangay = $current->groupBy('barangay')->map(fn (Collection $rows, $barangay) => [
+            'barangay' => (string) $barangay,
+            'production' => (float) $rows->sum('total_production'),
+            'area' => (float) $rows->sum('area_hectares'),
+        ])->sortByDesc('production')->values();
+
+        return $this->chart('production-by-barangay', 'Production by Barangay', $year ? 'Tons in '.$year : 'Tons', 'bar', 'tons',
+            $byBarangay->pluck('barangay')->all(),
+            [['label' => 'Recorded production', 'data' => $byBarangay->pluck('production')->map(fn ($v) => round($v, 1))->all(), 'kind' => 'actual']],
+            'Insufficient verified data — no harvest records for this year.',
+            ['Yield' => $byBarangay->map(fn (array $r) => $r['area'] > 0 ? number_format($r['production'] / $r['area'], 2).' t/ha' : 'n/a')->all()],
+            horizontal: true);
     }
 
     /**
@@ -792,22 +806,41 @@ class DashboardOverviewService
 
     private function internalStored(): array
     {
-        $users = User::query()->selectRaw('role, status, COUNT(*) as total')->groupBy('role', 'status')->get();
-        $totalUsers = (int) $users->sum('total');
-        $activeUsers = (int) $users->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_APPROVED])->sum('total');
-        $byRole = $users->groupBy('role')->map(fn (Collection $rows) => (int) $rows->sum('total'));
-
+        $userStats = $this->internalUserStats();
         $weatherRecords = SampleData::without(ClimateRecord::query(), 'climate_records')->count();
         $ambulongRows = $this->ambulongRows();
         $runs = SampleData::without(AnalyticsRun::query(), 'analytics_runs')->whereIn('type', self::PREDICTION_RUN_TYPES)->count();
         $forecasts = MonthlyWeatherPrediction::count();
         $riceRecords = SampleData::without(RiceProduction::query(), 'rice_productions')->count();
-        $excludedClimate = count(app(\App\Support\SampleDataDetector::class)->excludedIds('climate_records'));
-        $excludedRice = count(app(\App\Support\SampleDataDetector::class)->excludedIds('rice_productions'));
+        $detector = app(\App\Support\SampleDataDetector::class);
         $unread = SampleData::without(UserNotification::query(), 'notifications')->where('is_read', false)->count();
         $allNotifications = SampleData::without(UserNotification::query(), 'notifications')->count();
+        $counts = $this->internalRecordCounts($weatherRecords, $riceRecords, $forecasts, $runs, $allNotifications);
 
-        $counts = [
+        return [
+            'generated_at' => now()->toIso8601String(),
+            'status' => $this->systemStatus(),
+            'kpis' => $this->internalKpis($userStats['total'], $userStats['active'], $weatherRecords, $ambulongRows, count($detector->excludedIds('climate_records')), $runs, $forecasts, $riceRecords, count($detector->excludedIds('rice_productions')), $unread, $allNotifications, $counts['Advisories']),
+            'charts' => $this->internalCharts($userStats['total'], $userStats['byRole'], $counts, $allNotifications, $counts['Advisories']),
+        ];
+    }
+
+    /** @return array{total: int, active: int, byRole: array<string, int>} */
+    private function internalUserStats(): array
+    {
+        $users = User::query()->selectRaw('role, status, COUNT(*) as total')->groupBy('role', 'status')->get();
+
+        return [
+            'total' => (int) $users->sum('total'),
+            'active' => (int) $users->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_APPROVED])->sum('total'),
+            'byRole' => $users->groupBy('role')->mapWithKeys(fn (Collection $rows, $role) => [(string) $role => (int) $rows->sum('total')])->all(),
+        ];
+    }
+
+    /** @return array<string, int> */
+    private function internalRecordCounts(int $weatherRecords, int $riceRecords, int $forecasts, int $runs, int $allNotifications): array
+    {
+        return [
             'Climate records' => $weatherRecords,
             'Rice production' => $riceRecords,
             'Monthly forecasts' => $forecasts,
@@ -816,15 +849,6 @@ class DashboardOverviewService
             'Reports' => Report::query()->realGenerated()->count(),
             'Community posts' => FeedPost::query()->whereNull('archived_at')->count(),
             'Notifications' => $allNotifications,
-        ];
-
-        $status = $this->systemStatus();
-
-        return [
-            'generated_at' => now()->toIso8601String(),
-            'status' => $status,
-            'kpis' => $this->internalKpis($totalUsers, $activeUsers, $weatherRecords, $ambulongRows, $excludedClimate, $runs, $forecasts, $riceRecords, $excludedRice, $unread, $allNotifications, $counts['Advisories']),
-            'charts' => $this->internalCharts($totalUsers, $byRole->mapWithKeys(fn ($total, $role) => [(string) $role => (int) $total])->all(), $counts, $allNotifications, $counts['Advisories']),
         ];
     }
 
