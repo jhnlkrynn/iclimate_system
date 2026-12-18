@@ -343,6 +343,34 @@
                 : (float) ($comparison['usual'] ?? 4.0);
             $calcSeason = $latest?->season ?? ($defaults['season'] ?? 'Dry');
             $calcFarmType = $latest?->farm_type ?? ($selectedFarm?->farm_type ?? 'Irrigated');
+
+            $calcVarieties = rescue(function () {
+                if (! \App\Support\SchemaCache::hasTable('rice_varieties')) {
+                    return [];
+                }
+                $pick = fn (string $type, string $farmCol) => \App\Models\RiceVariety::query()
+                    ->where('is_active', true)
+                    ->where('variety_type', $type)
+                    ->where($farmCol, true)
+                    ->whereNotNull('variety_name')
+                    ->orderByDesc('yield_typical')
+                    ->limit(2)
+                    ->get(['variety_name', 'nsic_reg_no', 'variety_type', 'maturity_typical', 'yield_typical', 'farm_irrigated', 'farm_rainfed'])
+                    ->map(fn ($v) => [
+                        'name' => $v->variety_name,
+                        'nsic' => $v->nsic_reg_no,
+                        'type' => $v->variety_type,
+                        'maturity' => $v->maturity_typical,
+                        'irrigated' => (bool) $v->farm_irrigated,
+                        'rainfed' => (bool) $v->farm_rainfed,
+                    ])->all();
+
+                return [
+                    'hybrid_irrigated' => $pick('Hybrid', 'farm_irrigated'),
+                    'inbred_irrigated' => $pick('Inbred', 'farm_irrigated'),
+                    'inbred_rainfed' => $pick('Inbred', 'farm_rainfed'),
+                ];
+            }, [], false);
         @endphp
         <details class="fad-card mb-3" id="yield-calculator" data-yield-calculator open>
             <summary class="d-flex flex-wrap align-items-center justify-content-between gap-2 fw-bold" style="cursor: pointer; list-style: none;">
@@ -381,7 +409,7 @@
                     <table class="table table-sm align-middle mb-0" data-yc-table>
                         <thead>
                             <tr>
-                                <th>{{ $isFil ? 'Uri ng Binhi / Opsyon' : 'Planting Option' }}</th>
+                                <th>{{ $isFil ? 'Espesipikong Variety' : 'Recommended Variety' }}</th>
                                 <th>{{ $isFil ? 'Pinakamainam para sa' : 'Best Fit' }}</th>
                                 <th>{{ $isFil ? 'Kailangang Binhi' : 'Seeds Needed' }}</th>
                                 <th>{{ $isFil ? 'Pataba (50 kg bags)' : 'Fertilizer (50 kg bags)' }}</th>
@@ -392,7 +420,7 @@
                         <tbody data-yc-body></tbody>
                     </table>
                 </div>
-                <p class="small text-muted mt-2 mb-0">{{ $isFil ? 'Batay sa ML yield prediction (' . number_format($calcYield, 2) . ' t/ha) at karaniwang sukat ng binhi at pataba bawat ektarya.' : 'Based on the ML yield estimate (' . number_format($calcYield, 2) . ' t/ha) scaled by farm size (ha) and standard PhilRice input rates.' }}</p>
+                <p class="small text-muted mt-2 mb-0">{{ $isFil ? 'Batay sa ML yield prediction (' . number_format($calcYield, 2) . ' t/ha), katalogo ng NSIC rice varieties, at karaniwang sukat ng binhi at pataba bawat ektarya.' : 'Based on the ML yield estimate (' . number_format($calcYield, 2) . ' t/ha), NSIC-registered varieties, scaled by farm size (ha) and standard PhilRice input rates.' }}</p>
             </div>
         </details>
         <script @nonce>
@@ -401,11 +429,27 @@
                 if (!box) return;
                 const baseYield = @json($calcYield);
                 const isFil = @json($isFil);
+                const dbVarieties = @json($calcVarieties);
                 const areaEl = box.querySelector('[data-yc-area]');
                 const seasonEl = box.querySelector('[data-yc-season]');
                 const typeEl = box.querySelector('[data-yc-farm-type]');
                 const recEl = box.querySelector('[data-yc-recommendation]');
                 const bodyEl = box.querySelector('[data-yc-body]');
+
+                const fallbackVarieties = {
+                    hybrid_irrigated: [
+                        { name: 'Mestiso 20', nsic: 'NSIC 2009 Rc 204H', type: 'Hybrid', maturity: 111 },
+                        { name: 'Mestiso 29', nsic: 'NSIC 2011 Rc 244H', type: 'Hybrid', maturity: 112 },
+                    ],
+                    inbred_irrigated: [
+                        { name: 'Tubigan 22', nsic: 'NSIC 2011 Rc 238', type: 'Inbred', maturity: 110 },
+                        { name: 'Tubigan 18', nsic: 'NSIC 2010 Rc 222', type: 'Inbred', maturity: 114 },
+                    ],
+                    inbred_rainfed: [
+                        { name: 'Sahod Ulan 1', nsic: 'NSIC 2008 Rc 192', type: 'Inbred', maturity: 106 },
+                        { name: 'Sahod Ulan 12', nsic: 'NSIC 2014 Rc 348', type: 'Inbred', maturity: 104 },
+                    ],
+                };
 
                 const render = () => {
                     const area = Math.max(0.1, parseFloat(areaEl?.value || '1') || 1);
@@ -413,23 +457,32 @@
                     const farmType = typeEl?.value || 'Irrigated';
                     const preferHybrid = season === 'Dry' && farmType === 'Irrigated';
 
+                    const hybrids = (dbVarieties.hybrid_irrigated?.length ? dbVarieties.hybrid_irrigated : fallbackVarieties.hybrid_irrigated);
+                    const inbredIrr = (dbVarieties.inbred_irrigated?.length ? dbVarieties.inbred_irrigated : fallbackVarieties.inbred_irrigated);
+                    const inbredRain = (dbVarieties.inbred_rainfed?.length ? dbVarieties.inbred_rainfed : fallbackVarieties.inbred_rainfed);
+                    const inbredList = farmType === 'Rainfed' ? inbredRain : inbredIrr;
+
                     const rows = [
-                        {
-                            name: isFil ? 'Hybrid (hal. Mestiso / SL-8H)' : 'Hybrid Rice (e.g. Mestiso / SL-8H)',
-                            fit: isFil ? 'Tag-araw (Nob–Abr) at May patubig' : 'Dry season (Nov–Apr) · Irrigated',
+                        ...hybrids.slice(0, 2).map((v, idx) => ({
+                            name: v.name,
+                            sub: [v.nsic, v.type, v.maturity ? `${v.maturity} ${isFil ? 'araw' : 'days'}` : null].filter(Boolean).join(' · '),
+                            fit: isFil ? 'Tag-araw (Nob–Abr) · May patubig' : 'Dry season (Nov–Apr) · Irrigated',
                             seedsKg: Math.round(area * 18),
                             fertBags: Math.round(area * 7),
-                            yieldHa: Number((baseYield * (preferHybrid ? 1.12 : 1.02)).toFixed(2)),
-                            recommended: preferHybrid,
-                        },
-                        {
-                            name: isFil ? 'Inbred Certified (hal. Tubigan 17 / Rc 222)' : 'Inbred Certified (e.g. Tubigan 17 / Rc 222)',
-                            fit: isFil ? 'Tag-ulan (May–Okt) o Sahod-ulan' : 'Wet season (May–Oct) · Rainfed / Resilient',
+                            yieldHa: Number((baseYield * (preferHybrid ? (idx === 0 ? 1.12 : 1.09) : 1.02)).toFixed(2)),
+                            recommended: preferHybrid && idx === 0,
+                        })),
+                        ...inbredList.slice(0, 2).map((v, idx) => ({
+                            name: v.name,
+                            sub: [v.nsic, v.type, v.maturity ? `${v.maturity} ${isFil ? 'araw' : 'days'}` : null].filter(Boolean).join(' · '),
+                            fit: farmType === 'Rainfed'
+                                ? (isFil ? 'Sahod-ulan · Matibay sa tagtuyot' : 'Rainfed · Drought-resilient')
+                                : (isFil ? 'Tag-ulan (May–Okt) · Matibay sa ulan' : 'Wet season (May–Oct) · Resilient'),
                             seedsKg: Math.round(area * 40),
                             fertBags: Math.round(area * 5.5),
-                            yieldHa: Number((baseYield * (preferHybrid ? 0.98 : 1.04)).toFixed(2)),
-                            recommended: !preferHybrid,
-                        },
+                            yieldHa: Number((baseYield * (!preferHybrid ? (idx === 0 ? 1.05 : 1.02) : 0.98)).toFixed(2)),
+                            recommended: !preferHybrid && idx === 0,
+                        })),
                     ];
 
                     const best = rows.find((r) => r.recommended) || rows[0];
@@ -437,8 +490,8 @@
                     const bestSacks = Math.round(best.yieldHa * area * 20);
                     if (recEl) {
                         recEl.innerHTML = isFil
-                            ? `<strong>Pinakamainam itanim:</strong> ${best.name} para sa <strong>${area.toFixed(2)} ha</strong> (${season === 'Dry' ? 'Tag-araw Nob–Abr' : 'Tag-ulan May–Okt'}, ${farmType}). Inaasahang ani: <strong>${bestSacks.toLocaleString()} sako (${bestTons} t)</strong>; kailangan ng <strong>${best.seedsKg} kg binhi</strong> at <strong>${best.fertBags} bag ng pataba</strong>.`
-                            : `<strong>Better to plant:</strong> ${best.name} for <strong>${area.toFixed(2)} ha</strong> (${season === 'Dry' ? 'Dry Nov–Apr' : 'Wet May–Oct'}, ${farmType}). Expected harvest: <strong>${bestSacks.toLocaleString()} sacks (${bestTons} t)</strong> using <strong>${best.seedsKg} kg seeds</strong> and <strong>${best.fertBags} fertilizer bags</strong>.`;
+                            ? `<strong>Pinakamainam itanim:</strong> ${best.name} (${best.sub}) para sa <strong>${area.toFixed(2)} ha</strong> (${season === 'Dry' ? 'Tag-araw Nob–Abr' : 'Tag-ulan May–Okt'}, ${farmType}). Inaasahang ani: <strong>${bestSacks.toLocaleString()} sako (${bestTons} t)</strong>; kailangan ng <strong>${best.seedsKg} kg binhi</strong> at <strong>${best.fertBags} bag ng pataba</strong>.`
+                            : `<strong>Better to plant:</strong> ${best.name} (${best.sub}) for <strong>${area.toFixed(2)} ha</strong> (${season === 'Dry' ? 'Dry Nov–Apr' : 'Wet May–Oct'}, ${farmType}). Expected harvest: <strong>${bestSacks.toLocaleString()} sacks (${bestTons} t)</strong> using <strong>${best.seedsKg} kg seeds</strong> and <strong>${best.fertBags} fertilizer bags</strong>.`;
                     }
 
                     if (bodyEl) {
@@ -449,7 +502,7 @@
                                 ? `<span class="badge text-bg-success">${isFil ? 'Inirerekomenda' : 'Recommended'}</span>`
                                 : `<span class="badge text-bg-light text-dark border">${isFil ? 'Alternatibo' : 'Alternative'}</span>`;
                             return `<tr>
-                                <td><strong>${r.name}</strong></td>
+                                <td><strong>${r.name}</strong><div class="small text-muted">${r.sub}</div></td>
                                 <td class="small text-muted">${r.fit}</td>
                                 <td>${r.seedsKg} kg</td>
                                 <td>${r.fertBags} ${isFil ? 'bag' : 'bags'}</td>
