@@ -584,10 +584,32 @@ class DashboardOverviewService
             ...($schedulesReady ? ['schedules' => Aggregates::count(FarmerPlantingSchedule::query()->whereNotNull('predicted_yield'))] : []),
             'profiles' => Aggregates::count(\App\Models\FarmerProfile::query()),
         ]);
+        $kpis = $this->maoKpis($year, $current, $areas, $counts, $totalBarangays, $withRecords, $flaggedRuns, $schedulesReady);
+
+        return [
+            'generated_at' => now()->toIso8601String(),
+            'kpis' => $kpis,
+            'charts' => $this->maoCharts($year, $current, $areas),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, object>  $current
+     * @param  Collection<int, object>  $areas
+     * @param  array<string, int>  $counts
+     * @return array<int, array<string, mixed>>
+     */
+    private function maoKpis(?int $year, Collection $current, Collection $areas, array $counts, int $totalBarangays, int $withRecords, int $flaggedRuns, bool $schedulesReady): array
+    {
+        $production = (float) $current->sum('total_production');
+        $compare = $year ? $this->compareWithPrevious($year) : null;
+        $yield = $year ? $this->yields->yearlyMean($year) : null;
+        $yieldCompare = $year ? $this->yields->compareWithPrevious($year) : null;
+        $yieldMonths = $year ? $this->yields->monthsRecorded($year) : 0;
+
         $activeAdvisories = $counts['active'];
         $totalAdvisories = $counts['total'];
         $pending = $counts['pending'];
-
         $completedRuns = $counts['runs'];
         $schedulePredictions = $schedulesReady ? $counts['schedules'] : 0;
 
@@ -641,7 +663,7 @@ class DashboardOverviewService
         $riceAll = $this->rice();
         $profiles = $counts['profiles'];
 
-        $kpis = $this->adaptKpis($kpis, [
+        return $this->adaptKpis($kpis, [
             $this->kpi('production-records', 'Production Records', $riceAll->isNotEmpty() ? number_format($riceAll->count()) : null, null,
                 $riceAll->pluck('year')->unique()->count().' '.Str::plural('year', $riceAll->pluck('year')->unique()->count()).' of verified harvest records', route('rice-productions.index')),
             $this->kpi('weather-records', 'Weather Records'.($year ? ' ('.$year.')' : ''), $rainMonths ? number_format(count($rainMonths)) : null, 'months',
@@ -650,12 +672,6 @@ class DashboardOverviewService
                 'Historical · Ambulong records'.($tempMonths ? ' · average '.number_format(array_sum($tempMonths) / count($tempMonths), 1).' °C' : '')),
             $this->kpi('farmer-profiles', 'Farmer Profiles', $profiles > 0 ? number_format($profiles) : null, null, 'Registered farm records', route('farmer-profiles.index')),
         ]);
-
-        return [
-            'generated_at' => now()->toIso8601String(),
-            'kpis' => $kpis,
-            'charts' => $this->maoCharts($year, $current, $areas),
-        ];
     }
 
     /**
@@ -804,9 +820,19 @@ class DashboardOverviewService
 
         $status = $this->systemStatus();
 
+        return [
+            'generated_at' => now()->toIso8601String(),
+            'status' => $status,
+            'kpis' => $this->internalKpis($totalUsers, $activeUsers, $weatherRecords, $ambulongRows, $excludedClimate, $runs, $forecasts, $riceRecords, $excludedRice, $unread, $allNotifications, $counts['Advisories']),
+            'charts' => $this->internalCharts($totalUsers, $byRole->mapWithKeys(fn ($total, $role) => [(string) $role => (int) $total])->all(), $counts, $allNotifications, $counts['Advisories']),
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function internalKpis(int $totalUsers, int $activeUsers, int $weatherRecords, int $ambulongRows, int $excludedClimate, int $runs, int $forecasts, int $riceRecords, int $excludedRice, int $unread, int $allNotifications, int $advisoryTotal): array
+    {
         $logTotal = SystemLog::query()->count();
         $reportCount = Report::query()->realGenerated()->count();
-        $advisoryTotal = PlantingAdvisory::count();
         $postCount = FeedPost::query()->whereNull('archived_at')->count();
         $altKpis = [
             $this->kpi('log-events', 'System Log Events', $logTotal > 0 ? number_format(SystemLog::query()->where('created_at', '>=', \App\Support\BusinessClock::startOfDayUtc(29))->count()) : null, null,
@@ -817,36 +843,32 @@ class DashboardOverviewService
             $this->kpi('reports', 'Reports Generated', $reportCount > 0 ? number_format($reportCount) : null, null, 'Reports stored', route('reports.index')),
             $this->kpi('community-posts', 'Community Posts', $postCount > 0 ? number_format($postCount) : null, null, 'Active posts in the community feed'),
         ];
-        return [
-            'generated_at' => now()->toIso8601String(),
-            'status' => $status,
-            'kpis' => $this->adaptKpis([
-                ['key' => 'users', 'label' => 'Total Users', 'value' => number_format($totalUsers), 'unit' => null,
-                    'note' => $activeUsers.' active · '.($totalUsers - $activeUsers).' inactive',
-                    'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('users.index')],
-                ['key' => 'weather-records', 'label' => 'Weather Records', 'value' => $weatherRecords + $ambulongRows > 0 ? number_format($weatherRecords + $ambulongRows) : self::NO_DATA, 'unit' => null,
-                    'note' => $weatherRecords.' verified climate records + '.$ambulongRows.' Ambulong monthly rows (separate sources)'.($excludedClimate > 0 ? ' · '.$excludedClimate.' excluded (sample/impossible)' : ''),
-                    'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('climate-records.index')],
-                ['key' => 'prediction-records', 'label' => 'Prediction Records', 'value' => $runs + $forecasts > 0 ? number_format($runs + $forecasts) : self::NO_DATA, 'unit' => null,
-                    'note' => $runs.' prediction runs · '.$forecasts.' monthly weather forecasts',
-                    'trend' => null, 'status' => null, 'status_label' => null, 'href' => null],
-                ['key' => 'rice-records', 'label' => 'Rice Production Records', 'value' => $riceRecords > 0 ? number_format($riceRecords) : self::INSUFFICIENT, 'unit' => null,
-                    'note' => $riceRecords > 0 ? 'Verified harvest records across all years' : 'No verified harvest records'.($excludedRice > 0 ? ' · '.$excludedRice.' seeded sample row(s) excluded' : ''),
-                    'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('rice-productions.index')],
-                ['key' => 'notifications', 'label' => 'Active Notifications', 'value' => $allNotifications > 0 ? number_format($unread) : self::NO_DATA, 'unit' => null,
-                    'note' => 'Unread of '.number_format($allNotifications).' sent',
-                    'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('notifications.index')],
-            ], $altKpis),
-            'charts' => $this->internalCharts($totalUsers, $byRole, $counts, $allNotifications, $advisoryTotal),
-        ];
+
+        return $this->adaptKpis([
+            ['key' => 'users', 'label' => 'Total Users', 'value' => number_format($totalUsers), 'unit' => null,
+                'note' => $activeUsers.' active · '.($totalUsers - $activeUsers).' inactive',
+                'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('users.index')],
+            ['key' => 'weather-records', 'label' => 'Weather Records', 'value' => $weatherRecords + $ambulongRows > 0 ? number_format($weatherRecords + $ambulongRows) : self::NO_DATA, 'unit' => null,
+                'note' => $weatherRecords.' verified climate records + '.$ambulongRows.' Ambulong monthly rows (separate sources)'.($excludedClimate > 0 ? ' · '.$excludedClimate.' excluded (sample/impossible)' : ''),
+                'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('climate-records.index')],
+            ['key' => 'prediction-records', 'label' => 'Prediction Records', 'value' => $runs + $forecasts > 0 ? number_format($runs + $forecasts) : self::NO_DATA, 'unit' => null,
+                'note' => $runs.' prediction runs · '.$forecasts.' monthly weather forecasts',
+                'trend' => null, 'status' => null, 'status_label' => null, 'href' => null],
+            ['key' => 'rice-records', 'label' => 'Rice Production Records', 'value' => $riceRecords > 0 ? number_format($riceRecords) : self::INSUFFICIENT, 'unit' => null,
+                'note' => $riceRecords > 0 ? 'Verified harvest records across all years' : 'No verified harvest records'.($excludedRice > 0 ? ' · '.$excludedRice.' seeded sample row(s) excluded' : ''),
+                'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('rice-productions.index')],
+            ['key' => 'notifications', 'label' => 'Active Notifications', 'value' => $allNotifications > 0 ? number_format($unread) : self::NO_DATA, 'unit' => null,
+                'note' => 'Unread of '.number_format($allNotifications).' sent',
+                'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('notifications.index')],
+        ], $altKpis);
     }
 
     /**
-     * @param  Collection<string, int>  $byRole
+     * @param  array<string, int>  $byRole
      * @param  array<string, int>  $counts
      * @return array<int, array<string, mixed>>
      */
-    private function internalCharts(int $totalUsers, Collection $byRole, array $counts, int $allNotifications, int $advisoryTotal): array
+    private function internalCharts(int $totalUsers, array $byRole, array $counts, int $allNotifications, int $advisoryTotal): array
     {
         $altCharts = [
             fn (): array => $this->recordsByMonthChart(),
@@ -859,8 +881,7 @@ class DashboardOverviewService
         ];
 
         return $this->adaptCharts([
-            $this->doughnut('users-by-role', 'Users by Role', $totalUsers.' accounts',
-                $byRole->mapWithKeys(fn ($total, $role) => [(string) $role => $total])->all(), 'No users yet.'),
+            $this->doughnut('users-by-role', 'Users by Role', $totalUsers.' accounts', $byRole, 'No users yet.'),
             $this->chart('records-by-type', 'Records by Data Type', 'Stored rows per table', 'bar', 'records',
                 array_keys($counts), [['label' => 'Records', 'data' => array_values($counts), 'kind' => 'actual']], 'No records stored yet.', horizontal: true),
             $this->activityChart(),
