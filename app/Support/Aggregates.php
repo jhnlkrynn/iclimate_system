@@ -55,15 +55,19 @@ final class Aggregates
         $missing = [];
         $fetched = [];
         foreach ($reads as $name => [$query]) {
-            $keys[$name] = $key = 'aggregate:'.$query->getConnection()->getName().':'.$query->toSql()
-                .':'.json_encode($query->getConnection()->prepareBindings($query->getBindings()));
+            /** @var \Illuminate\Database\Connection $conn */
+            $conn = $query->getConnection();
+            $keys[$name] = $key = 'aggregate:'.$conn->getName().':'.$query->toSql()
+                .':'.json_encode($conn->prepareBindings($query->getBindings()));
             if (! BuildMemo::has($key)) {
                 $missing[$name] = $query;
             }
         }
 
         if ($missing !== []) {
-            $outer = reset($missing)->getConnection()->query();
+            /** @var \Illuminate\Database\Connection $outerConn */
+            $outerConn = reset($missing)->getConnection();
+            $outer = $outerConn->query();
             $aliases = [];
             foreach (array_keys($missing) as $index => $name) {
                 $outer->selectSub($missing[$name], $aliases[$name] = 'v'.$index);
