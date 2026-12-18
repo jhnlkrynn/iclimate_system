@@ -38,8 +38,12 @@
         <p>{{ $R('none_harvests') }}</p>
     @else
         <table class="mr-table">
-            <thead><tr><th>{{ $R('harvested') }}</th><th>{{ $R('season') }}</th><th>{{ $R('predicted') }}</th><th>{{ $R('actual') }}</th><th>{{ $R('historical') }}</th><th>{{ $R('total') }}</th></tr></thead>
-            <tbody>@foreach ($harvests as $h)<tr><td>{{ $h->harvested_on?->localFormat('M j, Y') ?? '—' }}</td><td>{{ $h->season }}</td><td>@if ($showStoredEstimates ?? false){{ $R('t_ha', ['value' => $num($h->predicted_yield)]) }} @include('components.unvalidated-estimate', ['compact' => true])@else — @endif</td><td>{{ $R('t_ha', ['value' => $num($h->actual_yield)]) }}</td><td>{{ $h->historical_yield !== null ? $R('t_ha', ['value' => $num($h->historical_yield)]) : '—' }}</td><td>{{ $h->actual_total_tons !== null ? $R('tons', ['value' => $num($h->actual_total_tons)]) : '—' }}</td></tr>@endforeach</tbody>
+            <thead><tr><th>{{ $R('harvested') }}</th><th>{{ $R('season') }}</th><th>{{ $R('predicted') }}</th><th>{{ $R('actual') }}</th><th>{{ app()->getLocale() === 'fil' ? 'Lugi / Diprensya' : 'Loss / Diff' }}</th><th>{{ $R('historical') }}</th><th>{{ $R('total') }}</th></tr></thead>
+            <tbody>@foreach ($harvests as $h)@php
+                $sName = (string) ($h->season ?? '');
+                $sMonths = stripos($sName, 'Wet') !== false ? (app()->getLocale() === 'fil' ? 'May–Okt' : 'May–Oct') : (stripos($sName, 'Dry') !== false ? (app()->getLocale() === 'fil' ? 'Nob–Abr' : 'Nov–Apr') : null);
+                $hDiff = (($showStoredEstimates ?? false) && $h->predicted_yield !== null && $h->actual_yield !== null) ? ((float) $h->actual_yield - (float) $h->predicted_yield) : null;
+            @endphp<tr><td>{{ $h->harvested_on?->localFormat('M j, Y') ?? '—' }}</td><td>{{ $h->season }}@if ($sMonths) <small>({{ $sMonths }})</small>@endif</td><td>@if ($showStoredEstimates ?? false){{ $R('t_ha', ['value' => $num($h->predicted_yield)]) }} @include('components.unvalidated-estimate', ['compact' => true])@else — @endif</td><td>{{ $R('t_ha', ['value' => $num($h->actual_yield)]) }}</td><td>@if ($hDiff !== null){{ sprintf('%+.2f', $hDiff) }} t/ha@else — @endif</td><td>{{ $h->historical_yield !== null ? $R('t_ha', ['value' => $num($h->historical_yield)]) : '—' }}</td><td>{{ $h->actual_total_tons !== null ? $R('tons', ['value' => $num($h->actual_total_tons)]) : '—' }}</td></tr>@endforeach</tbody>
         </table>
     @endif
 </section>

@@ -215,6 +215,7 @@ class FarmerMyFarmController extends Controller
                 'planting_date' => $s->planting_date,
                 'season' => $this->seasonLabel($s),
                 'yield' => (float) $s->actual_yield,
+                'expected_yield' => is_numeric($s->predicted_yield) ? (float) $s->predicted_yield : null,
                 'area' => is_numeric($s->farm_area_hectares) ? (float) $s->farm_area_hectares : null,
                 // Panel revision 1.3
                 'timing' => $s->harvest_timing,
