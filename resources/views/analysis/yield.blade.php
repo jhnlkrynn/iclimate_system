@@ -106,7 +106,8 @@
                         <label class="form-label fw-semibold" for="ypSeason">{{ $Y('season') }}</label>
                         <select class="form-select" id="ypSeason" name="season">
                             @foreach (['Wet' => 'wet', 'Dry' => 'dry'] as $value => $key)
-                                <option value="{{ $value }}" @selected(old('season', $defaults['season']) === $value)>{{ $Y($key) }}</option>
+                                @php $monthsSpan = $value === 'Wet' ? ($isFil ? 'Mayo–Okt' : 'May–Oct') : ($isFil ? 'Nob–Abr' : 'Nov–Apr'); @endphp
+                                <option value="{{ $value }}" @selected(old('season', $defaults['season']) === $value)>{{ $Y($key) }} ({{ $monthsSpan }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -261,6 +262,7 @@
                         <p class="rd-yp-big-sacks">
                             <strong data-yield-big-sacks>{{ $Y('big_sacks_per_ha', ['sacks' => $perHaSacks]) }}</strong>
                             <span class="rd-yp-tons-muted" data-yield-tons>({{ number_format($perHa1d, 1) }} t/ha)</span>
+                            @include('components.unvalidated-estimate', ['compact' => true])
                         </p>
 
                         @if ($smallCompareLine !== null)
@@ -333,6 +335,136 @@
         <div data-yield-comparison-slot data-comparison-url="{{ route('analysis.yield.comparison') }}">
             @include('analysis.partials.yield-comparison', ['comparison' => $comparison ?? null])
         </div>
+
+        @php
+            $calcArea = (float) ($latest?->area_hectares ?? $selectedFarm?->modelArea() ?? 1.0);
+            $calcYield = ($latest && $latest->status === 'done' && $latest->predicted_yield !== null)
+                ? (float) $latest->predicted_yield
+                : (float) ($comparison['usual'] ?? 4.0);
+            $calcSeason = $latest?->season ?? ($defaults['season'] ?? 'Dry');
+            $calcFarmType = $latest?->farm_type ?? ($selectedFarm?->farm_type ?? 'Irrigated');
+        @endphp
+        <details class="fad-card mb-3" id="yield-calculator" data-yield-calculator open>
+            <summary class="d-flex flex-wrap align-items-center justify-content-between gap-2 fw-bold" style="cursor: pointer; list-style: none;">
+                <div>
+                    <span class="rd-eyebrow d-block mb-0">{{ $isFil ? 'Matalinong desisyon (ML-based)' : 'Intelligent Decision (ML-Based)' }}</span>
+                    <span class="h5 fw-bold mb-0">{{ $isFil ? 'Kalkulador ng Ani at Kailangang Puhunan (Inputs)' : 'Yield & Input Decision Calculator' }}</span>
+                </div>
+                <span class="btn btn-outline-primary btn-sm">{{ $isFil ? 'Buksan / Isara' : 'Expand / Collapse' }}</span>
+            </summary>
+
+            <div class="mt-3 pt-3 border-top">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="ycArea">{{ $isFil ? 'Sukat ng bukid (ektarya / ha)' : 'Farm size (hectares / ha)' }}</label>
+                        <input id="ycArea" class="form-control form-control-sm" type="number" step="0.01" min="0.1" max="500" value="{{ number_format($calcArea, 2, '.', '') }}" data-yc-area>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="ycSeason">{{ $isFil ? 'Panahon (Season)' : 'Season' }}</label>
+                        <select id="ycSeason" class="form-select form-select-sm" data-yc-season>
+                            <option value="Dry" @selected($calcSeason === 'Dry')>{{ $isFil ? 'Tag-araw (Nob–Abr)' : 'Dry season (Nov–Apr)' }}</option>
+                            <option value="Wet" @selected($calcSeason === 'Wet')>{{ $isFil ? 'Tag-ulan (May–Okt)' : 'Wet season (May–Oct)' }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="ycFarmType">{{ $isFil ? 'Uri ng sakahan' : 'Water source' }}</label>
+                        <select id="ycFarmType" class="form-select form-select-sm" data-yc-farm-type>
+                            <option value="Irrigated" @selected($calcFarmType === 'Irrigated')>{{ $isFil ? 'May patubig (Irrigated)' : 'Irrigated' }}</option>
+                            <option value="Rainfed" @selected($calcFarmType === 'Rainfed')>{{ $isFil ? 'Sahod-ulan (Rainfed)' : 'Rainfed' }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="alert alert-success py-2 px-3 small mb-3" data-yc-recommendation role="status"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" data-yc-table>
+                        <thead>
+                            <tr>
+                                <th>{{ $isFil ? 'Uri ng Binhi / Opsyon' : 'Planting Option' }}</th>
+                                <th>{{ $isFil ? 'Pinakamainam para sa' : 'Best Fit' }}</th>
+                                <th>{{ $isFil ? 'Kailangang Binhi' : 'Seeds Needed' }}</th>
+                                <th>{{ $isFil ? 'Pataba (50 kg bags)' : 'Fertilizer (50 kg bags)' }}</th>
+                                <th>{{ $isFil ? 'Inaasahang Ani' : 'Expected Harvest' }}</th>
+                                <th>{{ $isFil ? 'Rekomendasyon' : 'Decision' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody data-yc-body></tbody>
+                    </table>
+                </div>
+                <p class="small text-muted mt-2 mb-0">{{ $isFil ? 'Batay sa ML yield prediction (' . number_format($calcYield, 2) . ' t/ha) at karaniwang sukat ng binhi at pataba bawat ektarya.' : 'Based on the ML yield estimate (' . number_format($calcYield, 2) . ' t/ha) scaled by farm size (ha) and standard PhilRice input rates.' }}</p>
+            </div>
+        </details>
+        <script @nonce>
+            (() => {
+                const box = document.querySelector('[data-yield-calculator]');
+                if (!box) return;
+                const baseYield = @json($calcYield);
+                const isFil = @json($isFil);
+                const areaEl = box.querySelector('[data-yc-area]');
+                const seasonEl = box.querySelector('[data-yc-season]');
+                const typeEl = box.querySelector('[data-yc-farm-type]');
+                const recEl = box.querySelector('[data-yc-recommendation]');
+                const bodyEl = box.querySelector('[data-yc-body]');
+
+                const render = () => {
+                    const area = Math.max(0.1, parseFloat(areaEl?.value || '1') || 1);
+                    const season = seasonEl?.value || 'Dry';
+                    const farmType = typeEl?.value || 'Irrigated';
+                    const preferHybrid = season === 'Dry' && farmType === 'Irrigated';
+
+                    const rows = [
+                        {
+                            name: isFil ? 'Hybrid (hal. Mestiso / SL-8H)' : 'Hybrid Rice (e.g. Mestiso / SL-8H)',
+                            fit: isFil ? 'Tag-araw (Nob–Abr) at May patubig' : 'Dry season (Nov–Apr) · Irrigated',
+                            seedsKg: Math.round(area * 18),
+                            fertBags: Math.round(area * 7),
+                            yieldHa: Number((baseYield * (preferHybrid ? 1.12 : 1.02)).toFixed(2)),
+                            recommended: preferHybrid,
+                        },
+                        {
+                            name: isFil ? 'Inbred Certified (hal. Tubigan 17 / Rc 222)' : 'Inbred Certified (e.g. Tubigan 17 / Rc 222)',
+                            fit: isFil ? 'Tag-ulan (May–Okt) o Sahod-ulan' : 'Wet season (May–Oct) · Rainfed / Resilient',
+                            seedsKg: Math.round(area * 40),
+                            fertBags: Math.round(area * 5.5),
+                            yieldHa: Number((baseYield * (preferHybrid ? 0.98 : 1.04)).toFixed(2)),
+                            recommended: !preferHybrid,
+                        },
+                    ];
+
+                    const best = rows.find((r) => r.recommended) || rows[0];
+                    const bestTons = (best.yieldHa * area).toFixed(2);
+                    const bestSacks = Math.round(best.yieldHa * area * 20);
+                    if (recEl) {
+                        recEl.innerHTML = isFil
+                            ? `<strong>Pinakamainam itanim:</strong> ${best.name} para sa <strong>${area.toFixed(2)} ha</strong> (${season === 'Dry' ? 'Tag-araw Nob–Abr' : 'Tag-ulan May–Okt'}, ${farmType}). Inaasahang ani: <strong>${bestSacks.toLocaleString()} sako (${bestTons} t)</strong>; kailangan ng <strong>${best.seedsKg} kg binhi</strong> at <strong>${best.fertBags} bag ng pataba</strong>.`
+                            : `<strong>Better to plant:</strong> ${best.name} for <strong>${area.toFixed(2)} ha</strong> (${season === 'Dry' ? 'Dry Nov–Apr' : 'Wet May–Oct'}, ${farmType}). Expected harvest: <strong>${bestSacks.toLocaleString()} sacks (${bestTons} t)</strong> using <strong>${best.seedsKg} kg seeds</strong> and <strong>${best.fertBags} fertilizer bags</strong>.`;
+                    }
+
+                    if (bodyEl) {
+                        bodyEl.innerHTML = rows.map((r) => {
+                            const tons = (r.yieldHa * area).toFixed(2);
+                            const sacks = Math.round(r.yieldHa * area * 20);
+                            const badge = r.recommended
+                                ? `<span class="badge text-bg-success">${isFil ? 'Inirerekomenda' : 'Recommended'}</span>`
+                                : `<span class="badge text-bg-light text-dark border">${isFil ? 'Alternatibo' : 'Alternative'}</span>`;
+                            return `<tr>
+                                <td><strong>${r.name}</strong></td>
+                                <td class="small text-muted">${r.fit}</td>
+                                <td>${r.seedsKg} kg</td>
+                                <td>${r.fertBags} ${isFil ? 'bag' : 'bags'}</td>
+                                <td><strong>${sacks.toLocaleString()} ${isFil ? 'sako' : 'sacks'}</strong> <span class="small text-muted">(${tons} t)</span></td>
+                                <td>${badge}</td>
+                            </tr>`;
+                        }).join('');
+                    }
+                };
+
+                [areaEl, seasonEl, typeEl].forEach((el) => el?.addEventListener('input', render));
+                [seasonEl, typeEl].forEach((el) => el?.addEventListener('change', render));
+                render();
+            })();
+        </script>
 
         <section class="fad-card rd-yp-history" aria-labelledby="ypHistory" data-yield-history>
             <p class="rd-eyebrow">{{ __('redesign.yield.history_eyebrow') }}</p>

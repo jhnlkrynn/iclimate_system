@@ -423,8 +423,8 @@
                     <div>
                         <h2 id="mhdImpactTitle">{{ $t('charts.impact.title') }}</h2>
                         <p class="mtd-sub">{{ app()->getLocale() === 'fil'
-                            ? 'Karaniwang ani (t/ha) bawat taniman. Asul = Tag-ulan, Berde = Tag-araw.'
-                            : 'Average harvest (t/ha) each season. Blue = Wet season, Green = Dry season.' }}</p>
+                            ? 'Karaniwang ani (t/ha) bawat taniman. Asul = Tag-ulan (May–Okt), Berde = Tag-araw (Nob–Abr).'
+                            : 'Average harvest (t/ha) each season. Blue = Wet season (May–Oct), Green = Dry season (Nov–Apr).' }}</p>
                     </div>
                 </div>
                 {{-- Panel revision 3.2: rainfall (bars, mm, left axis) and yield (line, t/ha, right axis) per rice season. --}}
@@ -750,15 +750,36 @@
                 const [yieldEl, y] = read('riceYieldTrendChart', 'yield');
                 const ys = yieldEl ? JSON.parse(yieldEl.dataset.series || '{}') : {};
                 const yieldChart = yieldEl ? new window.Chart(yieldEl, {
-                    type: 'bar',
-                    data: { labels: [], datasets: [{ label: T.yield.dataset, data: [], backgroundColor: FIG.yield, borderRadius: { topLeft: 5, topRight: 5 }, borderSkipped: 'bottom', maxBarThickness: 36, barPercentage: .7, categoryPercentage: 1 }] },
+                    type: 'line',
+                    data: { labels: [], datasets: [{
+                        label: T.yield.dataset,
+                        data: [],
+                        borderColor: FIG.yield,
+                        backgroundColor: 'rgba(111, 141, 107, 0.14)',
+                        pointBackgroundColor: FIG.yield,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.25,
+                    }] },
                     plugins: [valueLabels],
-                    options: { ...base(false), scales: columns(),
-                        plugins: { legend: { display: false }, mtdValueLabels: { format: (v) => Number(v).toFixed(2) }, tooltip: { callbacks: {
-                            title: (items) => T.yield.year + ' ' + items[0]?.label,
-                            label: (c) => T.yield.value + ': ' + (c.parsed.y != null ? c.parsed.y.toFixed(2) : 'n/a') + ' t/ha',
-                            afterLabel: (c) => T.yield.records + ': ' + (yieldChart.$months?.[c.dataIndex] || 0) + ' ' + T.yield.months,
-                        } } } },
+                    options: { ...base(true), scales: {
+                            x: { grid: { display: false }, border: { color: FIG.baseline }, ticks: { font: FIG_FONT, color: FIG.tick } },
+                            y: { display: true, beginAtZero: false, grace: '16%', grid: { color: FIG.track }, border: { display: false },
+                                ticks: { font: FIG_FONT, color: FIG.tick, callback: (v) => Number(v).toFixed(1) + ' t/ha' } },
+                        },
+                        plugins: {
+                            legend: { display: true, position: 'bottom', align: 'center', labels: { font: FIG_FONT, color: FIG.label, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8 } },
+                            mtdValueLabels: { format: (v) => Number(v).toFixed(2) },
+                            tooltip: { callbacks: {
+                                title: (items) => T.yield.year + ' ' + items[0]?.label,
+                                label: (c) => T.yield.value + ': ' + (c.parsed.y != null ? c.parsed.y.toFixed(2) : 'n/a') + ' t/ha',
+                                afterLabel: (c) => T.yield.records + ': ' + (yieldChart.$months?.[c.dataIndex] || 0) + ' ' + T.yield.months,
+                            } }
+                        } },
                 }) : null;
 
                 const [impactEl, ry] = read('maoImpactChart');
@@ -803,8 +824,8 @@
                         plugins: {
                             legend: {
                                 display: true,
-                                position: 'top',
-                                align: 'end',
+                                position: 'bottom',
+                                align: 'center',
                                 labels: { font: FIG_FONT, color: FIG.label, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8 },
                             },
                             tooltip: { callbacks: {

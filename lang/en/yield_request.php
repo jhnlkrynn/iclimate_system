@@ -74,7 +74,7 @@ return [
     'training_intro' => 'Farmer-recorded harvests grouped by barangay, farm type, and season to build a future local retraining dataset.',
     'training_heading' => 'Dataset progress',
     'training_summary' => ':total recorded harvests · :ready groups have reached :target harvests.',
-    'training_export' => 'Export anonymized CSV',
+    'training_export' => 'Export CSV',
     'training_empty' => 'No farmer harvest records with actual yield yet.',
     'training_progress_col' => 'Progress',
     'training_avg_col' => 'Average yield',

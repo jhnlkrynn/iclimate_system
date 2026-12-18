@@ -282,7 +282,7 @@
     {{-- data-live-region: rows others add or change appear without reloading (resources/js/live-page.js). --}}
     <div @class(['card no-lift', 'rd-rec-table' => $rdRec]) @if (! empty($liveAreas)) data-live-region="records" data-live-areas="{{ $liveAreas }}" @endif>
         <div @class(['card-header border-0 d-flex flex-column flex-md-row justify-content-between gap-2 py-3', 'rd-rec-head' => $rdRec])>
-            <div class="fw-semibold">@if ($rdRec)<span class="rd-sh-eyebrow">{{ $routeName === 'farmer-profiles' ? 'Farmer database' : 'Database' }}</span>@endif Records</div>
+            <div class="fw-semibold">@if ($rdRec)<span class="rd-sh-eyebrow">{{ match ($routeName) { 'farmer-profiles' => 'Farmer registry', 'rice-productions' => 'Harvest records', default => 'Climate records' } }}</span>@endif Records</div>
             <div class="small text-muted">Showing {{ $records->firstItem() ?? 0 }}-{{ $records->lastItem() ?? 0 }} of {{ $records->total() }}</div>
         </div>
         @if ($records->count())

@@ -825,7 +825,7 @@ class DashboardOverviewService
                     'note' => $activeUsers.' active · '.($totalUsers - $activeUsers).' inactive',
                     'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('users.index')],
                 ['key' => 'weather-records', 'label' => 'Weather Records', 'value' => $weatherRecords + $ambulongRows > 0 ? number_format($weatherRecords + $ambulongRows) : self::NO_DATA, 'unit' => null,
-                    'note' => $weatherRecords.' verified database records + '.$ambulongRows.' Ambulong monthly rows (separate sources)'.($excludedClimate > 0 ? ' · '.$excludedClimate.' excluded (sample/impossible)' : ''),
+                    'note' => $weatherRecords.' verified climate records + '.$ambulongRows.' Ambulong monthly rows (separate sources)'.($excludedClimate > 0 ? ' · '.$excludedClimate.' excluded (sample/impossible)' : ''),
                     'trend' => null, 'status' => null, 'status_label' => null, 'href' => route('climate-records.index')],
                 ['key' => 'prediction-records', 'label' => 'Prediction Records', 'value' => $runs + $forecasts > 0 ? number_format($runs + $forecasts) : self::NO_DATA, 'unit' => null,
                     'note' => $runs.' prediction runs · '.$forecasts.' monthly weather forecasts',

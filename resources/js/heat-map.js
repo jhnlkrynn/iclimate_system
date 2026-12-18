@@ -43,27 +43,38 @@ export function initHeatMap() {
     const labelOf = (level) => data.labelsByRange?.[range]?.[level] || data.labels?.[level] || '';
     // SQA 2026-12-05 (TC-HMP-004): a barangay the MAO marked drought-prone gets a thick dark-orange outline on that layer.
     const isProne = (name) => (data.prone?.[range] || []).includes(name);
+    const caseColorFor = (name, level) => {
+        if (range === 'yield' || level === 'nodata') return data.colors?.[level] || '#8a939b';
+        const cases = Number(data.cases?.[name] || 0);
+        if (cases >= 6) return '#7f0000';
+        if (cases >= 3) return '#c62828';
+        if (cases >= 1 && (level === 'high' || level === 'severe' || level === 'moderate')) return '#ef5350';
+        return data.colors?.[level] || '#8a939b';
+    };
     const styleFor = (name, hovered = false) => {
         const level = levelOf(name);
         const isSelected = name === selected;
         const prone = isProne(name);
+        const cases = Number(data.cases?.[name] || 0);
         return {
             pane: 'hmxPolygons',
             color: isSelected ? '#111c17' : prone ? '#9a3412' : name === own ? '#0d47a1' : '#26352f',
             weight: isSelected ? 4 : prone ? 4 : name === own ? 3.5 : hovered ? 3 : 1.4,
             opacity: 1,
-            fillColor: data.colors?.[level] || '#8a939b',   // TC-HMP-005: the yield layer is always coloured by value
-            fillOpacity: isSelected ? 0.78 : 0.56,
+            fillColor: caseColorFor(name, level),   // TC-HMP-005: yield layer coloured by value; darker red = more cases
+            fillOpacity: isSelected ? 0.85 : (cases >= 3 && range !== 'yield' ? 0.75 : 0.56),
             dashArray: level === 'nodata' ? '4 4' : undefined,
         };
     };
-    // Panel revision 2.1: name, risk level, the main weather factor and the possible crop impact.
+    // Panel revision 2.1: name, risk level, occurrences/cases, the main weather factor and the possible crop impact.
     const tooltipFor = (name) => {
         const level = levelOf(name);
         const detail = data.details?.[range]?.[name] || {};
-        const dot = `<span class="hmx-tip-dot" style="background:${escapeHtml(data.colors?.[level] || '#9CA3AF')}"></span>`;
+        const cases = Number(data.cases?.[name] || 0);
+        const dot = `<span class="hmx-tip-dot" style="background:${escapeHtml(caseColorFor(name, level))}"></span>`;
         return `<strong>${escapeHtml(displayName(name))}</strong>${name === own ? ` <span class="your-barangay-pill">${escapeHtml(data.yours)}</span>` : ''}`
             + `<br>${dot}<b>${escapeHtml(labelOf(level))}</b>`
+            + (range !== 'yield' ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.caseLabel || 'Cases')}:</em> <strong>${cases}</strong></span>` : '')
             + (range === 'yield' && yieldValues[name] != null ? `<br><b data-heat-map-tip-value>${escapeHtml(tHa(yieldValues[name]))}</b>` : '')
             + (detail.factor ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.detailLabels?.factor || '')}:</em> ${escapeHtml(detail.factor)}</span>` : '')
             + (detail.impact ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.detailLabels?.impact || '')}:</em> ${escapeHtml(detail.impact)}</span>` : '');

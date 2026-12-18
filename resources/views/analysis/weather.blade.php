@@ -324,7 +324,7 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
+                            plugins: { legend: { display: true, position: 'bottom', align: 'center', labels: { usePointStyle: true, boxWidth: 16, boxHeight: 10 } } },
                             scales: { x: { ticks: { maxTicksLimit: 12, autoSkip: true, maxRotation: 0 } } },
                         },
                     }));
@@ -363,8 +363,8 @@
                         plugins: {
                             legend: {
                                 display: true,
-                                position: 'top',
-                                align: 'end',
+                                position: 'bottom',
+                                align: 'center',
                                 labels: {
                                     usePointStyle: true,
                                     boxWidth: 20,

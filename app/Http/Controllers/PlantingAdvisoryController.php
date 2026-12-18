@@ -94,8 +94,8 @@ class PlantingAdvisoryController extends Controller
             ->latest('valid_from')->latest('created_at')
             ->when($show === 'all', fn ($query) => $query->limit(self::ALL_VIEW_LIMIT))
             ->get();
-        if ($show === 'active') {
-            // Merge duplicate/near-identical advisories sharing the same source, validity window, and barangay.
+        if (in_array($show, ['active', 'pending'], true)) {
+            // Merge duplicate/near-identical advisories sharing the same source, validity window, prediction, and barangay.
             $rows = self::dedupeAdvisories($rows);
         }
 
@@ -263,7 +263,8 @@ class PlantingAdvisoryController extends Controller
                 strtolower(trim((string) data_get($row->metadata, 'scope_name', ''))),
             ]);
             $norm = preg_replace('/\b(will have|will be|skies|the|and|with|over|of|in)\b/', ' ', strtolower($row->title.' '.$row->displaySummary()));
-            $norm = trim((string) preg_replace('/[^a-z0-9]+/', ' ', (string) $norm));
+            $norm = preg_replace('/\b\d+(?:\.\d+)?\b/', '#', (string) $norm);
+            $norm = trim((string) preg_replace('/[^a-z#]+/', ' ', (string) $norm));
 
             $duplicate = false;
             foreach ($signatures[$bucket] ?? [] as $prevNorm) {

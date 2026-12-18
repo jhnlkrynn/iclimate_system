@@ -1449,7 +1449,7 @@ return [
             'close' => 'Isara',
             'farm_name' => 'Pangalan ng bukid',
             'barangay' => 'Barangay',
-            'size' => 'Laki ng bukid',
+            'size' => 'Sukat ng bukid (ektarya / ha)',
             'farm_type' => 'Sahod-ulan o may patubig',
             'measured' => 'Paano sinukat ang laki',
             'farms' => 'Mga bukid mo',

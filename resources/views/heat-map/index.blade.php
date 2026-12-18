@@ -16,7 +16,17 @@
         $riskLevels = ['low', 'moderate', 'high', 'severe'];   // panel revision 2.1
         $labels = collect([...$riskLevels, 'nodata'])->mapWithKeys(fn (string $l) => [$l => $t('level.'.$l)])->all();
         $hasNoData = collect($ranges)->except($layerKeys ?? [])->contains(fn (array $r) => $r['counts']['nodata'] > 0);   // Manuscript – Naicel: weekly ranges only
-        $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'drought_prone' => '#7C2D12', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'], 'labels' => $labels, 'yours' => $t('your_barangay')];
+        $caseCounts = collect(\App\Support\LianBarangays::all())->mapWithKeys(function (string $b) {
+            $adv = rescue(fn () => \App\Models\PlantingAdvisory::query()->where('target_barangay', $b)->whereIn('severity', ['high', 'critical'])->count(), 0, false);
+            $loss = rescue(fn () => \App\Support\SchemaCache::hasTable('farmer_planting_schedules')
+                ? \App\Models\FarmerPlantingSchedule::query()->where('barangay', $b)->where('comparison_interpretation', 'lower')->count()
+                : 0, 0, false);
+            $risk = rescue(fn () => \App\Support\SchemaCache::hasTable('heatmap_areas')
+                ? \App\Models\HeatmapArea::query()->where('barangay', $b)->whereIn('risk_level', ['high', 'severe'])->count()
+                : 0, 0, false);
+            return [$b => (int) $adv + (int) $loss + (int) $risk];
+        })->all();
+        $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'drought_prone' => '#7C2D12', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'], 'labels' => $labels, 'yours' => $t('your_barangay'), 'cases' => $caseCounts, 'caseLabel' => $locale === 'fil' ? 'Mga naitalang kaso' : 'Cases / occurrences'];
         $mapData['yieldCopy'] = [
             'card' => $t('layers.yield_lian_card'),
             'note' => $t('layers.yield_lian_note'),

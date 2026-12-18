@@ -1463,7 +1463,7 @@ return [
             'close' => 'Close',
             'farm_name' => 'Farm name',
             'barangay' => 'Barangay',
-            'size' => 'Farm size',
+            'size' => 'Farm size (hectares / ha)',
             'farm_type' => 'Rainfed or irrigated',
             'measured' => 'How the size was measured',
             'farms' => 'Your farms',

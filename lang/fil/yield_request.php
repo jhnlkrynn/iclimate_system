@@ -73,7 +73,7 @@ return [
     'training_intro' => 'Mga ani na itinala ng mga magsasaka ayon sa barangay, uri ng bukid, at panahon para sa hinaharap na lokal na modelo.',
     'training_heading' => 'Progreso ng dataset',
     'training_summary' => ':total naitalang ani · :ready grupo ang umabot na sa :target ani.',
-    'training_export' => 'I-export ang anonymized CSV',
+    'training_export' => 'I-export ang CSV',
     'training_empty' => 'Wala pang naitalang ani na may aktwal na ani.',
     'training_progress_col' => 'Progreso',
     'training_avg_col' => 'Karaniwang ani',
