@@ -139,7 +139,7 @@
                             <div class="collapse mb-2" id="{{ $canvasId }}Meaning">
                                 <p class="small text-muted mb-0 p-2 rounded" style="background: var(--sage-50);">{{ $L($meaningKey) }}</p>
                             </div>
-                            <div style="position: relative; height: 240px;">
+                            <div style="position: relative; height: 260px;">
                                 <canvas id="{{ $canvasId }}" data-series="{{ $series }}" data-type="{{ $type }}" data-unit="{{ $unit }}" data-ic-info-bound="true" role="img" aria-label="{{ $L($titleKey) }}"></canvas>
                             </div>
                         </section>
@@ -299,10 +299,17 @@
             const sage700 = @json($sage700);
             const sageMuted = @json($sageMuted);
 
+            const yAxisLabels = {
+                rainfall: 'Rainfall (mm)',
+                temperature: 'Temperature (°C)',
+                humidity: 'Relative Humidity (%)',
+            };
+
             document.querySelectorAll('[data-weather-analysis] canvas[data-series]').forEach((canvas) => {
                 const series = canvas.dataset.series;
                 const type = canvas.dataset.type;
                 const unit = canvas.dataset.unit;
+                const yTitle = { display: true, text: yAxisLabels[series] || unit, color: '#4a5c52', font: { size: 11, weight: '600' } };
 
                 if (isAllYears) {
                     const timeline = payload.timeline || {};
@@ -325,7 +332,13 @@
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: { legend: { display: true, position: 'bottom', align: 'center', labels: { usePointStyle: true, boxWidth: 16, boxHeight: 10 } } },
-                            scales: { x: { ticks: { maxTicksLimit: 12, autoSkip: true, maxRotation: 0 } } },
+                            scales: {
+                                x: {
+                                    title: { display: true, text: 'Month & Year', color: '#4a5c52', font: { size: 11, weight: '600' } },
+                                    ticks: { maxTicksLimit: 12, autoSkip: true, maxRotation: 0 },
+                                },
+                                y: { title: yTitle },
+                            },
                         },
                     }));
                     return;
@@ -409,7 +422,11 @@
                             },
                         },
                         scales: {
-                            x: { ticks: { autoSkip: false, maxRotation: 0, minRotation: 0, font: { size: 10 } } },
+                            x: {
+                                title: { display: true, text: 'Month', color: '#4a5c52', font: { size: 11, weight: '600' } },
+                                ticks: { autoSkip: false, maxRotation: 0, minRotation: 0, font: { size: 10 } },
+                            },
+                            y: { title: yTitle },
                         },
                     },
                 }));
