@@ -126,7 +126,8 @@ class StaffDatasetRecordsTest extends TestCase
             ->assertSee("Showing 1-25 of ".($total + $historical))
             ->assertDontSee('No records found')
             ->assertSee(RiceProductionController::DATASET_SCOPE)
-            ->assertSee(Carbon::create($newest['year'], $newest['month'], 1)->format('M Y'))
+            ->assertDontSee('Production Month')
+            ->assertDontSee('Area Harvested (ha)')
             ->assertSee($this->number($newest['yield']).' t/ha')                        // the same value the dashboards use
             ->assertSee('Not available')                                              // no area, production or irrigation in the dataset
             ->assertDontSee(' 0 t<', false)

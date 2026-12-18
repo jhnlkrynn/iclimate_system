@@ -85,19 +85,9 @@ class YieldProvenanceDisplayTest extends TestCase
         }
 
         $html = $this->actingAs($mao)->get(route('analysis.forecast'))->assertOk()->getContent();
-        $cell = function (string $provenance) use ($html): string {
-            $this->assertSame(1, preg_match_all('#<td data-actual-provenance="'.$provenance.'">(.*?)</td>#s', $html, $m), $provenance);
-
-            return trim((string) preg_replace('/\s+/', ' ', strip_tags($m[1][0])));
-        };
-
-        $this->assertSame('3.75 t/ha', $cell('verified'));
-        $this->assertSame('No verified actual yield available Derived municipal allocation: 1.9 t/ha. A season total split across barangays, not a barangay measurement.', $cell('derived'));
-        $this->assertSame('No verified actual yield available Unverified MAO record: 3.2 t/ha. Not yet validated.', $cell('unverified'));
-        // The only record for Balibago is demo data: it is not shown at all, validated stamp or not.
-        $this->assertSame('No verified actual yield available', $cell('none'));
+        $this->assertStringNotContainsString('Actual (records)', $html);
+        $this->assertStringNotContainsString('Run by', $html);
         $this->assertStringNotContainsString('3.56', $html);
-        $this->assertStringNotContainsString('Not recorded yet', $html);
     }
 
     // ------------------------------------------------------------ MAO dashboard: the rice production tile

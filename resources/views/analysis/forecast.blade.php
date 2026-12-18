@@ -51,7 +51,7 @@
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
-                            <thead><tr><th>For</th><th>Season</th><th>Area</th><th>Predicted</th><th>Total</th><th>Usual</th><th>Outlook</th><th>Actual (records)</th><th>Run by</th></tr></thead>
+                            <thead><tr><th>For</th><th>Season</th><th>Area</th><th>Predicted</th><th>Total</th><th>Usual</th><th>Outlook</th></tr></thead>
                             <tbody>
                                 @foreach ($requests as $r)
                                     <tr data-request-status="{{ $r->status }}" data-prediction-reference="{{ $r->id }}" data-prediction-status="{{ $r->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $r->id) }}">
@@ -66,39 +66,16 @@
                                             <td>{{ $num($r->total_tons, ' t') }}</td>
                                             <td>—</td>
                                             <td>—</td>
-                                            @php $actual = $actuals[$r->id] ?? null; @endphp
-                                            <td data-actual-provenance="{{ $actual['provenance'] ?? 'none' }}">
-                                                @if (($actual['provenance'] ?? null) === \App\Support\RecordProvenance::VERIFIED)
-                                                    {{ $num($actual['value'], ' t/ha') }}
-                                                @else
-                                                    No verified actual yield available
-                                                @endif
-                                            </td>
                                         @elseif ($r->status === 'done')
                                             <td>{{ $num($r->predicted_yield, ' t/ha') }} @include('components.unvalidated-estimate', ['compact' => true])</td>
                                             <td>{{ $num($r->total_tons, ' t') }}</td>
                                             <td>{{ $num($r->historical_average, ' t/ha') }}</td>
                                             <td>@if ($r->impact_level)<span @class(['badge', 'text-bg-success' => $r->impact_level === 'Favorable', 'text-bg-secondary' => $r->impact_level === 'Normal', 'text-bg-danger' => $r->impact_level === 'At Risk'])>{{ $r->impact_level }}</span>@else — @endif</td>
-                                            {{-- Only a validated, separately measured record is an actual yield (App\Support\RecordProvenance). --}}
-                                            @php $actual = $actuals[$r->id] ?? null; @endphp
-                                            <td data-actual-provenance="{{ $actual['provenance'] ?? 'none' }}">
-                                                @if (($actual['provenance'] ?? null) === \App\Support\RecordProvenance::VERIFIED)
-                                                    {{ $num($actual['value'], ' t/ha') }}
-                                                @else
-                                                    No verified actual yield available
-                                                    @if (($actual['provenance'] ?? null) === \App\Support\RecordProvenance::DERIVED)
-                                                        <div class="small text-muted">Derived municipal allocation: {{ $num($actual['value'], ' t/ha') }}. A season total split across barangays, not a barangay measurement.</div>
-                                                    @elseif ($actual)
-                                                        <div class="small text-muted">Unverified MAO record: {{ $num($actual['value'], ' t/ha') }}. Not yet validated.</div>
-                                                    @endif
-                                                @endif
-                                            </td>
                                         @elseif (in_array($r->status, ['queued', 'processing'], true))
-                                            <td colspan="5" class="text-muted">Preparing…</td>
+                                            <td colspan="4" class="text-muted">Preparing…</td>
                                         @else
-                                            <td colspan="5" class="text-muted small">{{ $r->error }}</td>
+                                            <td colspan="4" class="text-muted small">{{ $r->error }}</td>
                                         @endif
-                                        <td class="small">{{ $r->user?->name }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
