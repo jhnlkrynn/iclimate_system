@@ -119,23 +119,23 @@ class MonthlyWeatherOutlookTest extends TestCase
 
         $this->assertTrue($cards['rainfall']['available']);
         $this->assertSame('Above Normal', $cards['rainfall']['status']);
-        $this->assertSame('130%', $cards['rainfall']['value']);                       // 260 / 200
-        $this->assertSame('of the historical October average rainfall', $cards['rainfall']['caption']);
+        $this->assertSame('260.0 mm', $cards['rainfall']['value']);
+        $this->assertSame('vs 200.0 mm historical October average', $cards['rainfall']['caption']);
         $this->assertSame(10, $cards['rainfall']['years']);
         $this->assertSame('2015–2024', $cards['rainfall']['span']);
 
         $this->assertSame('Near Normal', $cards['temperature']['status']);
-        $this->assertSame('+0.3°C', $cards['temperature']['value']);                  // 28.3 vs 28.0
-        $this->assertSame('compared with the historical October average temperature', $cards['temperature']['caption']);
+        $this->assertSame('28.3°C', $cards['temperature']['value']);
+        $this->assertSame('vs 28.0°C historical October average', $cards['temperature']['caption']);
     }
 
     public function test_negative_temperature_difference_and_below_normal_rain_are_reported_correctly(): void
     {
         $cards = $this->outlook(11, $this->model(['rainfall' => 162.0, 'temperature' => 27.8]))['model']['cards'];
 
-        $this->assertSame('81%', $cards['rainfall']['value']);                        // 162 / 200
+        $this->assertSame('162.0 mm', $cards['rainfall']['value']);
         $this->assertSame('Near Normal', $cards['rainfall']['status']);
-        $this->assertSame('-0.2°C', $cards['temperature']['value']);
+        $this->assertSame('27.8°C', $cards['temperature']['value']);
         $this->assertSame(11, $cards['temperature']['years']);
         $this->assertSame('2015–2025', $cards['temperature']['span']);
 

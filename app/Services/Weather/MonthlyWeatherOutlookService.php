@@ -149,8 +149,8 @@ final class MonthlyWeatherOutlookService
             $rain = [
                 'available' => true,
                 'status' => $ratio > self::RAIN_ABOVE ? 'Above Normal' : ($ratio < self::RAIN_BELOW ? 'Below Normal' : 'Near Normal'),
-                'value' => round($ratio * 100).'%',
-                'caption' => "of the historical {$name} average rainfall",
+                'value' => number_format((float) $mp['rainfall_mm'], 1).' mm',
+                'caption' => 'vs '.number_format((float) $baseline['avg']['rainfall'], 1)." mm historical {$name} average",
                 'years' => $years, 'span' => $span,
             ];
         }
@@ -161,8 +161,8 @@ final class MonthlyWeatherOutlookService
             $temp = [
                 'available' => true,
                 'status' => $diff > self::TEMP_BAND ? 'Above Normal' : ($diff < -self::TEMP_BAND ? 'Below Normal' : 'Near Normal'),
-                'value' => sprintf('%+.1f°C', $diff == 0.0 ? 0.0 : $diff),
-                'caption' => "compared with the historical {$name} average temperature",
+                'value' => number_format((float) $mp['temperature_c'], 1).'°C',
+                'caption' => 'vs '.number_format((float) $baseline['avg']['temperature'], 1)."°C historical {$name} average",
                 'years' => $years, 'span' => $span,
             ];
         }
