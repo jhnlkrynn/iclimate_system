@@ -95,6 +95,14 @@ class PlantingAdvisoryController extends Controller
             ->when($show === 'all', fn ($query) => $query->limit(self::ALL_VIEW_LIMIT))
             ->get();
         if (in_array($show, ['active', 'pending'], true)) {
+            if ($show === 'active') {
+                // Newest update wins when resolving contradictory or superseded active automated advisories.
+                $rows = $rows->sortByDesc(fn (PlantingAdvisory $a): array => [
+                    $a->updated_at?->timestamp ?? 0,
+                    $a->valid_from?->timestamp ?? 0,
+                    $a->id,
+                ])->values();
+            }
             // Merge duplicate/near-identical advisories sharing the same source, validity window, prediction, and barangay.
             $rows = self::dedupeAdvisories($rows);
         }
@@ -250,15 +258,31 @@ class PlantingAdvisoryController extends Controller
     {
         $kept = collect();
         $signatures = [];
+        $autoTypeBarangay = [];
 
         foreach ($rows as $row) {
+            $typeKey = strtolower(trim((string) ($row->advisory_type ?: $row->type)));
+            $barangayKey = strtolower(trim((string) $row->target_barangay));
+
+            // Automated advisories of the same type, source family (PAGASA vs local guidance), and barangay/municipal
+            // scope must not contradict or duplicate each other: keep only the newest one.
+            if ($row->generated_automatically) {
+                $sourceLower = strtolower(trim((string) $row->source));
+                $sourceGroup = str_contains($sourceLower, 'pagasa') ? 'pagasa' : 'local';
+                $autoKey = $typeKey.'|'.$sourceGroup.'|'.$barangayKey;
+                if (isset($autoTypeBarangay[$autoKey])) {
+                    continue;
+                }
+                $autoTypeBarangay[$autoKey] = true;
+            }
+
             $bucket = implode('|', [
-                strtolower(trim((string) ($row->advisory_type ?: $row->type))),
+                $typeKey,
                 strtolower(trim((string) $row->severity)),
                 strtolower(trim((string) $row->source)),
                 $row->valid_from?->toDateString() ?? '',
                 $row->valid_until?->toDateString() ?? '',
-                strtolower(trim((string) $row->target_barangay)),
+                $barangayKey,
                 strtolower(trim((string) data_get($row->metadata, 'scope_type', ''))),
                 strtolower(trim((string) data_get($row->metadata, 'scope_name', ''))),
             ]);
