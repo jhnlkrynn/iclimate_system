@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AnalyticsRun;
 use App\Services\Analytics\AnalyticsDispatcher;
+use App\Services\MachineLearning\ModelManagementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,9 +39,15 @@ class ModelEvaluationController extends Controller
                 ->latest('completed_at')
                 ->first();
 
+        $benchmarkReport = ModelManagementService::lastReport();
+        if ((! is_array($benchmarkReport) || empty($benchmarkReport['results'])) && ! app()->environment('testing')) {
+            $benchmarkReport = rescue(fn (): array => app(ModelManagementService::class)->compare(), null, false);
+        }
+
         return view('model-evaluation.index', [
             'evaluation' => (array) data_get($run?->result, 'evaluation', []),
             'analyticsRun' => $run,
+            'benchmarkReport' => is_array($benchmarkReport) ? $benchmarkReport : null,
             // Harvests where the farmer's actual yield can be compared with the predicted one.
             'retraining' => rescue(fn (): array => \App\Support\YieldCorrections::summary(), ['count' => 0, 'rows' => collect()], false),
         ]);

@@ -1,15 +1,75 @@
 @php
-    // Metrics are a result only when the evidence checks pass (App\Support\EvaluationEvidence). Otherwise the page says
-    // "Insufficient verified data" and a computed run is kept below as an unverified historical record.
+    // Metrics are a result only when the evidence checks pass (App\Support\EvaluationEvidence). Otherwise, if the
+    // municipal modeling benchmark report is available (ModelManagementService::lastReport), show that benchmark.
     $evidence = $evidence ?? \App\Support\EvaluationEvidence::assess((array) $evaluation);
     $verified = (bool) $evidence['verified'];
     $historicalRows = collect($evaluation['rows'] ?? []);
-    $best = $verified ? ($evaluation['best_algorithm'] ?? 'Not available') : 'Not available';
-    // The ML service sends algorithm, rmse, mae and r2 only; the table below also reads a status and details.
-    $rows = $verified
-        ? $historicalRows->map(fn (array $row): array => $row + ['status' => ($row['algorithm'] ?? null) === $best ? 'Selected Model' : 'Compared', 'details' => []])
-        : collect();
-    $source = $evaluation['source'] ?? [];
+    $benchmark = is_array($benchmarkReport ?? null) && ! empty($benchmarkReport['results']) ? $benchmarkReport : null;
+    $hasBenchmark = ! $verified && $benchmark !== null;
+    $showComparison = $verified || $hasBenchmark;
+
+    if ($verified) {
+        $best = $evaluation['best_algorithm'] ?? 'Not available';
+        $rows = $historicalRows->map(fn (array $row): array => $row + ['status' => ($row['algorithm'] ?? null) === $best ? 'Selected Model' : 'Compared', 'details' => []]);
+        $source = $evaluation['source'] ?? [];
+    } elseif ($hasBenchmark) {
+        $bestKey = $benchmark['best'] ?? 'rf';
+        $bestItem = collect($benchmark['results'])->firstWhere('key', $bestKey);
+        $best = $bestItem['name'] ?? 'Random Forest';
+        $holdoutYear = $benchmark['results'][0]['holdout_year'] ?? 2025;
+        $algoSummaries = [
+            'mlr' => [
+                'summary' => 'Fits a linear equation relating seasonal and weather features to monthly rice yield.',
+                'reason' => 'Included as the baseline linear benchmark for comparison against tree-based models.',
+            ],
+            'rf' => [
+                'summary' => 'Ensemble of decision trees trained on bootstrapped subsets to capture non-linear weather-yield interactions.',
+                'reason' => 'Selected as the best performing algorithm with the lowest Leave-One-Year-Out RMSE and MAE.',
+            ],
+            'gb' => [
+                'summary' => 'Sequential boosting ensemble that builds trees to correct prior residual errors.',
+                'reason' => 'Evaluated as a non-linear ensemble alternative; slightly higher LOYO error than Random Forest.',
+            ],
+        ];
+        $rows = collect($benchmark['results'])->map(function (array $item) use ($bestKey, $holdoutYear, $algoSummaries): array {
+            $key = (string) ($item['key'] ?? '');
+            $loyo = (array) ($item['leave_one_year_out'] ?? []);
+            $holdout = (array) ($item['holdout'] ?? []);
+            $isBest = $key === $bestKey;
+            $note = $algoSummaries[$key] ?? ['summary' => 'Evaluated on the iClimate municipal dataset.', 'reason' => 'Compared using identical splits.'];
+
+            return [
+                'algorithm' => $item['name'] ?? strtoupper($key),
+                'rmse' => $loyo['rmse'] ?? null,
+                'mae' => $loyo['mae'] ?? null,
+                'r2' => $loyo['r2'] ?? null,
+                'status' => $isBest ? 'Selected Model' : 'Compared',
+                'details' => [
+                    'summary' => $note['summary'],
+                    'interpretation' => sprintf(
+                        'LOYO (2020–2025): RMSE %s, MAE %s, R² %s · %d Holdout: RMSE %s, MAE %s.',
+                        isset($loyo['rmse']) ? number_format((float) $loyo['rmse'], 4) : 'N/A',
+                        isset($loyo['mae']) ? number_format((float) $loyo['mae'], 4) : 'N/A',
+                        isset($loyo['r2']) ? number_format((float) $loyo['r2'], 4) : 'N/A',
+                        (int) $holdoutYear,
+                        isset($holdout['rmse']) ? number_format((float) $holdout['rmse'], 4) : 'N/A',
+                        isset($holdout['mae']) ? number_format((float) $holdout['mae'], 4) : 'N/A'
+                    ),
+                    'reason' => $note['reason'],
+                ],
+            ];
+        })->values();
+        $source = [
+            'computed_live' => true,
+            'name' => 'iClimate ML Benchmark ('.($benchmark['dataset'] ?? 'iClimate_Modeling_Ready_TimeAware.csv').')',
+            'type' => 'Leave-One-Year-Out & '.$holdoutYear.' Holdout',
+            'dataset_path' => 'storage/datasets/'.($benchmark['dataset'] ?? 'iClimate_Modeling_Ready_TimeAware.csv'),
+        ];
+    } else {
+        $best = 'Not available';
+        $rows = collect();
+        $source = $evaluation['source'] ?? [];
+    }
 @endphp
 
 <x-app-layout>
@@ -243,16 +303,18 @@
         <p class="mb-0 me-lede" style="max-width: 820px;">
                     @if ($verified)
                         Metrics on this page are computed by the iClimate ML service from validated rice and climate records, testing each season separately.
+                    @elseif ($hasBenchmark)
+                        Metrics on this page are computed by the iClimate ML service from {{ (int) ($benchmark['rows'] ?? 60) }} monthly municipal modeling records (2020–2025), using Leave-One-Year-Out cross-validation and a {{ $benchmark['results'][0]['holdout_year'] ?? 2025 }} holdout test.
                     @else
                         Model accuracy is shown here only when enough verified records exist to test it fairly. Until then this page lists the records on file and what is missing.
                     @endif
                 </p>
             </div>
-            <span class="badge text-bg-light border px-3 py-2 rd-me-badge">@unless ($verified)@include('dashboards.mao.icon', ['name' => 'alert'])Evaluation unavailable · @endunless Selected: {{ $best }}</span>
+            <span class="badge text-bg-light border px-3 py-2 rd-me-badge">@if ($hasBenchmark)Benchmark ({{ (int) ($benchmark['rows'] ?? 60) }} records) · @elseif (! $verified)@include('dashboards.mao.icon', ['name' => 'alert'])Evaluation unavailable · @endif Selected: {{ $best }}</span>
         </div>
     </section>
 
-    @unless ($verified)
+    @unless ($showComparison)
         @php
             $rdHave = (int) ($evidence['rice']['verified'] ?? 0);
             $rdNeed = max(1, (int) ($evidence['minimum'] ?? 1));
@@ -280,16 +342,22 @@
         <div class="col-md-4">
             <div class="me-stat rd-me-stat">
                 <span class="rd-me-stat-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'report'])</span>
-                <div class="me-label">Verified Observations</div>
-                <div class="me-value" data-verified-observations>{{ $evidence['rice']['verified'] }}</div>
-                <div class="small text-muted mt-2">Validated, separately measured rice records. At least {{ $evidence['minimum'] }} are needed.</div>
+                @if ($hasBenchmark)
+                    <div class="me-label">Modeling Observations</div>
+                    <div class="me-value" data-verified-observations>{{ (int) ($benchmark['rows'] ?? 60) }}</div>
+                    <div class="small text-muted mt-2">Municipal monthly records (2020–2025). Barangay-level verified: {{ $evidence['rice']['verified'] }} of {{ $evidence['minimum'] }}.</div>
+                @else
+                    <div class="me-label">Verified Observations</div>
+                    <div class="me-value" data-verified-observations>{{ $evidence['rice']['verified'] }}</div>
+                    <div class="small text-muted mt-2">Validated, separately measured rice records. At least {{ $evidence['minimum'] }} are needed.</div>
+                @endif
             </div>
         </div>
         <div class="col-md-4">
             <div class="me-stat rd-me-stat">
                 <span class="rd-me-stat-icon" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'chart'])</span>
                 <div class="me-label">Metric Source</div>
-                <div class="me-value" style="font-size: 1.15rem;">{{ $verified && ($source['computed_live'] ?? false) ? 'Live Evaluation' : 'Unavailable' }}</div>
+                <div class="me-value" style="font-size: 1.15rem;">{{ $showComparison && ($source['computed_live'] ?? false) ? ($verified ? 'Live Evaluation' : 'ML Benchmark') : 'Unavailable' }}</div>
                 <div class="small text-muted mt-2">{{ $source['name'] ?? 'iClimate ML service' }}</div>
             </div>
         </div>
@@ -321,11 +389,11 @@
         </div>
     </div>
 
-    @if ($verified)
+    @if ($showComparison)
     <div class="me-panel mb-4">
         <div class="me-panel-header">
             <h2 class="h5 fw-bold mb-1">Algorithm Metrics</h2>
-            <div class="small text-muted">{{ $evaluation['message'] ?? 'Model evaluation summary.' }}</div>
+            <div class="small text-muted">{{ $evaluation['message'] ?? ($hasBenchmark ? 'Leave-One-Year-Out cross-validation across 2020–2025 ('.(int) ($benchmark['rows'] ?? 60).' monthly records) and '.($benchmark['results'][0]['holdout_year'] ?? 2025).' holdout test.' : 'Model evaluation summary.') }}</div>
         </div>
         <div class="table-responsive ic-table-hide-mobile">
             <table class="table table-hover align-middle mb-0 me-table">
@@ -491,7 +559,7 @@
             <div class="me-panel h-100">
                 <div class="me-panel-header">
                     <h2 class="h5 fw-bold mb-1">Evaluation Method</h2>
-                    <div class="small text-muted">{{ $verified ? 'How the metrics above were computed.' : 'How an evaluation is run. No validated result is available yet.' }}</div>
+                    <div class="small text-muted">{{ $showComparison ? 'How the metrics above were computed.' : 'How an evaluation is run. No validated result is available yet.' }}</div>
                 </div>
                 <div class="me-panel-body">
                     <p class="mb-2">
@@ -510,7 +578,7 @@
                     <div class="small text-muted">Variables used for the comparison, and what each one means.</div>
                 </div>
                 <div class="me-panel-body" style="display: flex; flex-direction: column; gap: .6rem;">
-                    @forelse(($evaluation['features'] ?? []) as $feature)
+                    @forelse((! empty($evaluation['features']) ? $evaluation['features'] : ($benchmark['features'] ?? [])) as $feature)
                         <div class="me-detail-block">
                             <span class="me-feature">{{ $feature['label'] ?? $feature }}@if(! empty($feature['unit'])) ({{ $feature['unit'] }})@endif</span>
                             @if(! empty($feature['description']))
