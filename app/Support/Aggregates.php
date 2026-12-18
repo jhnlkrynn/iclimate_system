@@ -19,6 +19,7 @@ use Illuminate\Database\Query\Builder;
  */
 final class Aggregates
 {
+    /** @param EloquentBuilder<\Illuminate\Database\Eloquent\Model>|Builder $query */
     public static function count(EloquentBuilder|Builder $query, string $column = '*'): array
     {
         return self::read($query, 'count', $column);

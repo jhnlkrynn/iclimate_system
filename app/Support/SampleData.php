@@ -12,8 +12,10 @@ use Illuminate\Database\Query\Builder;
 final class SampleData
 {
     /**
-     * @param  EloquentBuilder|Builder  $query
-     * @return EloquentBuilder|Builder
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  EloquentBuilder<TModel>|Builder  $query
+     * @return ($query is EloquentBuilder<TModel> ? EloquentBuilder<TModel> : Builder)
      */
     public static function without($query, string $table)
     {

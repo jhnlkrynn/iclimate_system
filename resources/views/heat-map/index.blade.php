@@ -60,7 +60,7 @@
         ];
         // 2026-11 redesign: the page's own words (lang/{en,fil}/redesign.php).
         $rd = fn (string $key, array $replace = []) => trans('redesign.heat_map.'.$key, $replace, $locale);
-        $rdUpdated = $ranges[$range]['updated_at'] ?? ($ranges['week']['updated_at'] ?? null);
+        $rdUpdated = $ranges[(string) ($range ?? 'week')]['updated_at'] ?? ($ranges['week']['updated_at'] ?? null);
         // 2026-11 Figma redesign, staff: the overview banner's words, so heat-map.js can rewrite it from the same map data
         // the panel and the map use (/api/heat-map). ':count' / ':when' stay as placeholders.
         if ($showNumbers) {

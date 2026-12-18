@@ -18,6 +18,7 @@
     @endif
 
     @php
+        /** @var \Illuminate\Pagination\LengthAwarePaginator $records */
         // 2026-11 Figma "Dashboard Redesign" (MAO): Climate records / Rice production get the records hero, summary cards,
         // an open filter card and a "Database" heading. Other lists on this view are unchanged.
         $rdRec = in_array($routeName, ['climate-records', 'rice-productions', 'farmer-profiles'], true) && auth()->user()?->role === \App\Models\User::ROLE_MAO;
