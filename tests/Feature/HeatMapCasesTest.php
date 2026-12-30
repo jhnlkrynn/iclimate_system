@@ -207,21 +207,47 @@ class HeatMapCasesTest extends TestCase
         $this->assertStringNotContainsString('farmer.heat_map', $html);
     }
 
-    public function test_a_presentation_copy_counts_samples_and_says_so_but_the_live_site_never_does(): void
+    public function test_sample_cases_fill_every_barangay_and_period_only_when_switched_on_and_say_so(): void
     {
+        $mao = $this->mao();
+        $cases = app(\App\Services\Risk\HeatMapCases::class);
+        $losses = app(\App\Services\Reports\HarvestLosses::class);
+        $this->assertSame(0, $cases->layer($mao, 'all', 'en')['total']);
+        $this->assertSame(0, $losses->build($mao)['recorded']);
+        $this->actingAs($mao)->get('/reports')->assertOk()->assertDontSee('Includes sample data');
+
         config(['iclimate.sample_cases' => true]);
-        $this->harvest($this->farmer(), '2026-12-01', attributes: ['prediction_source' => 'demo_seed']);
-
-        foreach ([$this->farmer(), User::factory()->maoHead()->create()] as $viewer) {
-            $json = $this->actingAs($viewer)->getJson('/api/heat-map?layer=cases')->assertOk();
-            $this->assertSame(1, $json->json('summary.total'));
-            $this->assertStringContainsString('Includes sample data', $json->json('legend'));
+        foreach (['current', 'previous', 'all'] as $period) {
+            $layer = $cases->layer($mao, $period, 'en');
+            $this->assertTrue($layer['includes_samples']);
+            $this->assertSame('Includes sample data', $layer['source']);
+            $this->assertGreaterThan(0, $layer['by_type']['help']);
+            if ($period !== 'previous') {
+                $this->assertSame([], array_keys(array_filter($layer['barangays'], fn (array $b): bool => $b['total'] === 0)), $period);
+            }
+            foreach ([$this->farmer(), $mao] as $viewer) {
+                $json = $this->actingAs($viewer)->getJson("/api/heat-map?layer=cases&period=$period")->assertOk();
+                $this->assertStringContainsString('Includes sample data', $json->json('legend'));
+            }
         }
-        $this->actingAs($viewer)->get('/reports')->assertOk()->assertSee('Includes sample data')->assertDontSee('>Demo</span>', false);
 
-        $this->app['env'] = 'production';
-        $cases = app(\App\Services\Risk\HeatMapCases::class)->layer($viewer, 'all', 'en');
-        $this->assertSame([0, 1, false], [$cases['total'], $cases['demo'], $cases['includes_samples']]);
-        $this->app['env'] = 'testing';
+        // The loss list holds the same harvests as the map, and nothing was saved: estimates and averages never see them.
+        $this->assertSame($cases->layer($mao, 'all', 'en')['by_type']['harvest'], $losses->build($mao)['recorded']);
+        $this->assertSame($cases->layer($mao, 'current', 'en')['by_type']['harvest'], $losses->build($mao, 'Dry-2026')['totals']['harvests']);
+        $this->assertSame(0, FarmerPlantingSchedule::query()->count());
+        $this->assertTrue($losses->forFarmer($this->farmer())->isEmpty());
+        $this->actingAs($mao)->get('/reports')->assertOk()->assertSee('Includes sample data');
+    }
+
+    public function test_the_seeded_sample_harvests_count_only_when_samples_are_on(): void
+    {
+        $this->harvest($this->farmer(), '2026-12-01', attributes: ['prediction_source' => 'demo_seed']);
+        $cases = app(\App\Services\Risk\HeatMapCases::class);
+        $off = $cases->layer($this->mao(), 'current', 'en');
+        $this->assertSame([0, 1, false], [$off['total'], $off['demo'], $off['includes_samples']]);
+
+        config(['iclimate.sample_cases' => true]);
+        $on = $cases->layer($this->mao(), 'current', 'en');
+        $this->assertSame([4, 0], [$on['barangays']['Prenza']['total'], $on['demo']]);   // 3 from SampleCases and this one
     }
 }

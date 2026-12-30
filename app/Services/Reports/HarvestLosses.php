@@ -8,6 +8,7 @@ use App\Support\LianBarangays;
 use App\Support\MaoScope;
 use App\Support\RecordProvenance;
 use App\Support\RiceSeason;
+use App\Support\SampleCases;
 use App\Support\SchemaCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -82,8 +83,24 @@ final class HarvestLosses
         }
         $scope = MaoScope::barangays($viewer);
 
-        return $this->rows(self::query())
+        return $this->rows(self::query())->concat($this->sampleRows())->sortByDesc(fn (array $row): string => $row['date'] ?? '')
             ->when($scope !== null, fn (Collection $rows) => $rows->whereIn('barangay', $scope))->values();
+    }
+
+    /** Presentation losses (SampleCases), the same ones the Heat Map counts: nothing unless they are switched on. */
+    private function sampleRows(): Collection
+    {
+        return SampleCases::harvests()->map(function (array $case): array {
+            [$key, $label] = $this->season($case['date']);
+            $loss = round($case['expected'] - $case['actual'], 2);
+
+            return [
+                'farmer_id' => 'sample:'.$case['farmer'], 'farmer' => $case['farmer'], 'barangay' => $case['barangay'],
+                'season_key' => $key, 'season' => $label, 'start_year' => (int) substr($key, -4), 'date' => $case['date']->toDateString(),
+                'expected' => $case['expected'], 'actual' => $case['actual'], 'loss' => $loss, 'percent' => round($loss / $case['expected'] * 100, 1),
+                'area' => $case['area'], 'tons' => round($loss * $case['area'], 2), 'demo' => true,
+            ];
+        });
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Support\LianBarangays;
 use App\Support\MaoScope;
 use App\Support\RecordProvenance;
 use App\Support\RiceSeason;
+use App\Support\SampleCases;
 use App\Support\SchemaCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,13 +58,13 @@ final class HeatMapCases
     }
 
     /**
-     * Presentation copies only (ICLIMATE_SAMPLE_CASES=true): the seeded sample harvests count as cases and are listed as
-     * losses, and the legend and the loss table say "Includes sample data". Never on the live site, whatever its .env says:
-     * farmers and the MAO act on what they read there.
+     * For a presentation (ICLIMATE_SAMPLE_CASES=true, off by default): the seeded sample harvests and App\Support\SampleCases
+     * count as cases, and the map and the loss table say "Includes sample data". The owner allowed it on the live site for the
+     * thesis defense (2026-12-30); turn it off before the MAO uses the system for real.
      */
     public static function includesSamples(): bool
     {
-        return (bool) config('iclimate.sample_cases', false) && ! app()->environment('production');
+        return SampleCases::enabled();
     }
 
     public static function levelFor(int $count): string
@@ -94,7 +95,7 @@ final class HeatMapCases
         $window = $this->window($period);
         $mao = $viewer?->isMao() === true;
         [$events, $unplaced] = $this->events($window);
-        $samples = $this->demoCount($window);
+        $samples = $this->demoCount($window) + $this->sampleEvents($window)->count();
         $byBarangay = $events->groupBy('barangay');
         $labels = $this->labels($locale);
 
@@ -125,7 +126,7 @@ final class HeatMapCases
             'count_lines' => [],
             'outlook' => [],
             'labels' => $labels,
-            'source' => trans('farmer.heat_map.cases.source', [], $locale),
+            'source' => trans('farmer.heat_map.cases.'.(self::includesSamples() && $samples > 0 ? 'samples' : 'source'), [], $locale),
             'period' => $period,
             'period_label' => $this->periodLabel($period, $window, $locale),
             'total' => $events->whereIn('barangay', array_keys($barangays))->count(),
@@ -177,9 +178,22 @@ final class HeatMapCases
      */
     private function events(?array $window): array
     {
-        $events = $this->harvests($window)->concat($this->helpAnswers($window));
+        $events = $this->harvests($window)->concat($this->helpAnswers($window))->concat($this->sampleEvents($window));
 
         return [$events->whereNotNull('barangay')->values(), $events->whereNull('barangay')->count()];
+    }
+
+    /** Presentation cases (SampleCases): nothing unless they are switched on. */
+    private function sampleEvents(?array $window): Collection
+    {
+        $event = fn (array $case, string $type): array => [
+            'type' => $type, 'barangay' => $case['barangay'], 'farmer' => $case['farmer'], 'date' => $case['date']->toDateString(),
+            'actual' => $case['actual'] ?? null, 'predicted' => $case['expected'] ?? null, 'event' => $type === self::HELP ? 'Sample typhoon' : null,
+        ];
+
+        return SampleCases::harvests()->map(fn (array $case): array => $event($case, self::HARVEST))
+            ->concat(SampleCases::helpAnswers()->map(fn (array $case): array => $event($case, self::HELP)))
+            ->when($window, fn (Collection $set) => $set->whereBetween('date', [$window['start']->toDateString(), $window['end']->toDateString()]))->values();
     }
 
     private function harvests(?array $window): Collection
