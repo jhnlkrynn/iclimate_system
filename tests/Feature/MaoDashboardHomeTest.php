@@ -360,7 +360,7 @@ class MaoDashboardHomeTest extends TestCase
         // The menu is in the page twice (side bar and phone drawer): the same seven labels each time.
         preg_match_all('#<span class="sidebar-label">([^<]+)</span>#', $html, $labels);
         $labels = array_map('html_entity_decode', $labels[1]);
-        $this->assertSame(['MAO Staff Dashboard', 'Heat Map', 'Forecast', 'Advisories & Planner', 'Records & Reports', 'Farmers & Approvals', 'Rice Varieties'], array_values(array_unique($labels)));
+        $this->assertSame(['Dashboard', 'Heat Map', 'Forecast', 'Advisories & Planner', 'Records & Reports', 'Farmers & Approvals', 'Rice Varieties'], array_values(array_unique($labels)));
         $this->assertSame(0, count($labels) % 7);
         $this->assertStringNotContainsString('Field Reports', $html);
         $this->assertStringNotContainsString('field-reports.index', $html);

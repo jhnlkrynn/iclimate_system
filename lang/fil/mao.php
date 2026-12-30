@@ -17,7 +17,7 @@ return [
         'account_requests' => 'Mga Kahilingan sa Account',
         'association_reports' => 'Mga ulat ng samahan',
         'account_management' => 'Pamamahala ng account',
-        'dashboard' => 'Dashboard ng Kawani ng MAO',
+        'dashboard' => 'Dashboard',
         'heat_map' => 'Heat Map',
         'forecast' => 'Taya ng Panahon',
         'advisories' => 'Mga Advisory',

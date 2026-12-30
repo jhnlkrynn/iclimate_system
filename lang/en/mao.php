@@ -17,7 +17,7 @@ return [
         'account_requests' => 'Account Requests',
         'association_reports' => 'Association reports',
         'account_management' => 'User management',
-        'dashboard' => 'MAO Staff Dashboard',
+        'dashboard' => 'Dashboard',
         'heat_map' => 'Heat Map',
         'forecast' => 'Forecast',
         'advisories' => 'Advisories',
