@@ -136,8 +136,8 @@ class HeatMapCasesTest extends TestCase
 
         $mao = $this->actingAs($this->mao())->getJson('/api/heat-map?layer=cases')->assertOk();
         $this->assertSame(0, $mao->json('summary.total'));
-        $this->assertStringContainsString('3 demo records are not counted.', $mao->json('html'));
-        $this->assertStringNotContainsString('demo', $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=cases')->json('html'));
+        $this->assertStringContainsString('3 sample records are not counted.', $mao->json('html'));
+        $this->assertStringNotContainsString('sample', $this->actingAs($this->farmer())->getJson('/api/heat-map?layer=cases')->json('html'));
     }
 
     public function test_zero_cases_use_the_neutral_colour_and_more_cases_are_darker(): void

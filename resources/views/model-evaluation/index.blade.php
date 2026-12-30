@@ -374,7 +374,7 @@
     <div class="me-panel mb-4" data-record-provenance>
         <div class="me-panel-header">
             <h2 class="h5 fw-bold mb-1">Rice Records by Source</h2>
-            <div class="small text-muted">Only verified observations count as evidence of model accuracy. {{ $evidence['rice']['seasons'] }} {{ $evidence['rice']['seasons'] === 1 ? 'season is' : 'seasons are' }} covered by the records that are not demo data.</div>
+            <div class="small text-muted">Only verified observations count as evidence of model accuracy. {{ $evidence['rice']['seasons'] }} {{ $evidence['rice']['seasons'] === 1 ? 'season is' : 'seasons are' }} covered by the records that are not sample data.</div>
         </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0 me-table">
@@ -646,7 +646,7 @@
             <h2 class="h5 fw-bold mb-1" id="meRetrainTitle">Data for Future Retraining</h2>
             <p class="text-muted mb-3">Harvests where a farmer recorded the actual yield, beside the yield the model predicted. This data is only listed here. The model is not retrained automatically.</p>
             @if ($evidence['harvests']['demo'] > 0)
-                <p class="small text-muted mb-3" data-demo-harvests-excluded>Demo records are not counted here ({{ number_format($evidence['harvests']['demo']) }} left out). The figures below are farmer-reported and not validated by MAO.</p>
+                <p class="small text-muted mb-3" data-demo-harvests-excluded>Sample records are not counted here ({{ number_format($evidence['harvests']['demo']) }} left out). The figures below are farmer-reported and not validated by MAO.</p>
             @endif
             <p class="h4 fw-bold mb-3" data-retraining-count>{{ $retraining['count'] }} <span class="fs-6 fw-normal text-muted">{{ $retraining['count'] === 1 ? 'correction on record' : 'corrections on record' }}@if ($retraining['count'] > 0) · average miss {{ number_format($retraining['error'], 2) }} t/ha @endif</span></p>
             @if ($retraining['count'] === 0)

@@ -104,7 +104,7 @@ class HarvestLossesTest extends TestCase
         $this->harvest('Forecast Only', 'Prenza', 3.0, null, null, 1.0, ['comparison_interpretation' => 'lower', 'historical_same_month_average' => 4.0]);
 
         $html = $this->actingAs($this->mao())->get(route('reports.index'))->assertOk()
-            ->assertSee('1 of these 1 harvests are demo records')->assertSee('Forecast Below Past Average')->getContent();
+            ->assertSee('Includes sample data')->assertDontSee('>Demo</span>', false)->assertDontSee('demo records')->assertSee('Forecast Below Past Average')->getContent();
         $losses = substr($html, strpos($html, 'data-report-losses'), strpos($html, 'data-report-lower-yield') - strpos($html, 'data-report-losses'));
         $this->assertStringContainsString('Demo Farmer', $losses);
         $this->assertStringNotContainsString('Forecast Only', $losses);

@@ -1200,7 +1200,7 @@ return [
             'farmers' => 'Farmers',
             'harvest_line' => 'Harvested :actual t/ha, expected :predicted t/ha',
             'help_line' => 'Needed help: :event',
-            'demo' => '{1} :count demo record is not counted.|[2,*] :count demo records are not counted.',
+            'demo' => '{1} :count sample record is not counted.|[2,*] :count sample records are not counted.',
             'samples' => 'Includes sample data',
             'unplaced' => '{1} :count case has no Lian barangay and is not on the map.|[2,*] :count cases have no Lian barangay and are not on the map.',
             'what' => 'A case is a harvest below the expected yield, or a farmer who answered "Needs Help" in a typhoon.',

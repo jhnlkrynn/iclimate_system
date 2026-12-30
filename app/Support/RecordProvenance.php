@@ -48,14 +48,14 @@ final class RecordProvenance
         self::VERIFIED => 'Verified observations',
         self::UNVERIFIED => 'Unverified MAO records',
         self::DERIVED => 'Derived records',
-        self::DEMO => 'Demo records',
+        self::DEMO => 'Sample records',
     ];
 
     public const NOTES = [
         self::VERIFIED => 'Validated by MAO and measured separately.',
         self::UNVERIFIED => 'Entered, but not yet validated by MAO.',
         self::DERIVED => 'Copies of a season total split across barangays. Not separate measurements.',
-        self::DEMO => 'Created by the demo seeder. Not real records.',
+        self::DEMO => 'Sample data made for testing. Not real records.',
     ];
 
     private function __construct() {}

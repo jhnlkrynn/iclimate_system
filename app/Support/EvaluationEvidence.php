@@ -49,7 +49,7 @@ final class EvaluationEvidence
         if ($computed) {
             $used = (int) ($evaluation['sample_count'] ?? 0);
             if ($used > $verified) {
-                $reasons[] = "This run used {$used} rows, more than the {$verified} verified records, so it included unverified, derived or demo rows.";
+                $reasons[] = "This run used {$used} rows, more than the {$verified} verified records, so it included unverified, derived or sample rows.";
             }
             if (! in_array(data_get($evaluation, 'validation.method'), self::GROUPED_METHODS, true)) {
                 $reasons[] = 'This run split the rows at random, so records of the same season could be in both training and testing.';
@@ -59,7 +59,7 @@ final class EvaluationEvidence
         // Every reason so far blocks. The count of derived and demo records is added as information only.
         $blocking = $reasons !== [];
         if ($blocking && $rice[RecordProvenance::DERIVED] + $rice[RecordProvenance::DEMO] > 0) {
-            $reasons[] = $rice[RecordProvenance::DERIVED].' derived and '.$rice[RecordProvenance::DEMO].' demo rice records are on file. They are not counted as observations.';
+            $reasons[] = $rice[RecordProvenance::DERIVED].' derived and '.$rice[RecordProvenance::DEMO].' sample rice records are on file. They are not counted as observations.';
         }
 
         return [

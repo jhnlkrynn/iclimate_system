@@ -1186,7 +1186,7 @@ return [
             'farmers' => 'Mga magsasaka',
             'harvest_line' => 'Naani: :actual t/ha, inaasahan: :predicted t/ha',
             'help_line' => 'Nangailangan ng tulong: :event',
-            'demo' => '[1,*] :count demo na tala ang hindi binilang.',
+            'demo' => '[1,*] :count halimbawang tala ang hindi binilang.',
             'samples' => 'May kasamang halimbawang datos',
             'unplaced' => '[1,*] :count kaso ang walang barangay sa Lian at wala sa mapa.',
             'what' => 'Ang kaso ay ani na mas mababa sa inaasahan, o magsasakang sumagot ng "Kailangan ko ng tulong" sa bagyo.',
