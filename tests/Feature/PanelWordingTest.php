@@ -48,6 +48,15 @@ class PanelWordingTest extends TestCase
             ->assertSee('aria-describedby="ycAreaHint"', false)->assertSee('1 hectare = 10,000 square meters');
     }
 
+    public function test_the_barangay_edit_form_keeps_the_saved_rice_area_beside_the_hint(): void
+    {
+        \App\Models\BarangayProfile::query()->updateOrCreate(['barangay' => 'Prenza'], ['farm_area_hectares' => 43.21]);
+
+        // An empty box here would erase the saved area on the next Save.
+        $html = $this->actingAs(User::factory()->maoHead()->create())->get(route('mao.barangays.index'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/name="farm_area_hectares"[^<>]*value="43\.21"><span[^>]*data-hectare-hint/', $html);
+    }
+
     public function test_the_yield_outlook_tile_shows_the_expected_and_usual_yield_not_a_percentage(): void
     {
         $data = ['f' => ['kpis' => [['key' => 'farm', 'icon' => 'yield', 'label' => 'Farm size', 'value' => '1.5', 'unit' => 'ha', 'note' => null]],

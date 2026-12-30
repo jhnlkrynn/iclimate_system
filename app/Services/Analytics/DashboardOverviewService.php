@@ -752,7 +752,7 @@ class DashboardOverviewService
             return null;
         }
 
-        $sum = fn (Collection $grouped, string $column): float => (float) $common->sum(fn ($b) => $grouped[$b]->sum($column));
+        $sum = fn (Collection $grouped, string $column): float => (float) $common->sum(fn ($b) => $grouped->get($b)->sum($column));
         $prodNow = $sum($now, 'total_production');
         $prodBefore = $sum($before, 'total_production');
         $areaNow = $sum($now, 'area_hectares');
