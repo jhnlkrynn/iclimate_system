@@ -148,6 +148,26 @@ class FarmerAdvisoryLocalizationTest extends TestCase
         $this->assertEqualsCanonicalizing(['Thunderstorm Advisory No. 1', 'Rainfall Advisory No. 1', 'CALABARZON Agricultural Weather Outlook'], $cards());
     }
 
+    public function test_the_planting_card_never_says_spray_while_another_advisory_warns_of_rain(): void
+    {
+        $planting = $this->local('Potentially Favorable Planting Conditions', null, 'information', ['type' => 'Planting', 'advisory_type' => 'planting',
+            'content' => 'Favorable fair weather.', 'message' => 'Favorable fair weather.', 'summary' => 'Favorable fair weather.']);
+        $steps = function (string $language) use ($planting): array {
+            $farmer = User::factory()->farmer()->create(['barangay' => 'San Diego', 'preferred_language' => $language]);
+            $card = collect($this->actingAs($farmer)->get(route('planting-advisories.index', ['type' => 'planting']))->assertOk()->viewData('items'))->first()['action'];
+            $this->actingAs($farmer)->get(route('planting-advisories.show', [$planting, 'modal' => 1]))->assertOk()->assertSee($card);   // the popup agrees
+
+            return [$card];
+        };
+
+        $this->assertSame(['Spray, fertilize, or dry palay in fair weather.'], $steps('en'));
+        $this->assertSame(['Mag-spray, mag-abono, o magbilad ng palay kapag maganda ang panahon.'], $steps('fil'));
+
+        $this->pagasa('Batangas Provincial Weather Forecast', 'Partly cloudy skies with isolated rainshowers.', 'province', 'Lian, Batangas');
+        $this->assertSame(['Wait for dry weather before you spray or fertilize.'], $steps('en'));
+        $this->assertSame(['Hintayin ang magandang panahon bago mag-spray o mag-abono.'], $steps('fil'));
+    }
+
     public function test_a_farmer_without_a_barangay_still_gets_lian_advice(): void
     {
         $this->seedAdvisories();

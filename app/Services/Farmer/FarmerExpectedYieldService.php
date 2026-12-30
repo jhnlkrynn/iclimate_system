@@ -7,6 +7,7 @@ use App\Models\FarmerPlantingSchedule;
 use App\Models\PlantingAdvisory;
 use App\Models\User;
 use App\Services\Advisories\AdvisoryActionRules;
+use App\Services\Advisories\FarmerAdvisoryList;
 use App\Support\RiceSeason;
 use App\Support\SchemaCache;
 use Carbon\CarbonImmutable;
@@ -253,6 +254,7 @@ class FarmerExpectedYieldService
             $advisory = PlantingAdvisory::query()->active()->forBarangay($barangay)->latest('published_at')->first();
             if ($advisory !== null) {
                 $actions = app(AdvisoryActionRules::class)->forAdvisory($advisory, $fil ? 'fil' : 'en', $stage);
+                $actions = FarmerAdvisoryList::rainIsNear($barangay) ? AdvisoryActionRules::whileRainIsNear($actions) : $actions;
                 if (! empty($actions[0]) && ! in_array($actions[0], $insights, true)) {
                     $insights[] = $actions[0];
                 }

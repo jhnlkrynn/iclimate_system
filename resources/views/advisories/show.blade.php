@@ -92,7 +92,7 @@
                         </details>
                     @endif
                     <h2 class="h5 mt-4">{{ __('advisory_modal.what_to_do') }}</h2>
-                    <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ (new \App\Support\FarmerAdvisoryView($advisory))->farmerAction() ?: __('advisory_modal.default_action') }}</p>
+                    <p style="white-space: pre-line; line-height: 1.6; font-size: .95rem; color: var(--ic-ink);">{{ (new \App\Support\FarmerAdvisoryView($advisory))->whileRainIsNear($rainIsNear ?? false)->farmerAction() ?: __('advisory_modal.default_action') }}</p>
                 </div>
             </div>
 

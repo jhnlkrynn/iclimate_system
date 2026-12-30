@@ -112,6 +112,7 @@ class PlantingAdvisoryController extends Controller
         }
 
         $cropStage = $isFarmer ? $this->farmerCropStage($request->user()) : null;
+        $rainIsNear = $isFarmer && FarmerAdvisoryList::warnsOfRain($rows);
 
         $typeOf = fn (PlantingAdvisory $a): string => strtolower((string) ($a->advisory_type ?: $a->type)) ?: PlantingAdvisory::TYPE_PLANTING;
         $counts = $rows->countBy($typeOf);
@@ -132,7 +133,7 @@ class PlantingAdvisoryController extends Controller
                 // Most severe first; within a severity the nearest place first (own barangay, Lian, province, region,
                 // national outlook), then newest.
                 ->sortBy(fn (PlantingAdvisory $a): array => FarmerAdvisoryList::order($a, $barangay))
-                ->map(fn (PlantingAdvisory $a): array => $this->listItem($a, $locale, $cropStage))->values(),
+                ->map(fn (PlantingAdvisory $a): array => $this->listItem($a, $locale, $cropStage, $rainIsNear))->values(),
             'types' => $types,
             'type' => $type,
             'show' => $show,
@@ -212,9 +213,9 @@ class PlantingAdvisoryController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function listItem(PlantingAdvisory $advisory, string $locale, ?string $cropStage = null): array
+    private function listItem(PlantingAdvisory $advisory, string $locale, ?string $cropStage = null, bool $rainIsNear = false): array
     {
-        $view = new FarmerAdvisoryView($advisory, $locale);
+        $view = (new FarmerAdvisoryView($advisory, $locale))->whileRainIsNear($rainIsNear);
         $tz = BusinessClock::timezone();
         $from = $advisory->valid_from?->copy()->timezone($tz);
         $until = $advisory->valid_until?->copy()->timezone($tz);
@@ -381,6 +382,9 @@ class PlantingAdvisoryController extends Controller
         return view($request->boolean('modal') ? 'advisories._modal' : 'advisories.show', [
             'advisory' => $plantingAdvisory,
             'canManage' => $this->canManage($request),
+            // The popup gives the same steps as the card in the list.
+            'rainIsNear' => $request->user()->role === User::ROLE_FARMER
+                && FarmerAdvisoryList::rainIsNear(LianBarangays::canonicalName($request->user()->registeredBarangay())),
             'verification' => $verification->score($plantingAdvisory),
             // Forecast for THIS advisory's place and validity window (never the current weather).
             'advisoryWeather' => $advisoryWeather->forAdvisory($plantingAdvisory),

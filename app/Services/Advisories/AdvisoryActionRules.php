@@ -86,7 +86,7 @@ class AdvisoryActionRules
                 'Spray, fertilize, or dry palay in fair weather.',
             ],
             'fil' => [
-                'Mag-spray, mag-abono, o magbilad ng palay ngayon.',
+                'Mag-spray, mag-abono, o magbilad ng palay kapag maganda ang panahon.',
             ],
         ],
     ];
@@ -124,6 +124,27 @@ class AdvisoryActionRules
             ],
         ],
     ];
+
+    /**
+     * Fair-weather steps and what replaces them while another active advisory warns of rain, so two tabs never tell a
+     * farmer opposite things. The third line is the earlier Filipino wording, still saved with older advisories.
+     *
+     * @var array<string, string>
+     */
+    private const WHILE_RAIN_IS_NEAR = [
+        'Spray, fertilize, or dry palay in fair weather.' => 'Wait for dry weather before you spray or fertilize.',
+        'Mag-spray, mag-abono, o magbilad ng palay kapag maganda ang panahon.' => 'Hintayin ang magandang panahon bago mag-spray o mag-abono.',
+        'Mag-spray, mag-abono, o magbilad ng palay ngayon.' => 'Hintayin ang magandang panahon bago mag-spray o mag-abono.',
+        'Dry harvested palay on clean mats today.' => 'Keep harvested palay dry and under cover.',
+        'Ibilad ang inaning palay sa malinis na banig.' => 'Itago ang inaning palay sa tuyong lugar na may bubong.',
+    ];
+
+    /** @param  list<string>  $actions
+     * @return list<string> */
+    public static function whileRainIsNear(array $actions): array
+    {
+        return array_map(fn (string $action): string => self::WHILE_RAIN_IS_NEAR[$action] ?? $action, $actions);
+    }
 
     /**
      * Generate 1-3 simple, physical, verb-first actions for an advisory.

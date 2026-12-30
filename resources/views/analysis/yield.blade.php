@@ -224,6 +224,10 @@
                             default => ['fair weather favorable', 'low'],
                         };
                         $actions = app(\App\Services\Advisories\AdvisoryActionRules::class)->forAttributes($ruleInput[0], $ruleInput[1], $locale);
+                        // Never "spray or fertilize" here while the Advisories page warns of rain.
+                        if (\App\Services\Advisories\FarmerAdvisoryList::rainIsNear(\App\Support\LianBarangays::canonicalName($latest->barangay))) {
+                            $actions = \App\Services\Advisories\AdvisoryActionRules::whileRainIsNear($actions);
+                        }
                         $whatToDo = $actions[0] ?? '';
                         $displayReasons = \App\Support\YieldExplanation::displayReasons(
                             data_get($latest->details, 'reasons'),

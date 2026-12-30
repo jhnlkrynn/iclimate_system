@@ -37,6 +37,25 @@ class FarmerAdvisoryList
             ->values();
     }
 
+    /** Is an advisory in effect for this barangay (or all of Lian) that warns of rain or tells farmers to hold off spraying? */
+    public static function rainIsNear(?string $barangay): bool
+    {
+        return rescue(fn (): bool => self::warnsOfRain(PlantingAdvisory::query()->active()->latestRuns()->forBarangay($barangay)->get()), false, false);
+    }
+
+    /** @param  iterable<PlantingAdvisory>  $advisories */
+    public static function warnsOfRain(iterable $advisories): bool
+    {
+        foreach ($advisories as $advisory) {
+            $advice = (new FarmerAdvisoryView($advisory, 'en'))->farmerAction('en');
+            if (preg_match("/(don't|do not|avoid|pause|hold off on) (spray|fertiliz)|drain the field|harvest mature palay now/i", $advice)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Most severe first; within a severity the nearest place first (own barangay, Lian, province, region, national
      * outlook), then newest.

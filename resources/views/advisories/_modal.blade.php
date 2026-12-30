@@ -5,7 +5,7 @@
 @php
     $tz = \App\Support\BusinessClock::timezone();
     $local = fn ($time) => $time?->copy()->timezone($tz);
-    $view = new \App\Support\FarmerAdvisoryView($advisory);
+    $view = (new \App\Support\FarmerAdvisoryView($advisory))->whileRainIsNear($rainIsNear ?? false);
     $wx = $advisoryWeather;
     $isFarmer = auth()->user()->role === \App\Models\User::ROLE_FARMER;
     $issued = $local($advisory->created_at);

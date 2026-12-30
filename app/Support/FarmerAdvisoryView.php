@@ -140,6 +140,16 @@ class FarmerAdvisoryView
         $this->locale = ($locale ?? (app()->bound('translator') ? app()->getLocale() : 'en')) === 'fil' ? 'fil' : 'en';
     }
 
+    private bool $rainIsNear = false;
+
+    /** Another advisory in effect warns of rain: fair-weather steps ("Spray, fertilize...") become "Wait for dry weather...". */
+    public function whileRainIsNear(bool $near = true): static
+    {
+        $this->rainIsNear = $near;
+
+        return $this;
+    }
+
     private function t(string $key, array $replace = []): string
     {
         if (! app()->bound('translator')) {   // plain unit tests: the English file as written
@@ -258,7 +268,7 @@ class FarmerAdvisoryView
             && (! is_array($storedEn) || $rawRecommended !== $rules->toActionString($storedEn))) {
             foreach ($this->sentences($rawRecommended) as $sentence) {
                 if (preg_match(self::ACTION_START, $sentence)) {
-                    return $sentence;
+                    return $this->rainIsNear ? $rules::whileRainIsNear([$sentence])[0] : $sentence;
                 }
             }
         }
@@ -359,6 +369,14 @@ class FarmerAdvisoryView
 
     /** What to do: 1-3 simple, physical actions (stored in metadata or computed via AdvisoryActionRules). */
     public function actions(?string $locale = null, ?string $cropStage = null): array
+    {
+        $actions = $this->plainActions($locale, $cropStage);
+
+        return $this->rainIsNear ? \App\Services\Advisories\AdvisoryActionRules::whileRainIsNear($actions) : $actions;
+    }
+
+    /** @return list<string> */
+    private function plainActions(?string $locale = null, ?string $cropStage = null): array
     {
         $lang = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
         $stored = data_get($this->advisory->metadata, 'actions_'.$lang);

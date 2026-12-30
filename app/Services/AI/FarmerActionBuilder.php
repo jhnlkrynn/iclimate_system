@@ -85,11 +85,13 @@ final class FarmerActionBuilder
 
         // 2. Active PlantingAdvisory actions via AdvisoryActionRules (concise, stage-aware, and not duplicating typhoon).
         $actionRules = app(\App\Services\Advisories\AdvisoryActionRules::class);
+        $rainIsNear = \App\Services\Advisories\FarmerAdvisoryList::warnsOfRain($advisories);
         foreach ($advisories as $advisory) {
             if (count($actions) >= 3) {
                 break;
             }
-            foreach ($actionRules->forAdvisory($advisory, $tagalog ? 'fil' : 'en', $stage) as $rec) {
+            $steps = $actionRules->forAdvisory($advisory, $tagalog ? 'fil' : 'en', $stage);
+            foreach ($rainIsNear ? $actionRules::whileRainIsNear($steps) : $steps as $rec) {
                 if (count($actions) >= 3) {
                     break;
                 }
