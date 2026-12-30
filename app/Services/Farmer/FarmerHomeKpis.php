@@ -67,7 +67,7 @@ class FarmerHomeKpis
             rescue(fn (): ?array => $this->farmTile($user, $farm), null, false),
             rescue(fn (): ?array => $this->plantingsTile($user, $onlyFarm, $now), null, false),
             rescue(fn (): ?array => $this->cropTile($user, $onlyFarm, $now), null, false),
-            rescue(fn (): ?array => $this->storedYieldTile($user, $farm), null, false),
+            rescue(fn (): ?array => $this->storedYieldTile($user, $farm, $now), null, false),
             rescue(fn (): ?array => $this->expectedTile($harvest, $area), null, false),
             rescue(fn (): ?array => $this->rainTile($week, (array) ($place['two_weeks'] ?? [])), null, false),
         ]));
@@ -324,9 +324,11 @@ class FarmerHomeKpis
      *
      * @return array<string, mixed>|null
      */
-    private function storedYieldTile(User $user, ?Farm $farm): ?array
+    private function storedYieldTile(User $user, ?Farm $farm, CarbonImmutable $now): ?array
     {
-        $record = app(StoredFarmYieldEstimate::class)->latest($user, $farm);
+        // This season's estimate first; one for a coming season only when there is none (its season is named on the card).
+        $stored = app(StoredFarmYieldEstimate::class);
+        $record = ($farm !== null ? $stored->forSeason($user, $farm, $now) : null) ?? $stored->latest($user, $farm);
         if ($record === null) {
             return null;
         }

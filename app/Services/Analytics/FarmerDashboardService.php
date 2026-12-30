@@ -159,7 +159,7 @@ final class FarmerDashboardService
         $prediction = ($farm !== null && ! $farm->isApproved())
             ? ['state' => 'nodata']
             : $this->prediction($user, $farm, in_array('harvest', $refresh, true));
-        $harvest = $this->withUsualYield($this->harvest($prediction, $farm, fn () => $profile, $now), $now);
+        $harvest = $this->withUsualYield($this->harvest($this->withSavedEstimate($prediction, $user, $farm, $now), $farm, fn () => $profile, $now), $now);
         $typhoon = $this->typhoonCheckIn($user);
         $advisory = $this->latestPlantingAdvisory($barangay);
         // The mobile shell's badge is part of the same prepared farmer snapshot; it must not issue a second query
@@ -819,8 +819,40 @@ final class FarmerDashboardService
                     'type' => ($t = strtolower((string) ($result['farm_type'] ?? $result['model_input']['farm_type'] ?? ''))) !== '' ? __('farmer.my_farm.water.'.$t) : null,
                 ],
                 // Transparency record: the model, the farm details and every input with its source (owner request 2026-11-20).
-                'record' => \App\Support\YieldEstimateRecord::from($result),
+                // Not for a figure taken from the farmer's saved request: these inputs belong to the background estimate.
+                'record' => ($result['from_saved_request'] ?? false) ? null : \App\Support\YieldEstimateRecord::from($result),
             ];
+    }
+
+    /**
+     * One figure per farm and season: when the farmer has a saved model estimate for this season (Yield Prediction page),
+     * the yield card uses it in place of the background estimate, which is made again as the weather changes and so could
+     * differ slightly from the "Expected yield" card beside it. Without one, or with only the labelled baseline, nothing changes.
+     *
+     * @param  array{state: string, result: ?array<string, mixed>, cause?: string}  $prediction
+     * @return array{state: string, result: ?array<string, mixed>, cause?: string}
+     */
+    private function withSavedEstimate(array $prediction, User $user, ?Farm $farm, CarbonImmutable $now): array
+    {
+        if ($prediction['state'] !== 'ok' || $farm === null) {
+            return $prediction;
+        }
+        $saved = rescue(fn () => app(\App\Services\Farmer\StoredFarmYieldEstimate::class)->forSeason($user, $farm, $now), null, false);
+        $current = (float) ($prediction['result']['yield_tons_per_hectare'] ?? $prediction['result']['predicted_yield'] ?? 0);
+        if ($saved === null || $saved->isBaseline() || number_format((float) $saved->predicted_yield, 2) === number_format($current, 2)) {
+            return $prediction;
+        }
+
+        $prediction['result'] = array_merge($prediction['result'], [
+            'yield_tons_per_hectare' => (float) $saved->predicted_yield,
+            'predicted_yield_low' => $saved->details['low'] ?? null,
+            'predicted_yield_high' => $saved->details['high'] ?? null,
+            'target_month' => $saved->target_month->format('Y-m'),
+            'ran_at' => $saved->completed_at?->toIso8601String(),
+            'from_saved_request' => true,
+        ]);
+
+        return $prediction;
     }
 
     /**
@@ -836,7 +868,7 @@ final class FarmerDashboardService
 
         $now = CarbonImmutable::now(self::TIMEZONE);
 
-        return $this->withUsualYield($this->harvest($prediction, $farm, fn () => $user->farmerProfile, $now), $now);
+        return $this->withUsualYield($this->harvest($this->withSavedEstimate($prediction, $user, $farm, $now), $farm, fn () => $user->farmerProfile, $now), $now);
     }
 
     /**

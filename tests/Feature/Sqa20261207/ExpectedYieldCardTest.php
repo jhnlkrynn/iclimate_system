@@ -7,8 +7,10 @@ use App\Models\Farm;
 use App\Models\FarmerProfile;
 use App\Models\User;
 use App\Models\YieldPredictionRequest;
+use App\Services\Analytics\FarmerDashboardService;
 use App\Services\Prediction\YieldBaselineEstimate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
@@ -25,7 +27,7 @@ class ExpectedYieldCardTest extends TestCase
         $farmer = User::factory()->farmer()->create(['status' => User::STATUS_APPROVED, 'barangay' => 'Balibago', 'privacy_agreed_at' => now()]);
         FarmerProfile::create(['user_id' => $farmer->id, 'full_name' => $farmer->name, 'barangay' => 'Balibago', 'farm_type' => 'Irrigated']);
         $farm = Farm::create(['user_id' => $farmer->id, 'farm_name' => 'Bukid sa Ilog', 'barangay' => 'Balibago', 'farm_type' => 'Irrigated',
-            'farm_size_hectares' => 1.50, 'is_primary' => true, 'verification_status' => Farm::VERIFICATION_APPROVED]);
+            'farm_size_hectares' => 1.50, 'farm_size_method' => Farm::SIZE_EXACT, 'is_primary' => true, 'verification_status' => Farm::VERIFICATION_APPROVED]);
 
         return [$farmer, $farm];
     }
@@ -93,5 +95,56 @@ class ExpectedYieldCardTest extends TestCase
 
         $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
         $this->assertStringContainsString(number_format((float) $request->predicted_yield, 2).' t/ha', (string) $this->card($html, 'stored-yield'));
+    }
+
+    /** @param  array<string, mixed>  $extra */
+    private function savedModelEstimate(User $farmer, Farm $farm, string $season, string $month, float $tHa, array $extra = []): YieldPredictionRequest
+    {
+        return YieldPredictionRequest::create($extra + [
+            'user_id' => $farmer->id, 'farm_id' => $farm->id, 'scope' => YieldPredictionRequest::SCOPE_FARM, 'barangay' => $farm->barangay,
+            'season' => $season, 'farm_type' => 'Irrigated', 'area_hectares' => 1.50, 'target_month' => $month, 'status' => YieldPredictionRequest::DONE,
+            'predicted_yield' => $tHa, 'total_tons' => round($tHa * 1.5, 2), 'details' => ['low' => 3.34, 'high' => 4.62], 'completed_at' => now(),
+        ]);
+    }
+
+    /** The background estimate Home keeps for the farm, made again as the weather changes. */
+    private function backgroundEstimate(User $farmer, Farm $farm, float $tHa): void
+    {
+        Cache::put(FarmerDashboardService::predictionCacheKey($farmer->id, $farm->id), ['success' => true, 'yield_tons_per_hectare' => $tHa,
+            'target_month' => '2027-03', 'farm_type' => 'Irrigated', 'ran_at' => now()->toIso8601String()], now()->addHour());
+    }
+
+    /** 2026-12-30: the page said 4.24 t/ha in one place and 4.23 in another for the same harvest. */
+    public function test_every_figure_on_the_dashboard_uses_the_saved_estimate_of_this_season(): void
+    {
+        $this->travelTo('2026-12-30 10:00:00');
+        config(['prediction.rice_yield.gate' => 'label']);                                                                // as on the live site
+        [$farmer, $farm] = $this->farmer();
+        $this->backgroundEstimate($farmer, $farm, 4.23);
+        $this->savedModelEstimate($farmer, $farm, 'Dry', '2027-03-01', 4.34);
+        $this->savedModelEstimate($farmer, $farm, 'Wet', '2027-09-01', 4.64, ['completed_at' => now()->addMinute()]);   // a coming season, saved later
+
+        $html = $this->actingAs($farmer)->get(route('farmer.dashboard'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('4.34 t/ha', (string) $this->card($html, 'stored-yield'));
+        $this->assertStringContainsString('4.34 t/ha × 1.5 ha', (string) $this->card($html, 'expected'));
+        $this->assertStringNotContainsString('4.23', $html);
+        $this->assertStringNotContainsString('4.64', $html);
+        $this->assertSame(4.34, app(FarmerDashboardService::class)->seasonEstimate($farmer, $farm)['yield']);
+    }
+
+    public function test_the_background_estimate_stays_when_the_saved_one_is_for_another_season_or_farm_type(): void
+    {
+        $this->travelTo('2026-12-30 10:00:00');
+        config(['prediction.rice_yield.gate' => 'label']);                                                                // as on the live site
+        [$farmer, $farm] = $this->farmer();
+        $this->backgroundEstimate($farmer, $farm, 4.23);
+        $this->savedModelEstimate($farmer, $farm, 'Wet', '2027-09-01', 4.64);
+        $this->savedModelEstimate($farmer, $farm, 'Dry', '2026-03-01', 3.90);                                          // last year's dry season
+        $home = app(FarmerDashboardService::class);
+        $this->assertSame(4.23, $home->seasonEstimate($farmer, $farm)['yield']);
+
+        $this->savedModelEstimate($farmer, $farm, 'Dry', '2027-03-01', 4.10, ['farm_type' => 'Rainfed']);
+        $this->assertSame(4.23, $home->seasonEstimate($farmer, $farm)['yield']);
     }
 }
