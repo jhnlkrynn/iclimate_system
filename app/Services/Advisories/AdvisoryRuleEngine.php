@@ -214,6 +214,34 @@ class AdvisoryRuleEngine
         return $ended;
     }
 
+    /**
+     * 2026-12-30: automatic advice ends when the last day of the forecast it was made from has passed (a 16-day advisory
+     * could stay up for two more weeks). PAGASA's bulletins have no forecast period here, and advice the MAO wrote or
+     * approved is the MAO's to end.
+     */
+    public function endPastForecasts(): int
+    {
+        $today = now('Asia/Manila')->toDateString();
+        $ended = 0;
+        PlantingAdvisory::query()
+            ->where('generated_automatically', true)
+            ->whereNull('approved_by')
+            ->whereIn('status', [PlantingAdvisory::STATUS_PUBLISHED, PlantingAdvisory::STATUS_PENDING_REVIEW])
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', now()))
+            ->get()
+            ->filter(fn (PlantingAdvisory $a): bool => preg_match('/ to (\d{4}-\d{2}-\d{2})$/', (string) data_get($a->metadata, 'weather_basis.forecast_period'), $m) === 1 && $m[1] < $today)
+            ->each(function (PlantingAdvisory $a) use (&$ended): void {
+                $a->update([
+                    'status' => PlantingAdvisory::STATUS_EXPIRED,
+                    'valid_until' => now(),
+                    'metadata' => array_merge($a->metadata ?? [], ['superseded_at' => now()->toIso8601String(), 'superseded_reason' => 'forecast dates passed']),
+                ]);
+                $ended++;
+            });
+
+        return $ended;
+    }
+
     private function createBaselineAdvisory(Collection $records, array $context): array
     {
         $metrics = $this->forecastMetrics($records);

@@ -79,6 +79,33 @@ class NoFalseAlarmTest extends TestCase
         $this->assertSame(1, PlantingAdvisory::query()->active()->where('title', 'like', '%Supplemental Irrigation%')->count());
     }
 
+    /** 2026-12-30: "good for planting" from a 16-day forecast stayed up on the live site after its last forecast day. */
+    public function test_automatic_advice_ends_once_its_forecast_dates_have_passed(): void
+    {
+        $mao = User::factory()->maoPersonnel()->create();
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-28 00:30', 'Asia/Manila'));   // still Dec 27 in UTC
+        $make = fn (string $title, ?string $period, array $more = []) => PlantingAdvisory::query()->create($more + [
+            'title' => $title, 'content' => 'x', 'type' => 'Planting', 'advisory_type' => 'planting', 'status' => 'published',
+            'source' => 'Open-Meteo + iClimate Rules', 'generated_automatically' => true, 'valid_until' => now()->addDays(14), 'posted_by' => $mao->id,
+            'metadata' => $period ? ['weather_basis' => ['forecast_period' => $period]] : [],
+        ]);
+        $past = $make('Past', '2026-12-12 to 2026-12-27');
+        $lastDay = $make('Last day is today', '2026-12-13 to 2026-12-28');
+        $approved = $make('Approved by the MAO', '2026-12-12 to 2026-12-27', ['approved_by' => $mao->id]);
+        $written = $make('Written by the MAO', '2026-12-12 to 2026-12-27', ['generated_automatically' => false]);
+        $pagasa = $make('PAGASA', null, ['source' => 'PAGASA Online Advisory Page']);
+
+        // Also when no new forecast could be loaded.
+        $this->mock(\App\Services\Weather\OpenMeteoService::class, fn ($m) => $m->shouldReceive('fetchForecast')
+            ->andReturn(['ok' => false, 'records' => collect(), 'freshness' => 'unavailable', 'message' => 'x']));
+        app(\App\Services\Advisories\LocalFarmGuidanceService::class)->refresh();
+
+        $this->assertSame(PlantingAdvisory::STATUS_EXPIRED, $past->fresh()->status);
+        foreach ([$lastDay, $approved, $written, $pagasa] as $kept) {
+            $this->assertSame('published', $kept->fresh()->status, $kept->title);
+        }
+    }
+
     public function test_a_run_that_still_supports_an_advisory_keeps_it(): void
     {
         User::factory()->maoPersonnel()->create();
