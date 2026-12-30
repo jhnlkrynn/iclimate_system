@@ -34,7 +34,7 @@ return [
     'dashboard' => [
         'office' => 'Municipal Agriculture Office',
         'title' => 'MAO Staff Dashboard',
-        'head_title' => 'MAO Head Dashboard',
+        'head_title' => 'MAO Dashboard',
         // 2026-11 redesign (second design version): the deep-green dashboard hero.
         'subtitle' => 'Monitor farmer activity, field risk, and rice production across Lian.',
         'status' => [

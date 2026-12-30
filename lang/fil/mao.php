@@ -34,7 +34,7 @@ return [
     'dashboard' => [
         'office' => 'Tanggapan ng Agrikultura ng Bayan',
         'title' => 'Dashboard ng Kawani ng MAO',
-        'head_title' => 'Dashboard ng Pinuno ng MAO',
+        'head_title' => 'Dashboard ng MAO',
         'subtitle' => 'Bantayan ang gawain ng magsasaka, panganib sa bukid, at ani ng palay sa buong Lian.',
         'status' => [
             'label' => 'Kalagayan ng bayan',
