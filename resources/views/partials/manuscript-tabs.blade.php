@@ -37,7 +37,7 @@
             ['analysis.yield', ['Yield Prediction', 'Taya ng Ani'], ['analysis.yield*'], [$farmerRole]],
             ['analysis.impact', 'Impact Analysis', ['analysis.impact*'], [$mao]],
             ['analysis.forecast', 'Yield Forecast', ['analysis.forecast*'], [$mao]],
-            ['model-evaluation.index', 'Model Evaluation', ['model-evaluation.*'], [$mao]],
+            // Model Evaluation has no tab since 2026-12-30 (owner); the page still opens at /analysis/model-evaluation.
             ['analysis.harvest-training', 'Harvest Training', ['analysis.harvest-training*'], [$mao]],   // SQA 2026-12-05 (TC-RPT-020)
         ],
     ];

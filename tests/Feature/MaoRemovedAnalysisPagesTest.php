@@ -32,7 +32,7 @@ class MaoRemovedAnalysisPagesTest extends TestCase
         $forecastHtml = $this->actingAs($mao)->get(route('weather-predictions.index'))->assertOk()->getContent();
         $this->assertStringContainsString('/analysis/impact', $forecastHtml);
         $this->assertStringContainsString('/analysis/forecast', $forecastHtml);
-        $this->assertStringContainsString('/analysis/model-evaluation', $forecastHtml);
+        $this->assertStringNotContainsString('/analysis/model-evaluation', $forecastHtml, 'its tab was removed 2026-12-30; the page itself still opens');
         $this->assertStringContainsString('/analysis/harvest-training', $forecastHtml, 'its tab is back with the other analysis pages');
     }
 }
