@@ -91,7 +91,8 @@ class FarmerAdvisoryLocalizationTest extends TestCase
         $this->seedAdvisories();
 
         $sanDiego = $this->page($this->farmer('San Diego'));
-        foreach (['San Diego Field Check', 'Lian Drainage Reminder', 'Batangas Provincial Weather Forecast', 'PAGASA Weekly Weather Outlook'] as $shown) {
+        // 2026-12-30: ordinary advice (San Diego Field Check) is not listed beside warnings; those are always all there.
+        foreach (['Lian Drainage Reminder', 'Batangas Provincial Weather Forecast', 'PAGASA Weekly Weather Outlook'] as $shown) {
             $this->assertStringContainsString($shown, $sanDiego, $shown);
         }
         foreach (['Matabungkay Heavy Rain Advisory', 'Balibago Routine Advice', 'Prenza MAO Notice', 'Rainfall Advisory No. 3'] as $hidden) {
@@ -139,17 +140,23 @@ class FarmerAdvisoryLocalizationTest extends TestCase
             ->map(fn (array $i): string => $i['advisory']->title)->all();
         $tile = fn (): string => collect(app(\App\Services\Farmer\FarmerHomeKpis::class)->for($farmer, null, null, ['state' => 'nodata'], [], \Carbon\CarbonImmutable::now(), ['barangay' => 'San Diego'])['tiles'])->firstWhere('key', 'advisories')['value'];
 
-        $this->assertSame(['Batangas Provincial Weather Forecast', 'CALABARZON Agricultural Weather Outlook'], $cards());
-        $this->assertSame('2', $tile());
+        // 2026-12-30 (owner): one ordinary advisory per kind, the nearest place; Home counts the same.
+        $this->assertSame(['Batangas Provincial Weather Forecast'], $cards());
+        $this->assertSame('1', $tile());
 
-        // A real warning (moderate or higher) is never hidden, and is the one that stays when a mild forecast says the same.
+        // A real warning (moderate or higher) is never hidden, and takes the place of the ordinary forecast.
         $post('Thunderstorm Advisory No. 1', 'province', 'Lian, Batangas', $same, 'moderate');
         $post('Rainfall Advisory No. 1', 'province', 'Lian, Batangas', $same, 'high');
-        $this->assertEqualsCanonicalizing(['Thunderstorm Advisory No. 1', 'Rainfall Advisory No. 1', 'CALABARZON Agricultural Weather Outlook'], $cards());
+        $this->assertEqualsCanonicalizing(['Thunderstorm Advisory No. 1', 'Rainfall Advisory No. 1'], $cards());
+        $this->assertSame('2', $tile());
+
+        // Nor is anything the MAO wrote, however mild.
+        $this->local('MAO field visit', null, 'information', ['source' => 'MAO', 'generated_automatically' => false, 'type' => 'Climate', 'advisory_type' => 'climate']);
+        $this->assertEqualsCanonicalizing(['Thunderstorm Advisory No. 1', 'Rainfall Advisory No. 1', 'MAO field visit'], $cards());
     }
 
-    /** Panel revision: same dates and same prediction = one card, also for the MAO; different dates or a warning stay apart. */
-    public function test_the_same_prediction_for_the_same_dates_is_one_card_for_the_mao(): void
+    /** Panel revision: the same advice is one card, also for the MAO; a warning stays apart. */
+    public function test_the_same_advice_is_one_card_for_the_mao(): void
     {
         $mao = User::factory()->maoPersonnel()->create();
         $text = 'Partly cloudy to cloudy skies with isolated rainshowers.';
@@ -161,8 +168,15 @@ class FarmerAdvisoryLocalizationTest extends TestCase
 
         $this->assertSame(['Batangas Provincial Weather Forecast'], $cards());   // the nearest place
 
+        // Other dates but the same advice: still one card. A warning always keeps its own card.
         $other->update(['valid_until' => $other->valid_until->copy()->addDays(5)]);
-        $this->assertEqualsCanonicalizing(['Batangas Provincial Weather Forecast', 'CALABARZON Forecast'], $cards());
+        $this->assertSame(['Batangas Provincial Weather Forecast'], $cards());
+        $other->fresh()->update(['severity' => 'moderate']);
+        $this->assertContains('CALABARZON Forecast', $cards());
+
+        // Nothing is lost: every saved advisory is still in the MAO's "All" view.
+        $all = $this->actingAs($mao)->get(route('planting-advisories.index', ['type' => 'climate', 'show' => 'all']))->assertOk()->viewData('items');
+        $this->assertCount(3, $all);
     }
 
     public function test_the_planting_card_never_says_spray_while_another_advisory_warns_of_rain(): void

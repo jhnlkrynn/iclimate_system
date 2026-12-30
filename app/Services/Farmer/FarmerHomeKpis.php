@@ -530,7 +530,8 @@ class FarmerHomeKpis
         // The same list as the Advisories page, so the number matches the cards: the same advice is counted once.
         $rows = SampleData::without(PlantingAdvisory::query(), 'planting_advisories')->active()->latestRuns()->forBarangay($place['barangay'] ?? null)
             ->orderByDesc('updated_at')->orderByDesc('id')->get();
-        $count = FarmerAdvisoryList::onePerAdvice(FarmerAdvisoryList::withoutRepeats($rows), $place['barangay'] ?? null)->count();
+        $barangay = $place['barangay'] ?? null;
+        $count = FarmerAdvisoryList::onePerKind(FarmerAdvisoryList::onePerAdvice(FarmerAdvisoryList::withoutRepeats($rows), $barangay), $barangay)->count();
 
         $note = $count > 0 ? __('farmer.kpis.advisories.note') : __('farmer.kpis.advisories.none');
 

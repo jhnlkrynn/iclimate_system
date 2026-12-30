@@ -255,7 +255,7 @@ class FarmerAdvisorySourcesTest extends TestCase
         $this->assertSame($before, PlantingAdvisory::count());
         $page = $this->get(route('planting-advisories.index'))->assertOk()
             // Advisories list (2026-10): one list; within a severity the farmer's own barangay comes first.
-            ->assertSee('San Diego Farm Weather Guidance')->assertSee('Weather Advisory');
+            ->assertSee('San Diego Farm Weather Guidance');
         // Since the 2026-11-29 card redesign (6454c4c2) the place is an icon chip: <span class="adv-area rd-meta-chip"><svg/><span>…</span>.
         $this->assertMatchesRegularExpression('#<span class="adv-area[^"]*">\s*<svg\b.*?</svg>\s*<span>San Diego</span>#s', $page->getContent());
     }

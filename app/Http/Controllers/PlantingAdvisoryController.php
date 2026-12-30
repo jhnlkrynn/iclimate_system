@@ -106,13 +106,17 @@ class PlantingAdvisoryController extends Controller
             }
             // Merge duplicate/near-identical advisories sharing the same source, validity window, prediction, and barangay.
             $rows = FarmerAdvisoryList::withoutRepeats($rows);
-            if ($isFarmer) {
+            // One card per kind, for the MAO too (owner, 2026-12-30); the others stay under "All".
+            if ($isFarmer || $show === 'active') {
                 $rows = FarmerAdvisoryList::onePerAdvice($rows, $barangay);
+                // Read before the list is shortened, so the steps still know that rain is near.
+                $rainIsNear = $isFarmer && FarmerAdvisoryList::warnsOfRain($rows);
+                $rows = FarmerAdvisoryList::onePerKind($rows, $barangay);
             }
         }
 
         $cropStage = $isFarmer ? $this->farmerCropStage($request->user()) : null;
-        $rainIsNear = $isFarmer && FarmerAdvisoryList::warnsOfRain($rows);
+        $rainIsNear ??= $isFarmer && FarmerAdvisoryList::warnsOfRain($rows);
 
         $typeOf = fn (PlantingAdvisory $a): string => strtolower((string) ($a->advisory_type ?: $a->type)) ?: PlantingAdvisory::TYPE_PLANTING;
         $counts = $rows->countBy($typeOf);

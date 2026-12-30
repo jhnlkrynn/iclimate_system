@@ -12,7 +12,7 @@ class FarmerAdvisoryList
     /**
      * One card per advice from the same source. PAGASA's daily forecast and its weekly outlooks often lead to the same "What to do", so the
      * farmer reads it once: from the most serious advisory, then the nearest place, then the newest. The others stay
-     * saved (MAO still sees them) and take over when the shown one ends. Warnings of moderate
+     * saved (the MAO finds them under "All") and take over when the shown one ends. Warnings of moderate
      * severity or higher, and anything the MAO wrote, are always shown.
      *
      * @param  Collection<int, PlantingAdvisory>  $rows
@@ -37,6 +37,26 @@ class FarmerAdvisoryList
             ->values();
     }
 
+    /**
+     * One advisory per kind (Planting, Weather, Watering ...; owner, 2026-12-30): the most serious, then the nearest
+     * place, then the newest. Warnings (moderate or higher) and anything the MAO wrote are never left out; when a kind
+     * has one of those, its ordinary automatic advisories are not shown beside it.
+     *
+     * @param  Collection<int, PlantingAdvisory>  $rows
+     * @return Collection<int, PlantingAdvisory>
+     */
+    public static function onePerKind(Collection $rows, ?string $barangay): Collection
+    {
+        return $rows->groupBy(fn (PlantingAdvisory $a): string => strtolower((string) ($a->advisory_type ?: $a->type)))
+            ->flatMap(function (Collection $kind) use ($barangay): Collection {
+                $always = $kind->filter(fn (PlantingAdvisory $a): bool => ! $a->generated_automatically || ! in_array($a->severity, ['low', 'information'], true));
+
+                return $always->isNotEmpty() ? $always->values()
+                    : $kind->sortBy(fn (PlantingAdvisory $a): array => self::order($a, $barangay))->take(1)->values();
+            })
+            ->values();
+    }
+
     /** Is an advisory in effect for this barangay (or all of Lian) that warns of rain or tells farmers to hold off spraying? */
     public static function rainIsNear(?string $barangay): bool
     {
@@ -48,7 +68,7 @@ class FarmerAdvisoryList
     {
         foreach ($advisories as $advisory) {
             $advice = (new FarmerAdvisoryView($advisory, 'en'))->farmerAction('en');
-            if (preg_match("/(don't|do not|avoid|pause|hold off on) (spray|fertiliz)|drain the field|harvest mature palay now/i", $advice)) {
+            if (preg_match("/(don't|do not|avoid|pause|hold off on) (spray|fertiliz)|drain the field|let the water out of the field|harvest (mature|your ripe) palay now/i", $advice)) {
                 return true;
             }
         }

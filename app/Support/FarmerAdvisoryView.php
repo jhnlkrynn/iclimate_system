@@ -277,7 +277,7 @@ class FarmerAdvisoryView
             && (! is_array($storedEn) || $rawRecommended !== $rules->toActionString($storedEn))) {
             foreach ($this->sentences($rawRecommended) as $sentence) {
                 if (preg_match(self::ACTION_START, $sentence)) {
-                    return $this->rainIsNear ? $rules::whileRainIsNear([$sentence])[0] : $sentence;
+                    return PlainAdvisoryWords::step($this->rainIsNear ? $rules::whileRainIsNear([$sentence])[0] : $sentence);
                 }
             }
         }
@@ -347,7 +347,7 @@ class FarmerAdvisoryView
         $locale = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
         $summary = $this->stripPrefix($this->advisory->displaySummary());
         if ($this->isFromPagasa() && ($plain = PlainAdvisoryWords::outlook($summary, $locale) ?? PlainAdvisoryWords::pagasa($summary, $locale)) !== null) {
-            return [$plain];
+            return $this->sentences($plain);
         }
 
         $english = $this->sentences($summary);
@@ -419,7 +419,7 @@ class FarmerAdvisoryView
     {
         $actions = $this->plainActions($locale, $cropStage);
 
-        return $this->rainIsNear ? \App\Services\Advisories\AdvisoryActionRules::whileRainIsNear($actions) : $actions;
+        return array_map(PlainAdvisoryWords::step(...), $this->rainIsNear ? \App\Services\Advisories\AdvisoryActionRules::whileRainIsNear($actions) : $actions);
     }
 
     /** @return list<string> */

@@ -361,7 +361,7 @@ class OnlineAgriculturalAdvisorySystemTest extends TestCase
         Http::fake(['api.open-meteo.com/*' => Http::response(['error' => true], 503)]);   // Open-Meteo is down; never a real request
         $farmer = User::factory()->farmer()->create(['barangay' => 'Prenza']);
         $until = now('UTC')->addDays(2)->setTime(8, 44);
-        PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Timed advisory', 'valid_until' => $until, 'generated_automatically' => true]));
+        PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Timed advisory', 'valid_until' => $until, 'generated_automatically' => true, 'severity' => 'moderate']));
         PlantingAdvisory::query()->create($this->advisoryPayload(['title' => 'Bureau advisory', 'source' => PlantingAdvisory::SOURCE_PAGASA_LEGACY,
             'source_url' => 'https://www.pagasa.dost.gov.ph/regional-forecast/ncrprsd']));
 

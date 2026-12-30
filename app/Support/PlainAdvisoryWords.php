@@ -44,6 +44,28 @@ class PlainAdvisoryWords
         'Lian Weather Watch' => 'Lian Weather Watch',
     ];
 
+    /** The "What to do" steps (AdvisoryActionRules, also saved with older advisories) in simpler English; the Filipino ones already are. */
+    private const STEPS = [
+        "Don't spray or fertilize if rain is near." => 'Do not spray or put fertilizer if it looks like rain.',
+        'Go home if you hear thunder.' => 'Go home right away if you hear thunder.',
+        'Check your field and water level.' => 'Look at your field and check the water.',
+        'Keep canals clear of weeds.' => 'Remove the weeds in your canals.',
+        'Keep canals clear so water can drain.' => 'Clean the canals so water can flow out.',
+        'Pause spraying and store farm tools safely.' => 'Do not spray for now, and keep your tools in a safe place.',
+        'Hold off on spraying until weather clears.' => 'Do not spray until the weather is good.',
+        'Harvest mature palay now if you can.' => 'Harvest your ripe palay now if you can.',
+        'Follow MAO and barangay warnings; evacuate if told.' => 'Listen to the MAO and barangay, and leave your home if they tell you to.',
+        'Open the canals to drain the field.' => 'Open the canals to let the water out of the field.',
+        'Water the field early morning or late afternoon.' => 'Water your field early in the morning or late in the afternoon.',
+        'Keep water in the field during flowering.' => 'Keep water in the field while the palay is flowering.',
+        'Rest in the shade at midday.' => 'Rest in the shade at noon.',
+    ];
+
+    public static function step(string $step): string
+    {
+        return self::STEPS[$step] ?? $step;
+    }
+
     private const SPANS = ['Hourly Update' => 'Next Hours', '24-Hour' => 'Next 24 Hours', '7-Day' => 'Next 7 Days', '16-Day' => 'Next 16 Days'];
 
     /** Shown as written: these need PAGASA's exact words. */
@@ -98,13 +120,13 @@ class PlainAdvisoryWords
         if ($rain === null) {
             return null;
         }
-        if ($locale === 'fil') {
-            return $days === null ? "Inaasahan ang {$rain[0]} hanggang {$rain[1]} mm na ulan sa kabuuan."
-                : "Inaasahan ang {$days[0]} hanggang {$days[1]} araw na may ulan, {$rain[0]} hanggang {$rain[1]} mm sa kabuuan.";
+        $total = $locale === 'fil' ? "Kabuuang ulan: {$rain[0]} hanggang {$rain[1]} mm." : "Total rain: {$rain[0]} to {$rain[1]} mm.";
+        if ($days === null) {
+            return $total;
         }
 
-        return $days === null ? "Expect {$rain[0]} to {$rain[1]} mm of rain in total."
-            : "Expect {$days[0]} to {$days[1]} rainy days, with {$rain[0]} to {$rain[1]} mm of rain in total.";
+        // The list shows the first sentence; the popup shows both.
+        return ($locale === 'fil' ? "Maaaring umulan nang {$days[0]} hanggang {$days[1]} araw. " : "It may rain on {$days[0]} to {$days[1]} days. ").$total;
     }
 
     /**
@@ -165,35 +187,33 @@ class PlainAdvisoryWords
                 .($thunder ? ($fil ? ' at kulog' : ' and thunder') : '').$place.'.';
         }
 
-        // Everyday sky conditions.
-        $sky = match (true) {
-            (bool) preg_match('/\bfair\b/i', $t) => $fil ? 'Karaniwang maganda ang panahon' : 'Mostly good weather',
-            (bool) preg_match('/partly cloudy/i', $t) => $fil ? 'Medyo maulap' : 'Cloudy at times',
-            (bool) preg_match('/cloudy/i', $t) => $fil ? 'Maulap' : 'Cloudy',
-            default => null,
-        };
+        // Everyday weather, said the way people talk (2026-12-30: worded for older farmers).
+        $good = preg_match('/\bfair\b/i', $t) ? ($fil ? 'Maganda ang panahon, pero ' : 'Good weather, but ') : '';
         if (! $rain && ! $thunder) {
-            return $sky === null ? null : $sky.$place.'.';
+            return match (true) {
+                $good !== '' => ($fil ? 'Maganda ang panahon' : 'Good weather').$place.'.',
+                (bool) preg_match('/partly cloudy/i', $t) => ($fil ? 'Magiging maulap kung minsan' : 'It will be cloudy at times').$place.'.',
+                (bool) preg_match('/cloudy/i', $t) => ($fil ? 'Magiging maulap' : 'It will be cloudy').$place.'.',
+                default => null,
+            };
         }
         $scattered = (bool) preg_match('/scattered|widespread/i', $t);
         $isolated = (bool) preg_match('/isolated/i', $t);
+        $light = preg_match('/light rain/i', $t) && ! preg_match('/shower/i', $t);
         $some = $fil ? ' sa ilang lugar' : ' in some places';
         $many = $fil ? ' sa maraming lugar' : ' in many places';
-        $what = match (true) {
-            $scattered && preg_match('/scattered[^.]*isolated thunder/i', $t) && ! preg_match('/scattered[^.]*and thunder/i', $t) => ($fil ? 'ulan' : 'rain').$many.($fil ? ' at kulog' : ' and thunder').$some,
-            $scattered && $thunder => ($fil ? 'ulan at kulog' : 'rain and thunder').$many,
-            $scattered => ($fil ? 'ulan' : 'rain').$many,
-            $isolated && $thunder => ($fil ? 'ulan o kulog' : 'rain or thunder').$some,
-            $isolated && preg_match('/isolated light rain/i', $t) && ! preg_match('/shower/i', $t) => ($fil ? 'mahinang ulan' : 'light rain').$some,
-            $isolated => ($fil ? 'ulan' : 'rain').$some,
-            $thunder => $fil ? 'ulan at kulog' : 'rain and thunder',
-            (bool) preg_match('/light rain/i', $t) => $fil ? 'mahinang ulan' : 'light rain',
-            default => $fil ? 'ulan' : 'rain',
+        $line = match (true) {
+            $scattered && preg_match('/scattered[^.]*isolated thunder/i', $t) && ! preg_match('/scattered[^.]*and thunder/i', $t) => $fil ? 'uulan'.$many.' at maaaring kumulog'.$some : 'it will rain'.$many.' and may thunder'.$some,
+            $scattered && $thunder => ($fil ? 'uulan at kukulog' : 'it will rain and thunder').$many,
+            $scattered => ($fil ? 'uulan' : 'it will rain').$many,
+            $isolated && $thunder => ($fil ? 'maaaring umulan o kumulog' : 'it may rain or thunder').$some,
+            $isolated && $light => ($fil ? 'maaaring umulan nang mahina' : 'it may rain lightly').$some,
+            $isolated => ($fil ? 'maaaring umulan' : 'it may rain').$some,
+            $thunder => ($fil ? 'maaaring umulan at kumulog' : 'it may rain and thunder').$place,
+            $light => ($fil ? 'maaaring umulan nang mahina' : 'it may rain lightly').$place,
+            default => ($fil ? 'maaaring umulan' : 'it may rain').$place,
         };
-        if ($isolated || $scattered) {
-            $place = '';   // "in some places" already says where
-        }
 
-        return ($sky !== null ? $sky.($fil ? ', may ' : ', with ').$what : ($fil ? 'Asahan ang ' : 'Expect ').$what).$place.'.';
+        return ucfirst($good.$line).'.';
     }
 }

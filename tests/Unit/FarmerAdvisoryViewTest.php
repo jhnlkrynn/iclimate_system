@@ -38,8 +38,8 @@ class FarmerAdvisoryViewTest extends TestCase
         $this->assertEmpty(preg_grep('/heavy|flood|adverse|below-normal/i', $effects), 'never stronger than the advisory, no raw page text');
 
         $actions = $view->actions();
-        $this->assertSame('Check your field and water level.', $actions[0]);
-        $this->assertContains('Keep canals clear of weeds.', $actions);
+        $this->assertSame('Look at your field and check the water.', $actions[0]);
+        $this->assertContains('Remove the weeds in your canals.', $actions);
 
         $this->assertSame('PAGASA', $view->sourceName());
         $this->assertSame('All barangays in Lian', $view->area());
@@ -116,7 +116,7 @@ class FarmerAdvisoryViewTest extends TestCase
         $effects = $view->farmEffects('en');
         $this->assertContains('Your field may get less rain than usual, so water may run low.', $effects);
         $this->assertEmpty(preg_grep('/extra water from the rain|wash away/i', $effects));
-        $this->assertSame('Water the field early morning or late afternoon.', $view->actions('en')[0]);
+        $this->assertSame('Water your field early in the morning or late in the afternoon.', $view->actions('en')[0]);
         $this->assertEmpty(preg_grep('/canal|spraying/i', $view->actions('en')));
     }
 }
