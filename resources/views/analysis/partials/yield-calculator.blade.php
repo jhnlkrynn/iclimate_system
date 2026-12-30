@@ -1,18 +1,19 @@
 {{-- Yield & Input Calculator (farmer: Yield Prediction; MAO: Yield Forecast). The table is worked out on the server
      (YieldPredictionController::calculator); resources/js/yield-calculator.js only loads it. --}}
 @php $C = fn (string $key, array $r = []) => __('yield_request.calculator.'.$key, $r); @endphp
-<details class="fad-card mb-3" id="yield-calculator" data-yield-calculator data-url="{{ $url }}"
+<details class="fad-card mb-3 ycx" id="yield-calculator" data-yield-calculator data-url="{{ $url }}"
     data-error="{{ $C('error') }}" data-invalid="{{ $C('invalid') }}" data-none="{{ $C('none') }}" data-loading="{{ $C('loading') }}" open>
-    <summary class="d-flex flex-wrap align-items-center justify-content-between gap-2" style="cursor: pointer; list-style: none;">
-        <span>
+    <summary class="ycx-head">
+        <span class="ycx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></span>
+        <span class="ycx-title">
             <span class="rd-eyebrow d-block mb-0">{{ $C('eyebrow') }}</span>
             <span class="h5 fw-bold mb-0">{{ $C('title') }}</span>
         </span>
-        <span class="btn btn-outline-primary btn-sm">{{ $C('toggle') }}</span>
+        <span class="btn btn-outline-primary btn-sm ycx-toggle">{{ $C('toggle') }}</span>
     </summary>
 
-    <div class="mt-3 pt-3 border-top">
-        <div class="row g-3 mb-3" data-yc-inputs>
+    <div class="ycx-body">
+        <div class="row g-3 ycx-inputs" data-yc-inputs>
             @if (! empty($calcBarangays))
                 <div class="col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold" for="ycBarangay">{{ $C('barangay') }}</label>

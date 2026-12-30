@@ -208,6 +208,8 @@ return [
         'none_help' => 'Makikita pa rin ninyo ang mga binhi. Subukan muli pagkalipas ng ilang minuto.',
         'expected' => 'Inaasahang ani: :sacks sako (:tons t) mula sa :area ha',
         'per_ha' => ':value t/ha',
+        'total' => 'Kabuuan',
+        'per_hectare' => 'Bawat ektarya',
         'by_model' => 'Tantiya ng ML',
         'by_past' => 'Karaniwang ani ng nakaraang mga panahon, hindi tantiya ng ML',
         'better' => 'Mas mainam itanim: :name (:nsic). Ito ang may pinakamataas na ani sa pagsubok para sa ganitong patubig.',
