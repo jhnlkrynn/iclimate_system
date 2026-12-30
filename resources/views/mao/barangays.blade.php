@@ -47,7 +47,7 @@
                                             <div class="row g-2">
                                                 <div class="col-6"><label class="form-label small">Latitude</label><input class="form-control form-control-sm" name="latitude" type="number" step="0.0000001" value="{{ $p->latitude }}"></div>
                                                 <div class="col-6"><label class="form-label small">Longitude</label><input class="form-control form-control-sm" name="longitude" type="number" step="0.0000001" value="{{ $p->longitude }}"></div>
-                                                <div class="col-6"><label class="form-label small">Rice area (ha)</label><input class="form-control form-control-sm" name="farm_area_hectares" type="number" step="0.01" min="0" value="{{ $p->farm_area_hectares }}"></div>
+                                                <div class="col-6"><label class="form-label small">Rice area (ha)</label><input class="form-control form-control-sm" name="farm_area_hectares" type="number" step="0.01" min="0" value="{{ $p-><x-hectare-hint />farm_area_hectares }}"></div>
                                                 <div class="col-6"><label class="form-label small">Classification</label>
                                                     <select class="form-select form-select-sm" name="risk_classification">
                                                         <option value="">Not classified</option>

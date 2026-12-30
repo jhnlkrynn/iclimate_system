@@ -160,6 +160,19 @@ html[data-theme="dark"] .hmx-layer { background: var(--sage-950); border-color: 
 html[data-theme="dark"] .hmx-layer select { background: var(--sage-900); color: var(--sage-200); }
 /* End Manuscript – Naicel */
 
+/* Cases layer: the season choice (in place of This Week / 2 Weeks) and the MAO's list of cases. */
+.hmx .hmx-toggle[hidden], .hmx .hmx-case-season[hidden] { display: none !important; }
+.hmx-case-season { display: inline-flex; align-items: center; gap: .55rem; margin: 0; font-size: 14px; font-weight: 600; color: var(--sage-700); }
+.hmx-case-season select { min-height: 44px; max-width: 100%; padding: .4rem .8rem; border: 1px solid var(--sage-200); border-radius: 8px; background: #fff; font: inherit; color: var(--sage-800); }
+.hmx-case-season select:focus-visible { outline: 3px solid #1d6fd8; outline-offset: 2px; }
+.hmx-case-badge { background: var(--sage-50); color: var(--sage-800); }
+.hmx-case-list { margin: 0; padding: 0; list-style: none; }
+.hmx-case-list li { display: grid; gap: .1rem; padding: .6rem 0; border-bottom: 1px solid var(--sage-200); overflow-wrap: anywhere; }
+@media (max-width: 575.98px) { .hmx-case-season { width: 100%; } .hmx-case-season select { flex: 1 1 auto; min-width: 0; } }
+html[data-theme="dark"] .hmx-case-season { color: var(--sage-200); }
+html[data-theme="dark"] .hmx-case-season select, html[data-theme="dark"] .hmx-case-badge { background: var(--sage-900); border-color: var(--sage-800); color: var(--sage-200); }
+html[data-theme="dark"] .hmx-case-list li { border-bottom-color: var(--sage-800); }
+
 /* Farmers use the same map-left / summary-panel-right structure as MAO. The farmer-specific card remains above both. */
 .hmx.is-farmer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 500px); gap: 1.25rem; height: auto; min-height: 0; align-items: start; }
 .hmx.is-farmer .hmx-mine-wrap { grid-column: 1 / -1; grid-row: 1; }

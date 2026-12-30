@@ -20,14 +20,14 @@ class HistoricalRiceProductionController extends CrudController
         'average_yield_t_per_hectare' => 'Average Yield (t/ha)', 'total_production_tons' => 'Total Production (t)',
     ];
     protected array $searchable = ['barangay', 'season', 'season_label', 'season_year', 'source_filename'];
-    protected array $filterable = ['season' => ['WS' => 'Wet Season (WS)', 'DS' => 'Dry Season (DS)']];
+    protected array $filterable = ['season' => ['WS' => 'Wet Season, May–Oct (WS)', 'DS' => 'Dry Season, Nov–Apr (DS)']];
     protected ?string $barangayColumn = 'barangay';
 
     public function __construct()
     {
         $this->fields = [
             ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(LianFarmTypes::riceBarangays(), LianFarmTypes::riceBarangays())],
-            ['name' => 'season', 'label' => 'Season code', 'type' => 'select', 'options' => ['WS' => 'Wet Season (WS)', 'DS' => 'Dry Season (DS)']],
+            ['name' => 'season', 'label' => 'Season code', 'type' => 'select', 'options' => ['WS' => 'Wet Season, May–Oct (WS)', 'DS' => 'Dry Season, Nov–Apr (DS)']],
             ['name' => 'season_year', 'label' => 'Season start year', 'type' => 'number'],
             ['name' => 'season_label', 'label' => 'Season label', 'type' => 'text'],
             ['name' => 'area_planted_hectares', 'label' => 'Area Planted (ha)', 'type' => 'number', 'step' => '0.0001'],

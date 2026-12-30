@@ -110,6 +110,7 @@
         </div>
     </div>
 
+    @include('reports._losses')
     @include('reports._lower-yield')
 
     {{-- SQA 2026-12-04 (TC-SRV-009): MAO Staff open the farmers' survey answers from here. --}}
@@ -141,7 +142,7 @@
                 <div class="col-sm-6 col-lg-2"><label class="form-label fw-semibold">Year</label><input class="form-control" type="number" name="year" value="{{ $filters['year'] ?? '' }}" min="1900" max="2100"></div>
                 <div class="col-sm-6 col-lg-2">
                     <label class="form-label fw-semibold">Season</label>
-                    <select class="form-select" name="season"><option value="">All</option>@foreach ($seasons as $season)<option value="{{ $season }}" @selected(($filters['season'] ?? '') === $season)>{{ $season }}</option>@endforeach</select>
+                    <select class="form-select" name="season"><option value="">All</option>@foreach ($seasons as $season)<option value="{{ $season }}" @selected(($filters['season'] ?? '') === $season)>{{ \App\Support\RiceSeason::label($season, null, 'en') }}</option>@endforeach</select>
                 </div>
                 <div class="col-lg-4">
                     <label class="form-label fw-semibold">Barangay</label>

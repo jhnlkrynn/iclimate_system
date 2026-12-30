@@ -90,7 +90,7 @@
                                     <td class="is-num">{{ $num($record->rainfall) }}</td>
                                     <td class="is-num">{{ $num($record->temperature) }}</td>
                                     <td class="is-num">{{ $num($record->humidity, 0) }}</td>
-                                    <td>@if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ $record->season }}</span>@else — @endif</td>
+                                    <td>@if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ \App\Support\RiceSeason::label($record->season) }}</span>@else — @endif</td>
                                     <td @if($record->source !== $record->source_label) title="Source: {{ $record->source }}" @endif>{{ $record->source_label ?: '—' }}</td>
                                     <td class="is-end">@if($record->id)<a class="fad-btn is-quiet is-compact" href="{{ route('climate-records.show', $record->id) }}" data-fad-view data-fast-nav-bound="true" aria-haspopup="dialog" aria-label="View record for {{ $record->date_label }}">View</a>@endif</td>
                                 </tr>
@@ -103,7 +103,7 @@
                         <li class="frec-card">
                             <div class="frec-card-head">
                                 <h3>{{ $record->date_label }}</h3>
-                                @if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ $record->season }}</span>@endif
+                                @if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ \App\Support\RiceSeason::label($record->season) }}</span>@endif
                             </div>
                             <dl class="frec-facts">
                                 <div><dt>Rainfall</dt><dd>@if($record->rainfall !== null){{ $num($record->rainfall) }} mm @else — @endif</dd></div>

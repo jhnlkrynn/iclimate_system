@@ -1990,8 +1990,8 @@ class AIOrchestratorService
                 return null;
             }
             $answer = $tagalog
-                ? "Wala pang naka-save na tantiya ng ani para sa {$farmName}".($season ? ' ('.__('yield_request.season_short_'.strtolower($season), [], 'fil').')' : '').', kaya hindi available ang datos na ito at wala akong maibibigay na numero. Buksan ang pahina ng Taya ng Ani para gumawa ng tantiya (nagre-refresh ang mga naka-save na tantiya tuwing 3 oras).'
-                : "There is no saved yield estimate for {$farmName}".($season ? ' ('.__('yield_request.season_short_'.strtolower($season), [], 'en').')' : '').' yet, so this data is not available and I cannot give a number. Open the Yield Prediction page to make an estimate (saved estimates refresh every 3 hours).';
+                ? "Wala pang naka-save na tantiya ng ani para sa {$farmName}".($season ? ', '.__('yield_request.season_short_'.strtolower($season), [], 'fil') : '').', kaya hindi available ang datos na ito at wala akong maibibigay na numero. Buksan ang pahina ng Taya ng Ani para gumawa ng tantiya (nagre-refresh ang mga naka-save na tantiya tuwing 3 oras).'
+                : "There is no saved yield estimate for {$farmName}".($season ? ', '.__('yield_request.season_short_'.strtolower($season), [], 'en') : '').' yet, so this data is not available and I cannot give a number. Open the Yield Prediction page to make an estimate (saved estimates refresh every 3 hours).';
             $answer = $this->appendIncompleteProfileLine($answer, $farmContext, $tagalog);
 
             return $this->textResult($answer, IntentClassifierService::RICE_YIELD_PREDICTION, 'Prediction Status', 'iClimate Yield Prediction page', $language, $memory, [

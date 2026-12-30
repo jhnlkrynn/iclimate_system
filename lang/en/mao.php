@@ -46,7 +46,7 @@ return [
             'updated_on' => 'Updated :date · :time',
         ],
         'place' => 'Lian, Batangas',
-        'season' => ['wet' => 'Wet season :years', 'dry' => 'Dry season :years'],
+        'season' => ['wet' => 'Wet season (May–Oct) :years', 'dry' => 'Dry season (Nov–Apr) :years'],
         'season_short' => ['wet' => 'Wet', 'dry' => 'Dry'],
         'language' => 'Language',
         'language_label' => 'Dashboard language',
@@ -73,9 +73,6 @@ return [
             'area' => ['label' => 'Area planted', 'short' => 'From :count planting plan this season|From :count planting plans this season', 'note' => 'From :count planting plan · :season|From :count planting plans · :season'],
             'yield' => [
                 'label' => 'Expected yield',
-                'above' => ':value% above last season',
-                'below' => ':value% below last season',
-                'same' => 'Same as last season',
                 'vs' => 'vs last season',
                 'last' => ':season: :value t/ha',
                 'no_last' => 'No earlier season on record',
@@ -148,6 +145,19 @@ return [
                 'tip_records' => 'Records',
                 'tip_months' => 'of 12 months',
             ],
+            // Total tons per rice season, all of Lian (App\Services\Analytics\LianRiceProduction).
+            'production' => [
+                'title' => 'Rice Production by Season',
+                'sub' => 'Total tons harvested in all of Lian. Wet (:wet) and Dry (:dry). A gap means no Lian-wide total is on file.',
+                'note' => 'Lian-wide season totals from the MAO planting summary, not yet validated. They are not measured per barangay.',
+                'gaps' => 'No Lian-wide total on file: :seasons.',
+                'aria' => 'Total rice production of Lian in tons for each season, :from to :to',
+                'dataset' => 'Total production (tons)',
+                'axis_y' => 'Production (tons)',
+                'axis_x' => 'Rice season',
+                'tip_area' => 'Area',
+                'source' => 'MAO planting summary, Lian-wide season totals',
+            ],
             'climate' => [
                 'title' => 'Rainfall and Temperature by Month',
                 'sub' => 'The latest 12 months on record. Blue is rain, orange is heat.',
@@ -187,7 +197,7 @@ return [
             // Panel revision 4.2
             'accuracy' => [
                 'title' => 'Expected vs Actual Yield – Municipality of Lian',
-                'sub' => 'The yield the rice-yield model expected against the yield recorded for all of Lian, in tons per hectare.',
+                'sub' => 'The yield the rice-yield model expected against the yield recorded for all of Lian, in tons per hectare. Wet = May–Oct, Dry = Nov–Apr.',
                 'aria' => 'Expected and actual rice yield for Lian, in tons per hectare',
                 'predicted' => 'Expected (t/ha)',
                 'actual' => 'Actual (t/ha)',
@@ -231,8 +241,8 @@ return [
             'to' => 'End year',
             'season' => 'Season',
             'all_seasons' => 'All seasons',
-            'wet' => 'Wet season',
-            'dry' => 'Dry season',
+            'wet' => 'Wet season (May–Oct)',
+            'dry' => 'Dry season (Nov–Apr)',
             'last3' => 'Last 3 years',
             'last5' => 'Last 5 years',
             'all' => 'All years',

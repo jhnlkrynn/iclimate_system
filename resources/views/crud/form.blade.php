@@ -65,6 +65,7 @@
                                     </div>
                                 @else
                                     <input class="form-control @error($name) is-invalid @enderror" id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" step="{{ $field['step'] ?? '' }}" value="{{ $type === 'password' ? '' : $value }}">
+                                    @if ($name === 'farm_area')<x-hectare-hint />@endif
                                 @endif
                                 @error($name)
                                     <div class="invalid-feedback d-block">{{ $message }}</div>

@@ -29,13 +29,14 @@
                         <select class="form-select" id="yfBarangay" name="barangay"><option value="">—</option>@foreach ($barangayOptions as $b)<option value="{{ $b }}" @selected(old('barangay') === $b)>{{ $b }}</option>@endforeach</select>
                     </div>
                     <div class="col-md-2"><label class="form-label fw-semibold" for="yfSeason">Season</label>
-                        <select class="form-select" id="yfSeason" name="season"><option value="Wet" @selected(old('season', $season) === 'Wet')>Wet</option><option value="Dry" @selected(old('season', $season) === 'Dry')>Dry</option></select>
+                        <select class="form-select" id="yfSeason" name="season"><option value="Wet" @selected(old('season', $season) === 'Wet')>{{ \App\Support\RiceSeason::label('Wet', null, 'en') }}</option><option value="Dry" @selected(old('season', $season) === 'Dry')>{{ \App\Support\RiceSeason::label('Dry', null, 'en') }}</option></select>
                     </div>
                     <div class="col-md-2"><label class="form-label fw-semibold" for="yfType">Irrigation</label>
                         <select class="form-select" id="yfType" name="farm_type"><option>Irrigated</option><option @selected(old('farm_type') === 'Rainfed')>Rainfed</option></select>
                     </div>
                     <div class="col-md-2"><label class="form-label fw-semibold" for="yfArea">Area (ha)</label>
                         <input class="form-control" id="yfArea" name="area_hectares" type="number" step="0.01" min="0.01" value="{{ old('area_hectares') }}" placeholder="From records">
+                        <x-hectare-hint />
                     </div>
                 </div>
                 @if ($errors->any())<div class="text-danger small mt-2">{{ $errors->first() }}</div>@endif
@@ -44,6 +45,14 @@
                     <button class="btn btn-primary rd-st-btn" type="submit" data-loading-text="Queuing...">@include('dashboards.mao.icon', ['name' => 'report'])Run forecast</button>
                 </div>
             </form>
+
+            @include('analysis.partials.yield-calculator', [
+                'url' => route('analysis.forecast.calculator'),
+                'calcSeason' => $season,
+                'calcFarmType' => 'Irrigated',
+                'calcArea' => 1.0,
+                'calcBarangays' => $barangayOptions,
+            ])
 
             <section class="fad-card mb-3 rd-yf-card" aria-labelledby="yfHistory" data-forecast-history data-live-region="forecast-history" data-live-areas="yield-requests,rice">
                 <x-rd.sec-head id="yfHistory" :eyebrow="__('redesign.staff.yield.recent')" title="Forecast history" />
@@ -57,7 +66,7 @@
                                 @foreach ($requests as $r)
                                     <tr data-request-status="{{ $r->status }}" data-prediction-reference="{{ $r->id }}" data-prediction-status="{{ $r->status }}" data-prediction-status-url="{{ route('analysis.yield.status', $r->id) }}">
                                         <td>{{ $r->barangay ?? 'All of Lian' }} <span class="badge text-bg-secondary" data-prediction-live-status>{{ $r->status === 'done' ? 'Completed' : ($r->status === 'failed' ? 'Failed' : 'Preparing…') }}</span></td>
-                                        <td>{{ $r->season }} {{ $r->target_month?->format('M Y') }} · {{ $r->farm_type }}</td>
+                                        <td>{{ \App\Support\RiceSeason::label((string) $r->season, null, 'en') }} {{ $r->target_month?->format('M Y') }} · {{ $r->farm_type }}</td>
                                         <td>{{ $num($r->area_hectares, ' ha') }}</td>
                                         @if ($r->status === 'done' && $r->isBaseline())
                                             {{-- No model passes the accuracy gate: the labelled average of past seasons (adviser-approved). --}}
@@ -98,7 +107,7 @@
                             <thead><tr><th>Harvested</th><th>Barangay</th><th>Season</th><th>Predicted</th><th>Actual</th><th>Difference</th></tr></thead>
                             <tbody>
                                 @foreach ($corrections['rows']->take(15) as $row)
-                                    <tr><td>{{ $row['date'] ?? '—' }}</td><td>{{ $row['barangay'] ?? '—' }}</td><td>{{ $row['season'] ?? '—' }}</td><td>{{ $num($row['predicted'], ' t/ha') }}</td><td>{{ $num($row['actual'], ' t/ha') }}</td><td>{{ ($row['difference'] > 0 ? '+' : '').$num($row['difference'], ' t/ha') }}</td></tr>
+                                    <tr><td>{{ $row['date'] ?? '—' }}</td><td>{{ $row['barangay'] ?? '—' }}</td><td>{{ ! empty($row['season']) ? \App\Support\RiceSeason::label($row['season'], null, 'en') : '—' }}</td><td>{{ $num($row['predicted'], ' t/ha') }}</td><td>{{ $num($row['actual'], ' t/ha') }}</td><td>{{ ($row['difference'] > 0 ? '+' : '').$num($row['difference'], ' t/ha') }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>

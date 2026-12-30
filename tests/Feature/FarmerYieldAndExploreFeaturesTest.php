@@ -644,6 +644,24 @@ class FarmerYieldAndExploreFeaturesTest extends TestCase
         $sideBySide->assertSee('+0.20 t/ha');
     }
 
+    public function test_the_season_chart_keeps_one_dry_season_together_and_waits_for_the_chart_library(): void
+    {
+        config(['farmer_dashboard.explore_min_farms' => 1]);
+        $owner = $this->farmer('Humayingan');
+        $farm = $this->approvedFarm($owner, ['farm_type' => 'Irrigated']);
+        foreach ([['Wet', '2025-05-20', '2025-09-10', 3.0], ['Dry', '2025-08-20', '2025-12-10', 4.0], ['Dry', '2025-11-20', '2026-03-10', 5.0]] as [$season, $planted, $harvested, $yield]) {
+            FarmerPlantingSchedule::create(['user_id' => $owner->id, 'farm_id' => $farm->id, 'season' => $season, 'farm_type' => 'Irrigated',
+                'planting_date' => $planted, 'harvested_on' => $harvested, 'actual_yield' => $yield]);
+        }
+
+        $rows = app(\App\Services\Farmer\FarmResultsExplorationService::class)->explore(['farm_type' => 'Irrigated'])['by_season'];
+
+        $this->assertSame(['Wet (May–Oct) 2025', 'Dry (Nov–Apr) 2025–2026'], array_column($rows, 'label'));
+        $this->assertSame([3.0, 4.5], array_column($rows, 'avg'));
+        $this->actingAs($owner)->get(route('farmer.explore-results.index', ['farm_type' => 'Irrigated', 'season' => '', 'year' => '']))
+            ->assertOk()->assertSee('exploreSeasonChart')->assertSee('await window.iClimateVisualsReady', false);
+    }
+
     public function test_explore_results_defaults_to_current_season_and_year_remembers_session_resets_and_shows_empty_buttons(): void
     {
         // Written for single-farm results; the 3-farm minimum has its own test below.

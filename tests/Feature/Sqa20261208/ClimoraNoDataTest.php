@@ -193,7 +193,7 @@ class ClimoraNoDataTest extends TestCase
     {
         $answer = $this->ask($this->mao(), 'What is the expected yield for the 2028 wet season?');
 
-        $this->assertStringContainsString('There is no yield estimate for Wet season 2028', $answer);
+        $this->assertStringContainsString('There is no yield estimate for Wet season (May–Oct) 2028', $answer);
         $this->assertDoesNotMatchRegularExpression(self::FIGURES, $answer);
     }
 

@@ -81,7 +81,7 @@ class MaoDashboardFiguresTest extends TestCase
         $tile = $this->tile($this->html($this->mao()), 'plans');
 
         $this->assertStringStartsWith('With planting plan 2 of 4', $tile);
-        $this->assertStringContainsString('50% of registered farmers · Wet season 2026', $tile);
+        $this->assertStringContainsString('50% of registered farmers · Wet season (May–Oct) 2026', $tile);
     }
 
     public function test_harvests_due_counts_unharvested_plans_whose_harvest_date_is_in_the_next_30_days(): void
@@ -167,7 +167,7 @@ class MaoDashboardFiguresTest extends TestCase
         $this->assertSame('fil', $mao->fresh()->preferred_language);
 
         $filipino = $this->html($mao->fresh());
-        foreach (['Dashboard ng Kawani ng MAO', 'Kailangan ng Aksyon', 'Mga rehistradong magsasaka', 'Mga advisory na aaprubahan', 'Ani ng Palay Bawat Taon 2020–2025', 'Tag-ulan 2026'] as $words) {
+        foreach (['Dashboard ng Kawani ng MAO', 'Kailangan ng Aksyon', 'Mga rehistradong magsasaka', 'Mga advisory na aaprubahan', 'Ani ng Palay Bawat Taon 2020–2025', 'Tag-ulan (May–Okt) 2026'] as $words) {
             $this->assertStringContainsString($words, $filipino, $words);
         }
         $this->assertStringNotContainsString('Needs Action', $filipino);

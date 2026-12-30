@@ -186,7 +186,7 @@
                             <h3 class="fcal-record-title">{{ $schedule->planting_date?->localFormat('M j, Y') }} {{ __('planting') }} <span aria-hidden="true">→</span><span class="visually-hidden">, {{ __('harvest') }}</span> {{ $harvest?->localFormat($schedule->scheduled_harvest_date ? 'M j, Y' : 'F Y') ?? __('harvest date not set') }}</h3>
                             <dl class="fcal-record-facts">
                                 @if ($schedule->varietyLabel())<div><dt>{{ __('Variety') }}</dt><dd data-harvest-variety>{{ $schedule->varietyLabel() }}</dd></div>@endif
-                                <div><dt>{{ __('Season') }}</dt><dd>{{ $schedule->season ? __($schedule->season) : '—' }}</dd></div>
+                                <div><dt>{{ __('Season') }}</dt><dd>{{ $schedule->season ? \App\Support\RiceSeason::label($schedule->season) : '—' }}</dd></div>
                                 <div><dt>{{ __('Farm type') }}</dt><dd>{{ $schedule->farm_type ? __($schedule->farm_type) : '—' }}</dd></div>
                                 <div><dt>Barangay</dt><dd>{{ $schedule->barangay ?: __('Location not provided') }}</dd></div>
                                 <div><dt>{{ __('Status') }}</dt><dd>{{ __($schedule->monitoringStatusLabel()) }}</dd></div>

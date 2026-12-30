@@ -275,6 +275,9 @@ function initApp() {
     if (document.querySelector('[data-yield-comparison-slot]')) {
         import('./yield-comparison').then(({ initYieldComparison }) => initYieldComparison());
     }
+    if (document.querySelector('[data-yield-calculator]')) {
+        import('./yield-calculator').then(({ initYieldCalculator }) => initYieldCalculator());
+    }
     if (document.querySelector('[data-analytics-run], [data-prediction-status-url]')) {
         import('./prediction-realtime').then(({ initPredictionRealtime }) => initPredictionRealtime());
     }

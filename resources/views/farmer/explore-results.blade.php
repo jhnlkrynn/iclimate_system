@@ -51,8 +51,8 @@
                     <label class="fad-label" for="expSeason">{{ __('farmer.explore_results.season', [], $locale) }}</label>
                     <select id="expSeason" name="season" class="fad-input" data-autosubmit>
                         <option value="">{{ __('farmer.explore_results.all_seasons', [], $locale) }}</option>
-                        <option value="Wet" @selected($result['season'] === 'Wet')>{{ __('Wet', [], $locale) }}</option>
-                        <option value="Dry" @selected($result['season'] === 'Dry')>{{ __('Dry', [], $locale) }}</option>
+                        <option value="Wet" @selected($result['season'] === 'Wet')>{{ \App\Support\RiceSeason::label('Wet', null, $locale) }}</option>
+                        <option value="Dry" @selected($result['season'] === 'Dry')>{{ \App\Support\RiceSeason::label('Dry', null, $locale) }}</option>
                     </select>
                 </div>
                 <div>
@@ -224,7 +224,7 @@
                 <section class="rd-card rd-card-pad" aria-labelledby="expSeasonTitle">
                     <p class="rd-eyebrow">{{ $E('season_eyebrow') }}</p>
                     <h2 id="expSeasonTitle" class="rd-ex-h2">{{ __('farmer.explore_results.season_title', [], $locale) }}</h2>
-                    <div style="height: 220px;"><canvas id="exploreSeasonChart"></canvas></div>
+                    <div style="height: 250px;"><canvas id="exploreSeasonChart"></canvas></div>
                     <script type="application/json" id="exploreSeasonData">@json($result['by_season'])</script>
                 </section>
             @endif
@@ -232,27 +232,33 @@
     </div>
 
     <script @nonce>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const el = document.getElementById('exploreSeasonData');
             const canvas = document.getElementById('exploreSeasonChart');
-            if (!el || !canvas || !window.Chart) return;
+            if (!el || !canvas) return;
+            try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the heading stays */ }   // app.js loads Chart.js when the chart is near the screen
+            if (!window.Chart) return;
             const rows = JSON.parse(el.textContent || '[]');
+            const narrow = window.matchMedia('(max-width: 640px)').matches;   // phones: lying bars, so the season names stay readable
+            if (narrow) canvas.parentElement.style.height = `${rows.length * 56 + 90}px`;
             new window.Chart(canvas, {
                 type: 'bar',
                 data: {
-                    labels: rows.map(r => r.label),
+                    labels: rows.map(r => narrow ? r.label.split(/ (?=\d)/) : r.label),
                     datasets: [{
-                        label: 't/ha',
+                        label: @json(__('farmer.charts.harvest_axis', [], $locale)),
                         data: rows.map(r => r.avg),
                         backgroundColor: '#2e6f40',
                         borderRadius: 6,
+                        maxBarThickness: narrow ? 26 : 90,
                     }],
                 },
                 options: {
+                    indexAxis: narrow ? 'y' : 'x',
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true } },
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 14 } } } },
+                    scales: { [narrow ? 'x' : 'y']: { beginAtZero: true, ticks: { font: { size: 14 } } }, [narrow ? 'y' : 'x']: { ticks: { font: { size: 14 } }, grid: { display: false } } },
                 },
             });
         });

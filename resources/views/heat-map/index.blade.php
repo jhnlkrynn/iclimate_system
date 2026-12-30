@@ -16,17 +16,7 @@
         $riskLevels = ['low', 'moderate', 'high', 'severe'];   // panel revision 2.1
         $labels = collect([...$riskLevels, 'nodata'])->mapWithKeys(fn (string $l) => [$l => $t('level.'.$l)])->all();
         $hasNoData = collect($ranges)->except($layerKeys ?? [])->contains(fn (array $r) => $r['counts']['nodata'] > 0);   // Manuscript – Naicel: weekly ranges only
-        $caseCounts = collect(\App\Support\LianBarangays::all())->mapWithKeys(function (string $b) {
-            $adv = rescue(fn () => \App\Models\PlantingAdvisory::query()->where('target_barangay', $b)->whereIn('severity', ['high', 'critical'])->count(), 0, false);
-            $loss = rescue(fn () => \App\Support\SchemaCache::hasTable('farmer_planting_schedules')
-                ? \App\Models\FarmerPlantingSchedule::query()->where('barangay', $b)->where('comparison_interpretation', 'lower')->count()
-                : 0, 0, false);
-            $risk = rescue(fn () => \App\Support\SchemaCache::hasTable('heatmap_areas')
-                ? \App\Models\HeatmapArea::query()->where('barangay', $b)->whereIn('risk_level', ['high', 'severe'])->count()
-                : 0, 0, false);
-            return [$b => (int) $adv + (int) $loss + (int) $risk];
-        })->all();
-        $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'drought_prone' => '#7C2D12', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'], 'labels' => $labels, 'yours' => $t('your_barangay'), 'cases' => $caseCounts, 'caseLabel' => $locale === 'fil' ? 'Mga naitalang kaso' : 'Cases / occurrences'];
+        $mapData = ['levels' => $levels, 'colors' => $colors + ['flood_prone' => '#C62828', 'drought_prone' => '#7C2D12', 'unavailable' => '#9CA3AF', 'neutral' => '#7fa890'] + \App\Services\Risk\HeatMapCases::colors(), 'labels' => $labels, 'yours' => $t('your_barangay')];
         $mapData['yieldCopy'] = [
             'card' => $t('layers.yield_lian_card'),
             'note' => $t('layers.yield_lian_note'),
@@ -45,6 +35,7 @@
         // Manuscript – Naicel (2026-10-08): the layer ranges (flood / drought / yield) carry their own level names.
         $layerKeys = $layerKeys ?? [];
         $mapData['layers'] = $layerKeys;
+        $mapData['caseTexts'] = collect($ranges['cases']['barangays'] ?? [])->map(fn (array $b) => $b['text'])->all();   // Cases layer: "3 cases" per barangay
         $mapData['labelsByRange'] = collect($ranges)->only($layerKeys)->map(fn (array $r) => $r['labels'] ?? [])->all();
         // SQA 2026-12-05 (TC-HMP-004): the barangays the MAO marked drought-prone, outlined on the drought layer.
         $mapData['prone'] = collect($ranges)->only($layerKeys)->map(fn (array $r) => $r['prone'] ?? [])->filter()->all();
@@ -240,7 +231,10 @@
                 @endif
             </div>
             {{-- Manuscript – Naicel (2026-10-08): one legend per map layer, shown with its layer. --}}
-            @foreach ($layerKeys as $layerKey)
+            @if (isset($ranges['cases']))
+                <div class="hmx-legend" role="group" aria-label="{{ $t('layers.cases') }}" data-heat-map-legend="cases" @if ($range !== 'cases') hidden @endif>@include('heat-map.cases-legend', ['r' => $ranges['cases']])</div>
+            @endif
+            @foreach (array_diff($layerKeys, ['cases']) as $layerKey)
                 <div class="hmx-legend" role="group" aria-label="{{ $t('layers.'.$layerKey) }}" data-heat-map-legend="{{ $layerKey }}" @if ($range !== $layerKey) hidden @endif>
                     <span class="hmx-legend-title">{{ $t('layers.'.$layerKey) }}</span>
                     @foreach ($ranges[$layerKey]['labels'] as $level => $levelLabel)
@@ -262,6 +256,9 @@
             @foreach ($ranges as $key => $r)
                 {{-- Before a click: the municipal summary for the range. --}}
                 <section class="hmx-view" data-heat-map-view="{{ $key }}:summary" @if ($key !== $range) hidden @endif>
+                    @if ($key === 'cases')
+                        @include('heat-map.cases-summary')
+                    @else
                     <h2 class="hmx-title">{{ $r['title'] }}</h2>
                     @if ($r['state'] === 'nodata')
                         <x-no-data :label="trans('farmer.home.no_data', [], $locale)" :note="trans('farmer.home.no_data_note', [], $locale)" />
@@ -313,6 +310,7 @@
                         <p class="hmx-source">{{ $r['source'] ?? $t('source') }}</p>{{-- Manuscript – Naicel: a layer names its own source --}}
                         @if ($key === 'flood' && isset($r['api_summary']['standing_crop_hectares']))<p class="hmx-source">{{ $t('standing_crops', ['ha' => number_format((float) $r['api_summary']['standing_crop_hectares'], 2)]) }}</p>@endif
                         @if ($key === 'flood')<p class="hmx-source">{{ $t('how_rated', ['note' => config('weather_risk.flood_layer.note_'.$locale, config('weather_risk.flood_layer.note'))]) }}</p>@endif
+                    @endif
                     @endif
                 </section>
 

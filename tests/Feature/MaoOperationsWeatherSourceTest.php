@@ -28,6 +28,6 @@ class MaoOperationsWeatherSourceTest extends TestCase
     {
         $this->assertSame('Open-Meteo live weather for Matabungkay', $this->caption(['source' => 'Open-Meteo', 'location' => 'Matabungkay']));
         $this->assertSame('Open-Meteo live weather for Lian, Batangas', $this->caption(['source' => 'Open-Meteo']));
-        $this->assertSame('Stored climate records', $this->caption(null));
+        $this->assertSame('Weather records', $this->caption(null));
     }
 }

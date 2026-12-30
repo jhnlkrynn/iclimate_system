@@ -126,7 +126,7 @@
                                         @if($record->is_source_dataset)<span class="fad-support d-block" title="Source: {{ $datasetSource }}">iClimate record · Read-only</span>@else<span class="fad-support d-block">MAO Record</span>@endif
                                     </th>
                                     <td>{{ $record->year ?: '—' }}</td>
-                                    <td>@if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ $record->season }}</span>@else — @endif</td>
+                                    <td>@if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ \App\Support\RiceSeason::label($record->season) }}</span>@else — @endif</td>
                                     <td>{{ $record->irrigation_type ?: ($record->is_source_dataset ? 'Not available' : '—') }}</td>
                                     <td>{{ $month($record->production_month) }}</td>
                                     <td class="is-num">{{ $field($record, $record->area_hectares) }}</td>
@@ -155,7 +155,7 @@
                         <li class="frec-card">
                             <div class="frec-card-head">
                                 <h3>{{ $record->barangay ?: '—' }} · {{ $record->year }}</h3>
-                                @if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ $record->season }}</span>@endif
+                                @if($record->season)<span class="fad-badge {{ $record->season === 'Wet' ? 'is-info' : 'is-watch' }}">{{ \App\Support\RiceSeason::label($record->season) }}</span>@endif
                             </div>
                             @if($mine)<span class="fad-badge is-good">Your barangay</span>@endif
                             @if($record->is_source_dataset)<p class="fad-support" title="Source: {{ $datasetSource }}">iClimate record · Read-only</p>@else<p class="fad-support">MAO Record</p>@endif

@@ -180,6 +180,6 @@ class RealtimeCompletionTest extends TestCase
         $this->assertStringContainsString("'system-logs'", $realtime);
         $this->assertStringContainsString('hasUnsavedInput(element)', $live);
         $this->assertStringContainsString('iclimate:live-region-updated', $live);
-        $this->assertStringContainsString("initLiveRefresh({ root, refresh: liveRefresh, areas: ['risk', 'weather', 'barangays', 'planting', 'yield'] })", $heatMap);
+        $this->assertStringContainsString("initLiveRefresh({ root, refresh: liveRefresh, areas: ['risk', 'weather', 'barangays', 'planting', 'yield', 'typhoon'] })", $heatMap);
     }
 }

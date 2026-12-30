@@ -99,6 +99,7 @@
                 <label class="fad-label" for="farm_size_value">{{ __('farms.form.value') }}</label>
                 <input class="fad-input" id="farm_size_value" name="farm_size_value" type="number" inputmode="decimal" min="{{ $unit === 'square_meters' ? 1 : 0.0001 }}" max="{{ $unit === 'square_meters' ? $maxHectares * 10000 : $maxHectares }}" step="any" required value="{{ $value }}" aria-describedby="farmSizeHint" data-max-hectares="{{ $maxHectares }}" @error('farm_size_value') aria-invalid="true" @enderror>
                 <span class="fad-m-small" id="farmSizeHint">{{ __('farms.form.size_hint') }}</span>
+                <x-hectare-hint class="fad-m-small" />
             </div>
             <div class="fad-field" data-ffm-cell="unit">
                 <label class="fad-label" for="farm_size_unit">{{ __('farms.form.unit') }}</label>

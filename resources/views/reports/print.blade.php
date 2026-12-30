@@ -51,7 +51,7 @@
                 <div class="meta-box"><div class="meta-label">Rows</div><div class="meta-value">{{ number_format($totalRows) }}</div></div>
                 <div class="meta-box"><div class="meta-label">Date Range</div><div class="meta-value">{{ ($filters['date_from'] ?? null) ?: 'Start' }} to {{ ($filters['date_to'] ?? null) ?: 'Latest' }}</div></div>
                 <div class="meta-box"><div class="meta-label">Barangay</div><div class="meta-value">{{ ($filters['barangay'] ?? null) ?: 'All' }}</div></div>
-                <div class="meta-box"><div class="meta-label">Season / Year</div><div class="meta-value">{{ ($filters['season'] ?? null) ?: 'All seasons' }}{{ ! empty($filters['year']) ? ' / '.$filters['year'] : '' }}</div></div>
+                <div class="meta-box"><div class="meta-label">Season / Year</div><div class="meta-value">{{ ($filters['season'] ?? null) ? \App\Support\RiceSeason::label($filters['season'], null, 'en') : 'All seasons' }}{{ ! empty($filters['year']) ? ' / '.$filters['year'] : '' }}</div></div>
             </section>
 
             @if ($reportTypeInfo ?? null)

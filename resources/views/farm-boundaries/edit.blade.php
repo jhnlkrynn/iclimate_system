@@ -32,6 +32,7 @@
             <div class="soft-section p-3 mb-4">
                 <label class="form-label fw-semibold" for="farmArea">Your Land Size (hectares)</label>
                 <input class="form-control @error('farm_area') is-invalid @enderror" id="farmArea" name="farm_area" type="number" min="0.01" max="100000" step="0.01" value="{{ old('farm_area', $profile->farm_area) }}" form="boundaryForm" placeholder="Example: 2.50">
+                <x-hectare-hint />
                 <div class="form-text">Enter your land size. We also measure the area from the map you draw.</div>
                 @error('farm_area')
                     <div class="invalid-feedback d-block">{{ $message }}</div>

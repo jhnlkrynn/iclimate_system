@@ -11,7 +11,7 @@ return [
     'season' => 'Panahon',
     'month' => 'Buwan',
     'all' => 'Lahat',
-    'wet' => 'Tag-ulan (Mayo–Okt)',
+    'wet' => 'Tag-ulan (May–Okt)',
     'dry' => 'Tag-araw (Nob–Abr)',
     'apply' => 'Ipakita',
     'months_shown' => '{0} Walang buwan sa talaan para sa piniling ito.|[1,*] :count buwan sa talaan.',

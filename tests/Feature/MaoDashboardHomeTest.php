@@ -212,7 +212,7 @@ class MaoDashboardHomeTest extends TestCase
 
         $this->assertStringStartsWith('Area planted 3.8 ha', $tile);
         $this->assertStringContainsString('From 2 planting plans this season', $tile);
-        $this->assertStringContainsString('From 2 planting plans · Wet season 2026', $tile);
+        $this->assertStringContainsString('From 2 planting plans · Wet season (May–Oct) 2026', $tile);
     }
 
     public function test_expected_yield_is_the_average_of_saved_estimates_beside_the_last_recorded_season(): void
@@ -233,7 +233,7 @@ class MaoDashboardHomeTest extends TestCase
 
         $this->assertStringStartsWith('Expected yield 4.40 t/ha', $tile);
         $this->assertStringContainsString('+10% vs last season', $tile);
-        $this->assertStringContainsString('Dry season 2025–2026: 4.00 t/ha', $tile);
+        $this->assertStringContainsString('Dry season (Nov–Apr) 2025–2026: 4.00 t/ha', $tile);
         Http::assertNothingSent();                                             // saved estimates only: no model is run
     }
 

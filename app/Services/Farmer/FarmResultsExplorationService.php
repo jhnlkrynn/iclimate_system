@@ -90,7 +90,7 @@ class FarmResultsExplorationService
             $avgYield = round((float) $yields->avg(), 2);
             $minYield = round((float) $yields->min(), 2);
             $maxYield = round((float) $yields->max(), 2);
-            $bySeason = $this->seasonBreakdown($harvestRows);
+            $bySeason = $this->seasonBreakdown($harvestRows, $locale);
             $topVarieties = $this->varietyBreakdown($harvestRows, withYield: true);
             $commonMonths = $this->plantingMonthBreakdown($harvestRows, $locale);
             $insight = $this->buildInsight($farmType, $barangay, $season, $year, $avgYield, $bySeason, $fil);
@@ -386,24 +386,26 @@ class FarmResultsExplorationService
      * @param  Collection<int, FarmerPlantingSchedule>  $rows
      * @return list<array{label: string, season: string, year: int, avg: float, farms: int}>
      */
-    private function seasonBreakdown(Collection $rows): array
+    private function seasonBreakdown(Collection $rows, string $locale = 'en'): array
     {
         return $rows
             ->filter(fn (FarmerPlantingSchedule $r): bool => ($r->harvested_on ?? $r->planting_date) !== null && filled($r->season))
             ->groupBy(function (FarmerPlantingSchedule $r): string {
-                $year = ($r->harvested_on ?? $r->planting_date)->year;
+                // A Dry season runs Nov–Apr: a March 2026 harvest belongs to Dry 2025–2026, the season that began in 2025.
+                $date = $r->harvested_on ?? $r->planting_date;
+                $year = $r->season === RiceSeason::DRY && $date->month < 11 ? $date->year - 1 : $date->year;
 
-                return $year.'-'.($r->season === 'Dry' ? '1' : '2').'|'.$r->season.' '.$year;
+                return $year.'-'.($r->season === RiceSeason::DRY ? '2' : '1').'|'.$r->season;
             })
             ->sortKeys()
-            ->map(function (Collection $group, string $key): array {
-                [, $label] = explode('|', $key, 2);
-                [$seasonName, $yearStr] = explode(' ', $label, 2);
+            ->map(function (Collection $group, string $key) use ($locale): array {
+                [$order, $seasonName] = explode('|', $key, 2);
+                $year = (int) $order;
 
                 return [
-                    'label' => $label,
+                    'label' => RiceSeason::label($seasonName, $year, $locale),
                     'season' => $seasonName,
-                    'year' => (int) $yearStr,
+                    'year' => $year,
                     'avg' => round((float) $group->avg(fn (FarmerPlantingSchedule $r): float => (float) $r->actual_yield), 2),
                     'farms' => $this->distinctFarmCount($group),
                 ];

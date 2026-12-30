@@ -41,7 +41,7 @@
                             <tbody>
                                 @foreach ($history as $row)
                                     <tr>
-                                        <td>{{ $row['season'] }} {{ $row['year'] }}</td>
+                                        <td>{{ \App\Support\RiceSeason::label((string) $row['season'], null, 'en') }} {{ $row['year'] }}</td>
                                         <td class="text-end"><strong>{{ number_format($row['yield'], 2) }}</strong> t/ha</td>
                                         <td class="text-end">{{ $ha($row['area']) }}</td>
                                         <td class="text-end">{{ $row['records'] }}</td>

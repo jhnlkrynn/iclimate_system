@@ -483,7 +483,7 @@ return [
     'production' => [
         'title' => 'Nakaraang naitalang ani sa :barangay',
         'line' => ':yield t/ha (:when:season)',
-        'season' => ['wet' => ', Tag-ulan', 'dry' => ', Tag-araw'],
+        'season' => ['wet' => ', Tag-ulan (May–Okt)', 'dry' => ', Tag-araw (Nob–Abr)'],
         'note' => 'Naitalang ani noon, hindi ngayong taniman.',
         'view' => 'Tingnan ang Rice Production',
     ],
@@ -824,7 +824,7 @@ return [
         ],
         'harvest' => [
             'title' => 'Inaasahang Ani Ngayong Season',
-            'season' => ['wet' => 'Tag-ulan :year', 'dry' => 'Tag-araw :years'],
+            'season' => ['wet' => 'Tag-ulan (May–Okt) :year', 'dry' => 'Tag-araw (Nob–Abr) :years'],
             'compare' => ['typical' => 'Normal', 'above' => 'Mas mataas', 'below' => 'Mas mababa'],
             'compare_note' => 'Kumpara sa karaniwang ani sa Lian.',
             'preparing' => 'Inihahanda pa ang inyong tantiya.',
@@ -887,7 +887,7 @@ return [
         'event_planting' => 'Pagtatanim',
         'event_harvest' => 'Inaasahang anihan',
         'open_calendar' => 'Buksan ang Kalendaryo',
-        'season_names' => ['wet' => 'Tag-ulan', 'dry' => 'Tag-araw'],
+        'season_names' => ['wet' => 'Tag-ulan (May–Okt)', 'dry' => 'Tag-araw (Nob–Abr)'],
         'statuses' => [
             'upcoming_planting' => 'Malapit nang itanim',
             'planted' => 'Lumalaki',
@@ -1168,7 +1168,33 @@ return [
         'and' => 'at',
         'days_count' => ':count araw',
         // Manuscript – Naicel (2026-10-08): mga layer ng mapa (App\Services\Risk\BarangayMapLayers).
+        // Layer ng mga kaso (HeatMapCases): mga naitalang pangyayari lamang, hindi taya o antas ng panganib.
+        'cases' => [
+            'title' => 'Mga naitalang kaso sa bawat barangay',
+            'period' => 'Season',
+            'periods' => ['current' => 'Ngayong season', 'previous' => 'Nakaraang season', 'all' => 'Lahat ng tala'],
+            'season' => ['wet' => 'Tag-ulan (:from – :to)', 'dry' => 'Tag-araw (:from – :to)'],
+            'all_records' => 'Lahat ng tala',
+            'count' => '{0} Walang kaso|[1,*] :count kaso',
+            'total' => '[1,*] :count kaso sa Lian',
+            'none' => 'Walang naitalang kaso sa panahong ito.',
+            'zero' => 'Walang kaso',
+            'between' => ':from–:to kaso',
+            'or_more' => ':from o higit pang kaso',
+            'by_type' => 'Mga kaso ayon sa uri',
+            'types' => ['harvest' => 'Ani na mas mababa sa inaasahan', 'help' => 'Magsasakang nangailangan ng tulong sa bagyo'],
+            'farmers' => 'Mga magsasaka',
+            'harvest_line' => 'Naani: :actual t/ha, inaasahan: :predicted t/ha',
+            'help_line' => 'Nangailangan ng tulong: :event',
+            'demo' => '[1,*] :count demo na tala ang hindi binilang.',
+            'unplaced' => '[1,*] :count kaso ang walang barangay sa Lian at wala sa mapa.',
+            'what' => 'Ang kaso ay ani na mas mababa sa inaasahan, o magsasakang sumagot ng "Kailangan ko ng tulong" sa bagyo.',
+            'source' => 'Mula sa mga ani at sagot sa bagyo na naitala sa iClimate.',
+        ],
         'layers' => [
+            'cases' => 'Mga kaso',
+            'cases_title' => 'Mga naitalang kaso sa bawat barangay',
+            'cases_empty' => 'Walang naitalang kaso',
             'label' => 'Layer ng mapa',
             'flood' => 'Madalas bahain',
             'drought' => 'Madalas tagtuyot',
@@ -1294,7 +1320,7 @@ return [
     'calendar_page' => [
         // TC-LOC-001 (2026-12-07): a planting plan's line on the calendar.
         'plan_summary' => ':season, :farm_type',
-        'season_words' => ['wet' => 'Tag-ulan', 'dry' => 'Tag-araw'],
+        'season_words' => ['wet' => 'Tag-ulan (May–Okt)', 'dry' => 'Tag-araw (Nob–Abr)'],
         'farm_type_words' => ['irrigated' => 'Patubig', 'rainfed' => 'Sahod-ulan'],
         'kicker' => 'Pagpaplano',
         'title' => 'Kalendaryo',
@@ -1441,7 +1467,7 @@ return [
         'risk' => ['label' => 'Panganib sa barangay ngayong linggo'],
         'advisories' => ['label' => 'Mga advisory na umiiral', 'note' => 'Para sa barangay mo at buong Lian', 'none' => 'Walang advisory sa ngayon'],
         'hot' => ['label' => 'Pinakamainit na araw, susunod na 7 araw'],
-        'season' => ['wet' => 'Araw na natitira sa tag-ulan', 'dry' => 'Araw na natitira sa tag-araw', 'ends' => 'Matatapos sa :date'],
+        'season' => ['wet' => 'Araw na natitira sa tag-ulan (May–Okt)', 'dry' => 'Araw na natitira sa tag-araw (Nob–Abr)', 'ends' => 'Matatapos sa :date'],
         'usual' => ['label' => 'Karaniwang ani sa Lian', 'note' => 'Ngayong buwan, mula sa mga nakaraang ani'],
         // 2026-11-22: ang buod ng isang card sa dashboard (dashboards/farmer/detail.blade.php).
         'detail' => [

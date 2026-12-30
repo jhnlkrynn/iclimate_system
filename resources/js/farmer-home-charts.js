@@ -92,7 +92,7 @@ export async function initFarmerHomeCharts(root) {
         const colors = { estimate: brand, usual: '#6b7f8c', last: warm, predicted: brand, actual: '#2d8a58', historical: '#d9a441' };
         new Chart(compareCanvas, {
             type: 'bar',
-            data: { labels: compare.labels, datasets: [{ data: compare.values, backgroundColor: compare.keys.map((k, i) => {
+            data: { labels: compare.labels, datasets: [{ label: compare.text.axis, data: compare.values, backgroundColor: compare.keys.map((k, i) => {
                 if (k === 'historical') return '#d9a441';
                 const deviation = compare.deviations?.[i];
                 if (deviation == null) return colors[k] || brand;
@@ -106,7 +106,14 @@ export async function initFarmerHomeCharts(root) {
                     x: { beginAtZero: true, title: { display: !narrow, text: compare.text.axis, font: { size: FONT } }, ticks: { font: { size: FONT } } },
                     y: { ticks: { font: { size: FONT } }, grid: { display: false } },
                 },
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => c.parsed.x.toFixed(2) + ' t/ha' } } },
+                plugins: {
+                    // Each bar has its own colour, so the legend names every bar; clicking it hides nothing.
+                    legend: { position: 'bottom', onClick: () => {}, labels: { font: { size: FONT }, boxWidth: 14, generateLabels: (chart) => chart.data.labels.map((label, i) => {
+                        const color = chart.data.datasets[0].backgroundColor[i];
+                        return { text: Array.isArray(label) ? label.join(' ') : String(label), fillStyle: color, strokeStyle: color, fontColor: Chart.defaults.color, index: i };
+                    }) } },
+                    tooltip: { callbacks: { label: (c) => c.parsed.x.toFixed(2) + ' t/ha' } },
+                },
             },
         });
     }

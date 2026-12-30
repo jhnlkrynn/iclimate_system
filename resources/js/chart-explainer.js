@@ -23,10 +23,10 @@ const ROLE_BY_LABEL = { 'Farmer': 'farmer', 'MAO Personnel': 'mao', farmer: 'far
 const DATA_TYPES = {
     historical: 'Historical (recorded in the past)',
     observed: 'Observed (measured / actually recorded)',
-    calculated: 'Calculated (worked out from stored records)',
+    calculated: 'Calculated (worked out from records)',
     predicted: 'Predicted (a forecast, not a measurement)',
     mixed: 'Historical records plus predicted values',
-    count: 'Count of stored records',
+    count: 'Count of records',
 };
 
 const pick = (value, role) => (value && typeof value === 'object' ? (value[role] ?? value.default ?? '') : (value ?? ''));
@@ -36,19 +36,19 @@ const pick = (value, role) => (value && typeof value === 'object' ? (value[role]
 const REGISTRY = {
     'yield-by-year': {
         title: 'Average Yield by Year', unit: 't/ha', type: 'historical',
-        source: 'iClimate rice production records (municipal)',
+        source: 'iClimate harvest records (municipal)',
         method: 'Each point is the mean of that year\'s monthly average yields.',
         shows: { farmer: 'How much rice was harvested per hectare, on average, in each year.', default: 'The average rice yield for each year on record.' },
         read: { farmer: 'A higher point means a better harvest that year.', default: 'Each point is one year. Higher points mean higher average rice yield (t/ha).' },
         meaning: {
             farmer: 'Years with lower yield often had hard weather or pests. Use it to see how harvests have changed over time.',
             mao: 'Compare years to spot improving or declining productivity across the municipality. One low year may reflect weather rather than a lasting problem.',
-            it: 'Values come from stored rice production rows aggregated per year; gaps mean no rows exist for that year.',
+            it: 'Values come from harvest records, averaged per year; gaps mean no rows exist for that year.',
         },
     },
     'yield-by-month': {
         title: 'Average Yield by Month', unit: 't/ha', type: 'historical',
-        source: 'iClimate rice production records (municipal monthly averages)',
+        source: 'iClimate harvest records (municipal monthly averages)',
         method: 'Monthly average yield across the municipality for the selected year.',
         shows: { farmer: 'How much rice was harvested per hectare, on average, in each month.', default: 'The average rice yield recorded for each month of the selected year.' },
         read: 'Higher bars mean higher average rice yield for that month. Months without a bar have no record.',
@@ -60,7 +60,7 @@ const REGISTRY = {
     },
     'yield-trend': {
         title: 'Rice Yield Trend', unit: 't/ha', type: 'mixed',
-        source: 'iClimate rice production records; a predicted value is shown when available',
+        source: 'iClimate harvest records; a predicted value is shown when available',
         method: 'Yearly mean of monthly average yields. A separate marker, when shown, is a predicted value.',
         shows: { farmer: 'How rice harvests have changed from year to year, and what is expected next.', default: 'Yearly average rice yield over time, with the model\'s prediction shown separately.' },
         read: 'The line joins recorded yearly yields. Dashed lines or different markers are predictions, not recorded harvests.',
@@ -72,7 +72,7 @@ const REGISTRY = {
     },
     'production-trend': {
         title: 'Rice Production Trend', unit: 'tons', type: 'historical',
-        source: 'iClimate rice production records (barangay production reports)',
+        source: 'iClimate harvest records (barangay production reports)',
         method: 'Total tons reported per year. Barangay coverage varies by year.',
         shows: 'The total rice production reported for each year.',
         read: 'Each point is one year. Higher points mean more tons of rice reported.',
@@ -84,7 +84,7 @@ const REGISTRY = {
     },
     'production-by-barangay': {
         title: 'Production by Barangay', unit: 'tons', type: 'historical',
-        source: 'iClimate rice production records (barangay production reports)',
+        source: 'iClimate harvest records (barangay production reports)',
         method: 'Total tons reported per barangay for the selected year.',
         shows: 'How much rice each barangay produced in the selected year.',
         read: 'Taller bars mean more tons of rice from that barangay.',
@@ -159,7 +159,7 @@ const REGISTRY = {
         source: 'iClimate advisories table', method: 'Count of advisories per severity level.',
         shows: 'How many advisories exist at each severity level.',
         read: 'A bigger slice means more advisories of that severity.',
-        meaning: { farmer: 'Shows how serious recent advisories have been.', mao: 'Indicates how often high-severity warnings have been issued.', it: 'COUNT grouped by severity across all stored advisories.' },
+        meaning: { farmer: 'Shows how serious recent advisories have been.', mao: 'Indicates how often high-severity warnings have been issued.', it: 'COUNT grouped by severity across all advisories.' },
     },
     'risk-levels': {
         title: 'Barangays by Farm Risk Level', unit: 'barangays', type: 'calculated',
@@ -182,9 +182,9 @@ const REGISTRY = {
     },
     'records-by-type': {
         title: 'Records by Data Type', unit: 'records', type: 'count',
-        source: 'iClimate database tables', method: 'Number of stored rows in each data table.',
+        source: 'iClimate database tables', method: 'Number of records in each data table.',
         shows: 'How much data is stored for each type of record.',
-        read: 'Longer bars mean more stored records.',
+        read: 'Longer bars mean more records.',
         meaning: { farmer: 'Shows how much information the system holds.', mao: 'Indicates coverage of each dataset.', it: 'Row counts per table; a short bar can mean data still needs importing.' },
     },
     'system-activity': {
@@ -209,7 +209,7 @@ const REGISTRY = {
     },
     'records-by-month': {
         title: 'Records Added by Month', unit: 'records', type: 'count',
-        source: 'iClimate database (created dates of stored rows)', method: 'Rows created per month, last 12 months.',
+        source: 'iClimate database (dates the records were added)', method: 'Rows created per month, last 12 months.',
         shows: 'How many records were added to the system each month.',
         read: 'Taller bars mean more records were added that month.',
         meaning: { farmer: 'Shows how often new information is added.', mao: 'Shows how consistently data collection is happening.', it: 'COUNT grouped by created_at month per table.' },
@@ -231,10 +231,10 @@ const REGISTRY = {
     },
     'farmer-yield-trend': {
         title: 'Harvest Yield Trend', unit: 't/ha', type: 'historical',
-        source: 'iClimate rice production records', method: 'Recorded yield per period.',
+        source: 'iClimate harvest records', method: 'Recorded yield per period.',
         shows: 'How the harvest yield has changed over time.',
         read: 'Higher points mean a better harvest.',
-        meaning: { farmer: 'A rising line means harvests are improving.', mao: 'Shows the yield direction over the periods available.', it: 'Series taken directly from the stored yield records.' },
+        meaning: { farmer: 'A rising line means harvests are improving.', mao: 'Shows the yield direction over the periods available.', it: 'Series taken directly from the harvest records.' },
     },
     'farmer-weather-trend': {
         title: 'Rainfall & Temperature Trend', unit: '', type: 'historical',
@@ -245,14 +245,14 @@ const REGISTRY = {
     },
     'weather-daily': {
         title: 'Weather Forecast Trend', unit: '', type: 'predicted',
-        source: 'Online weather forecast service (stored climate records if the forecast is unavailable)',
+        source: 'Online weather forecast service (weather records if the forecast is unavailable)',
         method: 'Daily forecast values for the coming days.',
         shows: 'How this weather measure is expected to change over the coming days.',
         read: 'Each point is one day. Higher points mean a higher value of the measure.',
         meaning: {
             farmer: 'Use it to pick the best days for spraying, harvesting or irrigating.',
             mao: 'Use it to time weather advisories for farmers.',
-            it: 'Read from the daily series of the live forecast; falls back to stored climate records when the forecast is unavailable.',
+            it: 'Read from the daily series of the live forecast; falls back to weather records when the forecast is unavailable.',
         },
     },
 };
@@ -492,13 +492,13 @@ function contentFor(chart, picked) {
     let noteText = entry.note || '';
     if (dt.key === 'predicted' || dt.key === 'mixed') noteText = `${noteText} ${t('chart_note_predicted', 'Predicted values are estimates from a forecast or model — they can change and are not measured results.')}`.trim();
     else if (dt.key === 'historical') noteText = `${noteText} ${t('chart_note_historical', 'This shows past records; it does not predict what will happen next.')}`.trim();
-    else if (dt.key === 'calculated') noteText = `${noteText} ${t('chart_note_calculated', 'These values are calculated from stored records, not measured directly.')}`.trim();
-    else if (dt.key === 'count') noteText = `${noteText} ${t('chart_note_count', 'This counts records stored in iClimate; it does not measure quality or amounts.')}`.trim();
+    else if (dt.key === 'calculated') noteText = `${noteText} ${t('chart_note_calculated', 'These values are calculated from records, not measured directly.')}`.trim();
+    else if (dt.key === 'count') noteText = `${noteText} ${t('chart_note_count', 'This counts the records in iClimate; it does not measure quality or amounts.')}`.trim();
 
     const facts = [
         row(t('chart_unit', 'Unit'), escapeHtml(unitText)),
         row(t('chart_period', 'Period'), escapeHtml(periodFor(chart))),
-        row(t('chart_source', 'Source'), escapeHtml(entry.source || t('chart_source_unknown', 'iClimate stored records (source not specified for this chart)'))),
+        row(t('chart_source', 'Source'), escapeHtml(entry.source || t('chart_source_unknown', 'iClimate records (source not specified for this chart)'))),
         row(t('chart_data_type', 'Data type'), escapeHtml(dt.text)),
     ];
     if (role === 'it') {

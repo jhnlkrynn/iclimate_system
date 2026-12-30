@@ -164,6 +164,8 @@ class MaoHomeService
 
         return [
             'chart' => $this->yieldByYear(),
+            // Total tons per rice season for all of Lian (never per barangay, whatever the MAO user's barangays are).
+            'rice_production' => rescue(fn (): array => app(LianRiceProduction::class)->bySeason(), ['state' => 'nodata'], false),
             // Panel revisions 3.1, 3.2, 4.2: series the page's Year range / Season filter recomputes in the browser.
             'yield_series' => rescue(fn (): array => $analytics->yieldByYear(), ['state' => 'nodata'], false),
             'rain_yield' => rescue(fn (): array => $analytics->rainAndYield(), ['state' => 'nodata', 'periods' => []], false),

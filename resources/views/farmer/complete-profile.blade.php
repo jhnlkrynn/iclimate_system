@@ -212,6 +212,7 @@
                     <div>
                         <label for="cp-farm-size" class="cp-label">{{ __('farmer.complete_profile.farm_size_label') }}</label>
                         <input id="cp-farm-size" type="number" step="0.01" min="0.01" name="farm_size_hectares" value="{{ old('farm_size_hectares', $primaryFarm?->farm_size_hectares ?? $profile?->farm_area) }}" class="form-control w-full @error('farm_size_hectares') is-invalid @enderror" placeholder="1.50" required>
+                        <x-hectare-hint />
                         @error('farm_size_hectares')<p class="text-sm text-red-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>

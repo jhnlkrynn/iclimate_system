@@ -70,7 +70,7 @@ return [
         'Inbred' => 'Karaniwang binhi na maaaring itabi at itanim muli sa susunod na taniman.',
     ],
     'farm_types' => ['Irrigated' => 'Patubig', 'Rainfed' => 'Sahod-ulan', 'not_specified' => 'Hindi nakasaad'],
-    'seasons' => ['ds' => 'Tag-araw', 'ws' => 'Tag-ulan'],
+    'seasons' => ['ds' => 'Tag-araw (Nob–Abr)', 'ws' => 'Tag-ulan (May–Okt)'],
     'maturity_bands' => ['early' => 'Maaga (≤110 araw)', 'medium' => 'Katamtaman (111–120)', 'late' => 'Matagal (>120)'],
     'units' => ['t_ha' => 't/ha', 'days' => 'araw', 'das' => 'araw', 'cm' => 'cm'],
 

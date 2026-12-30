@@ -168,7 +168,7 @@ class FarmerYieldPredictionPageTest extends TestCase
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('Dry season 2026–2027 · Farm 1 (Humayingan)')
+            ->assertSee('Dry season (Nov–Apr) 2026–2027 · Farm 1 (Humayingan)')
             ->assertSee('82 sacks per hectare')
             ->assertSee('(4.1 t/ha)')
             ->assertSee('Your whole farm (29.96 ha): about 2,457 sacks')
@@ -216,7 +216,7 @@ class FarmerYieldPredictionPageTest extends TestCase
 
         $this->actingAs($farmer)->get('/analysis/yield')
             ->assertOk()
-            ->assertSee('Wet season 2026 · Farm (Balibago)')
+            ->assertSee('Wet season (May–Oct) 2026 · Farm (Balibago)')
             ->assertSee('4.5 t/ha')
             ->assertSee('7 t');
     }

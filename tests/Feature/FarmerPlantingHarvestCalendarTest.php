@@ -119,7 +119,7 @@ class FarmerPlantingHarvestCalendarTest extends TestCase
         $calendar->assertSee('Planting – Ana Farmer')->assertDontSee('Ben Farmer');
 
         $this->actingAs($mao)->get(route('reports.index'))->assertOk()
-            ->assertSee('Lower Than Previous Yield')
+            ->assertSee('Forecast Below Past Average')
             ->assertSee('Ana Farmer')
             ->assertSee('3.50 t/ha')
             ->assertSee('4.00 t/ha')

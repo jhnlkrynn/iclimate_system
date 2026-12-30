@@ -135,7 +135,7 @@ class FilipinoLabelsTest extends TestCase
             'season' => 'Wet', 'farm_type' => 'Irrigated', 'farm_area_hectares' => 1.5, 'planting_date' => now()->toDateString(), 'status' => 'Planted']);
 
         $this->as($farmer)->get('/calendar')->assertOk()
-            ->assertSee('Cumba · Tag-ulan, Patubig')
+            ->assertSee('Cumba · Tag-ulan (May–Okt), Patubig')
             ->assertDontSee('Wet season, Irrigated');
 
         $this->assertSame('Maaaring Kailangan ng Dagdag na Patubig (24 Oras)', \App\Support\FarmerAdvisoryView::localizeTitle('24-Hour Supplemental Irrigation May Be Needed', 'fil'));

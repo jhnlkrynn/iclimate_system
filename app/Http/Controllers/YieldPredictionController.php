@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\PrepareCalculatorEstimate;
 use App\Jobs\RunYieldPredictionRequest;
 use App\Models\BarangayProfile;
 use App\Models\Farm;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Models\YieldPredictionRequest;
 use App\Services\Analytics\YieldSeasonComparison;
 use App\Services\Prediction\PredictionOrchestrator;
+use App\Services\Prediction\YieldCalculator;
 use App\Services\SystemAuditLogger;
 use App\Support\ActiveFarm;
 use App\Support\FarmerLanguage;
@@ -21,6 +23,7 @@ use App\Support\YieldCorrections;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -114,6 +117,40 @@ class YieldPredictionController extends Controller
         abort_if($farm === null, 404);
 
         return view('analysis.partials.yield-comparison', ['comparison' => $this->comparison($user, $farm, $data['season'])]);
+    }
+
+    /**
+     * The Yield & Input Calculator's table for the chosen season, water source and area (farmer and MAO). 202 while the
+     * queue works out the estimate: the page asks again.
+     */
+    public function calculator(Request $request, YieldCalculator $calculator): Response
+    {
+        $isMao = $request->user()->role === User::ROLE_MAO;
+        if (! $isMao) {
+            app()->setLocale(FarmerLanguage::resolve($request));
+        }
+        $data = $request->validate([
+            'season' => ['required', Rule::in([RiceSeason::WET, RiceSeason::DRY])],
+            'farm_type' => ['required', Rule::in(['Irrigated', 'Rainfed'])],
+            'area' => ['required', 'numeric', 'min:0.01', 'max:'.($isMao ? 100000 : 1000)],
+            'barangay' => ['nullable', Rule::in(LianBarangays::all())],
+        ]);
+        $area = round((float) $data['area'], 2);
+        $barangay = $data['barangay'] ?? null;
+
+        $estimate = $calculator->cached($data['season'], $data['farm_type'], $barangay, $area);
+        if ($estimate === null) {
+            PrepareCalculatorEstimate::start($data['season'], $data['farm_type'], $barangay, $area);
+            $estimate = $calculator->cached($data['season'], $data['farm_type'], $barangay, $area);   // a sync queue has already run it
+        }
+
+        return response()->view('analysis.partials.yield-calculator-result', [
+            'estimate' => $estimate,
+            'table' => $estimate === null ? null : $calculator->table($estimate, $data['farm_type'], $area),
+            'season' => $data['season'],
+            'farmType' => $data['farm_type'],
+            'area' => $area,
+        ], $estimate === null ? 202 : 200);
     }
 
     /** @return array<string, mixed>|null */

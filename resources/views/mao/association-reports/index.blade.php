@@ -29,8 +29,8 @@
                 <div class="col-md-5">
                     <label for="periodSeason" class="form-label">Reporting period</label>
                     <select id="periodSeason" class="form-select" name="season" required>
-                        <option value="Wet Season" data-code="WS" selected>Wet Season</option>
-                        <option value="Dry Season" data-code="DS">Dry Season</option>
+                        <option value="Wet Season" data-code="WS" selected>Wet Season (May–Oct)</option>
+                        <option value="Dry Season" data-code="DS">Dry Season (Nov–Apr)</option>
                     </select>
                 </div>
                 <div class="col-md-3">

@@ -13,8 +13,8 @@
     $heroWarningDay = in_array($f['message']['tone'] ?? null, ['watch', 'danger'], true);
     // 2026-11 Figma "Dashboard Redesign": Farm size, Expected harvest, Rainy days first, then the place figures.
     $hOut = $f['harvest'] ?? ['state' => 'nodata'];
-    $hasYieldPct = ($hOut['state'] ?? null) === 'ok' && is_numeric($hOut['yield'] ?? null) && is_numeric($hOut['usual'] ?? null) && (float) $hOut['usual'] > 0;
-    $hasUsualOnly = ! $hasYieldPct && is_numeric($hOut['usual'] ?? null);
+    $hasYieldAndUsual = ($hOut['state'] ?? null) === 'ok' && is_numeric($hOut['yield'] ?? null) && is_numeric($hOut['usual'] ?? null) && (float) $hOut['usual'] > 0;
+    $hasUsualOnly = ! $hasYieldAndUsual && is_numeric($hOut['usual'] ?? null);
     // UAT Form A item 10 (2026-11-30): five cards: farm size, rainy days, advisories in effect and hottest day come
     // first, then yield outlook; days to harvest is the hero's big number.
     $rank = ['farm' => 0, 'plantings' => 0, 'crop' => 1, 'stored-yield' => 2, 'expected' => 2, 'rain' => 3, 'advisories' => 4, 'hot' => 5, 'season' => 6, 'usual' => 7];
@@ -27,7 +27,7 @@
         + collect($tiles)->filter(fn (array $t) => in_array($t['key'], $mustKeys, true))->count();
     // TC-FDB-009 (2026-12-07): with the farm's own stored estimate ("Expected yield" tile) the monthly outlook is not shown.
     $hasStoredYield = collect($tiles)->contains(fn (array $t): bool => $t['key'] === 'stored-yield');
-    $showYieldOutlook = ! $hasStoredYield && ($hasYieldPct || $hasUsualOnly) && $shownCore < 5;
+    $showYieldOutlook = ! $hasStoredYield && ($hasYieldAndUsual || $hasUsualOnly) && $shownCore < 5;
     $fillersLeft = max(0, 5 - $shownCore - ($showYieldOutlook ? 1 : 0));
 @endphp
 {{-- On a warning day the message slot is empty, so the hero comes with the figures instead (dashboards/farmer/_hero).
@@ -41,7 +41,7 @@
     @foreach ($tiles as $tile)
         @continue($tile['key'] === 'risk')
         @if (in_array($tile['key'], $fillerKeys, true))
-            @continue($fillersLeft <= 0 || ($tile['key'] === 'usual' && ($hasYieldPct || $hasUsualOnly)))
+            @continue($fillersLeft <= 0 || ($tile['key'] === 'usual' && ($hasYieldAndUsual || $hasUsualOnly)))
             @php $fillersLeft--; @endphp
         @endif
         @php
@@ -72,20 +72,11 @@
             @if (! empty($tile['note']))<span class="fh-kpi-note" @if ($rainRanges) data-rain-card-note @endif>{{ $tile['note'] }}</span>@endif
         </button>
     @endforeach
-    @if ($hasYieldPct && $showYieldOutlook)
-        @php
-            $yoPct = (int) round(((float) $hOut['yield'] / (float) $hOut['usual']) * 100);
-            $yoDiff = (float) $hOut['yield'] - (float) $hOut['usual'];
-            $yoNote = abs($yoDiff) < 0.05
-                ? __('redesign.dashboard.same_as_average')
-                : ($yoDiff > 0
-                    ? __('redesign.dashboard.above_average', ['diff' => rtrim(rtrim(number_format($yoDiff, 2), '0'), '.')])
-                    : __('redesign.dashboard.below_average', ['diff' => rtrim(rtrim(number_format(abs($yoDiff), 2), '0'), '.')]));
-        @endphp
+    @if ($hasYieldAndUsual && $showYieldOutlook)
         <button type="button" class="fh-kpi" data-fh-kpi="yield-outlook" data-panel="expected-harvest" aria-haspopup="dialog" aria-controls="fhDrawer">
             <span class="fh-kpi-label"><span class="rd-kpi-icon-tile" aria-hidden="true">@include('dashboards.mao.icon', ['name' => 'yield'])</span><span>{{ __('redesign.dashboard.yield_outlook') }}</span><i class="ic-go" aria-hidden="true"></i></span>
-            <span class="fh-kpi-value"><span>{{ $yoPct }}%</span> <small>{{ __('redesign.dashboard.of_usual') }}</small></span>
-            <span class="fh-kpi-note">{{ $yoNote }}</span>
+            <span class="fh-kpi-value"><span>{{ number_format((float) $hOut['yield'], 2) }}</span> <small>t/ha</small></span>
+            <span class="fh-kpi-note">{{ __('redesign.dashboard.usual_value', ['value' => number_format((float) $hOut['usual'], 2)]) }}</span>
         </button>
     @elseif ($hasUsualOnly && $showYieldOutlook)
         <button type="button" class="fh-kpi" data-fh-kpi="yield-outlook" data-panel="expected-harvest" aria-haspopup="dialog" aria-controls="fhDrawer">

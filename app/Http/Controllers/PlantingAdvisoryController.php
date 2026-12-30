@@ -270,6 +270,12 @@ class PlantingAdvisoryController extends Controller
                 $sourceLower = strtolower(trim((string) $row->source));
                 $sourceGroup = str_contains($sourceLower, 'pagasa') ? 'pagasa' : 'local';
                 $autoKey = $typeKey.'|'.$sourceGroup.'|'.$barangayKey;
+                // PAGASA bulletins share one type, so a newer outlook must never hide a rain or thunderstorm warning:
+                // only a newer issue of the same bulletin for the same area ("Advisory No. 4" after "No. 3") replaces it.
+                if ($sourceGroup === 'pagasa') {
+                    $autoKey .= '|'.trim((string) preg_replace('/\s*(no\.?|#)?\s*\d+\w*/i', ' ', strtolower((string) $row->title)))
+                        .'|'.strtolower(trim((string) data_get($row->metadata, 'scope_name', '')));
+                }
                 if (isset($autoTypeBarangay[$autoKey])) {
                     continue;
                 }

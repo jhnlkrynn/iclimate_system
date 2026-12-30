@@ -126,9 +126,9 @@ class WeatherHeatMapTest extends TestCase
         $this->assertMatchesRegularExpression('/data-insight-farmers>.*?<strong>2<\/strong>/s', $html);
         $this->assertMatchesRegularExpression('/data-insight-area>.*?<strong>3.5 ha<\/strong>/s', $html);
         $this->assertMatchesRegularExpression('/data-insight-risk="(low|moderate|high|severe|nodata)"/', $html);
-        $this->assertStringContainsString('Wet 2025', $html);
+        $this->assertStringContainsString('Wet (May–Oct) 2025', $html);
         $this->assertStringContainsString('3.25</strong> t/ha', $html, 'area-weighted (4.0×10 + 3.0×30) / 40');
-        $this->assertStringContainsString('Dry 2025', $html);
+        $this->assertStringContainsString('Dry (Nov–Apr) 2025', $html);
         $this->assertStringNotContainsString('9.90', $html, 'another barangay\'s record is not shown');
 
         $this->actingAs($mao)->get(route('mao.barangays.insight', 'Atlantis'))->assertNotFound();

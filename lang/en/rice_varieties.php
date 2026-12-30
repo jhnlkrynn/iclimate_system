@@ -72,7 +72,7 @@ return [
         'Inbred' => 'Self-pollinated varieties whose harvested seeds can be saved and replanted next season.',
     ],
     'farm_types' => ['Irrigated' => 'Irrigated', 'Rainfed' => 'Rainfed', 'not_specified' => 'Not specified'],
-    'seasons' => ['ds' => 'Dry season', 'ws' => 'Wet season'],
+    'seasons' => ['ds' => 'Dry season (Nov–Apr)', 'ws' => 'Wet season (May–Oct)'],
     'maturity_bands' => ['early' => 'Early (≤110 days)', 'medium' => 'Medium (111–120)', 'late' => 'Late (>120)'],
     'units' => ['t_ha' => 't/ha', 'days' => 'days', 'das' => 'DAS', 'cm' => 'cm'],
 

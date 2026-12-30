@@ -53,7 +53,7 @@
         <dl class="fad-m-details">
             <div><dt>Date</dt><dd>{{ $date?->localFormat('F j, Y') ?? 'Not available' }}</dd></div>
             <div><dt>Location</dt><dd>Lian, Batangas</dd></div>
-            @if ($record->season)<div><dt>Season</dt><dd>{{ $record->season }} season</dd></div>@endif
+            @if ($record->season)<div><dt>Season</dt><dd>{{ \App\Support\RiceSeason::label($record->season) }}</dd></div>@endif
             <div><dt>Source</dt><dd>{{ \App\Services\Climate\ClimateRecordHistory::displaySource($record->source) ?: 'Not recorded' }}</dd></div>
             @if ($recorded)<div><dt>Recorded On</dt><dd>{{ $recorded->localFormat('F j, Y · g:i A') }}</dd></div>@endif
             @if ($updated && (! $recorded || $updated->gt($recorded)))<div><dt>Updated</dt><dd>{{ $updated->localFormat('F j, Y · g:i A') }}</dd></div>@endif

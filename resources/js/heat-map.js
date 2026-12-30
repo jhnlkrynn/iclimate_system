@@ -34,6 +34,7 @@ export function initHeatMap() {
     let period = new URL(window.location.href).searchParams.get('range') === '2weeks' ? '2weeks' : 'week';
     const initialLayer = new URL(window.location.href).searchParams.get('layer');
     if (initialLayer && (data.layers || []).includes(initialLayer)) range = initialLayer;
+    let caseSeason = root.querySelector('[data-heat-map-case-season]')?.value || 'current';   // Cases layer: current | previous | all
     let selected = null;
     const detailCache = new Map();
     let detailController = null;
@@ -43,38 +44,28 @@ export function initHeatMap() {
     const labelOf = (level) => data.labelsByRange?.[range]?.[level] || data.labels?.[level] || '';
     // SQA 2026-12-05 (TC-HMP-004): a barangay the MAO marked drought-prone gets a thick dark-orange outline on that layer.
     const isProne = (name) => (data.prone?.[range] || []).includes(name);
-    const caseColorFor = (name, level) => {
-        if (range === 'yield' || level === 'nodata') return data.colors?.[level] || '#8a939b';
-        const cases = Number(data.cases?.[name] || 0);
-        if (cases >= 6) return '#7f0000';
-        if (cases >= 3) return '#c62828';
-        if (cases >= 1 && (level === 'high' || level === 'severe' || level === 'moderate')) return '#ef5350';
-        return data.colors?.[level] || '#8a939b';
-    };
     const styleFor = (name, hovered = false) => {
         const level = levelOf(name);
         const isSelected = name === selected;
         const prone = isProne(name);
-        const cases = Number(data.cases?.[name] || 0);
+        const isCases = range === 'cases';   // light-to-dark red: opaque enough that the shades match the legend
         return {
             pane: 'hmxPolygons',
             color: isSelected ? '#111c17' : prone ? '#9a3412' : name === own ? '#0d47a1' : '#26352f',
             weight: isSelected ? 4 : prone ? 4 : name === own ? 3.5 : hovered ? 3 : 1.4,
             opacity: 1,
-            fillColor: caseColorFor(name, level),   // TC-HMP-005: yield layer coloured by value; darker red = more cases
-            fillOpacity: isSelected ? 0.85 : (cases >= 3 && range !== 'yield' ? 0.75 : 0.56),
+            fillColor: data.colors?.[level] || '#8a939b',   // TC-HMP-005: the yield layer is always coloured by value
+            fillOpacity: isCases ? 0.9 : isSelected ? 0.78 : 0.56,
             dashArray: level === 'nodata' ? '4 4' : undefined,
         };
     };
-    // Panel revision 2.1: name, risk level, occurrences/cases, the main weather factor and the possible crop impact.
+    // Panel revision 2.1: name, risk level (Cases layer: the number of cases), the main weather factor and the possible crop impact.
     const tooltipFor = (name) => {
         const level = levelOf(name);
         const detail = data.details?.[range]?.[name] || {};
-        const cases = Number(data.cases?.[name] || 0);
-        const dot = `<span class="hmx-tip-dot" style="background:${escapeHtml(caseColorFor(name, level))}"></span>`;
+        const dot = `<span class="hmx-tip-dot" style="background:${escapeHtml(data.colors?.[level] || '#9CA3AF')}"></span>`;
         return `<strong>${escapeHtml(displayName(name))}</strong>${name === own ? ` <span class="your-barangay-pill">${escapeHtml(data.yours)}</span>` : ''}`
-            + `<br>${dot}<b>${escapeHtml(labelOf(level))}</b>`
-            + (range !== 'yield' ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.caseLabel || 'Cases')}:</em> <strong>${cases}</strong></span>` : '')
+            + `<br>${dot}<b>${escapeHtml(range === 'cases' ? (data.caseTexts?.[name] || labelOf(level)) : labelOf(level))}</b>`
             + (range === 'yield' && yieldValues[name] != null ? `<br><b data-heat-map-tip-value>${escapeHtml(tHa(yieldValues[name]))}</b>` : '')
             + (detail.factor ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.detailLabels?.factor || '')}:</em> ${escapeHtml(detail.factor)}</span>` : '')
             + (detail.impact ? `<br><span class="hmx-tip-line"><em>${escapeHtml(data.detailLabels?.impact || '')}:</em> ${escapeHtml(detail.impact)}</span>` : '');
@@ -100,6 +91,11 @@ export function initHeatMap() {
         });
         const layerSelect = root.querySelector('[data-heat-map-layer]');
         if (layerSelect) layerSelect.value = isLayer ? range : '';
+        // The Cases layer counts a rice season, so its season choice takes the place of [This Week] / [2 Weeks].
+        const weeks = root.querySelector('[data-heat-map-weeks]');
+        if (weeks) weeks.hidden = range === 'cases';
+        const seasonWrap = root.querySelector('[data-heat-map-case-season-wrap]');
+        if (seasonWrap) seasonWrap.hidden = range !== 'cases';
         layers.forEach((layer, name) => layer.setStyle(styleFor(name)));
         if (selected) layers.get(selected)?.bringToFront();
         drawValueLabels();
@@ -231,6 +227,13 @@ export function initHeatMap() {
         const view = root.querySelector(`[data-heat-map-view="${range}:summary"]`);
         if (!view) return;
         if (range === 'yield') return renderYieldPanel(view, payload);
+        if (range === 'cases') {   // written by the server in the reader's language (heat-map/cases-*.blade.php)
+            view.innerHTML = payload.html;
+            const legend = root.querySelector('[data-heat-map-legend="cases"]');
+            if (legend) legend.innerHTML = payload.legend;
+            views = [...root.querySelectorAll('[data-heat-map-view]')];
+            return;
+        }
         const rows = Array.isArray(payload.barangays) ? payload.barangays.slice() : [];
         const order = { drought_prone: -1, flood_prone: 0, severe: 0, high: 0, moderate: 1, low: 2, unavailable: 3 };   // TC-HMP-004: MAO-marked first
         rows.sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9) || String(a.name).localeCompare(String(b.name)));
@@ -282,6 +285,7 @@ export function initHeatMap() {
             const url = new URL(canvas.dataset.layerApiUrl, window.location.origin);
             url.searchParams.set('layer', key === 'week' || key === '2weeks' ? 'weather_risk' : key);
             url.searchParams.set('period', selectedPeriod);
+            if (key === 'cases') url.searchParams.set('season', caseSeason);
             const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: apiController.signal });
             if (!response.ok) throw new Error(`Map data request failed (${response.status})`);
             const payload = await response.json();
@@ -291,6 +295,7 @@ export function initHeatMap() {
             data.details[key] = {};
             data.labelsByRange[key] = data.labelsByRange[key] || {};
             payload.barangays.forEach((entry) => { const name = canonicalName(entry.name); if (name) { data.levels[key][name] = entry.level === 'unavailable' ? 'nodata' : entry.level; data.labelsByRange[key][entry.level] = entry.label || entry.level; data.details[key][name] = { factor: (entry.drivers || []).join(', '), impact: entry.details?.reason || '' }; } });
+            if (key === 'cases') data.caseTexts = Object.fromEntries(payload.barangays.map((entry) => [canonicalName(entry.name), entry.text]));
             renderApiPanel(payload);
             if (apiStatus) { apiStatus.hidden = true; apiStatus.textContent = ''; }
             show();
@@ -303,7 +308,7 @@ export function initHeatMap() {
     // The Expected yield detail follows [This Week] / [2 Weeks] (?period=); the other ranges ignore it.
     const detailUrl = (key, name) => (canvas?.dataset.detailUrlTemplate || '')
         .replace('__RANGE__', encodeURIComponent(key))
-        .replace('__BARANGAY__', encodeURIComponent(name)) + (key === 'yield' ? `?period=${encodeURIComponent(period)}` : '');
+        .replace('__BARANGAY__', encodeURIComponent(name)) + (key === 'yield' ? `?period=${encodeURIComponent(period)}` : key === 'cases' ? `?season=${encodeURIComponent(caseSeason)}` : '');
     const detailLoading = () => {
         if (!detailContainer) return;
         detailContainer.innerHTML = '<section class="hmx-view"><p class="hmx-text" role="status"></p></section>';
@@ -313,7 +318,7 @@ export function initHeatMap() {
     const loadDetail = async (name) => {
         if (!detailContainer || !name) return;
         const version = data.versions?.[range] || '';
-        const cacheKey = `${range}:${name}:${version}:${range === 'yield' ? period : ''}`;
+        const cacheKey = `${range}:${name}:${version}:${range === 'yield' ? period : range === 'cases' ? caseSeason : ''}`;
         const cached = detailCache.get(cacheKey);
         if (cached) {
             detailContainer.innerHTML = cached;
@@ -385,9 +390,20 @@ export function initHeatMap() {
         show();
         void fetchLayer(range, period);
     };
+    const setCaseSeason = (key) => {
+        caseSeason = key;
+        const url = new URL(window.location.href);
+        url.searchParams.set('season', caseSeason);
+        window.history.replaceState(null, '', url);
+        detailController?.abort();
+        detailSequence += 1;
+        void fetchLayer(range, period);
+        if (selected) void loadDetail(selected);
+    };
     // Manuscript – Naicel: choosing a map layer shows it; the empty choice goes back to this week's risk.
     root.addEventListener('change', (event) => {
         if (event.target.matches('[data-heat-map-layer]')) setLayer(event.target.value || '');
+        if (event.target.matches('[data-heat-map-case-season]')) setCaseSeason(event.target.value);
     });
 
     root.addEventListener('click', (event) => {
@@ -414,7 +430,7 @@ export function initHeatMap() {
             const target = root.querySelector(`[data-heat-map-view="${CSS.escape(source.dataset.heatMapView)}"]`);
             if (target) target.innerHTML = source.innerHTML;
         });
-        ['[data-heat-map-legend="risk"]', '[data-heat-map-mine]'].forEach((selector) => {   // Manuscript – Naicel: the risk legend (layer legends come first now)
+        ['[data-heat-map-legend="risk"]', '[data-heat-map-legend="cases"]', '[data-heat-map-mine]'].forEach((selector) => {   // Manuscript – Naicel: the risk legend (layer legends come first now)
             const target = root.querySelector(selector);
             const source = fresh.querySelector(selector);
             if (target && source) target.innerHTML = source.innerHTML;
@@ -424,7 +440,7 @@ export function initHeatMap() {
         if (selected && data.levels?.[range]?.[selected] === undefined) selected = null;
         show();
     };
-    const hasRating = (levels) => Object.values(levels || {}).some((range) => Object.values(range || {}).some((level) => level !== 'nodata'));
+    const hasRating = (levels) => Object.entries(levels || {}).some(([key, range]) => key !== 'cases' && Object.values(range || {}).some((level) => level !== 'nodata'));
     const missing = (levels) => Object.values(levels || {}).some((range) => Object.values(range || {}).includes('nodata'));
     let refreshTimer = null;
     let refreshController = null;
@@ -505,7 +521,7 @@ export function initHeatMap() {
         }
     };
     window.addEventListener('pagehide', () => liveController?.abort(), { once: true });
-    initLiveRefresh({ root, refresh: liveRefresh, areas: ['risk', 'weather', 'barangays', 'planting', 'yield'] });
+    initLiveRefresh({ root, refresh: liveRefresh, areas: ['risk', 'weather', 'barangays', 'planting', 'yield', 'typhoon'] });
 
     if (!canvas || !window.L) return;
     void fetchLayer(range, period);

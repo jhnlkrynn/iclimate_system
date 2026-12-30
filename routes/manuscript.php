@@ -116,6 +116,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::middleware(['role:'.User::ROLE_FARMER, 'farmer.language'])->group(function () {
             Route::get('yield', [YieldPredictionController::class, 'farmer'])->name('yield');
             Route::get('yield/comparison', [YieldPredictionController::class, 'farmerComparison'])->middleware('throttle:60,1,get-analysis-yield-comparison')->name('yield.comparison');
+            Route::get('yield/calculator', [YieldPredictionController::class, 'calculator'])->middleware('throttle:90,1,get-analysis-yield-calculator')->name('yield.calculator');
             Route::post('yield', [YieldPredictionController::class, 'farmerStore'])->middleware('throttle:10,1,post-analysis-yield')->name('yield.store');
             Route::post('yield/{prediction}/useful', [YieldPredictionController::class, 'useful'])->whereNumber('prediction')->middleware('throttle:30,1,post-analysis-yield-useful')->name('yield.useful');
         });
@@ -123,6 +124,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('prediction')->name('yield.status');
         Route::middleware('role:'.User::ROLE_MAO)->group(function () {
             Route::get('forecast', [YieldPredictionController::class, 'mao'])->name('forecast');
+            Route::get('forecast/calculator', [YieldPredictionController::class, 'calculator'])->middleware('throttle:90,1,get-analysis-forecast-calculator')->name('forecast.calculator');
             Route::post('forecast', [YieldPredictionController::class, 'maoStore'])->middleware('throttle:20,1,post-analysis-forecast')->name('forecast.store');
         });
     });

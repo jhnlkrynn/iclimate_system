@@ -26,6 +26,7 @@ use App\Services\Analytics\FarmerDashboardService;
 use App\Services\Analytics\MaoDashboardService;
 use App\Services\Analytics\MaoHomeService;
 use App\Services\FarmerOrganizationSummaryService;
+use App\Services\Risk\HeatMapCases;
 use App\Services\Risk\HeatMapPanel;
 use App\Services\SystemAuditLogger;
 use App\Services\TyphoonSafetyService;
@@ -243,6 +244,8 @@ class DashboardController extends Controller
             $floodApi = rescue(fn (): array => app(\App\Services\Risk\HeatMapLayerService::class)->get('flood', 'week', $user), [], false);
             $layers['flood']['api_summary'] = $floodApi['summary'] ?? [];
         }
+        // Recorded cases per barangay (HeatMapCases): its own layer, counted for ?season=current|previous|all.
+        $layers[HeatMapCases::KEY] = app(HeatMapCases::class)->layer($user, HeatMapCases::periodKey($request->query('season')), $locale);
         $requested = (string) $request->query('range');
 
         return view('heat-map.index', [
@@ -271,6 +274,9 @@ class DashboardController extends Controller
         };
         $user = $request->user();
         $locale = $user?->role === User::ROLE_FARMER ? FarmerLanguage::resolve($request) : 'en';
+        if ($range === HeatMapCases::KEY) {
+            return $this->heatMapCaseDetail($user, $barangay, HeatMapCases::periodKey($request->query('season')), $locale);
+        }
         $yieldPeriod = $request->query('period') === '2weeks' ? '2weeks' : 'week';
         $layers = rescue(fn (): array => app(\App\Services\Risk\BarangayMapLayers::class)->layers($locale, '2weeks', $yieldPeriod), [], false);
         $ranges = $panel->ranges($locale) + $layers;
@@ -289,6 +295,28 @@ class DashboardController extends Controller
                 'b' => $selected,
                 'locale' => $locale,
                 'showNumbers' => $user?->role !== User::ROLE_FARMER,
+                't' => fn (string $key, array $replace = []) => trans('farmer.heat_map.'.$key, $replace, $locale),
+            ])->render(),
+        ]);
+    }
+
+    /** The Cases layer's detail: total and count by type, with farmer names for MAO only (HeatMapCases decides). */
+    private function heatMapCaseDetail(?User $user, string $barangay, string $season, string $locale): JsonResponse
+    {
+        $cases = app(HeatMapCases::class);
+        $canonical = LianBarangays::canonicalName($barangay);
+        abort_if($canonical === null, 404);
+        $layer = $cases->layer($user, $season, $locale);
+
+        return response()->json([
+            'range' => HeatMapCases::KEY,
+            'barangay' => $canonical,
+            'updated_at' => null,
+            'html' => view('heat-map.cases-detail', [
+                'r' => $layer,
+                'b' => $layer['barangays'][$canonical],
+                'records' => $cases->records($user, $canonical, $season),
+                'locale' => $locale,
                 't' => fn (string $key, array $replace = []) => trans('farmer.heat_map.'.$key, $replace, $locale),
             ])->render(),
         ]);
@@ -400,7 +428,7 @@ class DashboardController extends Controller
             'weather' => $liveWeather,
             'source_label' => $liveWeather
                 ? $source.' live weather for '.$locationName
-                : 'Updating… (using stored climate records)',
+                : 'Updating… (using weather records)',
             'checked_at' => now((string) config('services.weather.timezone', 'Asia/Manila'))->toIso8601String(),
         ]);
     }
@@ -512,7 +540,7 @@ class DashboardController extends Controller
     private function maoOperationsWeatherDataSource(?array $liveWeather): string
     {
         if (! $liveWeather) {
-            return 'Stored climate records';
+            return 'Weather records';
         }
         // The stored reading names its place either as text or as {name, province, ...}.
         $location = data_get($liveWeather, 'location');

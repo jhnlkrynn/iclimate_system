@@ -10,7 +10,7 @@
         $level = fn (?string $l) => match ($l) { 'High' => 'is-high', 'Moderate' => 'is-moderate', 'Low' => 'is-low', default => '' };
         $years = $result['years'] ?? [];
         $span = $years === [] ? '' : (count($years) > 1 ? reset($years).'–'.end($years) : (string) reset($years));
-        $seasonText = match ($filters['season'] ?? null) { 'Wet' => 'the wet season', 'Dry' => 'the dry season', default => 'both seasons' };
+        $seasonText = match ($filters['season'] ?? null) { 'Wet' => 'the wet season (May–Oct)', 'Dry' => 'the dry season (Nov–Apr)', default => 'both seasons' };
     @endphp
     <div class="mfd itd itp">
         @include('partials.staff.forecast-hero', ['title' => __('redesign.staff.impact.title'), 'lede' => __('redesign.staff.impact.lede')])

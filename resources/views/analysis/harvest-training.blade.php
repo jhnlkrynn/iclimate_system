@@ -35,7 +35,7 @@
                                     <tr>
                                         <td><strong>{{ $b['barangay'] }}</strong></td>
                                         <td>{{ $b['farm_type'] }}</td>
-                                        <td>{{ $b['season'] }}</td>
+                                        <td>{{ $b['season'] ? \App\Support\RiceSeason::label($b['season']) : '—' }}</td>
                                         <td>
                                             <div>{{ __('yield_request.training_progress', ['barangay' => $b['barangay'], 'farm_type' => strtolower($b['farm_type']), 'count' => $b['count'], 'target' => $target]) }}</div>
                                             <div class="progress mt-1" style="height: 6px; max-width: 180px;">

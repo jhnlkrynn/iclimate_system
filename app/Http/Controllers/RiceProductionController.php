@@ -314,7 +314,7 @@ class RiceProductionController extends CrudController
     {
         $this->fields = [
             ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(self::formBarangays(), self::formBarangays())],   // SQA 2026-12-04 (TC-BRG-002)
-            ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => 'Wet', 'Dry' => 'Dry']],
+            ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => \App\Support\RiceSeason::label('Wet'), 'Dry' => \App\Support\RiceSeason::label('Dry')]],
             ['name' => 'irrigation_type', 'label' => 'Irrigation Type', 'type' => 'select', 'options' => ['Irrigated' => 'Irrigated', 'Rainfed' => 'Rainfed / Non-irrigated', 'Not Available' => 'Not Available']],
             // Panel revision 1.2: yield is t/ha. Leave it blank and it is worked out as total harvest (tons) ÷ area harvested.
             ['name' => 'yield_per_hectare', 'label' => 'Yield (t/ha) – leave blank to compute from total harvest ÷ area harvested', 'type' => 'number', 'step' => '0.01'],

@@ -25,6 +25,7 @@ class FarmerStoredEstimateGateTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo(now()->startOfSecond());   // the page prints its clock with milliseconds: "14.654" would match "4.65"
         Http::fake(['*' => Http::response(['error' => 'unavailable'], 500)]);
         config(['prediction.rice_yield.gate' => 'withhold', 'prediction.rice_yield.accuracy_verified' => false]);
     }

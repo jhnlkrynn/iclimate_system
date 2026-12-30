@@ -109,6 +109,20 @@ class FarmerAdvisoryLocalizationTest extends TestCase
         $this->assertStringContainsString('Prenza MAO Notice', $this->page($this->farmer('Prenza')));
     }
 
+    public function test_a_newer_issue_of_the_same_pagasa_bulletin_replaces_the_older_one_only(): void
+    {
+        $this->pagasa('Rainfall Advisory No. 3', 'Lian, Batangas may have moderate rain.', 'province', 'Lian, Batangas');
+        $this->travel(5)->minutes();
+        $this->pagasa('Rainfall Advisory No. 4', 'Lian, Batangas may have light rain.', 'province', 'Lian, Batangas');
+        $this->pagasa('PAGASA Weekly Weather Outlook', 'The rest of the country will have fair weather.', 'regional', 'National outlook (includes Lian, Batangas)');
+
+        $html = $this->page($this->farmer('San Diego'));
+
+        $this->assertStringContainsString('Rainfall Advisory No. 4', $html);
+        $this->assertStringNotContainsString('Rainfall Advisory No. 3', $html);
+        $this->assertStringContainsString('PAGASA Weekly Weather Outlook', $html);
+    }
+
     public function test_a_farmer_without_a_barangay_still_gets_lian_advice(): void
     {
         $this->seedAdvisories();

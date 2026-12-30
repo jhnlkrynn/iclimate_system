@@ -490,7 +490,7 @@ return [
     'production' => [
         'title' => 'Past harvest record for :barangay',
         'line' => ':yield t/ha (:when:season)',
-        'season' => ['wet' => ', Wet season', 'dry' => ', Dry season'],
+        'season' => ['wet' => ', Wet season (May–Oct)', 'dry' => ', Dry season (Nov–Apr)'],
         'note' => 'A recorded past harvest, not this season.',
         'view' => 'View Rice Production',
     ],
@@ -834,7 +834,7 @@ return [
         ],
         'harvest' => [
             'title' => 'Expected yield this season',
-            'season' => ['wet' => 'Wet season :year', 'dry' => 'Dry season :years'],
+            'season' => ['wet' => 'Wet season (May–Oct) :year', 'dry' => 'Dry season (Nov–Apr) :years'],
             'compare' => ['typical' => 'Normal', 'above' => 'Higher', 'below' => 'Lower'],
             'compare_note' => 'Compared with the usual Lian yield.',
             'preparing' => 'Your estimate is being prepared.',
@@ -897,7 +897,7 @@ return [
         'event_planting' => 'Planting',
         'event_harvest' => 'Expected harvest',
         'open_calendar' => 'Open Calendar',
-        'season_names' => ['wet' => 'Wet season', 'dry' => 'Dry season'],
+        'season_names' => ['wet' => 'Wet season (May–Oct)', 'dry' => 'Dry season (Nov–Apr)'],
         'statuses' => [
             'upcoming_planting' => 'Planting soon',
             'planted' => 'Growing',
@@ -1182,7 +1182,33 @@ return [
         'and' => 'and',
         'days_count' => ':count days',
         // Manuscript – Naicel (2026-10-08): map layers next to This Week / 2 Weeks (App\Services\Risk\BarangayMapLayers).
+        // Cases layer (HeatMapCases): recorded events only, never forecasts or risk ratings.
+        'cases' => [
+            'title' => 'Recorded cases by barangay',
+            'period' => 'Period',
+            'periods' => ['current' => 'This season', 'previous' => 'Last season', 'all' => 'All records'],
+            'season' => ['wet' => 'Wet season (:from – :to)', 'dry' => 'Dry season (:from – :to)'],
+            'all_records' => 'All records',
+            'count' => '{0} No cases|{1} :count case|[2,*] :count cases',
+            'total' => '{1} :count case in Lian|[2,*] :count cases in Lian',
+            'none' => 'No cases recorded for this period.',
+            'zero' => 'No cases',
+            'between' => ':from–:to cases',
+            'or_more' => ':from or more cases',
+            'by_type' => 'Cases by type',
+            'types' => ['harvest' => 'Harvest below the expected yield', 'help' => 'Farmer needed help in a typhoon'],
+            'farmers' => 'Farmers',
+            'harvest_line' => 'Harvested :actual t/ha, expected :predicted t/ha',
+            'help_line' => 'Needed help: :event',
+            'demo' => '{1} :count demo record is not counted.|[2,*] :count demo records are not counted.',
+            'unplaced' => '{1} :count case has no Lian barangay and is not on the map.|[2,*] :count cases have no Lian barangay and are not on the map.',
+            'what' => 'A case is a harvest below the expected yield, or a farmer who answered "Needs Help" in a typhoon.',
+            'source' => 'From harvests and typhoon answers recorded in iClimate.',
+        ],
         'layers' => [
+            'cases' => 'Cases',
+            'cases_title' => 'Recorded cases by barangay',
+            'cases_empty' => 'No cases recorded',
             'label' => 'Map layer',
             'flood' => 'Flood-prone',
             'drought' => 'Drought-prone',
@@ -1308,7 +1334,7 @@ return [
     'calendar_page' => [
         // TC-LOC-001 (2026-12-07): a planting plan's line on the calendar.
         'plan_summary' => ':season season, :farm_type',
-        'season_words' => ['wet' => 'Wet', 'dry' => 'Dry'],
+        'season_words' => ['wet' => 'Wet (May–Oct)', 'dry' => 'Dry (Nov–Apr)'],
         'farm_type_words' => ['irrigated' => 'Irrigated', 'rainfed' => 'Rainfed'],
         'kicker' => 'Planning',
         'title' => 'Calendar',
@@ -1455,7 +1481,7 @@ return [
         'risk' => ['label' => 'Barangay risk this week'],
         'advisories' => ['label' => 'Advisories in effect', 'note' => 'For your barangay and all of Lian', 'none' => 'No advisory right now'],
         'hot' => ['label' => 'Hottest day, next 7 days'],
-        'season' => ['wet' => 'Days left in the wet season', 'dry' => 'Days left in the dry season', 'ends' => 'Ends :date'],
+        'season' => ['wet' => 'Days left in the wet season (May–Oct)', 'dry' => 'Days left in the dry season (Nov–Apr)', 'ends' => 'Ends :date'],
         'usual' => ['label' => 'Usual yield in Lian', 'note' => 'This month, from past harvests'],
         // 2026-11-22: a card's summary panel on the dashboard (dashboards/farmer/detail.blade.php).
         'detail' => [

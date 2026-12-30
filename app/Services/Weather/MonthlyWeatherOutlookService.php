@@ -171,7 +171,7 @@ final class MonthlyWeatherOutlookService
         $activeSeason = ! empty($mp['season']) ? ucfirst(strtolower((string) $mp['season'])) : (\App\Models\ClimateRecord::seasonForMonth($month->month) === 'Wet' ? 'Wet' : 'Dry');
 
         return [
-            'season' => ['wet' => 'May–October', 'dry' => 'November–April', 'active' => $activeSeason, 'month' => $name],
+            'season' => ['wet' => \App\Support\RiceSeason::months('Wet', 'en'), 'dry' => \App\Support\RiceSeason::months('Dry', 'en'), 'active' => $activeSeason, 'month' => $name],
             'rainfall' => $rain,
             'temperature' => $temp,
         ];
@@ -194,12 +194,12 @@ final class MonthlyWeatherOutlookService
         if ($mp['rainfall_mm'] !== null && ($baseline['avg']['rainfall'] ?? 0) > 0) {
             $ratio = $mp['rainfall_mm'] / $baseline['avg']['rainfall'];
             $class = $ratio > self::RAIN_ABOVE ? 'Above Normal' : ($ratio < self::RAIN_BELOW ? 'Below Normal' : 'Near Normal');
-            $out[] = ['label' => 'Rainfall Outlook', 'value' => $class, 'detail' => sprintf('Estimate is %d%% of %s.', round($ratio * 100), $basis)];
+            $out[] = ['label' => 'Rainfall Outlook', 'value' => $class, 'detail' => sprintf('Estimate: %s mm. %s: %s mm.', number_format((float) $mp['rainfall_mm'], 1), ucfirst($basis), number_format((float) $baseline['avg']['rainfall'], 1))];
         }
         if ($mp['temperature_c'] !== null && ($baseline['avg']['temperature'] ?? null) !== null) {
             $diff = $mp['temperature_c'] - $baseline['avg']['temperature'];
             $class = $diff > self::TEMP_BAND ? 'Above Normal' : ($diff < -self::TEMP_BAND ? 'Below Normal' : 'Near Normal');
-            $out[] = ['label' => 'Temperature Outlook', 'value' => $class, 'detail' => sprintf('Estimate is %+.1f°C compared with %s.', $diff, $basis)];
+            $out[] = ['label' => 'Temperature Outlook', 'value' => $class, 'detail' => sprintf('Estimate: %s°C. %s: %s°C.', number_format((float) $mp['temperature_c'], 1), ucfirst($basis), number_format((float) $baseline['avg']['temperature'], 1))];
         }
 
         return $out;

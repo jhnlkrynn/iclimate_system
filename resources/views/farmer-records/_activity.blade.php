@@ -44,6 +44,7 @@
             <label class="fmf-field">
                 <span>{{ app()->getLocale() === 'fil' ? 'Laki ng inani (ektarya)' : 'Area harvested (hectares)' }}</span>
                 <input class="fad-input" type="number" id="ysArea" min="0.01" step="0.01" inputmode="decimal" value="{{ $yieldSurvey['area'] ?? '' }}">
+                <x-hectare-hint />
             </label>
             @include('partials.yield-converter', ['target' => '[name=actual_yield]', 'area' => '#ysArea', 'converterInput' => 'fad-input', 'converterHelp' => 'fad-support'])
             <p class="fad-support">{{ __('farmer.yield_survey.hint') }}</p>

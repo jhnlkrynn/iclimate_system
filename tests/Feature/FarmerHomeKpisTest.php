@@ -305,7 +305,7 @@ class FarmerHomeKpisTest extends TestCase
         // Since 2026-11-30 Lian's usual yield is the Yield comparison card's "Usual" row (it was its own card before).
         $this->assertSame(1, preg_match('#<div class="rd-yc-row is-usual">(.*?)</div>#s', $html, $usual));
         $this->assertStringContainsString('4.00 t/ha', strip_tags($usual[1]));
-        $this->assertStringContainsString('Days left in the wet season 25 days Ends Oct 31', (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
+        $this->assertStringContainsString('Days left in the wet season (May–Oct) 25 days Ends Oct 31', (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
         $this->assertSame(1, preg_match('#<section class="fh-kpis"[^>]*data-fh-kpis>(.*?)</section>#s', $html, $m));
         $text = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[1])));
         $this->assertStringContainsString('Advisories in effect 0 No advisory right now', $text);
@@ -325,7 +325,7 @@ class FarmerHomeKpisTest extends TestCase
         // Nothing of the farmer's own: the four place figures.
         $sparse = $tiles(null, ['state' => 'nodata'], ['state' => 'nodata', 'days' => []]);
         $this->assertSame(['advisories', 'hot', 'risk', 'season', 'usual'], array_keys($sparse));
-        $this->assertSame(['Days left in the wet season', '25', 'days', 'Ends Oct 31'], [$sparse['season']['label'], $sparse['season']['value'], $sparse['season']['unit'], $sparse['season']['note']]);
+        $this->assertSame(['Days left in the wet season (May–Oct)', '25', 'days', 'Ends Oct 31'], [$sparse['season']['label'], $sparse['season']['value'], $sparse['season']['unit'], $sparse['season']['note']]);
         $this->assertSame(['Low', 'Prenza'], [$sparse['risk']['value'], $sparse['risk']['note']]);
         $this->assertSame(['33', '°C', 'Sat 10'], [$sparse['hot']['value'], $sparse['hot']['unit'], $sparse['hot']['note']]);
         $this->assertSame(['4.00', 't/ha'], [$sparse['usual']['value'], $sparse['usual']['unit']]);

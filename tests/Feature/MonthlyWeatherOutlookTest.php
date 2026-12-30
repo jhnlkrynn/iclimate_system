@@ -114,8 +114,8 @@ class MonthlyWeatherOutlookTest extends TestCase
 
         // App\Support\RiceSeason: wet May–October (so October is wet), dry November–April.
         $this->assertSame('Wet', $cards['season']['active']);
-        $this->assertSame('May–October', $cards['season']['wet']);
-        $this->assertSame('November–April', $cards['season']['dry']);
+        $this->assertSame('May–Oct', $cards['season']['wet']);
+        $this->assertSame('Nov–Apr', $cards['season']['dry']);
 
         $this->assertTrue($cards['rainfall']['available']);
         $this->assertSame('Above Normal', $cards['rainfall']['status']);

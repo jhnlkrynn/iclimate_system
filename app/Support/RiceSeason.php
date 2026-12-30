@@ -58,7 +58,26 @@ final class RiceSeason
         return ['season' => self::DRY, 'start' => $date->setDate($startYear, 11, 1)->startOfDay(), 'end' => $date->setDate($startYear + 1, 4, 30)->endOfDay()];
     }
 
-    /** Input encoding for the deployed rice-yield model only (see the class note). */
+    /** The season's months in words, from the calendar above: "May–Oct" / "Nov–Apr" (Filipino "May–Okt" / "Nob–Abr"). */
+    public static function months(string $season, ?string $locale = null): string
+    {
+        $wet = stripos(trim($season), 'w') === 0   /* Wet, Wet Season, WS */;
+        [$first, $last] = $wet ? [min(self::WET_MONTHS), max(self::WET_MONTHS)] : [max(self::WET_MONTHS) + 1, min(self::WET_MONTHS) - 1];
+        $name = fn (int $month): string => \Carbon\CarbonImmutable::create(2026, $month, 1)->locale($locale ?? app()->getLocale())->translatedFormat('M');
+
+        return $name($first).'–'.$name($last);
+    }
+
+    /** "Wet (May–Oct) 2026" / "Dry (Nov–Apr) 2025–2026" (Filipino "Tag-ulan (May–Okt) 2026"); $startYear = the year the season starts. */
+    public static function label(string $season, ?int $startYear = null, ?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $wet = stripos(trim($season), 'w') === 0   /* Wet, Wet Season, WS */;
+        $name = $locale === 'fil' ? ($wet ? 'Tag-ulan' : 'Tag-araw') : ($wet ? self::WET : self::DRY);
+
+        return $name.' ('.self::months($season, $locale).')'.($startYear === null ? '' : ' '.($wet ? $startYear : $startYear.'–'.($startYear + 1)));
+    }
+
     /**
      * The harvest month of the iClimate season that contains $date: Wet (May-Oct) harvests around September, Dry
      * (Nov-Apr) around March of the year it ends — the months YieldPredictionRequest::HARVEST_MONTH names. Every
@@ -77,6 +96,7 @@ final class RiceSeason
         return $harvest->lt($current) ? $current : $harvest;
     }
 
+    /** Input encoding for the deployed rice-yield model only (see the class note). */
     public static function forTrainedYieldModel(int $month): string
     {
         return in_array($month, self::TRAINED_YIELD_MODEL_WET_MONTHS, true) ? self::WET : self::DRY;

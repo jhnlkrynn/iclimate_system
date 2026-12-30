@@ -2,6 +2,7 @@
 
 // Mga bukid ng magsasaka (Aking mga Bukid, ang pagpili ng bukid, Magdagdag/Baguhin ang Bukid, mapa ng bukid).
 return [
+    'hectare_hint' => '1 ektarya = 10,000 metro kuwadrado',
     'title' => 'Aking mga Bukid',
     'intro' => 'May sariling lokasyon, laki, mapa at plano sa pagtatanim ang bawat bukid.',
     'select_label' => 'Aking Bukid',

@@ -291,12 +291,6 @@
                         <tbody>
                             @foreach ($harvests as $row)
                                 @php
-                                    $seasonStr = (string) ($row['season'] ?? '');
-                                    $seasonMonths = stripos($seasonStr, 'Wet') !== false || stripos($seasonStr, 'Tag-ulan') !== false
-                                        ? (app()->getLocale() === 'fil' ? 'May–Okt' : 'May–Oct')
-                                        : (stripos($seasonStr, 'Dry') !== false || stripos($seasonStr, 'Tag-araw') !== false
-                                            ? (app()->getLocale() === 'fil' ? 'Nob–Abr' : 'Nov–Apr')
-                                            : null);
                                     $exp = $row['expected_yield'] ?? null;
                                     $act = $row['yield'];
                                     $lossDiff = $exp !== null ? $act - $exp : null;
@@ -304,7 +298,7 @@
                                 <tr>
                                     <th scope="row" data-label="{{ __('farmer.my_farm_page.harvested_on') }}">{{ $date($row['harvested_on']) }}</th>
                                     <td data-label="{{ __('farmer.my_farm_page.planted') }}">{{ $date($row['planting_date']) }}</td>
-                                    <td data-label="{{ __('farmer.my_farm_page.season') }}">{{ $row['season'] ?? '—' }}@if ($seasonMonths) <small class="text-muted">({{ $seasonMonths }})</small>@endif</td>
+                                    <td data-label="{{ __('farmer.my_farm_page.season') }}">{{ $row['season'] ?? '—' }}</td>
                                     <td class="is-num" data-label="{{ app()->getLocale() === 'fil' ? 'Inaasahan (t/ha)' : 'Expected (t/ha)' }}">{{ $exp !== null ? number_format($exp, 2) : '—' }}</td>
                                     <td class="is-num" data-label="{{ __('farmer.my_farm_page.yield') }} (t/ha)">{{ number_format($act, 2) }}</td>
                                     <td class="is-num" data-label="{{ app()->getLocale() === 'fil' ? 'Lugi / Diprensya' : 'Loss / Diff' }}">@if ($lossDiff !== null)<span @class(['fw-semibold', 'text-danger' => $lossDiff < 0, 'text-success' => $lossDiff >= 0])>{{ sprintf('%+.2f', $lossDiff) }}</span>@else — @endif</td>

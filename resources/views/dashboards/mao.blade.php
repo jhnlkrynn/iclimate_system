@@ -95,6 +95,16 @@
             'farmers' => $byBarangay['state'] === 'ok',
             'accuracy' => ($accuracy['state'] ?? '') === 'ok',
         ];
+        // Rice production in tons, all of Lian: short season names under the points, the full ones in the tooltip.
+        $riceProduction = $mao['rice_production'] ?? ['state' => 'nodata'];
+        $charts['production'] = ($riceProduction['state'] ?? '') === 'ok';
+        if ($charts['production']) {
+            $riceProduction['seasons'] = array_map(fn (array $s): array => $s + [
+                'short' => $t('season_short.'.strtolower($s['season'])).' '.($s['season'] === 'Dry' ? $s['year'].'–'.substr((string) ($s['year'] + 1), 2) : $s['year']),
+                'label' => \App\Support\RiceSeason::label($s['season'], $s['year'], $locale),
+            ], $riceProduction['seasons']);
+            $productionGaps = array_column(array_filter($riceProduction['seasons'], fn (array $s): bool => $s['tons'] === null), 'label');
+        }
         $filterYears = $series['years'] ?? [];
         $filterFrom = $chartFilter['from'] ?? null;
         $filterTo = $chartFilter['to'] ?? null;
@@ -116,6 +126,7 @@
                 : (string) $impact['reading'];
         }
         $text = [
+            'production' => ['dataset' => $t('charts.production.dataset'), 'axisY' => $t('charts.production.axis_y'), 'axisX' => $t('charts.production.axis_x'), 'unit' => $t('tiles.production.unit'), 'area' => $t('charts.production.tip_area')],
             'yield' => ['dataset' => $t('charts.yield.dataset'), 'axis' => $t('charts.yield.axis'), 'year' => $t('charts.yield.tip_year'), 'value' => $t('charts.yield.tip_value'), 'records' => $t('charts.yield.tip_records'), 'months' => $t('charts.yield.tip_months')],
             'climate' => ['rain' => $t('charts.climate.rain'), 'temp' => $t('charts.climate.temp')],
             'impact' => ['dataset' => $t('charts.impact.dataset'), 'x' => $t('charts.impact.axis_x'), 'y' => $t('charts.impact.axis_y'), 'rain' => $t('charts.impact.tip_rain'),
@@ -222,10 +233,6 @@
                     {{-- One short helper line on the card (2026-11 redesign); the full explanation is its tooltip and is read out. --}}
                     @php
                         $tileShort = $tile['short'] ?? null;
-                        if ($tile['key'] === 'yield' && $y['change_percent'] !== null) {
-                            $tileShort = $y['change_percent'] == 0 ? $t('tiles.yield.same')
-                                : $t('tiles.yield.'.($y['change_percent'] > 0 ? 'above' : 'below'), ['value' => ($y['change_percent'] > 0 ? '+' : '').rtrim(rtrim(number_format(abs($y['change_percent']), 1), '0'), '.')]);
-                        }
                     @endphp
                     @if ($tileShort && $tileShort !== $tile['note'])
                         <span class="mhd-tile-note rd-mhd-short" aria-hidden="true" title="{{ $tile['note'] }}">{{ $tileShort }}</span>
@@ -375,6 +382,24 @@
                         data-chart-note="{{ $t('charts.yield.note') }}"
                         aria-label="{{ $t('charts.yield.aria', ['from' => $chart['labels'][0], 'to' => end($chart['labels'])]) }}"></canvas>
                 </div>
+            </section>
+            @endif
+
+            {{-- Total tons per rice season for all of Lian; a season without a Lian-wide total is a gap in the line. --}}
+            @if ($charts['production'])
+            <section class="mtd-card" aria-labelledby="mhdProductionTitle" data-mao-production>
+                <div class="mtd-card-head">
+                    <div>
+                        <h2 id="mhdProductionTitle">{{ $t('charts.production.title') }}</h2>
+                        <p class="mtd-sub">{{ $t('charts.production.sub', ['wet' => \App\Support\RiceSeason::months('Wet', $locale), 'dry' => \App\Support\RiceSeason::months('Dry', $locale)]) }}</p>
+                    </div>
+                </div>
+                <div class="mtd-chart" style="height: 380px">
+                    <canvas id="maoProductionChart" data-chart="{{ json_encode($riceProduction) }}" data-chart-type="historical" data-chart-unit="tons" data-chart-info-style="icon"
+                        data-chart-source="{{ $t('charts.production.source') }}" data-chart-note="{{ $t('charts.production.note') }}"
+                        aria-label="{{ $t('charts.production.aria', ['from' => $riceProduction['seasons'][0]['label'], 'to' => $riceProduction['seasons'][count($riceProduction['seasons']) - 1]['label']]) }}"></canvas>
+                </div>
+                <p class="mhd-reading" data-mao-production-note>{{ $t('charts.production.note') }}@if ($productionGaps !== []) {{ $t('charts.production.gaps', ['seasons' => implode(', ', $productionGaps)]) }}@endif</p>
             </section>
             @endif
 
@@ -644,6 +669,8 @@
             const FIG = { tick: '#6f7971', value: '#59665d', label: '#667169', baseline: '#dfe5dc', track: '#edf0eb',
                 yield: '#6f8d6b', rain: '#6d9ec0', wet: '#6092b6', dry: '#76906e', hbar: '#789373', actual: '#9bad96', expected: '#2e6e9d', expectedText: '#55705a' };
             const FIG_FONT = { family: 'Manrope, sans-serif', size: 12 };
+            // Every chart names its series below it.
+            const CHART_LEGEND = { display: true, position: 'bottom', align: 'center', labels: { font: FIG_FONT, color: FIG.label, usePointStyle: true, boxWidth: 8, boxHeight: 8 } };
             const columns = (y = {}, x = {}) => ({
                 x: { grid: { display: false }, border: { color: FIG.baseline }, ticks: { font: FIG_FONT, color: FIG.tick, maxRotation: 0, autoSkip: false, ...(x.ticks || {}) } },
                 y: { display: false, beginAtZero: true, grace: '14%', ...y },
@@ -707,7 +734,7 @@
                 ctx.restore();
             } };
             // Horizontal bar charts get a row height instead of one fixed box height.
-            const fitRows = (el, count) => { if (el?.parentElement) el.parentElement.style.height = `${Math.max(1, count) * 30 + 6}px`; };
+            const fitRows = (el, count) => { if (el?.parentElement) el.parentElement.style.height = `${Math.max(1, count) * 30 + 40}px`; };
 
             const start = async () => {
                 if (!window.Chart) {
@@ -787,7 +814,7 @@
                     type: 'line',
                     data: { labels: [], datasets: [
                         {
-                            label: @json(app()->getLocale() === 'fil' ? 'Tag-ulan' : 'Wet season'),
+                            label: @json(app()->getLocale() === 'fil' ? 'Tag-ulan (May–Okt)' : 'Wet season (May–Oct)'),
                             data: [],
                             borderColor: FIG.wet,
                             backgroundColor: 'rgba(96, 146, 182, 0.12)',
@@ -801,7 +828,7 @@
                             spanGaps: true,
                         },
                         {
-                            label: @json(app()->getLocale() === 'fil' ? 'Tag-araw' : 'Dry season'),
+                            label: @json(app()->getLocale() === 'fil' ? 'Tag-araw (Nob–Abr)' : 'Dry season (Nov–Apr)'),
                             data: [],
                             borderColor: FIG.dry,
                             backgroundColor: 'rgba(118, 144, 110, 0.12)',
@@ -841,6 +868,30 @@
                     },
                 }) : null;
 
+                // Rice production in tons per season, all of Lian. spanGaps stays off: a missing season is a gap.
+                const [productionEl, pr] = read('maoProductionChart');
+                const tons = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+                const productionChart = productionEl ? new window.Chart(productionEl, {
+                    type: 'line',
+                    data: { labels: [], datasets: [{
+                        label: T.production.dataset, data: [], borderColor: FIG.yield, backgroundColor: FIG.yield,
+                        pointBackgroundColor: FIG.yield, pointBorderColor: '#ffffff', pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7,
+                        borderWidth: 2.5, tension: 0, spanGaps: false,
+                    }] },
+                    options: { ...base(true), scales: {
+                            x: { title: { display: true, text: T.production.axisX, font: FIG_FONT, color: FIG.label }, grid: { display: false }, border: { color: FIG.baseline }, ticks: { font: FIG_FONT, color: FIG.tick, autoSkip: false, maxRotation: 90, minRotation: window.innerWidth < 640 ? 90 : 0 } },
+                            y: { title: { display: true, text: T.production.axisY, font: FIG_FONT, color: FIG.label }, beginAtZero: true, grid: { color: FIG.track }, border: { display: false }, ticks: { font: FIG_FONT, color: FIG.tick } },
+                        },
+                        plugins: {
+                            legend: { display: true, position: 'bottom', align: 'center', labels: { font: FIG_FONT, color: FIG.label, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8 } },
+                            tooltip: { callbacks: {
+                                title: (items) => productionChart.$rows?.[items[0]?.dataIndex]?.label || '',
+                                label: (c) => `${T.production.dataset}: ${tons(c.parsed.y)}`,
+                                afterLabel: (c) => { const row = productionChart.$rows?.[c.dataIndex]; return row?.area ? `${T.production.area}: ${tons(row.area)} ha` : ''; },
+                            } },
+                        } },
+                }) : null;
+
                 const [accEl, acc] = read('maoAccuracyChart');
                 const accTable = document.querySelector('[data-accuracy-table] tbody');
                 let accBy = 'year';
@@ -853,7 +904,7 @@
                     plugins: [valueLabels, expectedMarker],
                     options: { ...base(false), interaction: { mode: 'index', intersect: false },
                         scales: columns({ suggestedMax: 4.5 }, { ticks: { autoSkip: true } }),
-                        plugins: { legend: { display: false }, mtdExpectedMarker: { color: FIG.expected, dataset: 1 },
+                        plugins: { legend: CHART_LEGEND, mtdExpectedMarker: { color: FIG.expected, dataset: 1 },
                             // Figma prints the expected value above each column; the table below lists both values.
                             mtdValueLabels: { dataset: 0, above: 1, color: FIG.expectedText, weight: 700, format: (_v, i, chart) => { const e = chart.data.datasets[1].data[i]; return e == null ? '' : Number(e).toFixed(2); } },
                             tooltip: { callbacks: {
@@ -898,6 +949,17 @@
                         setSum(box, 'high', hi ? `${f2(hi[1])} t/ha (${hi[0]})` : '—');
                         setSum(box, 'low', lo ? `${f2(lo[1])} t/ha (${lo[0]})` : '—');
                         setSum(box, 'change', pairs.length > 1 && first ? `${last - first >= 0 ? '+' : ''}${f2(last - first)} t/ha (${(((last - first) / first) * 100).toFixed(1)}%)` : '—');
+                    }
+
+                    // Production in tons: the chosen years and season. The last End year also keeps the seasons after it,
+                    // so seasons that have no total yet stay visible as gaps.
+                    if (productionChart) {
+                        const open = !allYears.length || s.to === Math.max(...allYears);
+                        const rows = (pr.seasons || []).filter((row) => (!filterForm || (row.year >= s.from && (open || row.year <= s.to))) && (s.season === 'all' || row.season === s.season));
+                        productionChart.$rows = rows;
+                        productionChart.data.labels = rows.map((row) => row.short);
+                        productionChart.data.datasets[0].data = rows.map((row) => row.tons);
+                        productionChart.update();
                     }
 
                     // 3.2 Weather Impact: Wet (blue) vs Dry (green) season yield lines by year.
@@ -1011,7 +1073,7 @@
                     options: { ...base(false), interaction: { mode: 'index', intersect: false },
                         scales: columns(),
                         plugins: {
-                            legend: { display: false },
+                            legend: CHART_LEGEND,
                             tooltip: { callbacks: {
                                 title: (items) => (c.labels || [])[items[0]?.dataIndex] || items[0]?.label,
                                 label: (ctx) => {
@@ -1035,7 +1097,7 @@
                     data: { labels: p.labels || [], datasets: [{ label: T.planted.dataset, data: p.values || [], backgroundColor: FIG.hbar, borderRadius: 2, borderSkipped: false, minBarLength: 3, maxBarThickness: 9 }] },
                     plugins: [barTrack, valueLabels],
                     options: { ...base(false), indexAxis: 'y', layout: { padding: { right: 64 } }, scales: bars(),
-                        plugins: { legend: { display: false }, mtdBarTrack: { color: FIG.track }, mtdValueLabels: { color: FIG.label, weight: 600, format: (v) => `${v} ha` },
+                        plugins: { legend: CHART_LEGEND, mtdBarTrack: { color: FIG.track }, mtdValueLabels: { color: FIG.label, weight: 600, format: (v) => `${v} ha` },
                             tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + T.planted.tip } } } },
                 });
 
@@ -1047,7 +1109,7 @@
                     data: { labels: f.labels || [], datasets: [{ label: T.farmers.dataset, data: f.values || [], backgroundColor: FIG.hbar, borderRadius: 2, borderSkipped: false, minBarLength: 3, maxBarThickness: 9 }] },
                     plugins: [barTrack, valueLabels],
                     options: { ...base(false), indexAxis: 'y', layout: { padding: { right: 48 } }, scales: bars({ ticks: { precision: 0 } }),
-                        plugins: { legend: { display: false }, mtdBarTrack: { color: FIG.track }, mtdValueLabels: { color: FIG.label, weight: 600, format: (v) => String(v) },
+                        plugins: { legend: CHART_LEGEND, mtdBarTrack: { color: FIG.track }, mtdValueLabels: { color: FIG.label, weight: 600, format: (v) => String(v) },
                             tooltip: { callbacks: { label: (b) => b.parsed.x + ' ' + (b.parsed.x === 1 ? T.farmers.one : T.farmers.many) } } } },
                 });
             };

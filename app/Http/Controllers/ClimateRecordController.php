@@ -182,7 +182,7 @@ class ClimateRecordController extends CrudController
             ['name' => 'temperature', 'label' => 'Temperature', 'type' => 'number', 'step' => '0.01'],
             ['name' => 'humidity', 'label' => 'Humidity', 'type' => 'number', 'step' => '0.01'],
             ['name' => 'wind_speed', 'label' => 'Wind Speed', 'type' => 'number', 'step' => '0.01'],
-            ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => 'Wet', 'Dry' => 'Dry']],
+            ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => \App\Support\RiceSeason::label('Wet'), 'Dry' => \App\Support\RiceSeason::label('Dry')]],
             ['name' => 'source', 'label' => 'Source'],
         ];
     }

@@ -45,7 +45,7 @@ return [
             'updated_on' => 'Na-update :date · :time',
         ],
         'place' => 'Lian, Batangas',
-        'season' => ['wet' => 'Tag-ulan :years', 'dry' => 'Tag-araw :years'],
+        'season' => ['wet' => 'Tag-ulan (May–Okt) :years', 'dry' => 'Tag-araw (Nob–Abr) :years'],
         'season_short' => ['wet' => 'Tag-ulan', 'dry' => 'Tag-araw'],
         'language' => 'Wika',
         'language_label' => 'Wika ng dashboard',
@@ -71,9 +71,6 @@ return [
             'area' => ['label' => 'Lawak na natamnan', 'short' => 'Mula sa :count plano ng pagtatanim ngayong season|Mula sa :count plano ng pagtatanim ngayong season', 'note' => 'Mula sa :count plano ng pagtatanim · :season|Mula sa :count plano ng pagtatanim · :season'],
             'yield' => [
                 'label' => 'Inaasahang ani',
-                'above' => ':value% mas mataas sa nakaraang season',
-                'below' => ':value% mas mababa sa nakaraang season',
-                'same' => 'Kapareho ng nakaraang season',
                 'vs' => 'kumpara sa nakaraang season',
                 'last' => ':season: :value t/ha',
                 'no_last' => 'Walang naunang season na nakatala',
@@ -146,6 +143,19 @@ return [
                 'tip_records' => 'Mga tala',
                 'tip_months' => 'sa 12 buwan',
             ],
+            // Total tons per rice season, all of Lian (App\Services\Analytics\LianRiceProduction).
+            'production' => [
+                'title' => 'Produksyon ng Palay Bawat Panahon',
+                'sub' => 'Kabuuang toneladang naani sa buong Lian. Tag-ulan (:wet) at Tag-araw (:dry). Kapag may puwang, walang naitalang kabuuan ng buong Lian.',
+                'note' => 'Kabuuan ng buong Lian bawat panahon mula sa buod ng pagtatanim ng MAO, hindi pa napatunayan. Hindi ito sinukat bawat barangay.',
+                'gaps' => 'Walang naitalang kabuuan ng buong Lian: :seasons.',
+                'aria' => 'Kabuuang produksyon ng palay sa Lian sa tonelada bawat panahon, :from hanggang :to',
+                'dataset' => 'Kabuuang produksyon (tonelada)',
+                'axis_y' => 'Produksyon (tonelada)',
+                'axis_x' => 'Panahon ng palay',
+                'tip_area' => 'Lawak',
+                'source' => 'Buod ng pagtatanim ng MAO, kabuuan ng buong Lian bawat panahon',
+            ],
             'climate' => [
                 'title' => 'Ulan at Temperatura Bawat Buwan',
                 'sub' => 'Ang huling 12 buwan na nakatala. Asul ang ulan, kahel ang init.',
@@ -185,7 +195,7 @@ return [
             // Panel revision 4.2
             'accuracy' => [
                 'title' => 'Tinaya at Aktuwal na Ani – Bayan ng Lian',
-                'sub' => 'Ang tinaya ng modelo laban sa naitalang ani ng buong Lian, sa tonelada bawat ektarya.',
+                'sub' => 'Ang tinaya ng modelo laban sa naitalang ani ng buong Lian, sa tonelada bawat ektarya. Tag-ulan = May–Okt, Tag-araw = Nob–Abr.',
                 'aria' => 'Tinaya at aktuwal na ani ng palay sa Lian, tonelada bawat ektarya',
                 'predicted' => 'Tinaya (t/ha)',
                 'actual' => 'Aktuwal (t/ha)',
@@ -229,8 +239,8 @@ return [
             'to' => 'Huling taon',
             'season' => 'Panahon',
             'all_seasons' => 'Lahat ng panahon',
-            'wet' => 'Tag-ulan',
-            'dry' => 'Tag-araw',
+            'wet' => 'Tag-ulan (May–Okt)',
+            'dry' => 'Tag-araw (Nob–Abr)',
             'last3' => 'Huling 3 taon',
             'last5' => 'Huling 5 taon',
             'all' => 'Lahat ng taon',

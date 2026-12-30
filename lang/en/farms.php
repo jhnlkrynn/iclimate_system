@@ -2,6 +2,7 @@
 
 // A farmer's farms (My Farms, the My Farm selector, Add/Edit Farm, the farm map). Plain words only.
 return [
+    'hectare_hint' => '1 hectare = 10,000 square meters',
     'title' => 'My Farms',
     'intro' => 'Each farm keeps its own location, size, map and planting plans.',
     'select_label' => 'My Farm',
