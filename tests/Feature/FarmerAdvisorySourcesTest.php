@@ -189,7 +189,7 @@ class FarmerAdvisorySourcesTest extends TestCase
             ->assertOk()->assertJsonPath('weather.available', true);
         $page = $this->get(route('planting-advisories.index'))->assertOk();
         // Advisories list (2026-10): the local guidance is in the list under its source; nothing claims to be official.
-        $page->assertSee('Open-Meteo + iClimate Local Guidance')->assertDontSee('Official PAGASA Advisory')
+        $page->assertSee('iClimate, using the Open-Meteo forecast')->assertDontSee('Official PAGASA Advisory')
             ->assertDontSee('data-adv-empty', false);
         $this->assertSame(0, PlantingAdvisory::fromPagasaOnline()->count());
         $this->assertGreaterThan(0, PlantingAdvisory::active()->count());
@@ -202,7 +202,7 @@ class FarmerAdvisorySourcesTest extends TestCase
         $this->actingAs($farmer)->postJson(route('planting-advisories.refresh-pagasa'))->assertOk();
         $this->get(route('planting-advisories.index'))->assertOk()
             ->assertSee('PAGASA advisories are temporarily unavailable. Showing the latest available local guidance.')
-            ->assertSee('Open-Meteo + iClimate Local Guidance')->assertDontSee('data-adv-empty', false);
+            ->assertSee('iClimate, using the Open-Meteo forecast')->assertDontSee('data-adv-empty', false);
     }
 
     public function test_both_sources_unavailable_returns_diagnostics_and_does_not_show_empty_success(): void

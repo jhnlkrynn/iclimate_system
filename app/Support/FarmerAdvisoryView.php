@@ -83,17 +83,26 @@ class FarmerAdvisoryView
         'MAO Alert' => 'Alerto ng MAO',
         'MAO-Reviewed Advisory' => 'Payong sinuri ng MAO',
         'Unverified source' => 'Hindi pa beripikadong pinagmulan',
-        'Open-Meteo + iClimate Local Guidance' => 'Open-Meteo + Lokal na Gabay ng iClimate',
-        'CALABARZON (includes Lian, Batangas)' => 'CALABARZON (kasama ang Lian, Batangas)',
-        'National outlook (includes Lian, Batangas)' => 'Pambansang pananaw (kasama ang Lian, Batangas)',
-        'Lian, Batangas · Province-wide advisory' => 'Lian, Batangas · Payo para sa buong lalawigan',
+        'Open-Meteo + iClimate Local Guidance' => 'iClimate, gamit ang forecast ng Open-Meteo',
+        'CALABARZON (includes Lian, Batangas)' => 'CALABARZON, kasama ang Lian',
+        'National outlook (includes Lian, Batangas)' => 'Buong bansa, kasama ang Lian',
+        'Lian, Batangas · Province-wide advisory' => 'Buong Batangas, kasama ang Lian',
         'All Lian Barangays' => 'Lahat ng barangay ng Lian',
+    ];
+
+    /** 2026-12-30: the area and source names saved with an advisory, in simpler English (same area, same source). */
+    private const PLAIN_ENGLISH = [
+        'Lian, Batangas · Province-wide advisory' => 'All of Batangas, including Lian',
+        'CALABARZON (includes Lian, Batangas)' => 'CALABARZON, including Lian',
+        'National outlook (includes Lian, Batangas)' => 'Whole country, including Lian',
+        'All Lian Barangays' => 'All barangays in Lian',
+        'Open-Meteo + iClimate Local Guidance' => 'iClimate, using the Open-Meteo forecast',
     ];
 
     /** One of the fixed English phrases above in the reader's language; any other text as it is. */
     public static function localize(string $text, string $locale): string
     {
-        return $locale === 'fil' ? (self::FILIPINO[$text] ?? $text) : $text;
+        return $locale === 'fil' ? (self::FILIPINO[$text] ?? $text) : (self::PLAIN_ENGLISH[$text] ?? $text);
     }
 
     /** TC-LOC-001: the names of the automatic advisory rules (AdvisoryRuleEngine) and their time spans, in Filipino. */
@@ -326,12 +335,49 @@ class FarmerAdvisoryView
         };
     }
 
-    /** 1–3 short sentences: the advisory summary without system prefixes. */
+    /** The title a farmer reads: automatic advisories in plain words, any other title as written (or translated). */
+    public function farmerTitle(): string
+    {
+        return $this->locale === 'fil' ? $this->advisory->localTitle('fil') : PlainAdvisoryWords::title((string) $this->advisory->title);
+    }
+
+    /** 1–3 short sentences: the advisory summary without system prefixes, in plain words where they are known. */
     public function quickSummary(?string $locale = null): array
     {
-        $sentences = $this->sentences($this->stripPrefix(($locale ?? $this->locale) === 'fil' ? $this->advisory->localSummary('fil') : $this->advisory->displaySummary()));
+        $locale = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
+        $summary = $this->stripPrefix($this->advisory->displaySummary());
+        if ($this->isFromPagasa() && ($plain = PlainAdvisoryWords::pagasa($summary, $locale)) !== null) {
+            return [$plain];
+        }
 
-        return array_slice($sentences, 0, 3);
+        $english = $this->sentences($summary);
+        $shown = $locale === 'fil' ? $this->sentences($this->stripPrefix($this->advisory->localSummary('fil'))) : $english;
+
+        return array_slice($this->plainLines($english, $shown, $locale), 0, 3);
+    }
+
+    private function isFromPagasa(): bool
+    {
+        return stripos((string) $this->advisory->source, 'pagasa') !== false;
+    }
+
+    /**
+     * The shown lines with each known sentence in plain words. A Filipino line is matched to its English by position,
+     * so a translation with a different number of sentences is left as it is unless every sentence is known.
+     *
+     * @param  string[]  $english
+     * @param  string[]  $shown
+     * @return string[]
+     */
+    private function plainLines(array $english, array $shown, string $locale): array
+    {
+        $plain = array_map(fn (string $line): ?string => PlainAdvisoryWords::sentence($line, $locale)
+            ?? ($this->isFromPagasa() ? PlainAdvisoryWords::pagasa($line, $locale) : null), $english);
+        if (count($english) !== count($shown)) {
+            return $plain !== [] && ! in_array(null, $plain, true) ? $plain : $shown;
+        }
+
+        return array_map(fn (?string $line, string $original): string => $line ?? $original, $plain, $shown);
     }
 
     /** What the weather means for the field: the advisory's own situation lines, then the fixed explanations. */
@@ -341,7 +387,7 @@ class FarmerAdvisoryView
         // The kind of weather is read from the English; the lines shown are in the reader's language.
         [$situationEn] = $this->messageParts($this->advisory->displayMessage());
         [$situation] = $locale === 'fil' ? $this->messageParts($this->advisory->localMessage('fil')) : [$situationEn];
-        $lines = $this->without($situation, $this->quickSummary($locale));
+        $lines = $this->without($this->plainLines($situationEn, $situation, $locale), $this->quickSummary($locale));
 
         $hazardText = implode(' ', [$this->advisory->title, $this->advisory->displaySummary(), implode(' ', $situationEn)]);
         $hazards = [];
@@ -477,7 +523,7 @@ class FarmerAdvisoryView
 
             foreach ($this->sentences($this->stripPrefix($line)) as $sentence) {
                 // System notes about the forecast window and how the advisory was generated.
-                if (preg_match('/^(Forecast period|Horizon|Saklaw ng forecast|Saklaw)\s*:|^This advisory is generated from|^Ginawa ang payong ito mula/iu', $sentence)) {
+                if (preg_match('/^(Forecast period|Forecast indicators|Horizon|Saklaw ng forecast|Saklaw)\s*:|^This advisory is generated from|^Ginawa ang payong ito mula/iu', $sentence)) {
                     continue;
                 }
                 $situation[] = $sentence;

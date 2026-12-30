@@ -30,13 +30,10 @@ class FarmerAdvisoryViewTest extends TestCase
     {
         $view = new FarmerAdvisoryView($this->pagasa());
 
-        $this->assertSame([
-            'Light to moderate rains expected in Batangas.',
-            'Check field moisture before irrigating or applying fertilizer.',
-        ], $view->quickSummary());
+        $this->assertSame(['Expect light to medium rain in Batangas.'], $view->quickSummary());
 
         $effects = $view->farmEffects();
-        $this->assertSame('Light to moderate rainfall and cloudy skies are expected.', $effects[0]);
+        $this->assertSame('Expect light to medium rain.', $effects[0]);
         $this->assertContains('Your field may get extra water from the rain.', $effects);
         $this->assertEmpty(preg_grep('/heavy|flood|adverse|below-normal/i', $effects), 'never stronger than the advisory, no raw page text');
 
@@ -62,7 +59,7 @@ class FarmerAdvisoryViewTest extends TestCase
             'recommended_action' => 'Clear drainage canals, secure farm tools and inputs, monitor low-lying fields, and follow official local government or PAGASA warnings.',
         ]));
 
-        $this->assertSame(['Heavy rainfall appears within the checked forecast outlook.'], $view->quickSummary());
+        $this->assertSame(['Heavy rain may come in the next days.'], $view->quickSummary());
         $effects = $view->farmEffects();
         $this->assertEmpty(preg_grep('/Forecast period|Horizon|generated from/i', $effects));
         $this->assertContains('Low-lying fields may flood or hold too much water.', $effects);

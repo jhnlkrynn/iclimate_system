@@ -932,7 +932,7 @@ final class FarmerDashboardService
         $view = new FarmerAdvisoryView($advisory);
 
         return [
-            'title' => $advisory->localTitle(),
+            'title' => $view->farmerTitle(),
             'line' => (string) str((clone $view)->whileRainIsNear(\App\Services\Advisories\FarmerAdvisoryList::rainIsNear($barangay))->farmerAction() ?: $view->farmerEffect())->squish()->limit(160),
             'tone' => $view->farmerRiskTone(),
             // An advisory that warns or tells farmers to hold off; the main message then never says "good weather to plant".

@@ -25,12 +25,15 @@
             color: #fff !important;
         }
     </style>
+    @php
+        $farmerView = $canManage ? null : new \App\Support\FarmerAdvisoryView($advisory);
+    @endphp
     <section class="page-hero">
         <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
             <div>
                 <div class="eyebrow mb-2">{{ __('advisory_modal.details') }}</div>
-                <h1 class="h2 fw-bold mb-2">{{ $advisory->localTitle() }}</h1>
-                <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $advisory->localSummary() }}</p>
+                <h1 class="h2 fw-bold mb-2">{{ $farmerView?->farmerTitle() ?? $advisory->localTitle() }}</h1>
+                <p class="mb-0" style="color: var(--ic-ink-mid);">{{ $farmerView?->farmerEffect() ?? $advisory->localSummary() }}</p>
             </div>
             <div class="d-flex flex-wrap gap-2 advisory-hero-actions">
                 <a class="btn btn-outline-light advisory-back-btn" href="{{ url()->previous() }}">

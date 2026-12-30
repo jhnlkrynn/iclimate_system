@@ -181,7 +181,7 @@
                                 @if (! $isFarmer)<span class="fad-badge is-{{ $statusTone[$a->status] ?? 'muted' }} adv-status">{{ $a->statusLabel() }}</span>@endif
                             </div>
                             {{-- The title is for screen readers (one heading per item); the row itself stays the five facts. --}}
-                            <h3 class="adv-title visually-hidden">{{ $a->localTitle($locale) }}</h3>
+                            <h3 class="adv-title visually-hidden">{{ $isFarmer ? (new \App\Support\FarmerAdvisoryView($a, $locale))->farmerTitle() : $a->localTitle($locale) }}</h3>
                             <p class="adv-rec">{{ $item['recommendation'] }}</p>
                             <div class="adv-do">
                                 <div class="rd-do-title">{{ $t('what_to_do') }}:</div>

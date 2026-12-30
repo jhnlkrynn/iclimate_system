@@ -48,6 +48,37 @@ class NoFalseAlarmTest extends TestCase
         $this->assertEmpty(array_filter($active, fn ($t) => str_contains($t, 'Postponing Irrigation')));
     }
 
+    /** 2026-12-30: the regular refresh is what runs on the live site, and it left yesterday's rain advice up on a dry day. */
+    public function test_the_regular_refresh_ends_watering_advice_the_new_forecast_no_longer_supports(): void
+    {
+        User::factory()->maoPersonnel()->create();
+        $this->seed(AdvisoryRuleSeeder::class);
+        $refresh = function ($records, bool $ok = true): void {
+            $this->mock(\App\Services\Weather\OpenMeteoService::class, fn ($m) => $m->shouldReceive('fetchForecast')
+                ->andReturn(['ok' => $ok, 'records' => $records, 'freshness' => 'fresh', 'message' => 'x']));
+            app(\App\Services\Advisories\LocalFarmGuidanceService::class)->refresh();
+        };
+
+        $refresh($this->days(rain: 20, chance: 90));
+        $postpone = PlantingAdvisory::query()->where('title', 'like', '%Postponing Irrigation%')->sole();
+        $official = PlantingAdvisory::query()->create(['title' => 'Written by the MAO', 'content' => 'x', 'type' => 'Irrigation', 'advisory_type' => 'irrigation',
+            'status' => 'published', 'source' => 'MAO Alert', 'valid_until' => now()->addDay(), 'posted_by' => User::query()->value('id')]);
+
+        // No forecast could be loaded: nothing is ended.
+        $this->travel(1)->hours();
+        $refresh(collect(), false);
+        $this->assertSame(PlantingAdvisory::STATUS_PUBLISHED, $postpone->fresh()->status);
+
+        // A new, dry forecast.
+        $this->travel(5)->hours();
+        ExternalWeatherData::query()->delete();
+        $refresh($this->days(rain: 0, chance: 2, et: 4.5, soil: 0.12));
+
+        $this->assertSame(PlantingAdvisory::STATUS_EXPIRED, $postpone->fresh()->status);
+        $this->assertSame('published', $official->fresh()->status);
+        $this->assertSame(1, PlantingAdvisory::query()->active()->where('title', 'like', '%Supplemental Irrigation%')->count());
+    }
+
     public function test_a_run_that_still_supports_an_advisory_keeps_it(): void
     {
         User::factory()->maoPersonnel()->create();

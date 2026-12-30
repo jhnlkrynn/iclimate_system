@@ -29,7 +29,7 @@ return [
         'forecast' => 'This advice is based on the weather forecast. Conditions on your farm may be different, so check your field first.',
         'official' => 'During severe weather, always follow official PAGASA and local government safety announcements.',
     ],
-    'effect_fallback' => 'Weather conditions may affect rice fields today.',
+    'effect_fallback' => 'The weather may affect your rice field today.',
     'translated_from_english' => 'Translated from the English of :source.',
     'show_original' => 'See the original (English)',
 ];

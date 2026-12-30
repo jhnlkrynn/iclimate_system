@@ -50,7 +50,8 @@ class LocalFarmGuidanceService
                         && $row->fetched_at?->gte(now()->subHours(6))
                         && is_numeric($row->rainfall_mm) && is_numeric($row->temperature_max));
                     $generated = $records->isNotEmpty()
-                        ? $this->rules->generate($records, ['weather_freshness' => $weather['freshness'], 'advisory_horizons' => ['daily'], 'refresh_existing' => true])
+                        ? $this->rules->generate($records, ['weather_freshness' => $weather['freshness'], 'advisory_horizons' => ['daily'], 'refresh_existing' => true,
+                            'supersede' => true])   // a new forecast ends the automatic 24-hour advice it no longer supports
                         : ['advisories_created' => 0, 'errors' => ['Current forecast data is temporarily unavailable.']];
                     $status = [
                         'checked_at' => now()->toIso8601String(), 'available' => $records->isNotEmpty(),

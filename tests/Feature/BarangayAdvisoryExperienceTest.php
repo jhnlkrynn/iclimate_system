@@ -50,7 +50,7 @@ class BarangayAdvisoryExperienceTest extends TestCase
         // source. The weather numbers themselves are read on the Forecast page, not here.
         $page = $this->actingAs($farmer)->get(route('planting-advisories.index'))->assertOk()
             ->assertSee('data-adv-item="'.$stored->id.'"', false)
-            ->assertSee('Open-Meteo + iClimate Local Guidance');
+            ->assertSee('iClimate, using the Open-Meteo forecast');
         $this->assertMatchesRegularExpression(self::areaChip('San Diego'), $page->getContent());
 
         $this->assertStringContainsString('29.4 °C', $stored->summary);
@@ -133,7 +133,7 @@ class BarangayAdvisoryExperienceTest extends TestCase
         $page = $this->actingAs($mao)->get(route('planting-advisories.index', ['target_barangay' => 'Malaruhatan']))
             // Advisories list (2026-10): the picked barangay's guidance is an item of the list; no weather card.
             ->assertOk()
-            ->assertSee('Open-Meteo + iClimate Local Guidance')
+            ->assertSee('iClimate, using the Open-Meteo forecast')
             ->assertSee('<option value="Malaruhatan" selected>', false);
         $this->assertMatchesRegularExpression(self::areaChip('Malaruhatan'), $page->getContent());
         $this->assertSame($requests, count(Http::recorded()));                   // the page only read what was prepared

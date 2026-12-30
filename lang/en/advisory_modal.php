@@ -66,7 +66,7 @@ return [
     'not_provided' => 'Not provided by source',
     'forecast_issued' => 'Forecast issued',
     'last_updated' => 'Last updated',
-    'default_action' => 'Inspect actual field conditions and consult the Municipal Agriculture Office before acting.',
+    'default_action' => 'Check your field first. Ask the Municipal Agriculture Office if you are not sure.',
     'disclaimer' => 'Disclaimer',
     'disclaimer_text' => 'This advisory is based on the weather forecast and iClimate guidance. Actual farm conditions may differ. Consult the Municipal Agriculture Office and follow official PAGASA or local government warnings during severe weather.',
     'pagasa_site' => 'PAGASA Website',

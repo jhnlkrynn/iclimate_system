@@ -146,7 +146,7 @@ class AdvisoryActionRulesTest extends TestCase
             ->getContent();
 
         $this->assertSame(1, substr_count($html, 'data-adv-item="'));
-        $this->assertStringContainsString('The rest of the country will', $html);
+        $this->assertStringContainsString('Cloudy at times, with rain or thunder in some places.', $html);
         $this->assertStringNotContainsString('THE REST OF THE COUNTRY', $html);
         $this->assertStringContainsString("Don&#039;t spray or fertilize if rain is near.", $html);
         $this->assertStringNotContainsString('Check field moisture and the latest forecast', $html);
