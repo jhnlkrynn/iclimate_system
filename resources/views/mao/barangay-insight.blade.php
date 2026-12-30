@@ -31,9 +31,9 @@
 
         <section class="itp-section" aria-labelledby="insightHistoryTitle">
             <div class="mfd-card">
-                <x-rd.sec-head id="insightHistoryTitle" eyebrow="Rice Production records" title="Yield history" :sub="'Average yield per season (weighted by harvested area when every record has one).'" />
+                <x-rd.sec-head id="insightHistoryTitle" eyebrow="Harvest records" title="Yield history" :sub="'Average yield per season (weighted by harvested area when every record has one).'" />
                 @if ($history->isEmpty())
-                    <x-no-data label="No harvest records for this barangay yet" note="Add them in Records → Rice Production." />
+                    <x-no-data label="No harvest records for this barangay yet" note="Add them in Records & Reports → Harvest Records." />
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0" data-insight-history>

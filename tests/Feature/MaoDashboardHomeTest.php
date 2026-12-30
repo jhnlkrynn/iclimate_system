@@ -375,7 +375,7 @@ class MaoDashboardHomeTest extends TestCase
     {
         $mao = $this->mao();
 
-        foreach (['climate-records.index' => 'Climate Records', 'rice-productions.index' => 'Rice Production'] as $route => $active) {
+        foreach (['climate-records.index' => 'Climate Records', 'rice-productions.index' => 'Harvest Records'] as $route => $active) {
             $html = $this->actingAs($mao)->get(route($route))->assertOk()->getContent();
             $this->assertSame(1, preg_match('#<nav class="ic-tabs mb-4" aria-label="Records" data-records-tabs>(.*?)</nav>#s', $html, $m), $route);
             $this->assertStringContainsString('href="'.route('climate-records.index').'"', $m[1]);

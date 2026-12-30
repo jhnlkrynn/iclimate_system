@@ -21,7 +21,7 @@
         // Records: the two record lists keep their own tab row (crud.index); this one is for the Barangays page.
         'records' => [
             ['climate-records.index', 'Climate Records', ['climate-records.*'], [$mao]],
-            ['rice-productions.index', 'Rice Production', ['rice-productions.*'], [$mao]],
+            ['rice-productions.index', 'Harvest Records', ['rice-productions.*'], [$mao]],
             ['mao.barangays.index', 'Barangays', ['mao.barangays.*'], [$mao]],
             ['reports.index', 'Reports', ['reports.*'], [$mao]],
         ],

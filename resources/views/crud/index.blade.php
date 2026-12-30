@@ -25,7 +25,7 @@
         $rdCopy = [
             'farmer-profiles' => ['Farmer profiles', 'Find, review, and maintain registered farmer and farm records.', 'Municipal farmer registry', 'registered'],
             'climate-records' => ['Climate records', 'Review monthly rainfall, temperature, and humidity observations.'],
-            'rice-productions' => ['Rice production records', 'Manage municipal yield, planted area, and harvest totals.'],
+            'rice-productions' => ['Harvest records', 'Manage municipal yield, planted area, and harvest totals.'],
         ][$routeName] ?? null;
     @endphp
     <section @class(['page-hero', 'rd-rec-hero' => $rdRec])>
@@ -61,9 +61,9 @@
     </section>
 
     @if (in_array($routeName, ['climate-records', 'rice-productions'], true))
-        {{-- Records (2026-10): Climate Records and Rice Production are two tabs of one sidebar item. --}}
+        {{-- Records (2026-10): Climate Records and Harvest Records (named Rice Production until 2026-12-30, panel wording) are two tabs of one sidebar item. --}}
         <nav class="ic-tabs mb-4" aria-label="Records" data-records-tabs>
-            @foreach (['climate-records' => 'Climate Records', 'rice-productions' => 'Rice Production'] as $tabRoute => $tabLabel)
+            @foreach (['climate-records' => 'Climate Records', 'rice-productions' => 'Harvest Records'] as $tabRoute => $tabLabel)
                 <a href="{{ route($tabRoute.'.index') }}" @class(['ic-tab', 'is-active' => $routeName === $tabRoute]) @if ($routeName === $tabRoute) aria-current="page" @endif>{{ $tabLabel }}</a>
             @endforeach
             {{-- Manuscript – Naicel (2026-10-08): Barangays (location, rice area, risk classification) is a third tab for the MAO. --}}

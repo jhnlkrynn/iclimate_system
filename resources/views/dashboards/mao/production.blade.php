@@ -4,7 +4,7 @@
         <div class="mtd-card-head"><div>
                 <h2 id="mtdProductionTitle">Rice Harvest Records</h2>
                 @if ($p['year'])<p class="mtd-sub">Recorded harvests for {{ $p['year'] }} · {{ $p['barangays'] }} of {{ $p['barangays_total'] }} barangays reporting</p>@endif
-            </div><a class="mtd-link" href="{{ route('rice-productions.index') }}">Rice production records</a></div>
+            </div><a class="mtd-link" href="{{ route('rice-productions.index') }}">Harvest records</a></div>
         <div class="mtd-tiles">
             <div class="mtd-tile"><span class="mtd-tile-label">Harvested Area</span><strong>{{ number_format($p['planted'], 1) }}<small>ha</small></strong></div>
             @if ($p['irrigated'] > 0)<div class="mtd-tile"><span class="mtd-tile-label">Irrigated</span><strong>{{ number_format($p['irrigated'], 1) }}<small>ha</small></strong></div>@endif
