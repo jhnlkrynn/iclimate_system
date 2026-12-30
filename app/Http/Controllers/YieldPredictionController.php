@@ -248,7 +248,6 @@ class YieldPredictionController extends Controller
 
         return view('analysis.forecast', [
             'barangays' => LianBarangays::all(),
-            'areas' => $this->barangayAreas(),
             'requests' => $requests,
             'actuals' => $this->actualsFor($requests),
             'corrections' => rescue(fn () => YieldCorrections::summary(), ['count' => 0, 'rows' => collect()], false),

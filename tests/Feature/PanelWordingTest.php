@@ -34,7 +34,7 @@ class PanelWordingTest extends TestCase
 
     public function test_every_farm_size_input_has_the_hectare_hint_in_the_users_language(): void
     {
-        foreach (['farms/form', 'farmer/complete-profile', 'analysis/yield', 'analysis/forecast', 'farm-boundaries/edit', 'planting-schedules/_form', 'farmer-records/_activity',
+        foreach (['farms/form', 'farmer/complete-profile', 'analysis/yield', 'farm-boundaries/edit', 'planting-schedules/_form', 'farmer-records/_activity',
             'profile/partials/update-profile-information-form', 'crud/form', 'mao/barangays'] as $view) {
             $this->assertStringContainsString('<x-hectare-hint', file_get_contents(resource_path("views/$view.blade.php")), $view);
         }
@@ -42,6 +42,10 @@ class PanelWordingTest extends TestCase
             $farmer = User::factory()->farmer()->create(['status' => User::STATUS_ACTIVE, 'preferred_language' => $locale]);
             $this->actingAs($farmer)->get(route('profile.edit'))->assertOk()->assertSee($text);
         }
+        // The MAO's Yield Forecast page: its one farm size box is the calculator's.
+        app()->setLocale('en');   // the Filipino request above ran in this same process
+        $this->actingAs(User::factory()->maoHead()->create())->get(route('analysis.forecast'))->assertOk()
+            ->assertSee('aria-describedby="ycAreaHint"', false)->assertSee('1 hectare = 10,000 square meters');
     }
 
     public function test_the_yield_outlook_tile_shows_the_expected_and_usual_yield_not_a_percentage(): void

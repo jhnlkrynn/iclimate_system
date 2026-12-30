@@ -150,7 +150,8 @@ class YieldCalculatorTest extends TestCase
             ->assertSee('name="barangay" value="Prenza"', false)->assertDontSee('? 1.12')->assertDontSee('baseYield')->assertDontSee('standard PhilRice');
         $this->calc($farmer, page: 'forecast')->assertStatus(403);
 
-        $this->actingAs($mao)->get('/analysis/forecast')->assertOk()->assertSee('data-yield-calculator', false)->assertSee('id="ycBarangay"', false);
+        $this->actingAs($mao)->get('/analysis/forecast')->assertOk()->assertSee('data-yield-calculator', false)->assertSee('id="ycBarangay"', false)
+            ->assertDontSee('Run a forecast')->assertDontSee('id="yfScope"', false)->assertSee('Forecast history');   // the form was removed 2026-12-30
         $this->calc($mao, ['barangay' => 'Prenza', 'area' => 120], 'forecast')->assertOk()->assertSee('data-yc-per-ha="4"', false);
         $this->assertNotSame(200, $this->calc($mao)->getStatusCode());
 

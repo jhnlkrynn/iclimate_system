@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot:title>Yield Forecast</x-slot:title>
     @vite('resources/css/pages/weather-predictions.css')
-    {{-- Manuscript – Naicel (2026-10-08), Phase 5: YieldPredictionController::mao. A tab of Predictions. Run a forecast
-         for a barangay or all of Lian; the model runs after the response and the row fills in. --}}
+    {{-- Manuscript – Naicel (2026-10-08), Phase 5: YieldPredictionController::mao. A tab of Predictions. The calculator,
+         then the forecasts saved earlier; one still being worked out fills in by itself. --}}
     @php
         $num = fn ($v, string $unit = '') => $v === null ? '—' : rtrim(rtrim(number_format((float) $v, 2), '0'), '.').$unit;
         // Re-read the page only for a forecast queued in the last 3 minutes (a stuck one never reloads the page forever).
@@ -15,37 +15,7 @@
         <div class="fad wpx" data-yield-forecast data-prediction-realtime data-prediction-labels='@json($predictionLabels)' @if ($pending) data-yield-pending @endif>
             @include('partials.manuscript-tabs', ['group' => 'analysis', 'label' => 'Predictions and analysis'])
 
-            <form class="fad-card mb-3 rd-yf-form" method="POST" action="{{ route('analysis.forecast.store') }}" data-loading="true">
-                @csrf
-                <x-rd.sec-head :eyebrow="__('redesign.staff.yield.new')" title="Run a forecast" sub="Choose the municipal area or a barangay and the growing conditions to estimate rice yield." />
-                <div class="row g-2 align-items-end">
-                    <div class="col-md-3"><label class="form-label fw-semibold" for="yfScope">For</label>
-                        <select class="form-select" id="yfScope" name="scope">
-                            <option value="municipal" @selected(old('scope') !== 'barangay')>All of Lian</option>
-                            <option value="barangay" @selected(old('scope') === 'barangay')>One barangay</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3"><label class="form-label fw-semibold" for="yfBarangay">Barangay</label>
-                        <select class="form-select" id="yfBarangay" name="barangay"><option value="">—</option>@foreach ($barangayOptions as $b)<option value="{{ $b }}" @selected(old('barangay') === $b)>{{ $b }}</option>@endforeach</select>
-                    </div>
-                    <div class="col-md-2"><label class="form-label fw-semibold" for="yfSeason">Season</label>
-                        <select class="form-select" id="yfSeason" name="season"><option value="Wet" @selected(old('season', $season) === 'Wet')>{{ \App\Support\RiceSeason::label('Wet', null, 'en') }}</option><option value="Dry" @selected(old('season', $season) === 'Dry')>{{ \App\Support\RiceSeason::label('Dry', null, 'en') }}</option></select>
-                    </div>
-                    <div class="col-md-2"><label class="form-label fw-semibold" for="yfType">Irrigation</label>
-                        <select class="form-select" id="yfType" name="farm_type"><option>Irrigated</option><option @selected(old('farm_type') === 'Rainfed')>Rainfed</option></select>
-                    </div>
-                    <div class="col-md-2"><label class="form-label fw-semibold" for="yfArea">Area (ha)</label>
-                        <input class="form-control" id="yfArea" name="area_hectares" type="number" step="0.01" min="0.01" value="{{ old('area_hectares') }}" placeholder="From records">
-                        <x-hectare-hint />
-                    </div>
-                </div>
-                @if ($errors->any())<div class="text-danger small mt-2">{{ $errors->first() }}</div>@endif
-                <div class="rd-yf-footer">
-                    <p class="small text-muted mb-0">@include('dashboards.mao.icon', ['name' => 'report'])<span>Leave the area empty to use the rice area on the Barangays page (or what farmers registered){{ $areas ? ': all of Lian '.$num(array_sum($areas), ' ha') : '' }}.</span></p>
-                    <button class="btn btn-primary rd-st-btn" type="submit" data-loading-text="Queuing...">@include('dashboards.mao.icon', ['name' => 'report'])Run forecast</button>
-                </div>
-            </form>
-
+            {{-- The "Run a forecast" form was removed 2026-12-30 (owner): the calculator gives the estimate. Forecasts already saved stay below. --}}
             @include('analysis.partials.yield-calculator', [
                 'url' => route('analysis.forecast.calculator'),
                 'calcSeason' => $season,
@@ -57,7 +27,7 @@
             <section class="fad-card mb-3 rd-yf-card" aria-labelledby="yfHistory" data-forecast-history data-live-region="forecast-history" data-live-areas="yield-requests,rice">
                 <x-rd.sec-head id="yfHistory" :eyebrow="__('redesign.staff.yield.recent')" title="Forecast history" />
                 @if ($requests->isEmpty())
-                    <div class="rd-st-empty">@include('dashboards.mao.icon', ['name' => 'report'])<p><strong>No forecast has been run yet.</strong><span>Municipal and barangay estimates will appear here.</span></p></div>
+                    <div class="rd-st-empty">@include('dashboards.mao.icon', ['name' => 'report'])<p><strong>No saved forecasts.</strong><span>Use the calculator above for an estimate.</span></p></div>
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
