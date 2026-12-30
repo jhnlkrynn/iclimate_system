@@ -144,6 +144,39 @@ class FarmerAdvisoryList
             $kept->push($row);
         }
 
-        return $kept->values();
+        return self::onePerPrediction($kept->values());
+    }
+
+    /**
+     * Panel revision: ordinary automatic forecasts for the same dates with the same prediction and the same steps are one card, the one for
+     * the place nearest to Lian. Warnings (moderate or higher) and anything the MAO wrote are never merged here.
+     *
+     * @param  Collection<int, PlantingAdvisory>  $rows
+     * @return Collection<int, PlantingAdvisory>
+     */
+    private static function onePerPrediction(Collection $rows): Collection
+    {
+        $seen = [];
+        $repeated = [];
+        foreach ($rows->sortBy(fn (PlantingAdvisory $a): array => self::order($a, null)) as $row) {
+            if (! $row->generated_automatically || ! in_array($row->severity, ['low', 'information'], true)) {
+                continue;
+            }
+            $key = strtolower(implode('|', [
+                $row->advisory_type ?: $row->type,
+                str_contains(strtolower((string) $row->source), 'pagasa') ? 'pagasa' : 'local',
+                $row->target_barangay,
+                $row->valid_from?->copy()->timezone('Asia/Manila')->toDateString(),
+                $row->valid_until?->copy()->timezone('Asia/Manila')->toDateString(),
+                (new FarmerAdvisoryView($row, 'en'))->farmerEffect(),
+                (new FarmerAdvisoryView($row, 'en'))->farmerAction('en'),   // different steps are different advice
+            ]));
+            if (isset($seen[$key])) {
+                $repeated[] = $row->getKey();
+            }
+            $seen[$key] = true;
+        }
+
+        return $rows->reject(fn (PlantingAdvisory $a): bool => in_array($a->getKey(), $repeated, true))->values();
     }
 }

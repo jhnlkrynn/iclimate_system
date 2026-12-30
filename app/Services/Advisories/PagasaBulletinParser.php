@@ -130,7 +130,11 @@ class PagasaBulletinParser
                 foreach ($xpath->query('.//table//tr', $article) as $row) {
                     $text = $this->text($document->saveHTML($row));
                     $rowUntil = $until;
-                    if (preg_match('/^([A-Za-z]+)\s+(\d{1,2})\s*[-–]\s*(\d{1,2})/', $text, $window) && $published) {
+                    $rowFrom = null;
+                    // "November 29-30 ..." or one day, "December 27 SUNDAY ..." (2026-12-30: one day was shown as the whole week).
+                    if ((preg_match('/^([A-Za-z]+)\s+(\d{1,2})\s*[-–]\s*(\d{1,2})/u', $text, $window)
+                        || preg_match('/^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})\b(?!\s*(?:[-–&,]|to\b|and\b))/iu', $text, $window)) && $published) {
+                        $window[3] ??= $window[2];
                         $year = $published->copy()->timezone('Asia/Manila')->year;
                         $start = $this->date("{$window[2]} {$window[1]} {$year}");
                         $end = $this->date("{$window[3]} {$window[1]} {$year}")->timezone('Asia/Manila')->endOfDay()->utc();
@@ -138,6 +142,7 @@ class PagasaBulletinParser
                             continue;
                         }
                         $rowUntil = $until ? $until->min($end) : $end;
+                        $rowFrom = $start;
                     }
                     $scope = $this->location($text);
                     if (! $scope && preg_match('/the rest of the country (?:will|may)/i', $text, $rest, PREG_OFFSET_CAPTURE)) {
@@ -147,7 +152,7 @@ class PagasaBulletinParser
                         $scope = ['scope_type' => 'regional', 'scope_name' => 'National outlook (includes Lian, Batangas)', 'barangays' => []];
                     }
                     if ($scope) {
-                        $bulletins[] = $this->bulletin('PAGASA Weekly Weather Outlook', $text, $scope, $published, $rowUntil, 'weekly_outlook');
+                        $bulletins[] = $this->bulletin('PAGASA Weekly Weather Outlook', $text, $scope, $published, $rowUntil, 'weekly_outlook', $rowFrom);
                     }
                 }
             }

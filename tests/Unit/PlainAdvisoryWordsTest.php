@@ -32,6 +32,15 @@ class PlainAdvisoryWordsTest extends TestCase
         $this->assertSame($fil, PlainAdvisoryWords::pagasa($text, 'fil'));
     }
 
+    public function test_the_ten_day_outlook_keeps_pagasas_numbers_for_batangas(): void
+    {
+        $text = 'Region 4A CALABARZON WEATHER CONDITIONS Forecast Rainfall (mm): 0 – 90 Relative Humidity (%): 50 – 90 No. of Rainy Days (>1 mm): Quezon: 2 – 6; Rest: 1 – 4 Temperature (°C): Upland: 19 – 31';
+        $this->assertSame('Expect 1 to 4 rainy days, with 0 to 90 mm of rain in total.', PlainAdvisoryWords::outlook($text, 'en'));
+        $this->assertSame('Inaasahan ang 1 hanggang 4 araw na may ulan, 0 hanggang 90 mm sa kabuuan.', PlainAdvisoryWords::outlook($text, 'fil'));
+        $this->assertSame('Expect 3 to 6 rainy days, with 0 to 50 mm of rain in total.', PlainAdvisoryWords::outlook('Forecast Rainfall (mm): Quezon: 10 – 100; Rest: 0 – 50 Relative Humidity (%): 50 – 98 No. of Rainy Days (>1 mm): Quezon: 4 – 8; Rest: 3 – 6 Temperature (°C): x', 'en'));
+        $this->assertNull(PlainAdvisoryWords::outlook('Partly cloudy skies.', 'en'));
+    }
+
     public function test_flood_danger_is_never_dropped(): void
     {
         $this->assertSame('Expect heavy rain in Lian, with possible floods and landslides.', PlainAdvisoryWords::pagasa('Heavy rains are expected over Batangas (Lian). Hazards include flash floods and landslides.', 'en'));

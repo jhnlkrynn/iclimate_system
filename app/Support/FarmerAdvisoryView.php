@@ -346,7 +346,7 @@ class FarmerAdvisoryView
     {
         $locale = ($locale ?? $this->locale) === 'fil' ? 'fil' : 'en';
         $summary = $this->stripPrefix($this->advisory->displaySummary());
-        if ($this->isFromPagasa() && ($plain = PlainAdvisoryWords::pagasa($summary, $locale)) !== null) {
+        if ($this->isFromPagasa() && ($plain = PlainAdvisoryWords::outlook($summary, $locale) ?? PlainAdvisoryWords::pagasa($summary, $locale)) !== null) {
             return [$plain];
         }
 
@@ -387,7 +387,8 @@ class FarmerAdvisoryView
         // The kind of weather is read from the English; the lines shown are in the reader's language.
         [$situationEn] = $this->messageParts($this->advisory->displayMessage());
         [$situation] = $locale === 'fil' ? $this->messageParts($this->advisory->localMessage('fil')) : [$situationEn];
-        $lines = $this->without($this->plainLines($situationEn, $situation, $locale), $this->quickSummary($locale));
+        $outlook = $this->isFromPagasa() && PlainAdvisoryWords::outlook($this->advisory->displaySummary(), 'en') !== null;
+        $lines = $outlook ? [] : $this->without($this->plainLines($situationEn, $situation, $locale), $this->quickSummary($locale));
 
         $hazardText = implode(' ', [$this->advisory->title, $this->advisory->displaySummary(), implode(' ', $situationEn)]);
         $hazards = [];

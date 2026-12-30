@@ -148,6 +148,23 @@ class FarmerAdvisoryLocalizationTest extends TestCase
         $this->assertEqualsCanonicalizing(['Thunderstorm Advisory No. 1', 'Rainfall Advisory No. 1', 'CALABARZON Agricultural Weather Outlook'], $cards());
     }
 
+    /** Panel revision: same dates and same prediction = one card, also for the MAO; different dates or a warning stay apart. */
+    public function test_the_same_prediction_for_the_same_dates_is_one_card_for_the_mao(): void
+    {
+        $mao = User::factory()->maoPersonnel()->create();
+        $text = 'Partly cloudy to cloudy skies with isolated rainshowers.';
+        $this->pagasa('PAGASA Weekly Weather Outlook', 'The rest of the country will have partly cloudy skies with isolated rainshowers.', 'regional', 'National outlook (includes Lian, Batangas)');
+        $this->pagasa('Batangas Provincial Weather Forecast', $text, 'province', 'Lian, Batangas · Province-wide advisory');
+        $other = $this->pagasa('CALABARZON Forecast', $text, 'regional', 'CALABARZON (includes Lian, Batangas)');
+        PlantingAdvisory::query()->update(['severity' => 'information']);
+        $cards = fn () => collect($this->actingAs($mao)->get(route('planting-advisories.index', ['type' => 'climate']))->assertOk()->viewData('items'))->map(fn (array $i): string => $i['advisory']->title)->all();
+
+        $this->assertSame(['Batangas Provincial Weather Forecast'], $cards());   // the nearest place
+
+        $other->update(['valid_until' => $other->valid_until->copy()->addDays(5)]);
+        $this->assertEqualsCanonicalizing(['Batangas Provincial Weather Forecast', 'CALABARZON Forecast'], $cards());
+    }
+
     public function test_the_planting_card_never_says_spray_while_another_advisory_warns_of_rain(): void
     {
         $planting = $this->local('Potentially Favorable Planting Conditions', null, 'information', ['type' => 'Planting', 'advisory_type' => 'planting',

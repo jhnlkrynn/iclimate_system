@@ -128,6 +128,23 @@ class FarmerAdvisorySourcesTest extends TestCase
         $this->assertSame('2026-10-02 04:00:00', $row->published_at->format('Y-m-d H:i:s'));
     }
 
+    /** 2026-12-30: "December 27 SUNDAY ..." was shown as valid for the whole week. */
+    public function test_a_one_day_weekly_outlook_row_is_shown_for_that_day_only(): void
+    {
+        config(['services.pagasa.regional_forecast_urls' => [], 'services.pagasa.regional_forecast_url' => null,
+            'services.pagasa.weekly_outlook_url' => 'https://pagasa.dost.gov.ph/weather/weather-outlook-weekly']);
+        Http::fake(['*' => Http::response('<div class="article-content">Issued at: 12:00 PM, 02 October 2026. Valid until: 12:00 PM, 09 October 2026.
+            <table><tr><td>October 3 SATURDAY (OCTOBER 3): Cloudy skies over CALABARZON.</td></tr>
+            <tr><td>October 4 SUNDAY (OCTOBER 4): Cloudy skies with scattered rains over CALABARZON.</td></tr>
+            <tr><td>October 5 MONDAY (OCTOBER 5): Heavy rains over CALABARZON.</td></tr></table></div>')]);
+        app(PagasaAdvisoryService::class)->fetchAndStore(true);
+
+        $row = PlantingAdvisory::query()->sole();   // today is October 4
+        $this->assertStringContainsString('scattered rains', strtolower($row->summary));
+        $this->assertSame('2026-10-04 00:00', $row->valid_from->timezone('Asia/Manila')->format('Y-m-d H:i'));
+        $this->assertSame('2026-10-04 23:59', $row->valid_until->timezone('Asia/Manila')->format('Y-m-d H:i'));
+    }
+
     public function test_agricultural_validity_dates_are_not_presented_as_publication_time(): void
     {
         config(['services.pagasa.regional_forecast_urls' => ['https://bagong.pagasa.dost.gov.ph/ten-day-regional-agri-weather']]);

@@ -75,6 +75,39 @@ class PlainAdvisoryWords
     }
 
     /**
+     * PAGASA's ten-day agricultural outlook for CALABARZON with its own numbers ("1 to 4 rainy days ..."). Batangas's
+     * figures are used when given, else "Rest" (all but the named provinces), else the figure for the whole region.
+     */
+    public static function outlook(string $english, string $locale): ?string
+    {
+        if (! preg_match('/Forecast Rainfall \(mm\):\s*(.+?)\s*(?:Relative Humidity|$)/i', $english, $rainPart)) {
+            return null;
+        }
+        preg_match('/Rainy Days \([^)]*\):\s*(.+?)\s*(?:Temperature|$)/i', $english, $dayPart);
+        $range = function (string $part): ?array {
+            foreach (['/\bBatangas:\s*(\d+)\s*[–-]\s*(\d+)/iu', '/\bRest:\s*(\d+)\s*[–-]\s*(\d+)/iu', '/^\s*(\d+)\s*[–-]\s*(\d+)/u'] as $pattern) {
+                if (preg_match($pattern, $part, $m)) {
+                    return [(int) $m[1], (int) $m[2]];
+                }
+            }
+
+            return null;
+        };
+        $rain = $range($rainPart[1]);
+        $days = $range($dayPart[1] ?? '');
+        if ($rain === null) {
+            return null;
+        }
+        if ($locale === 'fil') {
+            return $days === null ? "Inaasahan ang {$rain[0]} hanggang {$rain[1]} mm na ulan sa kabuuan."
+                : "Inaasahan ang {$days[0]} hanggang {$days[1]} araw na may ulan, {$rain[0]} hanggang {$rain[1]} mm sa kabuuan.";
+        }
+
+        return $days === null ? "Expect {$rain[0]} to {$rain[1]} mm of rain in total."
+            : "Expect {$days[0]} to {$days[1]} rainy days, with {$rain[0]} to {$rain[1]} mm of rain in total.";
+    }
+
+    /**
      * One plain sentence for a PAGASA forecast text. Two periods in one text ("... Tonight ...") give the stronger one,
      * and when the text names places, only the sentences about Lian's area are read.
      */
