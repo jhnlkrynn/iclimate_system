@@ -148,7 +148,7 @@ class StaffDatasetRecordsTest extends TestCase
 
         RiceProduction::query()->create(['barangay' => 'Binubusan', 'season' => 'Wet', 'irrigation_type' => 'Irrigated', 'yield_per_hectare' => 4.1, 'area_hectares' => 2, 'total_production' => 8.2, 'year' => 2024]);
 
-        $this->actingAs($it)->get(route('rice-productions.index', ['season' => 'Wet']))->assertOk()->assertSee('of '.($rows->where('season', 'Wet')->count() + 1));
+        $this->actingAs($it)->get(route('rice-productions.index', ['season' => 'Wet']))->assertOk()->assertSee('of '.($rows->where('season', 'Wet')->count() + HistoricalRiceProduction::query()->where('season', 'WS')->count() + 1));
         $this->actingAs($it)->get(route('rice-productions.index', ['irrigation_type' => 'Irrigated']))->assertOk()
             ->assertSee('Showing 1-1 of 1')
             ->assertSee('Binubusan')
@@ -160,6 +160,24 @@ class StaffDatasetRecordsTest extends TestCase
             ->assertSee('<option value="Irrigated"', false)
             ->assertDontSee('<option value="Rainfed"', false)
             ->assertSee('Showing 1-25 of '.($rows->count() + HistoricalRiceProduction::query()->count() + 1));
+    }
+
+    /** Panel revision 12: the season is shown with its months, and WS / DS are the same choices as Wet / Dry. */
+    public function test_harvest_records_show_the_months_of_each_season_and_one_choice_per_season(): void
+    {
+        HistoricalRiceProduction::query()->create(['barangay' => 'PRENZA', 'season' => 'DS', 'season_year' => 2031, 'season_label' => 'DS 2031', 'average_yield_t_per_hectare' => 4.2,
+            'source_filename' => 'test.xlsx', 'source_sheet' => 'test', 'source_row' => 9001]);
+        $it = $this->it();
+
+        $html = $this->actingAs($it)->get(route('rice-productions.index'))->assertOk()->getContent();
+        $this->assertStringContainsString('<option value="Wet" >Wet (May–Oct)</option>', $html);
+        $this->assertStringContainsString('<option value="Dry" >Dry (Nov–Apr)</option>', $html);
+        $this->assertStringNotContainsString('<option value="DS"', $html);
+        $this->assertStringNotContainsString('<option value="WS"', $html);
+
+        // The WS / DS benchmark is found under Dry, never under Wet, and its row names the months.
+        $this->actingAs($it)->get(route('rice-productions.index', ['season' => 'Dry', 'year' => '2031']))->assertOk()->assertSee('Showing 1-1 of 1')->assertSee('Dry (Nov–Apr)');
+        $this->actingAs($it)->get(route('rice-productions.index', ['season' => 'Wet', 'year' => '2031']))->assertOk()->assertDontSee('Showing 1-1 of 1')->assertDontSee('4.2 t/ha');
     }
 
     public function test_climate_records_and_rice_production_are_staff_pages_and_farmers_go_home(): void

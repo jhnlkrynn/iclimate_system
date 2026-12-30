@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RiceProduction;
 use App\Models\HistoricalRiceProduction;
 use App\Support\ProjectYieldDataset;
+use App\Support\RiceSeason;
 use App\Support\LianFarmTypes;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -72,6 +73,8 @@ class RiceProductionController extends CrudController
         if (($covered = \App\Support\MaoScope::barangays($request->user())) !== null) {
             $records = $records->filter(fn (object $r): bool => ! $r->is_source_dataset && in_array($r->barangay, $covered, true))->values();
         }
+        // The list and its print page show the season with its months ("Wet (May–Oct)"); `season` stays the filter value.
+        $this->columns = collect($this->columns)->mapWithKeys(fn (string $label, string $field): array => [$field === 'season' ? 'season_label' : $field => $label])->all();
         $rows = $records->map(fn (object $r): object => (object) [
             'id' => $r->id,
             'is_source_dataset' => $r->is_source_dataset,
@@ -79,6 +82,7 @@ class RiceProductionController extends CrudController
             'barangay' => $r->barangay,
             'production_month' => $r->production_month?->format('M Y'),
             'season' => $r->season,
+            'season_label' => filled($r->season) ? RiceSeason::label((string) $r->season) : null,
             'irrigation_type' => $r->irrigation_type,
             'yield_per_hectare' => self::plainNumber($r->yield_per_hectare, ' t/ha'),
             'area_hectares' => self::plainNumber($r->area_hectares, ' ha'),
@@ -164,7 +168,7 @@ class RiceProductionController extends CrudController
     {
         $choices = fn (string $field) => $records->pluck($field)->filter()->unique()->sort()->mapWithKeys(fn ($v) => [$v => $v])->all();
 
-        return ['season' => $choices('season'), 'irrigation_type' => $choices('irrigation_type')];
+        return ['season' => array_map(fn ($v): string => RiceSeason::label((string) $v), $choices('season')), 'irrigation_type' => $choices('irrigation_type')];
     }
 
     /**
@@ -176,7 +180,11 @@ class RiceProductionController extends CrudController
      */
     private function records(): Collection
     {
-        return $this->datasetRows()->concat($this->historicalRows())->concat($this->enteredRows())->values();
+        return $this->datasetRows()->concat($this->historicalRows())->concat($this->enteredRows())
+            // The imported benchmarks write WS / DS; every other record writes Wet / Dry. One name each, so one filter choice.
+            ->each(function (object $r): void {
+                $r->season = ['WS' => RiceSeason::WET, 'DS' => RiceSeason::DRY][$r->season] ?? $r->season;
+            })->values();
     }
 
     /** The imported seasonal barangay benchmarks, read-only here; Admin/MAO maintain them in their own module. */
@@ -314,7 +322,7 @@ class RiceProductionController extends CrudController
     {
         $this->fields = [
             ['name' => 'barangay', 'label' => 'Barangay', 'type' => 'select', 'options' => array_combine(self::formBarangays(), self::formBarangays())],   // SQA 2026-12-04 (TC-BRG-002)
-            ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => \App\Support\RiceSeason::label('Wet'), 'Dry' => \App\Support\RiceSeason::label('Dry')]],
+            ['name' => 'season', 'label' => 'Season', 'type' => 'select', 'options' => ['Wet' => RiceSeason::label('Wet'), 'Dry' => RiceSeason::label('Dry')]],
             ['name' => 'irrigation_type', 'label' => 'Irrigation Type', 'type' => 'select', 'options' => ['Irrigated' => 'Irrigated', 'Rainfed' => 'Rainfed / Non-irrigated', 'Not Available' => 'Not Available']],
             // Panel revision 1.2: yield is t/ha. Leave it blank and it is worked out as total harvest (tons) ÷ area harvested.
             ['name' => 'yield_per_hectare', 'label' => 'Yield (t/ha) – leave blank to compute from total harvest ÷ area harvested', 'type' => 'number', 'step' => '0.01'],
