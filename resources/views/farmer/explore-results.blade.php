@@ -242,16 +242,30 @@
                 ], $lianProduction['seasons']);
                 $lianGaps = array_column(array_filter($lianRows, fn (array $r): bool => $r['tons'] === null), 'label');
             @endphp
+            {{-- One card, two graphs: side by side on a wide screen, one above the other on a phone. --}}
+            <div class="rd-card rd-card-pad" data-lian-charts>
+                <p class="rd-eyebrow">{{ $E('lian_eyebrow') }}</p>
+                <div class="lian-pair">
             @foreach ([['yield', $E('lian_yield_title'), $E('lian_yield_sub'), $E('lian_yield_dataset')], ['tons', $M('title'), $M('sub', ['wet' => \App\Support\RiceSeason::months('Wet', $locale), 'dry' => \App\Support\RiceSeason::months('Dry', $locale)]), $M('dataset')]] as [$lianKey, $lianTitle, $lianSub, $lianDataset])
-                <section class="rd-card rd-card-pad" aria-labelledby="lian-{{ $lianKey }}" data-lian-chart>
-                    <p class="rd-eyebrow">{{ $E('lian_eyebrow') }}</p>
+                <section class="lian-graph" aria-labelledby="lian-{{ $lianKey }}" data-lian-chart>
                     <h2 id="lian-{{ $lianKey }}" class="rd-ex-h2">{{ $lianTitle }}</h2>
-                    <p class="small text-muted mb-2">{{ $lianSub }}</p>
+                    <p class="small text-muted mb-2 lian-sub">{{ $lianSub }}</p>
                     <div style="height: 360px;"><canvas id="lian{{ ucfirst($lianKey) }}Chart" data-lian-series="{{ $lianKey }}" data-lian-label="{{ $lianDataset }}" data-chart-unit="{{ $lianKey === 'yield' ? 't/ha' : 'tons' }}" data-chart-type="historical"
                         data-chart-source="{{ $M('source') }}" data-chart-note="{{ $M('note') }}" role="img" aria-label="{{ $lianTitle }}"></canvas></div>
-                    <p class="small text-muted mb-0 mt-2">{{ $M('note') }}@if ($lianGaps !== []) {{ $M('gaps', ['seasons' => implode(', ', $lianGaps)]) }}@endif</p>
                 </section>
             @endforeach
+                </div>
+                <p class="small text-muted mb-0 mt-3">{{ $M('note') }}@if ($lianGaps !== []) {{ $M('gaps', ['seasons' => implode(', ', $lianGaps)]) }}@endif</p>
+            </div>
+            <style>
+                .lian-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+                .lian-graph { display: flex; flex-direction: column; min-width: 0; }
+                @media (min-width: 992px) {
+                    .lian-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+                    .lian-graph + .lian-graph { padding-left: 28px; border-left: 1px solid #dfe5dc; }
+                    .lian-graph .lian-sub { flex: 1 0 auto; }
+                }
+            </style>
             <script type="application/json" id="lianSeasonData">@json($lianRows)</script>
         @endif
     </div>
@@ -275,7 +289,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         scales: {
-                            x: { title: { display: true, text: @json(__('mao.dashboard.charts.production.axis_x', [], $locale)), font }, ticks: { font, autoSkip: false, maxRotation: 90, minRotation: narrow ? 90 : 0 }, grid: { display: false } },
+                            x: { title: { display: true, text: @json(__('mao.dashboard.charts.production.axis_x', [], $locale)), font }, ticks: { font, autoSkip: false, maxRotation: 90, minRotation: narrow ? 90 : 55 }, grid: { display: false } },
                             y: { beginAtZero: true, title: { display: true, text: label, font }, ticks: { font } },
                         },
                         plugins: {
