@@ -150,7 +150,7 @@
                                 str_contains($haystack, 'heat') || str_contains($haystack, 'warm') || str_contains($haystack, 'sun') || str_contains($haystack, 'drought') || str_contains($haystack, 'init') => 'sun',
                                 default => 'cloud',
                             };
-                            $tz = config('app.timezone', 'Asia/Manila');
+                            $tz = \App\Support\BusinessClock::timezone();   // the same days as the dates shown on the card
                             $daysLeft = null;
                             if ($a->valid_until) {
                                 $diff = (int) now($tz)->startOfDay()->diffInDays($a->valid_until->copy()->timezone($tz)->startOfDay(), false);

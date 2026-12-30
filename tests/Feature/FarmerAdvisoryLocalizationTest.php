@@ -123,6 +123,31 @@ class FarmerAdvisoryLocalizationTest extends TestCase
         $this->assertStringContainsString('PAGASA Weekly Weather Outlook', $html);
     }
 
+    public function test_bulletins_with_the_same_advice_are_one_card_for_farmers_and_one_in_the_home_count(): void
+    {
+        $same = ["Don't spray or fertilize if rain is near.", 'Clean the canals so water can flow.', 'Go home if you hear thunder.'];
+        $post = function (string $title, string $scope, string $name, array $actions, string $severity = 'information') {
+            $row = $this->pagasa($title, $severity === 'information' ? 'Isolated rainshowers over Batangas.' : $title.' is in effect over Batangas.', $scope, $name);
+            $row->update(['severity' => $severity, 'recommended_action' => implode(' ', $actions), 'metadata' => ['actions_en' => $actions, 'actions_fil' => $actions] + $row->metadata]);
+        };
+        $post('PAGASA Weekly Weather Outlook', 'regional', 'CALABARZON (includes Lian, Batangas)', $same);
+        $post('PAGASA Weekly Weather Outlook', 'regional', 'National outlook (includes Lian, Batangas)', $same);
+        $post('Batangas Provincial Weather Forecast', 'province', 'Lian, Batangas · Province-wide advisory', $same);
+        $post('CALABARZON Agricultural Weather Outlook', 'regional', 'CALABARZON (includes Lian, Batangas)', ['Check your field and water level.', 'Keep canals clear of weeds.']);
+        $farmer = $this->farmer('San Diego');
+        $cards = fn () => collect($this->actingAs($farmer)->get(route('planting-advisories.index', ['type' => 'climate']))->assertOk()->viewData('items'))
+            ->map(fn (array $i): string => $i['advisory']->title)->all();
+        $tile = fn (): string => collect(app(\App\Services\Farmer\FarmerHomeKpis::class)->for($farmer, null, null, ['state' => 'nodata'], [], \Carbon\CarbonImmutable::now(), ['barangay' => 'San Diego'])['tiles'])->firstWhere('key', 'advisories')['value'];
+
+        $this->assertSame(['Batangas Provincial Weather Forecast', 'CALABARZON Agricultural Weather Outlook'], $cards());
+        $this->assertSame('2', $tile());
+
+        // A real warning (moderate or higher) is never hidden, and is the one that stays when a mild forecast says the same.
+        $post('Thunderstorm Advisory No. 1', 'province', 'Lian, Batangas', $same, 'moderate');
+        $post('Rainfall Advisory No. 1', 'province', 'Lian, Batangas', $same, 'high');
+        $this->assertEqualsCanonicalizing(['Thunderstorm Advisory No. 1', 'Rainfall Advisory No. 1', 'CALABARZON Agricultural Weather Outlook'], $cards());
+    }
+
     public function test_a_farmer_without_a_barangay_still_gets_lian_advice(): void
     {
         $this->seedAdvisories();

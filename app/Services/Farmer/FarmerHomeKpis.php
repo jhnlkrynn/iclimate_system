@@ -7,6 +7,7 @@ use App\Models\FarmerPlantingSchedule;
 use App\Models\PlantingAdvisory;
 use App\Models\User;
 use App\Models\YieldPredictionRequest;
+use App\Services\Advisories\FarmerAdvisoryList;
 use App\Services\Prediction\SeasonYield;
 use App\Support\ActiveFarm;
 use App\Support\FarmSize;
@@ -526,7 +527,10 @@ class FarmerHomeKpis
         if (! SchemaCache::hasTable('planting_advisories')) {
             return null;
         }
-        $count = SampleData::without(PlantingAdvisory::query(), 'planting_advisories')->active()->latestRuns()->forBarangay($place['barangay'] ?? null)->count();   // same advice counted once
+        // The same list as the Advisories page, so the number matches the cards: the same advice is counted once.
+        $rows = SampleData::without(PlantingAdvisory::query(), 'planting_advisories')->active()->latestRuns()->forBarangay($place['barangay'] ?? null)
+            ->orderByDesc('updated_at')->orderByDesc('id')->get();
+        $count = FarmerAdvisoryList::onePerAdvice(FarmerAdvisoryList::withoutRepeats($rows), $place['barangay'] ?? null)->count();
 
         $note = $count > 0 ? __('farmer.kpis.advisories.note') : __('farmer.kpis.advisories.none');
 

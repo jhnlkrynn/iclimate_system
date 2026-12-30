@@ -10,6 +10,7 @@ use App\Models\TyphoonSafetyResponse;
 use App\Models\User;
 use App\Services\Advisories\AdvisoryPublishedNotifier;
 use App\Services\Advisories\AdvisoryWeatherService;
+use App\Services\Advisories\FarmerAdvisoryList;
 use App\Services\Advisories\LocalFarmGuidanceService;
 use App\Services\Advisories\PagasaAdvisoryService;
 use App\Services\Advisory\AdvisoryVerificationService;
@@ -104,7 +105,10 @@ class PlantingAdvisoryController extends Controller
                 ])->values();
             }
             // Merge duplicate/near-identical advisories sharing the same source, validity window, prediction, and barangay.
-            $rows = self::dedupeAdvisories($rows);
+            $rows = FarmerAdvisoryList::withoutRepeats($rows);
+            if ($isFarmer) {
+                $rows = FarmerAdvisoryList::onePerAdvice($rows, $barangay);
+            }
         }
 
         $cropStage = $isFarmer ? $this->farmerCropStage($request->user()) : null;
@@ -122,17 +126,12 @@ class PlantingAdvisoryController extends Controller
             $types[PlantingAdvisory::TYPE_PLANTING] === 0 && $types->count() > 1 => (string) $types->keys()->get(1),
             default => PlantingAdvisory::TYPE_PLANTING,
         };
-        $rank = ['critical' => 0, 'high' => 1, 'moderate' => 2, 'low' => 3, 'information' => 4];
 
         return [
             'items' => $rows->filter(fn (PlantingAdvisory $a): bool => $typeOf($a) === $type)
                 // Most severe first; within a severity the nearest place first (own barangay, Lian, province, region,
                 // national outlook), then newest.
-                ->sortBy(fn (PlantingAdvisory $a): array => [$rank[$a->severity] ?? 5, match (true) {
-                    $barangay !== null && $a->target_barangay === $barangay => 0,
-                    str_contains(strtolower((string) data_get($a->metadata, 'scope_name')), 'national') => 5,
-                    default => ['barangay' => 1, 'municipality' => 2, 'province' => 3, 'regional' => 4, 'national' => 5][data_get($a->metadata, 'scope_type', 'municipality')] ?? 2,
-                }])
+                ->sortBy(fn (PlantingAdvisory $a): array => FarmerAdvisoryList::order($a, $barangay))
                 ->map(fn (PlantingAdvisory $a): array => $this->listItem($a, $locale, $cropStage))->values(),
             'types' => $types,
             'type' => $type,
@@ -246,78 +245,6 @@ class PlantingAdvisoryController extends Controller
             'source' => FarmerAdvisoryView::localize($view->farmerSourceLabel(), $locale),
             'model_disclaimer' => $view->modelDisclaimer($locale),
         ];
-    }
-
-    /**
-     * Merge duplicate or near-identical advisories with the same source, validity dates, and target barangay.
-     *
-     * @param  \Illuminate\Support\Collection<int, PlantingAdvisory>  $rows
-     * @return \Illuminate\Support\Collection<int, PlantingAdvisory>
-     */
-    public static function dedupeAdvisories(\Illuminate\Support\Collection $rows): \Illuminate\Support\Collection
-    {
-        $kept = collect();
-        $signatures = [];
-        $autoTypeBarangay = [];
-
-        foreach ($rows as $row) {
-            $typeKey = strtolower(trim((string) ($row->advisory_type ?: $row->type)));
-            $barangayKey = strtolower(trim((string) $row->target_barangay));
-
-            // Automated advisories of the same type, source family (PAGASA vs local guidance), and barangay/municipal
-            // scope must not contradict or duplicate each other: keep only the newest one.
-            if ($row->generated_automatically) {
-                $sourceLower = strtolower(trim((string) $row->source));
-                $sourceGroup = str_contains($sourceLower, 'pagasa') ? 'pagasa' : 'local';
-                $autoKey = $typeKey.'|'.$sourceGroup.'|'.$barangayKey;
-                // PAGASA bulletins share one type, so a newer outlook must never hide a rain or thunderstorm warning:
-                // only a newer issue of the same bulletin for the same area ("Advisory No. 4" after "No. 3") replaces it.
-                if ($sourceGroup === 'pagasa') {
-                    $autoKey .= '|'.trim((string) preg_replace('/\s*(no\.?|#)?\s*\d+\w*/i', ' ', strtolower((string) $row->title)))
-                        .'|'.strtolower(trim((string) data_get($row->metadata, 'scope_name', '')));
-                }
-                if (isset($autoTypeBarangay[$autoKey])) {
-                    continue;
-                }
-                $autoTypeBarangay[$autoKey] = true;
-            }
-
-            $bucket = implode('|', [
-                $typeKey,
-                strtolower(trim((string) $row->severity)),
-                strtolower(trim((string) $row->source)),
-                $row->valid_from?->toDateString() ?? '',
-                $row->valid_until?->toDateString() ?? '',
-                $barangayKey,
-                strtolower(trim((string) data_get($row->metadata, 'scope_type', ''))),
-                strtolower(trim((string) data_get($row->metadata, 'scope_name', ''))),
-            ]);
-            $norm = preg_replace('/\b(will have|will be|skies|the|and|with|over|of|in)\b/', ' ', strtolower($row->title.' '.$row->displaySummary()));
-            $norm = preg_replace('/\b\d+(?:\.\d+)?\b/', '#', (string) $norm);
-            $norm = trim((string) preg_replace('/[^a-z#]+/', ' ', (string) $norm));
-
-            $duplicate = false;
-            foreach ($signatures[$bucket] ?? [] as $prevNorm) {
-                if ($norm === $prevNorm) {
-                    $duplicate = true;
-                    break;
-                }
-                similar_text($norm, $prevNorm, $pct);
-                if ($pct >= 78.0) {
-                    $duplicate = true;
-                    break;
-                }
-            }
-
-            if ($duplicate) {
-                continue;
-            }
-
-            $signatures[$bucket][] = $norm;
-            $kept->push($row);
-        }
-
-        return $kept->values();
     }
 
     private function farmerCropStage(User $farmer): ?string
