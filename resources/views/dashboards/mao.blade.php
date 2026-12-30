@@ -245,6 +245,8 @@
         </section>
         @endif
 
+        @include('partials.season-months')
+
         @if ($actions !== [] || $showMap)
         <div @class(['mhd-grid', 'is-single' => $actions === [] || ! $showMap])>
             {{-- 2. Needs Action ("Kailangan ng Aksyon" in Filipino) --}}

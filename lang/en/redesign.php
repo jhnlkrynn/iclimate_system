@@ -3,6 +3,8 @@
 // 2026-11 redesign: the new headings and labels of the redesigned pages. Existing keys are reused wherever they already
 // say the same thing; only words the old pages never had are here. Filipino: lang/fil/redesign.php.
 return [
+    // Panel revision 12: the season months list on both dashboards.
+    'season_months' => ['title' => 'Wet and dry season months', 'wet' => 'Wet season', 'dry' => 'Dry season', 'now' => 'Now'],
     'dashboard' => [
         // 2026-11 Figma: Yield comparison card and page footer.
         'yc_title' => 'Yield comparison',

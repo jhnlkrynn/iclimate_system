@@ -90,6 +90,8 @@
             </div>
         @endif
 
+        @include('partials.season-months')
+
         {{-- Farmer – Naicel: the simple charts, under the design's "Season insights" heading. Not part of the timed
              refresh (their numbers change with a save). --}}
         <section class="rd-dash-insights" aria-labelledby="rdInsightsTitle">

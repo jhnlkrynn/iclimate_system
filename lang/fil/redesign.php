@@ -2,6 +2,8 @@
 
 // 2026-11 redesign: Filipino for lang/en/redesign.php (plain, short words for farmers).
 return [
+    // Panel revision 12: the season months list on both dashboards.
+    'season_months' => ['title' => 'Mga buwan ng tag-ulan at tag-araw', 'wet' => 'Tag-ulan', 'dry' => 'Tag-araw', 'now' => 'Ngayon'],
     'dashboard' => [
         // 2026-11 Figma: Paghahambing ng ani at footer.
         'yc_title' => 'Paghahambing ng ani',
