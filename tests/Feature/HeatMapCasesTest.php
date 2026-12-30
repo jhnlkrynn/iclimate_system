@@ -206,4 +206,22 @@ class HeatMapCasesTest extends TestCase
         }
         $this->assertStringNotContainsString('farmer.heat_map', $html);
     }
+
+    public function test_a_presentation_copy_counts_samples_and_says_so_but_the_live_site_never_does(): void
+    {
+        config(['iclimate.sample_cases' => true]);
+        $this->harvest($this->farmer(), '2026-12-01', attributes: ['prediction_source' => 'demo_seed']);
+
+        foreach ([$this->farmer(), User::factory()->maoHead()->create()] as $viewer) {
+            $json = $this->actingAs($viewer)->getJson('/api/heat-map?layer=cases')->assertOk();
+            $this->assertSame(1, $json->json('summary.total'));
+            $this->assertStringContainsString('Includes sample data', $json->json('legend'));
+        }
+        $this->actingAs($viewer)->get('/reports')->assertOk()->assertSee('Includes sample data')->assertDontSee('>Demo</span>', false);
+
+        $this->app['env'] = 'production';
+        $cases = app(\App\Services\Risk\HeatMapCases::class)->layer($viewer, 'all', 'en');
+        $this->assertSame([0, 1, false], [$cases['total'], $cases['demo'], $cases['includes_samples']]);
+        $this->app['env'] = 'testing';
+    }
 }

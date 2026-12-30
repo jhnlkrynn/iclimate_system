@@ -89,4 +89,5 @@ return [
     'wind_windy' => 'Windy (2.5+)',
     'month_names' => ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     'month_short' => ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    'axis' => ['rainfall' => 'Rainfall (mm)', 'temperature' => 'Temperature (°C)', 'humidity' => 'Relative Humidity (%)', 'month' => 'Month', 'month_year' => 'Month & Year'],
 ];

@@ -91,11 +91,12 @@ class Phase4AnalysisTest extends TestCase
         $this->assertTrue(collect($june->viewData('chart')['labels'])->every(fn ($l) => str_starts_with($l, 'Jun')));
     }
 
-    public function test_farmers_are_redirected_from_weather_analysis_to_farmer_dashboard(): void
+    public function test_farmers_read_weather_analysis_but_the_forecast_page_still_sends_them_home(): void
     {
         $farmer = User::factory()->create(['role' => User::ROLE_FARMER, 'preferred_language' => 'fil']);
 
-        $this->actingAs($farmer)->get(route('analysis.weather'))->assertRedirect(route('farmer.dashboard'));
+        $this->actingAs($farmer)->get(route('analysis.weather'))->assertOk()->assertSee('waHumidityChart')
+            ->assertDontSee('data-manuscript-tabs', false);
         $this->actingAs($farmer)->get(route('weather-predictions.index'))->assertRedirect(route('farmer.dashboard'));
         $this->actingAs($farmer)->get(route('analysis.yield'))->assertOk()
             ->assertDontSee('data-manuscript-tabs', false);

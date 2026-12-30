@@ -3,6 +3,7 @@
 @php
     $losses = app(\App\Services\Reports\HarvestLosses::class)->build(auth()->user(), request()->query('loss_season'), request()->query('loss_barangay'));
     $lossTotals = $losses['totals'];
+    $lossSamples = \App\Services\Risk\HeatMapCases::includesSamples();   // presentation copy: one line below the table instead of a mark per row
     $lossFiltered = $losses['season'] !== null || $losses['barangay'] !== null;
     $lossRows = new \Illuminate\Pagination\LengthAwarePaginator(
         $losses['rows']->forPage($lossPage = max(1, (int) request()->integer('loss_page', 1)), 25), $losses['rows']->count(), 25, $lossPage,
@@ -60,7 +61,7 @@
                 @if ($lossTotals['without_area'] > 0 && $lossTotals['tons'] !== null)
                     <p class="small text-muted mb-0 mt-2">{{ $lossTotals['without_area'] }} {{ \Illuminate\Support\Str::plural('harvest', $lossTotals['without_area']) }} without a farm area {{ $lossTotals['without_area'] === 1 ? 'is' : 'are' }} not in the total tons.</p>
                 @endif
-                @if ($lossTotals['demo'] > 0)
+                @if ($lossTotals['demo'] > 0 && ! $lossSamples)
                     <p class="small fw-semibold mb-0 mt-2" data-losses-demo>{{ number_format($lossTotals['demo']) }} of these {{ number_format($lossTotals['harvests']) }} harvests are demo records from test accounts, not real losses.</p>
                 @endif
             </div>
@@ -70,7 +71,7 @@
                     <tbody>
                         @foreach ($lossRows as $row)
                             <tr>
-                                <td>{{ $row['farmer'] }}@if ($row['demo']) <span class="badge text-bg-light border">Demo</span>@endif</td>
+                                <td>{{ $row['farmer'] }}@if ($row['demo'] && ! $lossSamples) <span class="badge text-bg-light border">Demo</span>@endif</td>
                                 <td>{{ $row['barangay'] ?? 'Not on file' }}</td>
                                 <td class="text-nowrap">{{ $row['season'] }}</td>
                                 <td class="text-nowrap">{{ $row['date'] ? \Carbon\CarbonImmutable::parse($row['date'])->format('M j, Y') : 'Not on file' }}</td>
@@ -84,6 +85,7 @@
                     </tbody>
                 </table>
             </div>
+            @if ($lossTotals['demo'] > 0 && $lossSamples)<p class="small text-muted px-3 py-2 mb-0" data-losses-samples>Includes sample data</p>@endif
             @if ($lossRows->hasPages())<div class="card-body border-top d-flex justify-content-end">{{ $lossRows->links() }}</div>@endif
         @endif
     @endif

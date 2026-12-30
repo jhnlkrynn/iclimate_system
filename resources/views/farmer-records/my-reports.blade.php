@@ -8,6 +8,10 @@
         .mr-section h3 { font-size: .95rem; font-weight: 700; margin-top: .9rem; }
         .mr-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
         .mr-table th, .mr-table td { padding: .35rem .5rem; border-bottom: 1px solid var(--line, var(--sage-100)); text-align: left; vertical-align: top; }
+        .mr-swipe { display: none; }
+        @media screen and (max-width: 767px) { .mr-swipe { display: block; } }
+        /* Phones: a wide table scrolls sideways instead of breaking words letter by letter. */
+        @media screen and (max-width: 767px) { .mr-table { display: block; overflow-x: auto; } .mr-table th, .mr-table td { white-space: nowrap; } }
         .mr-print-head { display: none; }
         @media print { .mr-no-print, .sidebar, header.app-topbar { display: none !important; } .mr-print-head { display: block; } }
     </style>
@@ -23,6 +27,7 @@
             </div>
             <div class="fad-hero-actions mr-no-print">
                 <a class="fad-btn is-light" href="{{ route('farmer.reports.pdf') }}" data-fast-nav-bound="true" data-my-reports-pdf>{{ __('my_reports.download') }}</a>
+                <a class="fad-btn is-light" href="{{ route('farmer.reports.csv') }}" data-fast-nav-bound="true" data-my-reports-csv>{{ __('my_reports.export_csv') }}</a>
                 <button type="button" class="fad-btn is-light" data-print>{{ __('my_reports.print') }}</button>
                 <a class="fad-btn is-quiet" href="{{ route('farmer.my-farm') }}">{{ __('my_reports.back') }}</a>
             </div>

@@ -105,7 +105,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Phase 4: Weather Analysis (farmers and MAO) and Weather Impact Analysis (MAO), tabs of Predictions.
     Route::prefix('analysis')->name('analysis.')->group(function () {
         Route::get('weather', [WeatherAnalysisController::class, 'weather'])
-            ->middleware(['farmer.redirect:farmer.dashboard', 'role:'.User::ROLE_MAO])->name('weather');
+            ->middleware('role:'.User::ROLE_FARMER.','.User::ROLE_MAO)->name('weather');   // farmers again since 2026-12-30 (panel: humidity chart)
         Route::middleware('role:'.User::ROLE_MAO)->group(function () {
             Route::get('impact', [WeatherAnalysisController::class, 'impact'])->name('impact');
             Route::post('impact', [WeatherAnalysisController::class, 'store'])->middleware('throttle:20,1,post-analysis-impact')->name('impact.store');
@@ -138,6 +138,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:'.User::ROLE_FARMER, 'farmer.language'])->prefix('farmer/my-reports')->name('farmer.reports.')->group(function () {
         Route::get('/', [FarmerReportController::class, 'index'])->name('index');
         Route::get('pdf', [FarmerReportController::class, 'pdf'])->middleware('throttle:10,1,get-farmer-reports-pdf')->name('pdf');
+        Route::get('csv', [FarmerReportController::class, 'csv'])->middleware('throttle:10,1,get-farmer-reports-csv')->name('csv');
     });
 
     // Farmer Survey & Model Feedback – Naicel (2026-10-09): the farmer's survey, and Settings → Model Feedback (IT).

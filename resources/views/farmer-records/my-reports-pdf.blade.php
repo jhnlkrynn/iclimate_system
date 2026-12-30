@@ -11,6 +11,7 @@
         h2 { font-size: 13px; color: {{ config('palette.sage.700') }}; margin: 14px 0 4px; }
         h3 { font-size: 11px; margin: 10px 0 3px; }
         .meta { color: #4b5563; margin: 0 0 8px; }
+        .mr-swipe { display: none; }
         .mr-table { width: 100%; border-collapse: collapse; }
         .mr-table th { background: {{ config('palette.sage.700') }}; color: #fff; text-align: left; padding: 3px 4px; font-size: 9px; }
         .mr-table td { border-bottom: 1px solid #d1d5db; padding: 3px 4px; font-size: 9px; vertical-align: top; }

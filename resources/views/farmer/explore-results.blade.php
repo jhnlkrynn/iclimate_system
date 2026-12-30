@@ -229,9 +229,64 @@
                 </section>
             @endif
         @endif
+
+        {{-- All of Lian, whatever the filters above say: yield and production line graphs from the MAO planting summary. --}}
+        @if (($lianProduction['state'] ?? '') === 'ok')
+            @php
+                $M = fn (string $key, array $replace = []) => __('mao.dashboard.charts.production.'.$key, $replace, $locale);
+                $lianRows = array_map(fn (array $s): array => [
+                    'short' => __('mao.dashboard.season_short.'.strtolower($s['season']), [], $locale).' '.($s['season'] === 'Dry' ? $s['year'].'–'.substr((string) ($s['year'] + 1), 2) : $s['year']),
+                    'label' => \App\Support\RiceSeason::label($s['season'], $s['year'], $locale),
+                    'tons' => $s['tons'],
+                    'yield' => $s['tons'] !== null && (float) ($s['area'] ?? 0) > 0 ? round($s['tons'] / $s['area'], 2) : null,
+                ], $lianProduction['seasons']);
+                $lianGaps = array_column(array_filter($lianRows, fn (array $r): bool => $r['tons'] === null), 'label');
+            @endphp
+            @foreach ([['yield', $E('lian_yield_title'), $E('lian_yield_sub'), $E('lian_yield_dataset')], ['tons', $M('title'), $M('sub', ['wet' => \App\Support\RiceSeason::months('Wet', $locale), 'dry' => \App\Support\RiceSeason::months('Dry', $locale)]), $M('dataset')]] as [$lianKey, $lianTitle, $lianSub, $lianDataset])
+                <section class="rd-card rd-card-pad" aria-labelledby="lian-{{ $lianKey }}" data-lian-chart>
+                    <p class="rd-eyebrow">{{ $E('lian_eyebrow') }}</p>
+                    <h2 id="lian-{{ $lianKey }}" class="rd-ex-h2">{{ $lianTitle }}</h2>
+                    <p class="small text-muted mb-2">{{ $lianSub }}</p>
+                    <div style="height: 360px;"><canvas id="lian{{ ucfirst($lianKey) }}Chart" data-lian-series="{{ $lianKey }}" data-lian-label="{{ $lianDataset }}" data-chart-unit="{{ $lianKey === 'yield' ? 't/ha' : 'tons' }}" data-chart-type="historical"
+                        data-chart-source="{{ $M('source') }}" data-chart-note="{{ $M('note') }}" role="img" aria-label="{{ $lianTitle }}"></canvas></div>
+                    <p class="small text-muted mb-0 mt-2">{{ $M('note') }}@if ($lianGaps !== []) {{ $M('gaps', ['seasons' => implode(', ', $lianGaps)]) }}@endif</p>
+                </section>
+            @endforeach
+            <script type="application/json" id="lianSeasonData">@json($lianRows)</script>
+        @endif
     </div>
 
     <script @nonce>
+        // Lian-wide line graphs: a season without a total stays a gap in the line, never zero.
+        document.addEventListener('DOMContentLoaded', async () => {
+            const data = document.getElementById('lianSeasonData');
+            if (!data) return;
+            try { await window.iClimateVisualsReady; } catch (e) { /* no chart library: the headings and notes stay */ }
+            if (!window.Chart) return;
+            const rows = JSON.parse(data.textContent || '[]');
+            const font = { size: 14 };
+            const narrow = window.matchMedia('(max-width: 640px)').matches;
+            document.querySelectorAll('[data-lian-series]').forEach((canvas) => {
+                const label = canvas.dataset.lianLabel;
+                new window.Chart(canvas, {
+                    type: 'line',
+                    data: { labels: rows.map((r) => r.short), datasets: [{ label, data: rows.map((r) => r[canvas.dataset.lianSeries]), borderColor: '#2e6f40', backgroundColor: '#2e6f40', borderWidth: 2.5, pointRadius: 4, tension: 0, spanGaps: false }] },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { title: { display: true, text: @json(__('mao.dashboard.charts.production.axis_x', [], $locale)), font }, ticks: { font, autoSkip: false, maxRotation: 90, minRotation: narrow ? 90 : 0 }, grid: { display: false } },
+                            y: { beginAtZero: true, title: { display: true, text: label, font }, ticks: { font } },
+                        },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font, boxWidth: 14 } },
+                            tooltip: { callbacks: { title: (items) => rows[items[0]?.dataIndex]?.label || '' } },
+                        },
+                    },
+                });
+            });
+        });
+
         document.addEventListener('DOMContentLoaded', async () => {
             const el = document.getElementById('exploreSeasonData');
             const canvas = document.getElementById('exploreSeasonChart');

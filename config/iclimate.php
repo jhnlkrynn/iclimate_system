@@ -101,4 +101,8 @@ return [
     */
     'exclude_sample_data' => (bool) env('ICLIMATE_EXCLUDE_SAMPLE_DATA', true),
 
+
+    // Heat Map "Cases" and Records of Losses count the seeded sample harvests, with an "Includes sample data" line.
+    // For a presentation or staging copy; ignored when APP_ENV=production (HeatMapCases::includesSamples()).
+    'sample_cases' => (bool) env('ICLIMATE_SAMPLE_CASES', false),
 ];

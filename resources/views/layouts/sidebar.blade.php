@@ -99,7 +99,7 @@
     };
 
     if ($isFarmer) {
-        // Seven items in the farmer's own language (English / Filipino). The Calendar opens from My Farm; announcements
+        // Eight items in the farmer's own language (English / Filipino). The Calendar opens from My Farm; announcements
         // are read on the Advisories page; notifications open from the bell in the top bar.
         $farmerLocale = \App\Support\FarmerLanguage::resolve(request());
         $nav = fn (string $key): string => __('farmer.nav.'.$key, [], $farmerLocale);
@@ -108,6 +108,7 @@
             $navLink($nav('heat_map'), 'heatmap', 'heatmap'),
             $navLink($nav('advisories'), 'advisories', 'advisories'),
             $navLink(__('farmer.sidebar_links.yield_prediction', [], $farmerLocale), 'analysis-yield', 'yield-chart'),
+            $navLink(__('farmer.sidebar_links.weather_analysis', [], $farmerLocale), 'analysis-weather', 'weather'),
             $navLink($nav('my_farm'), 'my-farm', 'rice-production'),
             $navLink(__('farmer.sidebar_links.explore_results', [], $farmerLocale), 'explore-results', 'reports'),
             $navLink($nav('varieties'), 'rice-varieties', 'seedling'),

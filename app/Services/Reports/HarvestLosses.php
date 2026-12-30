@@ -82,7 +82,28 @@ final class HarvestLosses
         }
         $scope = MaoScope::barangays($viewer);
 
-        return self::query()->with(['farmer.farmerProfile', 'farm:id,barangay'])->orderBy('id')->get()
+        return $this->rows(self::query())
+            ->when($scope !== null, fn (Collection $rows) => $rows->whereIn('barangay', $scope))->values();
+    }
+
+    /**
+     * A farmer's own losses, never another farmer's (build() is the MAO's list).
+     *
+     * @return Collection<int, array<string, mixed>> newest harvest first
+     */
+    public function forFarmer(User $farmer): Collection
+    {
+        if (! SchemaCache::hasColumn('farmer_planting_schedules', 'actual_yield') || ! SchemaCache::hasColumn('farmer_planting_schedules', 'predicted_yield')) {
+            return collect();
+        }
+
+        return $this->rows(self::query()->where('user_id', $farmer->id));
+    }
+
+    /** @return Collection<int, array<string, mixed>> newest harvest first */
+    private function rows(Builder $query): Collection
+    {
+        return $query->with(['farmer.farmerProfile', 'farm:id,barangay'])->orderBy('id')->get()
             ->unique(fn (FarmerPlantingSchedule $plan): string => self::duplicateKey($plan))
             ->map(function (FarmerPlantingSchedule $plan): array {
                 $expected = (float) $plan->predicted_yield;
@@ -97,6 +118,7 @@ final class HarvestLosses
                     'barangay' => LianBarangays::canonicalName($plan->barangay) ?? LianBarangays::canonicalName($plan->farm?->barangay) ?? ($plan->barangay ?: null),
                     'season_key' => $key,
                     'season' => $label,
+                    'start_year' => $key === self::NO_DATE ? null : (int) substr($key, -4),
                     'date' => $plan->harvested_on?->toDateString(),
                     'expected' => $expected,
                     'actual' => $actual,
@@ -107,7 +129,6 @@ final class HarvestLosses
                     'demo' => RecordProvenance::isDemoHarvest($plan),
                 ];
             })->toBase()
-            ->when($scope !== null, fn (Collection $rows) => $rows->whereIn('barangay', $scope))
             ->sortByDesc(fn (array $row): string => $row['date'] ?? '')->values();
     }
 

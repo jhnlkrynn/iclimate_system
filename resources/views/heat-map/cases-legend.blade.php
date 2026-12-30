@@ -3,3 +3,4 @@
 @foreach ($r['labels'] as $level => $label)
     <span class="hmx-legend-item"><span class="hmx-dot" style="--hmx-color: {{ \App\Services\Risk\HeatMapCases::colors()[$level] }}"></span>{{ $label }}</span>
 @endforeach
+@if ($r['includes_samples'] ?? false)<small class="hmx-source" style="flex-basis: 100%" data-heat-map-case-samples>{{ $t('cases.samples') }}</small>@endif

@@ -55,6 +55,8 @@ class FarmerExploreResultsController extends Controller
         return view('farmer.explore-results', [
             'result' => $service->explore($filters, $locale),
             'options' => $service->filterOptions(),
+            // Panel revision: the MAO dashboard's Lian-wide season totals, for farmers too (no farmer or barangay is named).
+            'lianProduction' => rescue(fn (): array => app(\App\Services\Analytics\LianRiceProduction::class)->bySeason(), ['state' => 'nodata'], false),
             'locale' => $locale,
             'currentSeason' => $defaultSeason,
             'currentYear' => $defaultYear,

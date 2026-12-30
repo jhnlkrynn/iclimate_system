@@ -300,9 +300,9 @@
             const sageMuted = @json($sageMuted);
 
             const yAxisLabels = {
-                rainfall: 'Rainfall (mm)',
-                temperature: 'Temperature (°C)',
-                humidity: 'Relative Humidity (%)',
+                rainfall: @json($L('axis.rainfall')),
+                temperature: @json($L('axis.temperature')),
+                humidity: @json($L('axis.humidity')),
             };
 
             document.querySelectorAll('[data-weather-analysis] canvas[data-series]').forEach((canvas) => {
@@ -334,7 +334,7 @@
                             plugins: { legend: { display: true, position: 'bottom', align: 'center', labels: { usePointStyle: true, boxWidth: 16, boxHeight: 10 } } },
                             scales: {
                                 x: {
-                                    title: { display: true, text: 'Month & Year', color: '#4a5c52', font: { size: 11, weight: '600' } },
+                                    title: { display: true, text: @json($L('axis.month_year')), color: '#4a5c52', font: { size: 11, weight: '600' } },
                                     ticks: { maxTicksLimit: 12, autoSkip: true, maxRotation: 0 },
                                 },
                                 y: { title: yTitle },
@@ -423,7 +423,7 @@
                         },
                         scales: {
                             x: {
-                                title: { display: true, text: 'Month', color: '#4a5c52', font: { size: 11, weight: '600' } },
+                                title: { display: true, text: @json($L('axis.month')), color: '#4a5c52', font: { size: 11, weight: '600' } },
                                 ticks: { autoSkip: false, maxRotation: 0, minRotation: 0, font: { size: 10 } },
                             },
                             y: { title: yTitle },

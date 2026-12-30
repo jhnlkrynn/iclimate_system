@@ -168,6 +168,10 @@ return [
         'review_note' => 'The MAO team will confirm your details.',
     ],
     'explore' => [
+        'lian_eyebrow' => 'All of Lian',
+        'lian_yield_title' => 'Rice yield by season',
+        'lian_yield_sub' => 'Average harvest per hectare: total tons divided by the area planted.',
+        'lian_yield_dataset' => 'Average yield (t/ha)',
         'privacy_title' => 'Aggregated data',
         'privacy_note' => 'No single farm is shown',
         'reset' => 'Reset',

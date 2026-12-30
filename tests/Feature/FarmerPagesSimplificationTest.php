@@ -46,24 +46,24 @@ class FarmerPagesSimplificationTest extends TestCase
 
     // ------------------------------------------------------------ menu
 
-    public function test_the_farmer_menu_has_seven_items_in_the_farmers_language(): void
+    public function test_the_farmer_menu_has_eight_items_in_the_farmers_language(): void
     {
         $farmer = $this->farmer();
         $html = $this->actingAs($farmer)->get(route('farmer.my-farm'))->assertOk()->getContent();
         $menu = substr($html, strpos($html, 'class="ic-sidebar'), 8000);
 
         preg_match_all('/<span class="sidebar-label">([^<]+)<\/span>/', $menu, $m);
+        // Weather Analysis is back since 2026-12-30 (panel revision: farmers read the humidity chart too).
         // Rice Production is a staff-only page; Rice Varieties sits beside Explore farm results.
-        $this->assertSame(['Home', 'Heat Map', 'Advisories', 'Yield Prediction', 'My Farm', 'Explore farm results', 'Rice Varieties'], array_slice($m[1], 0, 7));
-        foreach (['Climate Records', 'Community', 'Calendar', 'Weather Analysis'] as $gone) {
+        $this->assertSame(['Home', 'Heat Map', 'Advisories', 'Yield Prediction', 'Weather Analysis', 'My Farm', 'Explore farm results', 'Rice Varieties'], array_slice($m[1], 0, 8));
+        foreach (['Climate Records', 'Community', 'Calendar'] as $gone) {
             $this->assertNotContains($gone, $m[1]);
         }
 
         $farmer->forceFill(['preferred_language' => 'fil'])->save();
         $html = $this->actingAs($farmer)->get(route('farmer.my-farm'))->getContent();
         preg_match_all('/<span class="sidebar-label">([^<]+)<\/span>/', substr($html, strpos($html, 'class="ic-sidebar'), 8000), $m);
-        $this->assertSame(['Tahanan', 'Mapa ng Panganib', 'Payo', 'Taya ng Ani', 'Aking Bukid', 'Suriin ang ani ng mga bukid', 'Mga Binhi ng Palay'], array_slice($m[1], 0, 7));
-        $this->assertNotContains('Pagsusuri ng Panahon', $m[1]);
+        $this->assertSame(['Tahanan', 'Mapa ng Panganib', 'Payo', 'Taya ng Ani', 'Pagsusuri ng Panahon', 'Aking Bukid', 'Suriin ang ani ng mga bukid', 'Mga Binhi ng Palay'], array_slice($m[1], 0, 8));
     }
 
     // ------------------------------------------------------------ Aking Bukid

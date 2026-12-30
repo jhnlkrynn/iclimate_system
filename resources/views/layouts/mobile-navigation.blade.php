@@ -49,6 +49,7 @@
         $mText = fn (string $key): string => __('farmer.mobile_menu.'.$key, [], $mLoc);
         $dailyLinks = array_values(array_filter([
             $mobileLink('analysis-yield'),
+            $mobileLink('analysis-weather'),
             $mobileLink('rice-varieties'),
             $mobileLink('explore-results'),
         ]));
@@ -190,6 +191,7 @@
                                 'advisories' => __('farmer.mobile_menu.advisories_desc', [], $descLocale),
                                 'heatmap' => __('farmer.mobile_menu.heatmap_desc', [], $descLocale),
                                 'analysis-yield' => __('farmer.mobile_menu.yield_prediction_desc', [], $descLocale),
+                                'analysis-weather' => __('farmer.mobile_menu.weather_analysis_desc', [], $descLocale),
                                 'rice-varieties' => __('farmer.mobile_menu.rice_varieties_desc', [], $descLocale),
                                 'explore-results' => __('farmer.mobile_menu.explore_results_desc', [], $descLocale),
                                 'messages' => __('farmer.mobile_menu.talk_to_mao_desc', [], $descLocale),

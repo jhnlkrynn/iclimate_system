@@ -167,6 +167,10 @@ return [
         'review_note' => 'Kukumpirmahin ng MAO ang iyong detalye.',
     ],
     'explore' => [
+        'lian_eyebrow' => 'Buong Lian',
+        'lian_yield_title' => 'Ani ng palay bawat panahon',
+        'lian_yield_sub' => 'Karaniwang ani bawat ektarya: kabuuang tonelada na hinati sa lawak ng tinamnan.',
+        'lian_yield_dataset' => 'Karaniwang ani (t/ha)',
         'privacy_title' => 'Pinagsamang datos',
         'privacy_note' => 'Walang isang bukid na ipinapakita',
         'reset' => 'Ibalik',

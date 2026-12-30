@@ -53,7 +53,17 @@ final class HeatMapCases
 
     public static function periodKey(mixed $period): string
     {
-        return is_string($period) && in_array($period, self::PERIODS, true) ? $period : 'current';
+        return is_string($period) && in_array($period, self::PERIODS, true) ? $period : (self::includesSamples() ? 'all' : 'current');
+    }
+
+    /**
+     * Presentation copies only (ICLIMATE_SAMPLE_CASES=true): the seeded sample harvests count as cases and are listed as
+     * losses, and the legend and the loss table say "Includes sample data". Never on the live site, whatever its .env says:
+     * farmers and the MAO act on what they read there.
+     */
+    public static function includesSamples(): bool
+    {
+        return (bool) config('iclimate.sample_cases', false) && ! app()->environment('production');
     }
 
     public static function levelFor(int $count): string
@@ -84,6 +94,7 @@ final class HeatMapCases
         $window = $this->window($period);
         $mao = $viewer?->isMao() === true;
         [$events, $unplaced] = $this->events($window);
+        $samples = $this->demoCount($window);
         $byBarangay = $events->groupBy('barangay');
         $labels = $this->labels($locale);
 
@@ -119,10 +130,11 @@ final class HeatMapCases
             'period_label' => $this->periodLabel($period, $window, $locale),
             'total' => $events->whereIn('barangay', array_keys($barangays))->count(),
             'barangays' => $barangays,
+            'includes_samples' => self::includesSamples() && $samples > 0,
         ] + ($mao ? [
             'by_type' => $this->byType($events->whereNotNull('barangay')),
             'unplaced' => $unplaced,
-            'demo' => $this->demoCount($window),
+            'demo' => self::includesSamples() ? 0 : $samples,   // left out of the counts
         ] : []);
     }
 
@@ -176,7 +188,7 @@ final class HeatMapCases
             return collect();
         }
 
-        return RecordProvenance::withoutDemoHarvests($this->belowExpected($window))
+        return (self::includesSamples() ? $this->belowExpected($window) : RecordProvenance::withoutDemoHarvests($this->belowExpected($window)))
             ->with(['farmer:id,name', 'farm:id,barangay'])
             ->orderBy('id')->get()
             // The same harvest entered twice is one case.
@@ -198,7 +210,7 @@ final class HeatMapCases
             return collect();
         }
 
-        return $this->withoutDemoAnswers($this->needsHelp($window))
+        return (self::includesSamples() ? $this->needsHelp($window) : $this->withoutDemoAnswers($this->needsHelp($window)))
             ->with(['farmer' => fn ($q) => $q->withoutGlobalScope(HideDeletedUsers::class), 'farmer.farmerProfile'])   // a deleted account's past case still counts
             ->orderBy('id')->get()
             ->unique(fn (TyphoonSafetyResponse $answer): string => $answer->user_id.'|'.$answer->event_key)

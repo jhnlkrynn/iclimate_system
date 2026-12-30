@@ -89,4 +89,5 @@ return [
     'wind_windy' => 'Mahangin (2.5+)',
     'month_names' => ['', 'Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre'],
     'month_short' => ['', 'Ene', 'Peb', 'Mar', 'Abr', 'May', 'Hun', 'Hul', 'Ago', 'Set', 'Okt', 'Nob', 'Dis'],
+    'axis' => ['rainfall' => 'Ulan (mm)', 'temperature' => 'Temperatura (°C)', 'humidity' => 'Halumigmig (%)', 'month' => 'Buwan', 'month_year' => 'Buwan at taon'],
 ];
